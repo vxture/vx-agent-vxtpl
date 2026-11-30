@@ -43,6 +43,7 @@ export async function verifyToken(
     issuer: cfg.issuer,
     audience: opts.audience ?? cfg.clientId,
     algorithms: ["RS256"], // hard allowlist: `none` / HS* are rejected here
+    requiredClaims: ["exp"],
     clockTolerance: CLOCK_TOLERANCE_SECONDS,
   };
   // jwtVerify is overloaded on key-material vs getKey-function; branch so each
