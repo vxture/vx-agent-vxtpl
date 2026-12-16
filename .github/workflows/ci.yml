@@ -202,5 +202,6 @@ jobs:
       - name: Run tests
         run: |
           pnpm check:runtime
-          node --test scripts/framework-migration/runtime.test.mjs
+          node --test scripts/framework-migration/runtime.test.mjs scripts/framework-migration/package-cohort.test.mjs
+          pnpm audit:cohort --strict --stable --if-framework
           pnpm --filter @vxtpl/app test

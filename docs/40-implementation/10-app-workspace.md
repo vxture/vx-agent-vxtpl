@@ -23,6 +23,14 @@ from GitHub Packages. It owns the health-identity helper and the subscription
 value domains. Import from it rather than re-implementing - a local copy of
 `TIERS` is what TD-001 was about.
 
+## Framework package adoption
+
+On an RC integration branch, run `pnpm audit:cohort --strict` after the frozen
+install to verify exact package versions, registry lock entries and the
+installed App pair. Add `--stable` when verifying a production template.
+Main and pull requests into main require the stable check once Framework
+dependencies are declared. AI packages are checked together when adopted.
+
 ## Local development
 
 ```bash

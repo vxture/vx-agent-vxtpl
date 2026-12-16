@@ -32,6 +32,7 @@
     "start": "pnpm --filter @vxtpl/app start",
     "doctor": "node scripts/doctor/check-product.mjs",
     "check:runtime": "node scripts/framework-migration/check-runtime.mjs",
+    "audit:cohort": "node scripts/framework-migration/audit-cohort.mjs",
     "test": "pnpm --recursive --if-present test",
     "type-check:all": "pnpm --recursive --if-present type-check",
     "lint": "pnpm --recursive --if-present lint",
