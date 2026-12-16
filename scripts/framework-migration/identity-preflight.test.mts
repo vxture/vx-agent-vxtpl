@@ -38,3 +38,9 @@ test("invalid customer mode and separate workforce misconfiguration remain visib
     redis: "invalid",
   });
 });
+
+test("reports invalid database and credential syntax without creating a connection", () => {
+  for (const redis of ["redis://host/-1", "redis://host/1/2", "redis://u:%xx@host", "redis://u@host", "redis://host?db=3"]) {
+    assert.equal(inspectIdentityConfiguration({ REDIS_URL: redis }).redis, "invalid");
+  }
+});

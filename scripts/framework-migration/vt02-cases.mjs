@@ -89,15 +89,40 @@ export const vt02Cases = [
   }],
   ["trusted startup installs the actual registered composition and releases both plane mounts", async api => {
     const f = fixture(api), host = api.createProductPlaneHost(f.source), redis = { eval: async () => null };
+    let opened = 0, disposed = 0;
     const bootstrap = api.createVxtplIdentityBootstrap({ source: f.source, host, customerMode: "registered",
-      customer: { redis, presentation: { customer: { resources: () => { throw Error("Unused"); } } }, customerAccess: { binding: async () => { throw Error("Unused"); } } },
-      workforce: { redis, presentation: { workforceResources: () => { throw Error("Unused"); }, workforceHistory: () => { throw Error("Unused"); } }, permissions: () => f.port, audit: async () => {} } });
-    assert.equal(await bootstrap.start(), true); assert.equal(host.ready("customer"), true); assert.equal(host.ready("workforce"), true);
+      openRedis: async () => { opened++; return { redis, dispose: () => { disposed++; } }; },
+      customer: { presentation: { customer: { resources: () => { throw Error("Unused"); } } }, customerAccess: { binding: async () => { throw Error("Unused"); } } },
+      workforce: { presentation: { workforceResources: () => { throw Error("Unused"); }, workforceHistory: () => { throw Error("Unused"); } }, permissions: () => f.port, audit: async () => {} } });
+    assert.deepEqual(await Promise.all([bootstrap.start(), bootstrap.start()]), [true, true]);
+    assert.equal(opened, 1); assert.equal(host.ready("customer"), true); assert.equal(host.ready("workforce"), true);
     const identity = api.createCustomerIdentity({ source: f.source, host, mode: () => "registered" });
     assert.equal(identity.cookieName(), "customer_session");
     assert.equal(await identity.context("a".repeat(43)), null);
     bootstrap.dispose(); assert.equal(host.ready("customer"), false); assert.equal(host.ready("workforce"), false);
+    assert.equal(disposed, 1);
     assert.throws(() => identity.cookieName());
     assert.throws(() => api.createVxtplIdentityBootstrap({ source: f.source, host, customerMode: "registered" }));
+  }],
+  ["Redis startup failure can retry, and mount failure unwinds Redis and prior plane mounts", async api => {
+    const f = fixture(api), host = api.createProductPlaneHost(f.source);
+    let opened = 0, disposed = 0, workforceMounts = 0;
+    const bootstrap = api.createVxtplIdentityBootstrap({ source: f.source, customerMode: "registered",
+      host: { ...host, mount(reg, app) {
+        if (reg.plane === "workforce") { workforceMounts++; throw Error("Fixture mount failure"); }
+        return host.mount(reg, app);
+      } },
+      openRedis: async () => {
+        if (++opened === 1) throw Error("Fixture Redis outage");
+        return { redis: { eval: async () => null }, dispose: () => { disposed++; } };
+      },
+      customer: { presentation: { customer: { resources: () => { throw Error("Unused"); } } }, customerAccess: { binding: async () => { throw Error("Unused"); } } },
+      workforce: { presentation: { workforceResources: () => { throw Error("Unused"); }, workforceHistory: () => { throw Error("Unused"); } }, permissions: () => f.port, audit: async () => {} } });
+    assert.equal(await bootstrap.start(), false);
+    assert.equal(bootstrap.status(), "unavailable");
+    assert.equal(disposed, 0);
+    assert.equal(await bootstrap.start(), false);
+    assert.equal(opened, 2); assert.equal(disposed, 1); assert.equal(workforceMounts, 1);
+    assert.equal(host.ready("customer"), false); assert.equal(host.ready("workforce"), false);
   }],
 ];
