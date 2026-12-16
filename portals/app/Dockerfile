@@ -3,7 +3,7 @@
 # Build context = repo root (so the workspace and lockfile are visible).
 # Produces the single owned image vxtpl-app.
 
-FROM node:22-alpine AS base
+FROM node:24-alpine AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
 RUN corepack enable
 

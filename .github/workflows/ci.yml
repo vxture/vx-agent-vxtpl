@@ -150,10 +150,13 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Enable corepack (pnpm from packageManager)
         run: corepack enable
+
+      - name: Verify product runtime contract
+        run: pnpm check:runtime
 
       - name: Install (frozen lockfile)
         run: pnpm install --frozen-lockfile
@@ -184,7 +187,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Enable corepack (pnpm from packageManager)
         run: corepack enable
@@ -197,4 +200,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
 
       - name: Run tests
-        run: pnpm --filter @vxtpl/app test
+        run: |
+          pnpm check:runtime
+          node --test scripts/framework-migration/runtime.test.mjs
+          pnpm --filter @vxtpl/app test
