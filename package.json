@@ -33,6 +33,7 @@
     "doctor": "node scripts/doctor/check-product.mjs",
     "check:runtime": "node scripts/framework-migration/check-runtime.mjs",
     "audit:cohort": "node scripts/framework-migration/audit-cohort.mjs",
+    "audit:identity": "pnpm --filter @vxtpl/app exec tsx ../../scripts/framework-migration/identity-preflight.mts",
     "test": "pnpm --recursive --if-present test",
     "type-check:all": "pnpm --recursive --if-present type-check",
     "lint": "pnpm --recursive --if-present lint",

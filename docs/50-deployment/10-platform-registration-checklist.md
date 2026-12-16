@@ -40,6 +40,20 @@ no hint about which of these steps is missing.
       exchange answers `400 invalid_client` even with a correct secret. Verify:
       `select p.product_code from appoidc.oidc_clients c join product.products p on p.id = c.product_id where c.client_id = 'vxtpl'`
 
+## Framework identity cutover
+
+For the Framework identity cutover, use `pnpm audit:identity --strict` from
+the source checkout with the intended server process configuration supplied
+through environment variables. The command checks the installed package cohort,
+the two OIDC registrations, the selected customer mode and Redis URL syntax.
+It emits statuses and uses exit 1 for pending prerequisites, including the
+production bootstrap. Exit 2 indicates the preflight itself failed.
+
+Keep the customer RP in `legacy` until the Framework bootstrap and the
+registered customer and workforce paths have been verified. Obtain a separate
+workforce registration, then verify each plane's login, authenticated access
+and revocation on the intended deployed environment.
+
 ## Workspace coverage for service tickets
 
 - [ ] For a workspace-bound service ticket, confirm that the workspace has an
