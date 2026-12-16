@@ -1,20 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { identityRedisStatus } from "../../portals/app/app/product-host/identity-redis";
 import { createProductRegistrationSource } from "../../portals/app/app/product-host/registration";
 import { BRAND } from "../../portals/packages/shared/src/brand";
 import { inspectInstalledCohort } from "./installed-cohort.mjs";
 
 type Environment = Readonly<Record<string, string | undefined>>;
-
-function redisStatus(value: string | undefined) {
-  if (!value) return "unconfigured";
-  try {
-    const url = new URL(value);
-    if (["redis:", "rediss:"].includes(url.protocol) && url.hostname) return "configured";
-  } catch { /* Report status only. */ }
-  return "invalid";
-}
 
 export function inspectIdentityConfiguration(env: Environment) {
   const source = createProductRegistrationSource(BRAND.productCode, () => env);
@@ -22,7 +14,7 @@ export function inspectIdentityConfiguration(env: Environment) {
   const workforce = source.read("workforce").status;
   const mode = env.VXTPL_IDENTITY_RUNTIME;
   const customerMode = mode === "registered" ? mode : !mode || mode === "legacy" ? "legacy" : "invalid";
-  return { registrations: { customer, workforce }, customerMode, redis: redisStatus(env.REDIS_URL) };
+  return { registrations: { customer, workforce }, customerMode, redis: identityRedisStatus(env.REDIS_URL) };
 }
 
 async function main() {
