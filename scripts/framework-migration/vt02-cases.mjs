@@ -43,6 +43,26 @@ export const vt02Cases = [
     assert.equal(await f.policy.permits(f.association, "configuration.manage", "setting"), true);
     assert.equal(await f.policy.permits(f.association, "members.grant", "customer"), false);
   }],
+  ["the local permission store receives the exact action and target", async api => {
+    const f = fixture(api), calls = [];
+    const policy = api.createVxtplOperationsPolicy({
+      source: f.source, registration: f.reg,
+      permissions: (association, action, resource) => {
+        calls.push([association.subject, action, resource]);
+        return f.port;
+      },
+      audit: async () => {},
+    });
+    f.set({ actions: ["integration.read", "configuration.read"] });
+    f.port.resourceAllowed = async () => true;
+    assert.equal(await policy.permits(f.association, "integration.read", null), true);
+    assert.equal(await policy.permits(f.association, "configuration.read", "setting"), true);
+    assert.equal(await policy.permits(f.association, "configuration.read", null), false);
+    assert.deepEqual(calls, [
+      [f.association.subject, "integration.read", null],
+      [f.association.subject, "configuration.read", "setting"],
+    ]);
+  }],
   ["local permission stamp changes during command check stop execution", async api => {
     const f = fixture(api); f.set({ actions: ["integration.execute"] });
     let count = 0; f.port.audit = async () => { if (++count === 1) f.set({ roleRevision: "5" }); };
