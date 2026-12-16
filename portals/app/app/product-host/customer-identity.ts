@@ -49,9 +49,13 @@ export function createCustomerIdentity(input: {
       const result = await input.host.serverContext("customer", request);
       if (!result) return null;
       if (!selected() || !input.source.current(reg) || result.id !== sessionId || result.claims.sub !== result.session.subject || /^opr_/i.test(result.session.subject)) throw Error("Product identity context changed");
-      const user = toAuthUser(result.claims as unknown as AccessClaims);
       // Display/draft namespace only. Claims and tokens were verified by the shared App.
-      const scopeKey = user.activeWorkspace ? createHash("sha256").update(JSON.stringify(["registered-workspace:v1", reg.namespace, user.sub, user.activeOrg, user.activeWorkspace])).digest("base64url") : null;
+      const workspace = result.claims.active_workspace;
+      const organization = typeof result.claims.active_org === "string" ? result.claims.active_org : null;
+      const scopeKey = typeof workspace === "string" && workspace
+        ? createHash("sha256").update(JSON.stringify(["registered-workspace:v1", reg.namespace, result.session.subject, organization, workspace])).digest("base64url")
+        : null;
+      const user = toAuthUser(result.claims as unknown as AccessClaims);
       return Object.freeze({ user, accessToken: result.session.accessToken, idToken: result.session.idToken, profile: profileFromClaims(result.claims), scopeKey });
     },
   });
