@@ -7,7 +7,7 @@ import type { ProductRegistration, ProductRegistrationSource } from "../../porta
 export function createVxtplOperationsPolicy(input: {
   readonly source: ProductRegistrationSource;
   readonly registration: ProductRegistration;
-  readonly permissions: (association: WorkforceAssociation) => ProductPermissionPort;
+  readonly permissions: (association: WorkforceAssociation, action: string, resource: string | null) => ProductPermissionPort;
   readonly audit: (event: WorkforceAudit) => Promise<void>;
 }): WorkforcePolicy {
   const reg = input.registration;
@@ -18,7 +18,7 @@ export function createVxtplOperationsPolicy(input: {
       if (!association.authorized || association.ownerMissing || association.productId !== reg.productId || !input.source.current(reg)) return false;
       const definition = VXTPL_OPERATIONS_ACTIONS.find(item => item.id === action);
       if (!definition || (definition.resourceType === null) !== (resource === null)) return false;
-      const port = input.permissions(association);
+      const port = input.permissions(association, definition.id, resource);
       const resolver = createProductPermissionResolver(VXTPL_OPERATIONS_ACTIONS, {
         async current() {
           if (!input.source.current(reg)) throw new ProductPermissionError("unavailable");

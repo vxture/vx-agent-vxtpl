@@ -117,6 +117,40 @@ model RolePermission {
   @@schema("local_authz")
 }
 
+model WorkforceGrant {
+  id           String   @id @default(uuid()) @db.Uuid
+  productId    String   @map("product_id") @db.Uuid
+  deploymentId String   @map("deployment_id") @db.VarChar(128)
+  environment  String   @db.VarChar(16)
+  sub          String   @db.VarChar(128)
+  action       String   @db.VarChar(128)
+  resourceKey  String   @map("resource_key") @db.VarChar(512)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@unique([productId, deploymentId, environment, sub, action, resourceKey], name: "target", map: "uidx_workforce_grant_target")
+  @@map("workforce_grant")
+  @@schema("local_authz")
+}
+
+model WorkforcePermissionAudit {
+  id               String   @id @default(uuid()) @db.Uuid
+  productId        String   @map("product_id") @db.Uuid
+  deploymentId     String   @map("deployment_id") @db.VarChar(128)
+  environment      String   @db.VarChar(16)
+  sub              String   @db.VarChar(128)
+  action           String   @db.VarChar(128)
+  resourceKey      String?  @map("resource_key") @db.VarChar(512)
+  stage            String   @db.VarChar(16)
+  result           String   @db.VarChar(16)
+  platformRevision String   @map("platform_revision") @db.VarChar(128)
+  permissionStamp  String?  @map("permission_stamp") @db.VarChar(64)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@index([productId, deploymentId, environment, createdAt(sort: Desc)], map: "idx_workforce_permission_audit_recent")
+  @@map("workforce_permission_audit")
+  @@schema("local_authz")
+}
+
 // ===== local_usage =====
 
 model Raw {
