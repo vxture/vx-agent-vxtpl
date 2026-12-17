@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { BRAND } from "@vxtpl/shared/brand";
 import { getOidcConfig } from "../../../auth/lib/config";
 import { readWorkspaceSession } from "../../../auth/lib/workspace-session";
@@ -46,10 +45,11 @@ async function assistant(request: Request, { params }: { params: Promise<{ opera
           request.headers.get(CHAT_SCOPE_HEADER) !== session.scopeKey) return null;
         const entitlement = await readWorkspaceEntitlement(session);
         if (!hasProductAccess(entitlement) || !await hasWorkspaceSeat(session)) return null;
-        const principal = createHash("sha256").update(session.sub).digest("hex");
-        const key = createHash("sha256").update(session.scopeKey).digest("hex");
+        // Already derived from the verified subject, organization and workspace upstream.
+        const key = session.scopeKey;
+        if (!/^[a-zA-Z0-9_-]{1,96}$/.test(key)) return null;
         return {
-          actor: { principal, scope: { productId: BRAND.productCode, deploymentId, plane: "customer", key, generation } },
+          actor: { principal: "customer:" + key, scope: { productId: BRAND.productCode, deploymentId, plane: "customer", key: "scope:" + key, generation } },
           skillAllowed(code) {
             const skill = findSkill(code);
             return Boolean(skill && canUseFeature(entitlement, skill.featureKey));

@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { BRAND } from "@vxtpl/shared/brand";
 import type { CustomerAccessHost } from "@vxturestudio/app-framework-server/platform";
 import { assertInternalTarget } from "../lib/internal-target";
@@ -29,7 +29,9 @@ export function createRegisteredCustomerPlatform(source: ProductRegistrationSour
         if (!source.current(registration) || origin() !== endpoint) throw new Error("Customer platform binding changed");
       }
       const context = Object.freeze({ plane: "customer" as const, partition: registration.namespace,
-        scopeKey: digest([scope.organizationId, scope.workspaceId, scope.subject]), generation: registration.generation,
+        scopeKey: createHmac("sha256", registration.namespace)
+          .update(JSON.stringify([scope.organizationId, scope.workspaceId, scope.subject])).digest("hex"),
+        generation: registration.generation,
         bindingRevision: String(registration.generation) });
       return {
         host: {

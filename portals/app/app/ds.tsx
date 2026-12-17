@@ -145,12 +145,20 @@ export function ButtonLink({ href, children, variant, size }: {
 }
 
 const contentWidthKey = `${BRAND.productCode}:content-width`;
-const contentWidthBoot = `(function(){try{var limits=${JSON.stringify(CONTENT_WIDTH_LIMITS)};var width=limits[localStorage.getItem(${JSON.stringify(contentWidthKey)})];if(typeof width==="number")document.documentElement.style.setProperty("--vx-content-width-boot",width+"px");}catch(_){}})();`;
+const contentWidthBoot = `(function(){try{
+  var data=document.currentScript.dataset;
+  var mode=localStorage.getItem(data.storageKey);
+  if(mode!=="narrow"&&mode!=="default"&&mode!=="wide")return;
+  var width=Number(data[mode]);
+  if(Number.isFinite(width)&&width>0)document.documentElement.style.setProperty("--vx-content-width-boot",width+"px");
+}catch(_){}})();`;
 
 export function AppTheme({ children }: { children: ReactNode }) {
   return (
     <PersistentThemeProvider attribute="class" defaultTheme="system" storageKey={THEME_CONSTANTS.STORAGE_KEY}>
-      <script dangerouslySetInnerHTML={{ __html: contentWidthBoot }} />
+      <script data-storage-key={contentWidthKey} data-narrow={CONTENT_WIDTH_LIMITS.narrow}
+        data-default={CONTENT_WIDTH_LIMITS.default} data-wide={CONTENT_WIDTH_LIMITS.wide}
+        dangerouslySetInnerHTML={{ __html: contentWidthBoot }} />
       <AppThemeBridge><FullscreenProvider>{children}</FullscreenProvider></AppThemeBridge>
     </PersistentThemeProvider>
   );
