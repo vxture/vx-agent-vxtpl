@@ -1,4 +1,4 @@
-import { Section, Stack, StatusBadge } from "../../ds";
+import { Stack, StatusBadge, ViewHeader } from "../../ds";
 import { TIERS, SUBSCRIPTION_STATUSES, hasProductAccess, hasDataAccess, ctaFor } from "../../entitlement/types";
 import type { Tier, SubscriptionStatus } from "../../entitlement/types";
 import { makeEntitlement } from "../../entitlement/resolver";
@@ -67,8 +67,7 @@ export default function EntitlementMatrixPage() {
     <ProductContent>
       <Stack gap="xs">
         <div className="eyebrow">Verification surface</div>
-        <Section
-          level={1}
+        <ViewHeader
           title="Entitlement gating matrix"
           description={
             <span className="block max-w-[62ch]">
@@ -76,7 +75,7 @@ export default function EntitlementMatrixPage() {
               <code>tier != null</code>; data gate = <code>tier != null || bundled</code>.
             </span>
           }
-        >
+        />
           <div className="table-wrap">
             <table className="ref">
               <thead>
@@ -111,7 +110,6 @@ export default function EntitlementMatrixPage() {
               ))}
             </table>
           </div>
-        </Section>
       </Stack>
 
       <nav className="page-links" aria-label="Related diagnostics">

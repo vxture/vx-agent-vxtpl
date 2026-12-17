@@ -1,5 +1,24 @@
 # The app workspace
 
+The RP04 development branch pins App Framework and its server package to
+`1.0.0-rc.0`, with Design System `18.0.0-rc.0`. The product importer and
+GitHub Packages tarball integrity are checked by `pnpm audit:cohort --strict`.
+The stable cohort audit continues to reject prerelease packages.
+
+Next instrumentation mounts registered identity only in the Node runtime.
+The customer plane opts in through `VXTPL_IDENTITY_RUNTIME=registered`.
+Workforce requires its own registration and uses the product's PostgreSQL
+grants and audit store. Apply the reviewed workforce migration through the
+existing db-init process before enabling the operator plane in a deployment.
+The product-owned Redis connection must pass its startup check before either
+selected plane is mounted. Customer entitlement cache invalidation covers
+the application and registered Framework caches. Workforce history projection
+and resource metric inventories remain outside this identity adoption batch.
+
+The identity preflight checks installed packages and local configuration.
+A running server and real platform verification supply separate deployment
+evidence.
+
 ## Layout
 
 A pnpm workspace with two packages under `portals/`, per the governance

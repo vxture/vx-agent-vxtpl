@@ -42,6 +42,7 @@ export function EntryShell({ destination, failure, landing = false }: {
           buttonLabel={locale === "zh-CN" ? "\u5207\u6362\u8bed\u8a00" : "Change language"}
           buttonClassName="product-display-control"
           onLocaleChange={(value) => {
+            if (value !== "zh-CN" && value !== "en-US") return;
             setLocale(value);
             try { localStorage.setItem(LOCALE_STORAGE, value); } catch {}
           }}

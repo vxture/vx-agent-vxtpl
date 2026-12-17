@@ -9,7 +9,7 @@
 
 "use client";
 
-import { Button } from "./ds";
+import { Button, ButtonLink } from "./ds";
 import { ProductContent } from "./framework/product-content";
 import { productRoutes } from "./framework/product-experience";
 
@@ -20,7 +20,7 @@ export default function RouteError({ reset }: { reset: () => void }) {
         <h1>Could not load this page</h1>
         <div className="product-workspace-actions">
           <Button onClick={reset}>Try again</Button>
-          <Button asChild variant="ghost"><a href={productRoutes.home}>Back to workspace</a></Button>
+          <ButtonLink variant="ghost" href={productRoutes.home}>Back to workspace</ButtonLink>
         </div>
       </div>
     </ProductContent>

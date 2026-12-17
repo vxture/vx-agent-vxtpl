@@ -9,7 +9,7 @@
 
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BRAND } from "@vxtpl/shared/brand";
@@ -28,6 +28,14 @@ export default function ManagementLayout({ children }: { children: ReactNode }) 
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [closedGroups, setClosedGroups] = useState<readonly string[]>([]);
+  const groupPreferenceKey = `${BRAND.productCode}-framework-management-groups-closed`;
+  useEffect(() => {
+    try {
+      const stored: unknown = JSON.parse(localStorage.getItem(groupPreferenceKey) ?? "[]");
+      if (Array.isArray(stored)) setClosedGroups(stored.filter((value): value is string => typeof value === "string"));
+    } catch { /* Navigation stays usable without storage. */ }
+  }, [groupPreferenceKey]);
 
   return (
     <WorkspaceRegions
@@ -49,7 +57,11 @@ export default function ManagementLayout({ children }: { children: ReactNode }) 
                 collapsed={mode === "collapsed"}
                 onToggleCollapsed={docked ? () => setCollapsed((value) => !value) : close}
                 isActive={(href) => href === pathname}
-                storageKeyPrefix={`${BRAND.productCode}-framework-management`}
+                closedGroupIds={closedGroups}
+                onClosedGroupIdsChange={(ids) => {
+                  setClosedGroups(ids);
+                  try { localStorage.setItem(groupPreferenceKey, JSON.stringify(ids)); } catch {}
+                }}
                 linkComponent={Link}
                 labels={{
                   expandNav: "Expand navigation",

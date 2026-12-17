@@ -1,5 +1,5 @@
-import { createProductBootstrap } from "../../portals/app/app/product-host/bootstrap.js";
-import { mountRegisteredVxtplPlanes, type VxtplRegisteredPorts } from "./registered-planes.js";
+import { createProductBootstrap } from "./bootstrap";
+import { mountRegisteredVxtplPlanes, type VxtplRegisteredPorts } from "./registered-planes";
 
 type MountInput = Parameters<typeof mountRegisteredVxtplPlanes>[0];
 type IdentityConnection = Pick<VxtplRegisteredPorts, "redis"> & { dispose(): void };

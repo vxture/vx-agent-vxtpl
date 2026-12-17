@@ -43,13 +43,13 @@ export function SessionScope() {
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
+      <PopoverTrigger render={
         <ShellScopeButton
           label={<span className="product-scope-label"><span>{organization || workspace}</span>{organization && workspace && <small>{workspace}</small>}</span>}
           ariaLabel={[organization, workspace].filter(Boolean).join(" / ")}
           className="product-scope-trigger"
         />
-      </PopoverTrigger>
+      } />
       <ShellPanelContent align="start" aria-label="Current organization and workspace">
         <dl className="product-scope-details">
           {organization && <div><dt>Organization</dt><dd>{organization}</dd></div>}

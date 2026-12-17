@@ -24,8 +24,8 @@ for (const [name, entries] of [
   assert.equal(manifest.name, name);
   installed.push({ name, version: manifest.version, private: manifest.private, files: await Promise.all(entries.map(async file => ({ file, sha256: createHash("sha256").update(await readFile(resolve(base, file))).digest("hex") }))) });
 }
-const files = ["scripts/framework-candidate/registered-planes.ts", "scripts/framework-candidate/operations-policy.ts",
-  "scripts/framework-candidate/bootstrap.ts", "portals/app/app/product-host/bootstrap.ts", "portals/app/app/product-host/customer-identity.ts", "portals/app/app/auth/lib/claims.ts",
+const files = ["portals/app/app/product-host/registered-planes.ts", "portals/app/app/product-host/operations-policy.ts",
+  "portals/app/app/product-host/registered-bootstrap.ts", "portals/app/app/product-host/bootstrap.ts", "portals/app/app/product-host/customer-identity.ts", "portals/app/app/auth/lib/claims.ts",
   "portals/app/app/product-host/registration.ts", "portals/app/app/product-host/registration.fixture.ts",
   "portals/app/app/product-host/plane-host.ts", "portals/app/app/product-host/operations-directory.ts", "portals/app/app/auth/lib/client-auth.ts"];
 const inputs = [];
@@ -40,12 +40,12 @@ assert.equal(type.status, 0, type.stdout + type.stderr);
 const require = createRequire(resolve(consumer, "package.json")), { build } = require("esbuild");
 await build({ entryPoints: files.map(file => resolve(directory, file)), outbase: directory, outdir: resolve(directory, "compiled"), bundle: false, format: "esm", platform: "node", target: "node24" });
 // Bundle product-only imports because Next's extensionless imports are valid in its Bundler mode.
-for (const file of ["scripts/framework-candidate/registered-planes.ts", "scripts/framework-candidate/operations-policy.ts", "scripts/framework-candidate/bootstrap.ts", "portals/app/app/product-host/customer-identity.ts", "portals/app/app/product-host/registration.ts"]) {
+for (const file of ["portals/app/app/product-host/registered-planes.ts", "portals/app/app/product-host/operations-policy.ts", "portals/app/app/product-host/registered-bootstrap.ts", "portals/app/app/product-host/customer-identity.ts", "portals/app/app/product-host/registration.ts"]) {
   await build({ entryPoints: [resolve(directory, file)], outfile: resolve(directory, "compiled", file.replace(/\.ts$/, ".js")), bundle: true, packages: "external", format: "esm", platform: "node", target: "node24" });
 }
 const load = file => import(pathToFileURL(resolve(directory, "compiled", file)));
-const modules = { ...await load("scripts/framework-candidate/registered-planes.js"), ...await load("scripts/framework-candidate/operations-policy.js"),
-  ...await load("scripts/framework-candidate/bootstrap.js"), ...await load("portals/app/app/product-host/customer-identity.js"),
+const modules = { ...await load("portals/app/app/product-host/registered-planes.js"), ...await load("portals/app/app/product-host/operations-policy.js"),
+  ...await load("portals/app/app/product-host/registered-bootstrap.js"), ...await load("portals/app/app/product-host/customer-identity.js"),
   ...await load("portals/app/app/product-host/registration.js"), ...await load("portals/app/app/product-host/registration.fixture.js") };
 // plane-host has a type-only extensionless import, removed by esbuild.
 Object.assign(modules, await load("portals/app/app/product-host/plane-host.js"));

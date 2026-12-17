@@ -1,8 +1,8 @@
 import { createRegisteredPlaneApp, type RegisteredPlaneOptions } from "@vxturestudio/app-framework-server";
 import { isProductPlanePath } from "@vxturestudio/app-framework/contracts";
-import type { ProductPlane, ProductRegistrationSource } from "../../portals/app/app/product-host/registration.js";
-import type { createProductPlaneHost } from "../../portals/app/app/product-host/plane-host.js";
-import { createVxtplOperationsPolicy } from "./operations-policy.js";
+import type { ProductPlane, ProductRegistrationSource } from "./registration";
+import type { createProductPlaneHost } from "./plane-host";
+import { createVxtplOperationsPolicy } from "./operations-policy";
 
 export type VxtplRegisteredPorts = Pick<RegisteredPlaneOptions, "redis" | "presentation" | "customerAccess">;
 /** Preferred composition. Install only after approved packages exist; never copy protocol code. */

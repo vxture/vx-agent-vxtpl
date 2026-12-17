@@ -126,7 +126,7 @@ a:hover {
   text-decoration: underline;
 }
 
-/* A DS `Button asChild` renders an <a> carrying the button's own utility
+/* A DS `Button render` renders an <a> carrying the button's own utility
  * classes - but those live in Tailwind's cascade layer, and the unlayered
  * bare-element rule above beats ANY layered rule regardless of specificity.
  * The observable failure is accent-on-accent: a primary button whose label is
