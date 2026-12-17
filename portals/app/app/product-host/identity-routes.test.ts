@@ -131,3 +131,35 @@ test("the operations landing checks its own access decision and fails closed on 
   result = { decision: {} };
   assert.equal(await check(), "unavailable");
 });
+
+test("registered callback failures return to the owning gate and clear handshake cookies", async t => {
+  environment(t, { ...registrationEnvironment(), VXTPL_IDENTITY_RUNTIME: "registered" });
+  for (const plane of ["customer", "workforce"] as const) {
+    const read = productRegistrations.read(plane);
+    assert.equal(read.status, "ready");
+    t.after(productPlanes.mount(read.registration, {
+      owns: () => true,
+      async handleMounted(incoming) {
+        const status = new URL(incoming.url).searchParams.has("retry") ? 503 : 400;
+        return Response.json({ error: status === 503 ? "authentication_failed" : "cancelled" }, {
+          status, headers: { "set-cookie": "binding=; Max-Age=0; Path=/; HttpOnly" },
+        });
+      },
+      dispose() {},
+    }));
+  }
+  for (const [route, path, gate] of [
+    [customerCallback, "/auth/callback", "/gate"],
+    [workforceAuth, "/operations/auth/callback", "/operations"],
+  ] as const) {
+    for (const [query, state] of [["", "cancelled"], ["?retry=1", "unavailable"]] as const) {
+      const response = await route(request(path + query));
+      assert.equal(response.status, 303);
+      const target = new URL(response.headers.get("location")!, origin);
+      assert.equal(target.pathname, gate);
+      assert.equal(target.searchParams.get("result"), state);
+      assert.equal(response.headers.get("cache-control"), "no-store");
+      assert.match(response.headers.getSetCookie()[0], /Max-Age=0/);
+    }
+  }
+});

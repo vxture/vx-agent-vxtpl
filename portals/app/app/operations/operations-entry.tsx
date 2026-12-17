@@ -17,7 +17,10 @@ export function OperationsEntry({ gate }: { gate: WorkforceGateState | null }) {
 
   if (gate !== null) {
     return <GatePage {...chrome} selection={{ plane: "workforce", state: gate }}
-      positioning="YOUR WORK, CONNECTED" onRecheck={() => router.refresh()} />;
+      positioning="YOUR WORK, CONNECTED" onRecheck={() => {
+        if (new URLSearchParams(window.location.search).get("result") === "unavailable") router.replace("/operations");
+        else router.refresh();
+      }} />;
   }
 
   return (
