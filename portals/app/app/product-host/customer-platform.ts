@@ -1,15 +1,17 @@
-import { createHmac } from "node:crypto";
+import { hkdfSync } from "node:crypto";
 import { BRAND } from "@vxtpl/shared/brand";
 import type { CustomerAccessHost } from "@vxturestudio/app-framework-server/platform";
 import { assertInternalTarget } from "../lib/internal-target";
 import { mintS2S, PLATFORM_AUDIENCE } from "../lib/s2s-token";
 import type { ProductRegistration, ProductRegistrationSource } from "./registration";
 
-const digest = (namespace: string, values: readonly string[]) =>
-  createHmac("sha256", namespace).update(JSON.stringify(values)).digest("hex");
+// Derive independent server-side access and cache partitions from the active registration.
+function partitionKey(namespace: string, values: readonly string[]) {
+  return Buffer.from(hkdfSync("sha256", Buffer.from(namespace, "hex"), "product-customer-scope:v1", JSON.stringify(values), 32)).toString("hex");
+}
 
 export function customerEntitlementPartition(registration: ProductRegistration, workspace: string) {
-  return digest(registration.namespace, ["entitlement", workspace]);
+  return partitionKey(registration.namespace, ["entitlement", workspace]);
 }
 
 export function createRegisteredCustomerPlatform(source: ProductRegistrationSource): CustomerAccessHost {
@@ -30,7 +32,7 @@ export function createRegisteredCustomerPlatform(source: ProductRegistrationSour
         if (!source.current(registration) || origin() !== endpoint) throw new Error("Customer platform binding changed");
       }
       const context = Object.freeze({ plane: "customer" as const, partition: registration.namespace,
-        scopeKey: digest(registration.namespace, ["access", scope.organizationId, scope.workspaceId, scope.subject]),
+        scopeKey: partitionKey(registration.namespace, ["access", scope.organizationId, scope.workspaceId, scope.subject]),
         generation: registration.generation,
         bindingRevision: String(registration.generation) });
       return {
