@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { usePathname } from "next/navigation";
 import { useSessionRevocation } from "./auth/session-events-client";
 import { gateLoginHref } from "./access/destination";
+import { DisplayPreferences } from "./framework/display-preferences";
 import { displayNameFor, workspaceLabelFor, type DisplayIdentity } from "./auth/lib/display";
 import { Button, Popover, PopoverTrigger, ShellPanelContent, ShellScopeButton, ShellUserMenu } from "./ds";
 
@@ -68,32 +69,25 @@ export function SessionControl() {
     setReturnTo(window.location.pathname + window.location.search);
   }, [pathname]);
 
-  if (!state) return null;
-
-  if (!state.authenticated) {
-    return (
-      <a className="product-account-sign-in" href={gateLoginHref(returnTo)}>
-        Sign in
-      </a>
-    );
-  }
-
-  const workspace = workspaceLabelFor(state.user);
+  const user = state?.authenticated ? state.user : undefined;
+  const workspace = workspaceLabelFor(user);
   return (
     <ShellUserMenu
       user={{
-        displayName: displayNameFor(state.user, "Signed in"),
-        avatarSrc: state.user?.picture || undefined,
+        displayName: state?.authenticated ? displayNameFor(user, "已登录") : "访客",
+        avatarSrc: user?.picture || undefined,
         meta: workspace || undefined,
       }}
-      openLabel="Account menu"
+      openLabel="用户面板"
       online={false}
       triggerClassName="product-account-trigger"
-      extras={
+      settings={<DisplayPreferences />}
+      links={state?.authenticated ? undefined : [{ key: "signin", label: "登录", href: gateLoginHref(returnTo), icon: "sign-in" }]}
+      extras={state?.authenticated ? (
         <form method="post" action="/auth/logout">
-          <Button type="submit" variant="ghost">Sign out</Button>
+          <Button type="submit" variant="ghost">退出登录</Button>
         </form>
-      }
+      ) : undefined}
     />
   );
 }

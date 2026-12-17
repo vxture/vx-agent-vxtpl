@@ -60,7 +60,7 @@ export function ProductHeader({ workspace = false, actions, assistant, entryLoca
           {assistant && <ShellIconGroup label="Assistant">{assistant}</ShellIconGroup>}
           <ShellIconGroup label="Display controls" className="product-display-controls">
             {actions}
-            <ThemeControl />
+            {!workspace && <ThemeControl />}
             {entryLocaleControl}
             <ShellFullscreenToggle
               targetId="product"

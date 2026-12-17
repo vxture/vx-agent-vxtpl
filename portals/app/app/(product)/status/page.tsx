@@ -74,7 +74,7 @@ export default function StatusPage() {
   }, []);
 
   return (
-    <ProductContent width="narrow">
+    <ProductContent>
       <div className="eyebrow">Verification surface</div>
       <ViewHeader
         title="Integration status"

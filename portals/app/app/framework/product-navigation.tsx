@@ -22,6 +22,7 @@ const navigation = [
 
 export function ProductNavigation() {
   const pathname = usePathname();
+  if (pathname === productRoutes.home) return null;
   return (
     <nav className="product-framework-nav" aria-label="Product">
       {navigation.map(({ label, href }) => (

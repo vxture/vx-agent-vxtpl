@@ -12,7 +12,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { ShellIconButton } from "../ds";
-import { ProductContent, type ProductContentWidth } from "./product-content";
+import { ProductContent } from "./product-content";
 import "./workspace-regions.css";
 
 export interface WorkspaceRegion {
@@ -32,7 +32,7 @@ interface WorkspaceRegionsProps {
   readonly children: ReactNode;
   readonly left?: WorkspaceRegion;
   readonly right?: WorkspaceRegion;
-  readonly width?: ProductContentWidth;
+  readonly full?: boolean;
   readonly className?: string;
   readonly renderHeader?: (actions: ReactNode, assistant?: ReactNode) => ReactNode;
 }
@@ -119,7 +119,7 @@ function SideRegion({ region, side, docked }: { region: WorkspaceRegion; side: R
 }
 
 /* The center stays in place across every change in auxiliary region state. */
-export function WorkspaceRegions({ children, left, right, width, className = "", renderHeader }: WorkspaceRegionsProps) {
+export function WorkspaceRegions({ children, left, right, full, className = "", renderHeader }: WorkspaceRegionsProps) {
   const { ref, layout } = useRegionLayout(Boolean(left?.open));
   const pathname = usePathname();
   const [drawer, setDrawer] = useState<RegionSide | null>(null);
@@ -168,7 +168,7 @@ export function WorkspaceRegions({ children, left, right, width, className = "",
     <div ref={ref} className={`workspace-regions ${className}`} data-docked-left={layout.left && left?.open || undefined}>
       {left && <SideRegion region={displayedRegion(left, "left")} side="left" docked={layout.left} />}
       <div className="workspace-center-pane">
-        <ProductContent width={width}>{children}</ProductContent>
+        <ProductContent full={full}>{children}</ProductContent>
       </div>
       {right && <SideRegion region={displayedRegion(right, "right")} side="right" docked={layout.right} />}
     </div>

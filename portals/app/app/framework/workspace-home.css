@@ -7,36 +7,9 @@
  * @date 2026-11-25
  */
 
-/* Workspace overview */
-.workspace-overview {
-  display: grid;
-  align-content: start;
-  gap: 28px;
-}
-.workspace-overview-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: grid;
-  gap: 12px;
-  padding: clamp(24px, 5vw, 56px);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background:
-    radial-gradient(ellipse at 92% -10%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 54%),
-    var(--card);
-}
-.workspace-overview-hero h1 { font-size: clamp(26px, 4vw, 42px); font-weight: 650; line-height: 1.18; }
-.workspace-overview-hero p, .workspace-work-state { color: var(--muted-foreground); }
-.workspace-overview-hero .product-workspace-actions { margin-block-start: 4px; }
-.workspace-overview-hero .product-workspace-actions > :is(a, button) {
-  font-size: var(--vx-text-sm, 0.875rem);
-}
-
 /* Recent work and pagination */
 .workspace-work-section { container-type: inline-size; min-inline-size: 0; }
 .workspace-work-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.workspace-work-grid[data-overview] > :nth-child(n+3) { display: none; }
 .workspace-work-card {
   --vxtpl-work-tone: var(--primary);
   position: relative;
@@ -64,16 +37,13 @@
 .workspace-work-progress li { flex: 1; min-inline-size: 0; block-size: 5px; border-radius: 999px; background: color-mix(in srgb, var(--muted-foreground) 32%, var(--card)); }
 .workspace-work-progress li[data-progress="complete"] { background: color-mix(in srgb, var(--primary) 54%, var(--card)); }
 .workspace-work-progress li[data-progress="current"] { flex: 2; background: var(--primary); }
-.workspace-work-state { padding: 18px 0; }
+.workspace-work-state { padding: 18px 0; color: var(--muted-foreground); }
 .workspace-work-detail { max-inline-size: 520px; }
 .workspace-work-paging { display: flex; gap: 12px; margin-block-start: 20px; }
 
 @container (min-width: 440px) {
   .workspace-work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .workspace-work-grid[data-overview] > :nth-child(-n+4) { display: grid; }
-  .workspace-work-grid[data-overview] > :nth-child(n+5) { display: none; }
 }
 @container (min-width: 640px) {
   .workspace-work-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .workspace-work-grid[data-overview] > :nth-child(-n+6) { display: grid; }
 }

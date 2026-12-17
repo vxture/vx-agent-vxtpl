@@ -29,6 +29,7 @@ export const productRoutes = {
   chat: "/chat",
   gate: "/gate",
   platformCheck: "/platform-check",
+  entitlementMatrix: "/entitlement-matrix",
   frameworks: "/system/frameworks",
 } as const;
 

@@ -198,17 +198,19 @@
 /* Content and legal footer */
 
 .product-framework-content {
-  --vxtpl-content-max: var(--container-content-wide-2xl);
   flex: 1;
   inline-size: 100%;
-  max-inline-size: var(--vxtpl-content-max);
   min-inline-size: 0;
-  margin-inline: auto;
-  padding: 32px var(--vxtpl-page-inset) 48px;
 }
 
-.product-framework-content[data-content-width="1280"] { --vxtpl-content-max: var(--container-content-base-xl); }
-.product-framework-content[data-content-width="1920"] { --vxtpl-content-max: var(--container-content-ultra-3xl); }
+.product-framework:has(> .workspace-overview) {
+  background: radial-gradient(ellipse at 85% 0%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 56%), var(--background);
+}
+
+.product-framework:has(> .workspace-overview) > .product-framework-header {
+  background: transparent;
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--border) 78%, transparent);
+}
 
 .product-framework-footer {
   padding: 12px var(--vxtpl-page-inset);
@@ -235,7 +237,7 @@
 
 @media (max-width: 900px) {
   .product-framework-header { gap: 10px; }
-  .product-framework-header[data-variant="workspace"] {
+  .product-framework-header[data-variant="workspace"]:has(.product-framework-nav) {
     position: relative;
     margin-block-end: var(--vxtpl-header-control);
   }

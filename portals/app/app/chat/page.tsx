@@ -228,7 +228,7 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
   return (
     <WorkspaceRegions
       className="chat-shell"
-      width="wide"
+      full
       renderHeader={(actions, control) => (
         <>
           <ProductHeader workspace actions={actions} assistant={control} sessionRevision={revision} />
