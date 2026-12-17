@@ -6,7 +6,7 @@ import { type IntegrationDomain, type OperationsDiagnosticsSnapshot } from "@vxt
 import { DiagnosticsClientError } from "@vxturestudio/app-framework/client";
 import { OperationsDiagnosticsPage, type OperationsDiagnosticsAdapter } from "@vxturestudio/app-framework/pages/react";
 import { Button, ButtonLink, ViewHeader } from "../../ds";
-import { productRoutes } from "../../framework/product-experience";
+import { productGateHref, productRoutes } from "../../framework/product-experience";
 import type { Probe } from "../../platform-demo/types";
 
 const customerProbes = new Map<string, Probe>([
@@ -61,7 +61,7 @@ export function IntegrationDiagnostics({ domain }: { domain?: IntegrationDomain 
     }
     if (target.pathname !== "/integration/verification") return;
     const probe = customerProbes.get(target.searchParams.get("check") ?? "");
-    if (probe) router.push(`${productRoutes.platformCheck}#probe-${probe}`);
+    if (probe) router.push(productGateHref(`${productRoutes.platformCheck}#probe-${probe}`));
   }
 
   if (failure) {
