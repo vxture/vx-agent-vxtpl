@@ -8,6 +8,7 @@ import { randomToken } from "../lib/pkce";
 import { isInteractionRequired } from "../lib/sso";
 import { gateFailureHref, type GateFailure } from "../../access/destination";
 import { safeReturnTo } from "../lib/return-to";
+import { customerIdentity } from "../../product-host/runtime";
 
 // GET /auth/callback (080-rp section 2.3/2.5): consume the single-use state,
 // exchange the code, verify id_token (nonce) + access_token, assert matching
@@ -23,6 +24,8 @@ function gateFailureResponse(returnTo: string | undefined, reason: GateFailure):
 }
 
 export async function GET(req: Request): Promise<Response> {
+  const registered = await customerIdentity.route(req);
+  if (registered) return registered;
   const cfg = getOidcConfig();
   const url = new URL(req.url);
   const code = url.searchParams.get("code");

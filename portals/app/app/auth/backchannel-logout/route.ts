@@ -2,6 +2,7 @@ import { getOidcConfig } from "../lib/config";
 import { verifyToken } from "../lib/oidc";
 import { errors } from "jose";
 import { revokeSessionsForSid } from "../lib/session-store";
+import { customerIdentity } from "../../product-host/runtime";
 
 // POST /auth/backchannel-logout (080-rp section 2.7): IdP -> RP server call (no
 // browser cookie). Verify logout_token (RS256/iss/aud/exp), require the
@@ -12,6 +13,8 @@ export const dynamic = "force-dynamic";
 const BACKCHANNEL_EVENT = "http://schemas.openid.net/event/backchannel-logout";
 
 export async function POST(req: Request): Promise<Response> {
+  const registered = await customerIdentity.route(req);
+  if (registered) return registered;
   const cfg = getOidcConfig();
   if (!cfg.enabled) return new Response(null, { status: 503 });
   if (req.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/x-www-form-urlencoded") {

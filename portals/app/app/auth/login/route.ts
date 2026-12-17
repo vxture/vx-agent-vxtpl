@@ -5,6 +5,7 @@ import { AUTH_STATE_TTL, putAuthState } from "../lib/session-store";
 import { authBindingCookieName, sessionCookieOptions } from "../lib/cookie";
 import { safeReturnTo } from "../lib/return-to";
 import { gateFailureHref } from "../../access/destination";
+import { customerIdentity } from "../../product-host/runtime";
 
 // GET /auth/login (080-rp section 2.3): mint PKCE(S256) + state + nonce, persist
 // the handshake to Redis keyed by state (single-use), and top-level 302 to the
@@ -16,6 +17,8 @@ import { gateFailureHref } from "../../access/destination";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request): Promise<Response> {
+  const registered = await customerIdentity.route(req);
+  if (registered) return registered;
   const cfg = getOidcConfig();
   // Without a client secret and redirect URI, the 302 below lands the user on an
   // IdP error page with no way back. Refuse here instead, where the reason is

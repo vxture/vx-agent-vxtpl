@@ -1,0 +1,100 @@
+import assert from "node:assert/strict";
+import { test, type TestContext } from "node:test";
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
+import { config as middlewareConfig } from "../../middleware";
+import { GET as customerAccess } from "../api/access/route";
+import { GET as workforceAccess } from "../api/operations/access/route";
+import { GET as workforceResources } from "../api/operations/[...action]/route";
+import { GET as authedStatus } from "../api/status/route";
+import { POST as customerBackchannel } from "../auth/backchannel-logout/route";
+import { GET as customerCallback } from "../auth/callback/route";
+import { GET as customerEvents } from "../auth/events/route";
+import { GET as customerLogin } from "../auth/login/route";
+import { POST as customerLogout } from "../auth/logout/route";
+import { GET as customerSession } from "../auth/session/route";
+import { GET as workforceAuth, POST as workforceAuthPost } from "../operations/auth/[...action]/route";
+import { registrationEnvironment } from "./registration.fixture";
+import { productPlanes, productRegistrations } from "./runtime";
+
+function environment(t: TestContext, values: Record<string, string | undefined>) {
+  for (const [key, value] of Object.entries(values)) {
+    const previous = process.env[key];
+    t.after(() => {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    });
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+}
+
+const origin = "http://127.0.0.1:4000";
+const request = (path: string, method = "GET") => new Request(origin + path, {
+  method,
+  headers: { cookie: "customer_session=opaque; operator_session=opaque" },
+});
+
+test("workforce auth bypasses the customer page gate without widening the matcher to sibling routes", () => {
+  for (const url of ["/operations/auth/login", "/operations/auth/callback", "/api/operations/access"]) {
+    assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), false, url);
+  }
+  for (const url of ["/workspace", "/operations/authentication"]) {
+    assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), true, url);
+  }
+});
+
+test("unmounted registered routes fail closed with no cookie or redirect", async t => {
+  environment(t, { ...registrationEnvironment(), VXTPL_IDENTITY_RUNTIME: "registered", STATUS_PAGE: "authed" });
+  const responses = await Promise.all([
+    workforceAuth(request("/operations/auth/login")),
+    workforceAuth(request("/operations/auth/callback")),
+    workforceAuthPost(request("/operations/auth/backchannel-logout", "POST")),
+    workforceAccess(request("/api/operations/access")),
+    workforceResources(request("/api/operations/resources")),
+    customerLogin(request("/auth/login")),
+    customerCallback(request("/auth/callback")),
+    customerLogout(request("/auth/logout", "POST")),
+    customerBackchannel(request("/auth/backchannel-logout", "POST")),
+    customerEvents(request("/auth/events")),
+    customerSession(),
+    customerAccess(),
+    authedStatus(),
+  ]);
+  for (const response of responses) {
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("location"), null);
+    assert.equal(response.headers.get("set-cookie"), null);
+  }
+  assert.equal((await responses[0].json()).plane, "workforce");
+});
+
+test("with a trusted mount each Next route dispatches to its own plane", async t => {
+  environment(t, { ...registrationEnvironment(), VXTPL_IDENTITY_RUNTIME: "registered" });
+  for (const plane of ["customer", "workforce"] as const) {
+    const read = productRegistrations.read(plane);
+    assert.equal(read.status, "ready");
+    t.after(productPlanes.mount(read.registration, {
+      owns: () => true,
+      async handleMounted(incoming) {
+        return Response.json({ plane, path: new URL(incoming.url).pathname, method: incoming.method });
+      },
+      dispose() {},
+    }));
+  }
+  const customer = await customerLogin(request("/auth/login?plane=workforce"));
+  const staff = await workforceAuth(request("/operations/auth/callback?plane=customer"));
+  const access = await workforceAccess(request("/api/operations/access"));
+  const revoke = await workforceAuthPost(request("/operations/auth/backchannel-logout", "POST"));
+  assert.deepEqual(await customer.json(), { plane: "customer", path: "/auth/login", method: "GET" });
+  assert.deepEqual(await staff.json(), { plane: "workforce", path: "/operations/auth/callback", method: "GET" });
+  assert.deepEqual(await access.json(), { plane: "workforce", path: "/api/operations/access", method: "GET" });
+  assert.deepEqual(await revoke.json(), { plane: "workforce", path: "/operations/auth/backchannel-logout", method: "POST" });
+});
+
+test("the unspecified mode retains the customer runtime default", async t => {
+  environment(t, { VXTPL_IDENTITY_RUNTIME: undefined, DEPLOY_STAGE: "dev", OIDC_RP_ENABLED: "off" });
+  const response = await customerAccess();
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { status: "open", reason: "dev-no-oidc" });
+});

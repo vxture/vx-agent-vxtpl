@@ -12,6 +12,7 @@ import { getOidcConfig } from "../lib/config";
 import { acceptsBrowserOrigin } from "../lib/request-origin";
 import { watchSession } from "../lib/session-events";
 import { getSession } from "../lib/session-store";
+import { customerIdentity } from "../../product-host/runtime";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -24,6 +25,8 @@ const headers = {
 const terminal = 'event: revoked\ndata: {}\n\n';
 
 export async function GET(request: Request): Promise<Response> {
+  const registered = await customerIdentity.route(request);
+  if (registered) return registered;
   const cfg = getOidcConfig();
   if (!cfg.enabled) return new Response(null, { status: 204 });
   if (!acceptsBrowserOrigin(request, cfg.appOrigin) || new URL(request.url).search) return new Response(null, { status: 403 });

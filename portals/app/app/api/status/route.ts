@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { buildStatus, statusMode } from "../../lib/status";
 import { getOidcConfig } from "../../auth/lib/config";
 import { getAuthUser } from "../../auth/lib/session";
+import { customerIdentity } from "../../product-host/runtime";
 
 // GET /api/status - the integration-status surface. Gated by STATUS_PAGE:
 // off -> 404, authed -> requires a valid session, public -> open. Reports only
@@ -68,8 +69,14 @@ export async function GET(): Promise<Response> {
 
   if (mode === "authed") {
     const cfg = getOidcConfig();
+    let cookieName: string;
+    try {
+      cookieName = customerIdentity.cookieName() ?? cfg.cookieName;
+    } catch {
+      return new NextResponse("unavailable", { status: 503, headers: { "cache-control": "no-store" } });
+    }
     const jar = await cookies();
-    const rpsid = jar.get(cfg.cookieName)?.value;
+    const rpsid = jar.get(cookieName)?.value;
     const user = rpsid ? await getAuthUser(cfg, rpsid).catch(() => null) : null;
     if (!user) return new NextResponse("unauthorized", { status: 401 });
   }

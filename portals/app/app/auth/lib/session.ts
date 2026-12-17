@@ -5,6 +5,7 @@ import { verifyToken, refreshTokens, TokenEndpointError } from "./oidc";
 import { acquireRefresh, deleteSession, getSession, releaseRefresh, rotateSession, type RpSession } from "./session-store";
 import { randomToken } from "./pkce";
 import { workspaceScopeKey } from "./workspace-scope";
+import { customerIdentity } from "../../product-host/runtime";
 
 /** The store and IdP calls freshSession needs; injectable so the race is testable without Redis. */
 export interface SessionDeps {
@@ -53,6 +54,8 @@ export async function getAuthContext(
   cfg: OidcConfig,
   rpsid: string,
 ): Promise<{ user: AuthUser; accessToken: string; idToken: string; profile: IdProfile; scopeKey: string | null } | null> {
+  const registered = await customerIdentity.context(rpsid);
+  if (registered !== undefined) return registered;
   const session = await freshSession(cfg, rpsid);
   if (!session) return null;
 
