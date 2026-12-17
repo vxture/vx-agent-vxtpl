@@ -17,3 +17,9 @@ const runtime = processHost[key] ??= createRuntime();
 export const productRegistrations = runtime.registrations;
 export const productPlanes = runtime.planes;
 export const customerIdentity = runtime.customer;
+
+/** Entry point for Next routes owned by the workforce plane. */
+export async function handleWorkforceRoute(request: Request): Promise<Response> {
+  return await productPlanes.dispatch("workforce", request) ??
+    new Response(null, { status: 503, headers: { "cache-control": "no-store" } });
+}

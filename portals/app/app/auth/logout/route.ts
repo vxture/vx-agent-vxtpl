@@ -6,12 +6,15 @@ import { clearCookieOptions } from "../lib/cookie";
 import { randomToken } from "../lib/pkce";
 import { acceptsBrowserOrigin } from "../lib/request-origin";
 import { gateFailureHref } from "../../access/destination";
+import { customerIdentity } from "../../product-host/runtime";
 
 // POST /auth/logout (080-rp section 2.2): destroy the local RP session, then
 // navigate to the IdP with the registered client so it resolves the realm.
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request): Promise<Response> {
+  const registered = await customerIdentity.route(request);
+  if (registered) return registered;
   const cfg = getOidcConfig();
   if (!acceptsBrowserOrigin(request, cfg.appOrigin)) return new Response(null, { status: 403 });
   if (!cfg.enabled) return new Response(null, { status: 503 });

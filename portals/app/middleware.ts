@@ -33,6 +33,9 @@ import { NextResponse, type NextRequest } from "next/server";
 function sessionCookieName(): string {
   const explicit = process.env.RP_SESSION_COOKIE_NAME;
   if (explicit) return explicit;
+  if (process.env.VXTPL_IDENTITY_RUNTIME === "registered") {
+    return /^https:/i.test(process.env.NEXT_PUBLIC_APP_URL ?? "") ? "__Host-vx_rp_session" : "vx_rp_session";
+  }
   return process.env.NODE_ENV === "production" ? "__Host-vx_rp_session" : "vx_rp_session";
 }
 
@@ -62,6 +65,7 @@ export const config = {
    *   /gate            the door itself - gating it is an infinite redirect
    *   /auth/*          the login round trip, including the callback that SETS
    *                    the cookie this middleware looks for
+   *   /operations/auth/*  independent staff sign-in using the workforce host
    *   /api/*           routes enforce their own access and answer JSON; a 302
    *                    to an HTML page would surface as a JSON parse error
    *   /_next, favicon  build output and assets
@@ -86,6 +90,6 @@ export const config = {
    * 但记在这里：它们该收紧成精确匹配。
    */
   matcher: [
-    "/((?!gate|auth|api|_next/static|_next/image|favicon.ico|logo\\.svg$).*)",
+    "/((?!gate|auth|api|operations/auth/|_next/static|_next/image|favicon.ico|logo\\.svg$).*)",
   ],
 };

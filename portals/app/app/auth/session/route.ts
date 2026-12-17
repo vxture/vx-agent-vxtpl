@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { getOidcConfig } from "../lib/config";
 import { getAuthContext } from "../lib/session";
+import { customerIdentity } from "../../product-host/runtime";
 
 // GET /auth/session (080-rp section 2.2): read the cookie, resolve the RP session
 // (silent-refreshing a near-expiry access token), return the bootstrap claims.
@@ -12,8 +13,14 @@ const noStore = { headers: { "cache-control": "no-store" } };
 
 export async function GET(): Promise<Response> {
   const cfg = getOidcConfig();
+  let cookieName: string;
+  try {
+    cookieName = customerIdentity.cookieName() ?? cfg.cookieName;
+  } catch {
+    return NextResponse.json({ reason: "session_unavailable" }, { ...noStore, status: 503 });
+  }
   const jar = await cookies();
-  const rpsid = jar.get(cfg.cookieName)?.value;
+  const rpsid = jar.get(cookieName)?.value;
   if (!rpsid) return NextResponse.json({ authenticated: false }, noStore);
 
   let ctx;
