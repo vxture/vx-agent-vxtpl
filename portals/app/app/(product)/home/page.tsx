@@ -19,6 +19,7 @@ export default async function WorkspaceHome() {
   const latest = records[0];
   const signedOut = work.status === "anonymous";
   const chat = signedOut ? gateLoginHref(productRoutes.chat) : productRoutes.chat;
+  const assistant = signedOut ? gateLoginHref(productRoutes.assistant) : productRoutes.assistant;
   const example = productExperience.example;
 
   return (
@@ -69,7 +70,7 @@ export default async function WorkspaceHome() {
         }}
         recommendedAgents={{
           title: "相关智能体",
-          items: [{ id: "assistant", name: "工作助手", description: "梳理思路、查找资料和拆解任务。", href: chat }],
+          items: [{ id: "assistant", name: "小影", description: "梳理思路、查找资料和拆解任务。", href: assistant }],
         }}
       />
     </ProductContent>

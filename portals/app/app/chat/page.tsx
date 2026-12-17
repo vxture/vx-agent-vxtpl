@@ -12,9 +12,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, ButtonLink, Checkbox, Icon, NativeSelect, SectionHeader, SegmentedControl, ShellIconButton, StatusBadge, Textarea, ViewHeader } from "../ds";
 import { ProductHeader } from "../framework/product-chrome";
-import { WorkspaceRegions } from "../framework/workspace-regions";
-import { AssistantPanel } from "./assistant-panel";
-import { useAssistantConversations } from "./assistant-conversations";
+import { ProductContent } from "../framework/product-content";
+import { AssistantFrame } from "./assistant-frame";
 import { ChatVerification } from "./chat-verification";
 import { readChatHistory, saveChatTurn, type SavedTurn } from "./chat-history";
 import { handleChatComposerKey, isChatEscapeKey, useChatInputHistory } from "./chat-keyboard";
@@ -73,8 +72,6 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
   const [sendError, setSendError] = useState<string>();
   const [selectedReceiptId, setSelectedReceiptId] = useState<string | null>(null);
   const [receiptOpen, setReceiptOpen] = useState(true);
-  const [assistantOpen, setAssistantOpen] = useState(false);
-  const [assistantWide, setAssistantWide] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const receiptRef = useRef<HTMLElement>(null);
@@ -108,7 +105,6 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
   const sample = converting ? HTML_EXAMPLE : useRunos ? null : CHAT_EXAMPLE;
   const canSend = !blocked && Boolean(scopedHistory && atlasTarget) && (!useRunos || Boolean(skill));
   const canSubmit = canSend && !busy && Boolean(input.trim());
-  const assistant = useAssistantConversations(blocked ? undefined : defaultRoute?.code, ctx?.scopeKey, onAccessFailure);
 
   useEffect(() => {
     if (!scopeKey) return;
@@ -226,12 +222,12 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
   // Conversation and controls
 
   return (
-    <WorkspaceRegions
+    <AssistantFrame
       className="chat-shell"
-      full
-      renderHeader={(actions, control) => (
+      access={{ context: ctx, blocked, onAccessFailure }}
+      renderHeader={(control, assistantOpen) => (
         <>
-          <ProductHeader actions={actions} assistant={control} sessionRevision={revision} />
+          <ProductHeader assistant={control} sessionRevision={revision} />
           {!receiptOpen && !assistantOpen && (
             <div className="chat-receipt-edge">
               <ShellIconButton ref={receiptLauncherRef} className="chat-receipt-edge-button"
@@ -241,18 +237,8 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
           )}
         </>
       )}
-      right={defaultRoute || assistantOpen ? {
-        title: "AI assistant",
-        assistant: true,
-        open: assistantOpen,
-        onOpenChange: setAssistantOpen,
-        wide: assistantWide,
-        content: (_, close) => (
-          <AssistantPanel chat={assistant} wide={assistantWide} onWidthChange={() => setAssistantWide((wide) => !wide)} onClose={close} />
-        ),
-      } : undefined}
     >
-      <div className="chat-workspace">
+      {assistantOpen => <ProductContent full className="chat-workspace">
         <div className="chat-workspace-grid" data-assistant-open={assistantOpen || undefined}
           data-receipt-closed={!receiptOpen || undefined}>
           <div className="chat-main">
@@ -440,7 +426,7 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
             onReturnFocus={blocked ? undefined : returnFromReceipt}
           />
         </div>
-      </div>
-    </WorkspaceRegions>
+      </ProductContent>}
+    </AssistantFrame>
   );
 }

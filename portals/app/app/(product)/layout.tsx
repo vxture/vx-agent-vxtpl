@@ -8,15 +8,14 @@
  */
 
 import type { ReactNode } from "react";
-import { ProductHeader } from "../framework/product-chrome";
+import { AssistantFrame } from "../chat/assistant-frame";
 import { SessionExit } from "../access/session-exit";
 
 export default function ProductLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="product-framework">
-      <ProductHeader />
+    <AssistantFrame>
       <SessionExit />
       {children}
-    </div>
+    </AssistantFrame>
   );
 }

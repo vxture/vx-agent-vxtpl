@@ -9,7 +9,10 @@
 
 /* Workspace regions */
 
-.chat-shell { container-type: size; }
+.chat-shell > .vx-auxiliary-host {
+  --vxtpl-region-right: var(--container-panel-sm);
+  container-type: size;
+}
 
 .chat-workspace { container: chat-workspace / inline-size; }
 

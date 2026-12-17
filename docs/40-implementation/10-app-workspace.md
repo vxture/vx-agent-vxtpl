@@ -102,6 +102,24 @@ tells open pages when their RP session ends. A transport reconnect rechecks
 the session store. Chat opens its recovery overlay and retains the draft.
 Ordinary work pages and Emberstorm return to the gate.
 
+## Assistant workspace
+
+`/assistant` uses the published Framework AuxiliaryHost and DS panel controls.
+The same conversation surface docks beside workspace pages and the Atlas
+verification chat. The standalone workspace pairs the conversation with a
+canvas that shows the latest result and available Atlas or Runos receipts.
+Opening a panel reads the existing `/api/chat` workspace catalogue. Sending
+uses the same workspace, tier and capability checks as the verification chat.
+
+The assistant starts in confirm-each-turn mode. Users can choose direct text
+chat, and selecting a Runos skill still opens the confirmation. The browser
+keeps drafts and available replies in session storage keyed by the verified
+workspace and account scope. A refresh with a request still pending marks its
+outcome unknown and keeps the original draft. This tab can show up to twelve
+recent conversations with twenty turns each. Voice input is a visual control.
+File upload and server-side task recovery are pending adoption of the
+published AI client and server packages.
+
 ## Product access and provisioning
 
 The operations integration page uses the published Framework diagnostics view.

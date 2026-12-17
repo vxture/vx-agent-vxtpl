@@ -17,6 +17,7 @@ import { productExperience, productRoutes } from "./product-experience";
 // Search uses the public route registry. Products supply their own authorized work results.
 const pages = [
   { label: "\u5de5\u4f5c\u9996\u9875", keywords: "\u9996\u9875 home", href: productRoutes.home },
+  { label: "\u534f\u4f5c\u7a7a\u95f4", keywords: "\u5c0f\u5f71 \u52a9\u624b assistant", href: productRoutes.assistant },
   { label: "\u6211\u7684\u5de5\u4f5c", keywords: "\u5168\u90e8\u5de5\u4f5c work", href: productRoutes.work },
   { label: "AI \u5bf9\u8bdd", keywords: "\u804a\u5929 chat", href: productRoutes.chat },
   { label: "\u5e73\u53f0\u63a5\u5165\u6f14\u793a", keywords: "\u9a8c\u6536 atlas runos", href: productRoutes.platformCheck },

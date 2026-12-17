@@ -21,7 +21,6 @@ export interface WorkspaceRegion {
   readonly onOpenChange: (open: boolean) => void;
   readonly collapsed?: boolean;
   readonly toggleInHeader?: boolean;
-  readonly assistant?: boolean;
   readonly wide?: boolean;
   readonly content: ReactNode | ((docked: boolean, close: () => void) => ReactNode);
 }
@@ -34,7 +33,7 @@ interface WorkspaceRegionsProps {
   readonly right?: WorkspaceRegion;
   readonly full?: boolean;
   readonly className?: string;
-  readonly renderHeader?: (actions: ReactNode, assistant?: ReactNode) => ReactNode;
+  readonly renderHeader?: (actions: ReactNode) => ReactNode;
 }
 
 /* Use the width of the layout rather than the viewport for embedded workspaces. */
@@ -74,8 +73,7 @@ function RegionDrawer({ region, children }: { region: WorkspaceRegion; children:
   return (
     <dialog
       ref={ref}
-      aria-label={region.assistant ? region.title : undefined}
-      aria-labelledby={region.assistant ? undefined : titleId}
+      aria-labelledby={titleId}
       className="workspace-region-drawer"
       data-wide={region.wide || undefined}
       onCancel={(event) => {
@@ -87,12 +85,10 @@ function RegionDrawer({ region, children }: { region: WorkspaceRegion; children:
       }}
     >
       <div className="workspace-region-drawer-body">
-        {!region.assistant && (
-          <div className="workspace-region-drawer-header">
-            <h2 id={titleId}>{region.title}</h2>
-            <ShellIconButton icon="x" label={`Close ${region.title.toLowerCase()}`} onClick={() => region.onOpenChange(false)} />
-          </div>
-        )}
+        <div className="workspace-region-drawer-header">
+          <h2 id={titleId}>{region.title}</h2>
+          <ShellIconButton icon="x" label={`Close ${region.title.toLowerCase()}`} onClick={() => region.onOpenChange(false)} />
+        </div>
         <div className="workspace-region-drawer-content">{children}</div>
       </div>
     </dialog>
@@ -135,11 +131,9 @@ export function WorkspaceRegions({ children, left, right, full, className = "", 
       <ShellIconButton
         key={side}
         ref={side === "left" ? leftControl : rightControl}
-        icon={region.assistant ? "sparkles" : side === "left" ? "sidebar" : "faders"}
-        label={region.assistant ? region.title : `${open ? "Hide" : "Show"} ${region.title.toLowerCase()}`}
-        className={region.assistant ? "product-assistant-control" : "product-display-control"}
-        iconClassName={region.assistant ? "product-assistant-icon" : undefined}
-        activeClassName={region.assistant ? "product-assistant-active" : undefined}
+        icon={side === "left" ? "sidebar" : "faders"}
+        label={`${open ? "Hide" : "Show"} ${region.title.toLowerCase()}`}
+        className="product-display-control"
         active={open}
         onClick={() => docked ? region.onOpenChange(!open) : setDrawer(open ? null : side)}
       />
@@ -175,7 +169,7 @@ export function WorkspaceRegions({ children, left, right, full, className = "", 
   );
   return renderHeader ? (
     <div className="product-framework">
-      {renderHeader([regionAction("left"), right?.assistant ? null : regionAction("right")], right?.assistant ? regionAction("right") : undefined)}
+      {renderHeader([regionAction("left"), regionAction("right")])}
       {regions}
     </div>
   ) : regions;

@@ -17,7 +17,7 @@ import { productGateHref, productRoutes } from "../framework/product-experience"
 import { useSessionRevocation } from "../auth/session-events-client";
 import { ChatRequestError, readChatContext, type ChatContext } from "./client";
 
-interface WorkspaceAccess {
+export interface WorkspaceAccess {
   context: ChatContext | null;
   blocked: boolean;
   revision: number;
@@ -41,7 +41,11 @@ function accessStatus(error: unknown): CustomerGateState | null {
   }
 }
 
-export function ChatWorkspaceAccess({ children }: { children: (access: WorkspaceAccess) => ReactNode }) {
+export function ChatWorkspaceAccess({ children, enabled = true, showRecovery = true }: {
+  children: (access: WorkspaceAccess) => ReactNode;
+  enabled?: boolean;
+  showRecovery?: boolean;
+}) {
   const [context, setContext] = useState<ChatContext | null>(null);
   const [status, setStatus] = useState<CustomerGateState | null>(null);
   const [revision, setRevision] = useState(0);
@@ -74,10 +78,11 @@ export function ChatWorkspaceAccess({ children }: { children: (access: Workspace
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
     active.current = true;
     check(false);
     return () => { active.current = false; };
-  }, [check]);
+  }, [check, enabled]);
 
   function onAccessFailure(error: unknown, scopeKey: string) {
     if (scopeKey !== lastScope.current) return true;
@@ -107,7 +112,7 @@ export function ChatWorkspaceAccess({ children }: { children: (access: Workspace
   return (
     <>
       {children({ context, blocked: !context || status !== null, onAccessFailure, revision, scopeVersion })}
-      {status && <RecoveryDialog status={status} actions={actions} />}
+      {status && showRecovery && <RecoveryDialog status={status} actions={actions} />}
     </>
   );
 }

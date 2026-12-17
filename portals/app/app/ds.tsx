@@ -26,6 +26,8 @@ import { Button, CONTENT_WIDTH_LIMITS, ContentWidthProvider, ControlledThemeProv
 // only bites when the server graph reaches it.
 
 export {
+  AgentAvatar,
+  ShellAgentButton,
   ShellBrand,
   ShellBootScreen,
   ShellFullscreenToggle,
@@ -99,8 +101,13 @@ export {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  EmptyState,
   Icon,
   Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
   NativeSelect,
   Select,
   SelectContent,
@@ -108,10 +115,15 @@ export {
   SelectTrigger,
   SelectValue,
   Popover,
+  PopoverContent,
   PopoverTrigger,
   SectionHeader,
   SegmentedControl,
   ShellSidebarFrame,
+  ShellPanelContext,
+  ShellPanelRow,
+  ShellPanelSection,
+  ShellPanelToolbar,
   Textarea,
 } from "@vxture/design-system";
 
