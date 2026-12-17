@@ -231,7 +231,7 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
       full
       renderHeader={(actions, control) => (
         <>
-          <ProductHeader workspace actions={actions} assistant={control} sessionRevision={revision} />
+          <ProductHeader actions={actions} assistant={control} sessionRevision={revision} />
           {!receiptOpen && !assistantOpen && (
             <div className="chat-receipt-edge">
               <ShellIconButton ref={receiptLauncherRef} className="chat-receipt-edge-button"

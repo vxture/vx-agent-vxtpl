@@ -90,6 +90,6 @@ export const config = {
    * 但记在这里：它们该收紧成精确匹配。
    */
   matcher: [
-    "/((?!gate|auth|api|operations(?:$|/auth/)|_next/static|_next/image|favicon.ico|logo\\.svg$).*)",
+    "/((?!gate|auth|api|operations(?:$|/auth/)|_next/static|_next/image|favicon.ico|favicon-operations\\.ico$|logo\\.svg$).*)",
   ],
 };

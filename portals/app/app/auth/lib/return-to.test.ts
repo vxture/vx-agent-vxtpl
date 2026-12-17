@@ -14,6 +14,9 @@ test("open-redirect vectors fall back to /", () => {
   assert.equal(safeReturnTo("/\\evil.com"), "/");
   assert.equal(safeReturnTo("/foo\\bar"), "/");
   assert.equal(safeReturnTo("javascript:alert(1)"), "/");
+  for (const path of ["/operations", "/api/operations/access", "/home/../%6fperations/auth/login"]) {
+    assert.equal(safeReturnTo(path), "/", path);
+  }
 });
 
 test("empty / missing falls back to /", () => {

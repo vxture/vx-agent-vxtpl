@@ -11,9 +11,8 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { gateLoginHref } from "../access/destination";
-import type { EntryAction } from "../access/entry-card";
-import type { EntryStatus } from "../access/entry-copy";
-import { RecoveryDialog } from "../access/recovery-dialog";
+import type { CustomerGateState } from "@vxturestudio/app-framework/gates";
+import { RecoveryDialog, type RecoveryAction } from "../access/recovery-dialog";
 import { productGateHref, productRoutes } from "../framework/product-experience";
 import { useSessionRevocation } from "../auth/session-events-client";
 import { ChatRequestError, readChatContext, type ChatContext } from "./client";
@@ -26,7 +25,7 @@ interface WorkspaceAccess {
   onAccessFailure: (error: unknown, scopeKey: string) => boolean;
 }
 
-function accessStatus(error: unknown): EntryStatus | null {
+function accessStatus(error: unknown): CustomerGateState | null {
   if (!(error instanceof ChatRequestError)) return null;
   if (error.status === 401) return "recover";
   switch (error.code) {
@@ -44,7 +43,7 @@ function accessStatus(error: unknown): EntryStatus | null {
 
 export function ChatWorkspaceAccess({ children }: { children: (access: WorkspaceAccess) => ReactNode }) {
   const [context, setContext] = useState<ChatContext | null>(null);
-  const [status, setStatus] = useState<EntryStatus | null>(null);
+  const [status, setStatus] = useState<CustomerGateState | null>(null);
   const [revision, setRevision] = useState(0);
   const [scopeVersion, setScopeVersion] = useState(0);
   const lastScope = useRef<string | null>(null);
@@ -92,18 +91,18 @@ export function ChatWorkspaceAccess({ children }: { children: (access: Workspace
     return true;
   }
 
-  const recheck: EntryAction = { labels: ["Check again", "Check again"], onClick: () => check(true) };
-  const actions: EntryAction[] = [];
+  const recheck: RecoveryAction = { label: "Check again", onClick: () => check(true) };
+  const actions: RecoveryAction[] = [];
   if (status === "changed") {
-    actions.push({ labels: ["Start in this workspace", "Start in this workspace"], onClick: () => setStatus(null) });
+    actions.push({ label: "Start in this workspace", onClick: () => setStatus(null) });
   } else if (status === "recover") {
-    actions.push({ labels: ["Sign in in a new tab", "Sign in in a new tab"], href: gateLoginHref(productRoutes.home), newTab: true }, recheck);
+    actions.push({ label: "Sign in in a new tab", href: gateLoginHref(productRoutes.home), newTab: true }, recheck);
   } else if (status === "subscription" || status === "workspace") {
-    actions.push(recheck, { labels: ["Check product access", "Check product access"], href: productGateHref(productRoutes.home), newTab: true });
+    actions.push(recheck, { label: "Check product access", href: productGateHref(productRoutes.home), newTab: true });
   } else if (status && status !== "checking") {
     actions.push(recheck);
   }
-  if (status && status !== "checking") actions.push({ labels: ["Back to product", "Back to product"], href: productRoutes.landing });
+  if (status && status !== "checking") actions.push({ label: "Back to product", href: productRoutes.landing });
 
   return (
     <>

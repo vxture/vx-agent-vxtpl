@@ -4,9 +4,9 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { usePathname } from "next/navigation";
 import { useSessionRevocation } from "./auth/session-events-client";
 import { gateLoginHref } from "./access/destination";
-import { DisplayPreferences } from "./framework/display-preferences";
+import { ProductAccountMenu } from "./framework/product-account-menu";
 import { displayNameFor, workspaceLabelFor, type DisplayIdentity } from "./auth/lib/display";
-import { Button, Popover, PopoverTrigger, ShellPanelContent, ShellScopeButton, ShellUserMenu } from "./ds";
+import { Popover, PopoverTrigger, ShellPanelContent, ShellScopeButton } from "./ds";
 
 // The nav's sign-in / sign-out control.
 //
@@ -72,22 +72,13 @@ export function SessionControl() {
   const user = state?.authenticated ? state.user : undefined;
   const workspace = workspaceLabelFor(user);
   return (
-    <ShellUserMenu
+    <ProductAccountMenu
       user={{
         displayName: state?.authenticated ? displayNameFor(user, "已登录") : "访客",
         avatarSrc: user?.picture || undefined,
         meta: workspace || undefined,
       }}
-      openLabel="用户面板"
-      online={false}
-      triggerClassName="product-account-trigger"
-      settings={<DisplayPreferences />}
-      links={state?.authenticated ? undefined : [{ key: "signin", label: "登录", href: gateLoginHref(returnTo), icon: "sign-in" }]}
-      extras={state?.authenticated ? (
-        <form method="post" action="/auth/logout">
-          <Button type="submit" variant="ghost">退出登录</Button>
-        </form>
-      ) : undefined}
+      {...(state?.authenticated ? { signOut: "/auth/logout" } : { signIn: gateLoginHref(returnTo) })}
     />
   );
 }

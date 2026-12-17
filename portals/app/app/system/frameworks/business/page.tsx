@@ -25,7 +25,7 @@ export default function BusinessSample() {
 
   return (
     <WorkspaceRegions
-      renderHeader={(actions) => <ProductHeader workspace actions={actions} />}
+      renderHeader={(actions) => <ProductHeader actions={actions} />}
       left={{
         title: "Resources",
         open: leftOpen,

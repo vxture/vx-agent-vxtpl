@@ -14,7 +14,7 @@ import { SessionExit } from "../access/session-exit";
 export default function ProductLayout({ children }: { children: ReactNode }) {
   return (
     <div className="product-framework">
-      <ProductHeader workspace />
+      <ProductHeader />
       <SessionExit />
       {children}
     </div>

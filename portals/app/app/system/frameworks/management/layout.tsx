@@ -39,7 +39,7 @@ export default function ManagementLayout({ children }: { children: ReactNode }) 
 
   return (
     <WorkspaceRegions
-      renderHeader={(actions) => <ProductHeader workspace actions={actions} />}
+      renderHeader={(actions) => <ProductHeader actions={actions} />}
       left={{
         title: "Management navigation",
         open: true,

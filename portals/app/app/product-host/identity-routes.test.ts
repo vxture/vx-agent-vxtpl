@@ -36,7 +36,7 @@ const request = (path: string, method = "GET") => new Request(origin + path, {
 });
 
 test("workforce auth bypasses the customer page gate without widening the matcher to sibling routes", () => {
-  for (const url of ["/operations", "/operations/auth/login", "/operations/auth/callback", "/api/operations/access"]) {
+  for (const url of ["/favicon-operations.ico", "/operations", "/operations/auth/login", "/operations/auth/callback", "/api/operations/access"]) {
     assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), false, url);
   }
   for (const url of ["/workspace", "/operations-extra", "/operations/configuration", "/operations/authentication"]) {
