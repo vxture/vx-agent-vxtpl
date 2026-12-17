@@ -3,7 +3,7 @@
 import { forwardRef, useEffect, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { ThemeProvider as PersistentThemeProvider, useTheme as usePersistentTheme } from "next-themes";
 import { BRAND } from "@vxtpl/shared/brand";
-import { Button, ContentWidthProvider, ControlledThemeProvider, DENSITY_STORAGE_KEY, FullscreenProvider, PREFERENCE_CONSTANTS,
+import { Button, CONTENT_WIDTH_LIMITS, ContentWidthProvider, ControlledThemeProvider, DENSITY_STORAGE_KEY, FullscreenProvider, PREFERENCE_CONSTANTS,
   THEME_CONSTANTS, ViewHeader as DesignViewHeader, type ContentWidth, type ThemeContextValue } from "@vxture/design-system";
 
 // The single client boundary through which server components reach the design
@@ -126,9 +126,13 @@ export function ButtonLink({ href, children, variant, size }: {
   return <Button nativeButton={false} render={<a href={href} />} variant={variant} size={size}>{children}</Button>;
 }
 
+const contentWidthKey = `${BRAND.productCode}:content-width`;
+const contentWidthBoot = `(function(){try{var limits=${JSON.stringify(CONTENT_WIDTH_LIMITS)};var width=limits[localStorage.getItem(${JSON.stringify(contentWidthKey)})];if(typeof width==="number")document.documentElement.style.setProperty("--vx-content-width-boot",width+"px");}catch(_){}})();`;
+
 export function AppTheme({ children }: { children: ReactNode }) {
   return (
     <PersistentThemeProvider attribute="class" defaultTheme="system" storageKey={THEME_CONSTANTS.STORAGE_KEY}>
+      <script dangerouslySetInnerHTML={{ __html: contentWidthBoot }} />
       <AppThemeBridge><FullscreenProvider>{children}</FullscreenProvider></AppThemeBridge>
     </PersistentThemeProvider>
   );
@@ -139,17 +143,18 @@ function AppThemeBridge({ children }: { children: ReactNode }) {
   const [density, setDensity] = useState<ThemeContextValue["density"]>("default");
   const [fontSize, setFontSize] = useState<ThemeContextValue["fontSize"]>("default");
   const [contentWidth, setContentWidth] = useState<ContentWidth>("default");
-  const widthKey = `${BRAND.productCode}:content-width`;
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   useEffect(() => {
     try {
       const savedDensity = localStorage.getItem(DENSITY_STORAGE_KEY);
       const savedSize = localStorage.getItem(PREFERENCE_CONSTANTS.FONTSIZE_STORAGE_KEY);
-      const savedWidth = localStorage.getItem(widthKey);
+      const savedWidth = localStorage.getItem(contentWidthKey);
       if (savedWidth === "narrow" || savedWidth === "default" || savedWidth === "wide") setContentWidth(savedWidth);
       if (savedDensity === "compact" || savedDensity === "default" || savedDensity === "comfortable") setDensity(savedDensity);
       if (savedSize === "small" || savedSize === "default" || savedSize === "large") setFontSize(savedSize);
     } catch { /* The default display settings remain usable without storage. */ }
-  }, [widthKey]);
+    setPreferencesLoaded(true);
+  }, []);
   const mode = themePreference.theme === "dark" || themePreference.theme === "light" ? themePreference.theme : "system";
   const theme = themePreference.resolvedTheme === "dark" ? "dark" : "light";
   const value: ThemeContextValue = {
@@ -170,9 +175,9 @@ function AppThemeBridge({ children }: { children: ReactNode }) {
   };
   return (
     <ControlledThemeProvider value={value}>
-      <ContentWidthProvider value={contentWidth} onValueChange={(next) => {
+      <ContentWidthProvider value={contentWidth} bootstrap={!preferencesLoaded} onValueChange={(next) => {
         setContentWidth(next);
-        try { localStorage.setItem(widthKey, next); } catch {}
+        try { localStorage.setItem(contentWidthKey, next); } catch {}
       }}>
         {children}
       </ContentWidthProvider>
