@@ -13,6 +13,7 @@ import { GET as customerLogin } from "../auth/login/route";
 import { POST as customerLogout } from "../auth/logout/route";
 import { GET as customerSession } from "../auth/session/route";
 import { GET as workforceAuth, POST as workforceAuthPost } from "../operations/auth/[...action]/route";
+import { readWorkforceEntryGate } from "../operations/entry-access";
 import { registrationEnvironment } from "./registration.fixture";
 import { productPlanes, productRegistrations } from "./runtime";
 
@@ -35,10 +36,10 @@ const request = (path: string, method = "GET") => new Request(origin + path, {
 });
 
 test("workforce auth bypasses the customer page gate without widening the matcher to sibling routes", () => {
-  for (const url of ["/operations/auth/login", "/operations/auth/callback", "/api/operations/access"]) {
+  for (const url of ["/operations", "/operations/auth/login", "/operations/auth/callback", "/api/operations/access"]) {
     assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), false, url);
   }
-  for (const url of ["/workspace", "/operations/authentication"]) {
+  for (const url of ["/workspace", "/operations-extra", "/operations/configuration", "/operations/authentication"]) {
     assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), true, url);
   }
 });
@@ -97,4 +98,36 @@ test("the unspecified mode retains the customer runtime default", async t => {
   const response = await customerAccess();
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { status: "open", reason: "dev-no-oidc" });
+});
+
+test("the operations landing checks its own access decision and fails closed on other responses", async t => {
+  environment(t, { ...registrationEnvironment(), VXTPL_IDENTITY_RUNTIME: "registered" });
+  assert.equal(await readWorkforceEntryGate(null), "unavailable");
+  const read = productRegistrations.read("workforce");
+  assert.equal(read.status, "ready");
+  let result: { status?: number; decision: Record<string, unknown> } = {
+    status: 401, decision: { state: "login", plane: "workforce", reason: "sign-in" },
+  };
+  t.after(productPlanes.mount(read.registration, {
+    owns: request => new URL(request.url).pathname === "/api/operations/access",
+    async handleMounted(request) {
+      assert.equal(new URL(request.url).origin, origin);
+      assert.equal(request.headers.get("cookie"), "operator_session=opaque");
+      return Response.json({ decision: result.decision }, { status: result.status });
+    },
+    dispose() {},
+  }));
+  const check = () => readWorkforceEntryGate("operator_session=opaque");
+  assert.equal(await check(), "signin");
+  result = { decision: { state: "denied", plane: "workforce", reason: "unassigned" } };
+  assert.equal(await check(), "permission-required");
+  const allowed = { state: "allowed", plane: "workforce", scopeKey: "operations", generation: 1, authorityRevision: "2" };
+  result = { decision: allowed };
+  assert.equal(await check(), null);
+  result = { status: 401, decision: allowed };
+  assert.equal(await check(), "unavailable");
+  result = { decision: { ...allowed, plane: "customer" } };
+  assert.equal(await check(), "unavailable");
+  result = { decision: {} };
+  assert.equal(await check(), "unavailable");
 });

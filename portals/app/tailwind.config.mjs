@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import { dirname, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // Where Tailwind is told to look for class names.
 //
@@ -41,11 +42,13 @@ function toGlob(dir) {
 }
 
 const designSystem = entryDir("@vxture/design-system");
+const frameworkGates = dirname(fileURLToPath(import.meta.resolve("@vxturestudio/app-framework/gates/react")));
 const designUi = designSystem ? entryDir("@vxture/design-ui", require.resolve("@vxture/design-system")) : null;
 
 export default {
   content: [
     "./app/**/*.{ts,tsx}",
+    `${toGlob(frameworkGates)}/**/*.js`,
     // Both are needed: the umbrella's own shell and auth components live in its
     // bundle, every primitive they compose lives in design-ui's.
     ...[designSystem, designUi].filter(Boolean).map((dir) => `${toGlob(dir)}/**/*.{mjs,cjs,js}`),
