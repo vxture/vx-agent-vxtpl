@@ -21,6 +21,19 @@ model AiScopeState {
   @@schema("vxtpl_ai")
 }
 
+model AiAttachment {
+  id        String @id @db.Uuid
+  ownerKey  String @map("owner_key") @db.VarChar(64)
+  name      String @db.VarChar(255)
+  mediaType String @map("media_type") @db.VarChar(64)
+  bytes     Int
+  content   String
+
+  @@index([ownerKey], map: "idx_ai_attachment_owner")
+  @@map("attachment")
+  @@schema("vxtpl_ai")
+}
+
 // ===== vx_provision =====
 
 model AppInstance {

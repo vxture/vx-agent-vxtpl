@@ -17,6 +17,8 @@
     "@vxtpl/shared": "workspace:*",
     "@vxture/design-system": "18.0.0-rc.0",
     "@vxture/shared": "^1.6.0",
+    "@vxturestudio/ai-framework": "1.0.0-rc.0",
+    "@vxturestudio/ai-framework-server": "1.0.0-rc.0",
     "@vxturestudio/app-framework": "1.0.0-rc.0",
     "@vxturestudio/app-framework-server": "1.0.0-rc.0",
     "ioredis": "^5.4.0",

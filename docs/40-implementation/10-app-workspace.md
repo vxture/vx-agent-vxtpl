@@ -349,3 +349,33 @@ removes its database and service role. `VT05_OUTPUT` chooses the evidence folder
 The result records the installed package hashes, actual adapter and DDL hashes,
 type check and PostgreSQL cases. Candidate validation uses synthetic authority
 and upstream responses.
+
+
+## Assistant tasks and text attachments
+
+The development RC branch pins Framework AI and AI Server to the same published
+version. With `DATABASE_URL` configured the product assistant dock and
+`/assistant` use the same Framework session and PostgreSQL task endpoints.
+The existing `/api/chat` turn path continues handling the Atlas model grant,
+Runos skill authorization and usage record for both entry points.
+
+`/api/assistant/[operation]` derives the customer scope from the verified session,
+workspace membership and configuration generation. Writes require the app's
+origin and the verified chat scope header. Submit, confirm and cancel record
+durable receipts. The browser explicitly requests execution after acceptance.
+History, refresh and original-intent reconciliation read existing records.
+A queued task can be explicitly executed after reconnecting. A claimed or
+unknown task requires outcome reconciliation; the product does not replay
+upstream effects. Cancellation is available before external dispatch.
+There is no independent background scheduler in this batch.
+
+The upload accepts up to two UTF-8 `.txt` or `.md` files per message, 4 KiB
+each, with an inventory cap of 40 immutable uploads per scope. The product
+stores private text in `vxtpl_ai.attachment`. Framework receives only opaque file
+metadata. Each execution verifies the exact metadata and ownership before
+reading the text. Attachments are available for plain conversation; format
+conversion, binary uploads and retention automation need their own acceptance.
+Removing an attachment from a draft leaves its immutable storage object
+available to existing tasks. Production requires the numbered storage DDL
+applied through db-init and the configured product origin, deployment ID and
+generation.
