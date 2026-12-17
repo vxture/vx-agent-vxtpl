@@ -168,6 +168,7 @@ const REPLACEMENTS = [
   [`${currentSnake}_svc`, `${snake}_svc`],                // service role
   [`${currentSnake}_meta`, `${snake}_meta`],              // migration ledger
   [`${currentSnake}_game`, `${snake}_game`],              // example domain schema
+  [`${currentSnake}_ai`, `${snake}_ai`],                  // AI scope-state schema
   [`__${currentSnake}`, `__${snake}`],                    // runtime global keys
   [`PRODUCT_CODE_SNAKE:-${currentSnake}`, `PRODUCT_CODE_SNAKE:-${snake}`],
   [`OIDC_CLIENT_ID=${currentHost}`, `OIDC_CLIENT_ID=${hostSlug}`],

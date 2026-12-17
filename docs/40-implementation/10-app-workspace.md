@@ -330,3 +330,22 @@ product code instead of a UUID, a `usage` block of zeros that means "unreported"
 each of those either works until it suddenly does not, or reports the wrong thing
 forever without erroring. Those tests are the only place that knowledge is
 checkable without a live platform.
+
+
+## AI RC candidate storage
+
+The product owns the PostgreSQL CAS adapter in
+`portals/app/app/product-host/ai-store.ts` and its DDL in
+`deploy/database/ddl/incr/0005_ai_scope_state.sql`. The service role reads and
+inserts scope records and updates their version and value. Deployment owns DDL.
+
+The Framework AI RC validation job checks out the selected vxtpl main commit,
+installs frozen dependencies and generates Prisma before running
+`node scripts/framework-migration/verify-vt05-postgres.mjs`. Set
+`FW_INSTALLED_AI_CONSUMER` to a fresh isolated pnpm consumer of the two absolute
+AI RC tarball paths. Set `VT05_POSTGRES_FIXTURE_URL` to a dedicated loopback
+PostgreSQL admin URL pointing at the `postgres` database. The runner creates and
+removes its database and service role. `VT05_OUTPUT` chooses the evidence folder.
+The result records the installed package hashes, actual adapter and DDL hashes,
+type check and PostgreSQL cases. Candidate validation uses synthetic authority
+and upstream responses.
