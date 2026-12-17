@@ -9,7 +9,16 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["vx_provision", "local_authz", "local_usage", "vxtpl_game"]
+  schemas  = ["vx_provision", "local_authz", "local_usage", "vxtpl_game", "vxtpl_ai"]
+}
+
+model AiScopeState {
+  scopeKey String @id @map("scope_key") @db.VarChar(67)
+  version  BigInt
+  value    String
+
+  @@map("scope_state")
+  @@schema("vxtpl_ai")
 }
 
 // ===== vx_provision =====
