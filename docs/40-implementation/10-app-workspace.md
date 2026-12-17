@@ -120,6 +120,13 @@ recent conversations with twenty turns each. Voice input is a visual control.
 File upload and server-side task recovery are pending adoption of the
 published AI client and server packages.
 
+The product has a PostgreSQL compare-and-exchange adapter for the AI server
+scope document. Increment `0005_ai_scope_state.sql` is applied through db-init.
+The service role can insert documents and update their values and versions.
+The scope key is immutable, and only the database owner can manage the schema
+or delete state. The current assistant still uses the chat route until the AI
+server, product authorization, and executor are mounted together.
+
 ## Product access and provisioning
 
 The operations integration page uses the published Framework diagnostics view.
