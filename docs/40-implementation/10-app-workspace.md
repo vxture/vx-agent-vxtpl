@@ -104,6 +104,21 @@ Ordinary work pages and Emberstorm return to the gate.
 
 ## Product access and provisioning
 
+The operations integration page uses the published Framework diagnostics view.
+Its GET report checks the registered workforce session, the current platform
+association and the local `integration.read` grant before reading evidence and
+again before returning it. The directory preflight uses Framework's owner and
+`members.read` checks. The report contains observations and an opaque scope key.
+Authorization decisions use the existing workforce audit store.
+
+Customer acceptance runs at `/platform-check` with a separate account and
+workspace. Opening the page reads status and available receipts. Metering replay,
+Atlas route and model inference, and the Runos sample still require an explicit
+operation in the registered acceptance workspace. Successful receipts can be
+read again within the same UTC day and scope. The integration report links to
+these actions and marks ACK orchestration, reservation, absolute usage gauges
+and Atlas data services as planned.
+
 The web gate, chat, game APIs and recent work read the current platform seat
 for the verified account and workspace before returning protected data or
 running an operation. Subscription and feature checks remain independent.

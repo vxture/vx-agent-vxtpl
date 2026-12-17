@@ -33,7 +33,8 @@ board, identity, and conversion. Records and the board stay in collapsible rails
 | `/play` | Emberstorm fullscreen deck. Old `/challenge` links redirect here and retain their query parameters. |
 | `/chat` | Tier-gated integration chat and assistant. Session recovery retains the draft in this tab after the same workspace and account are confirmed. Limits: 500 chars/message, 20-message history, and 6 turns/minute per (workspace, sub). |
 | `/status` | Debug/reference: live configuration state of every integration channel, presence booleans only |
-| `/platform-check` | Debug/reference: read-only connectivity probes against Atlas and Runos |
+| `/platform-check` | Customer acceptance: automatic read-only preflight, explicit probes and scoped daily receipts for the registered acceptance workspace. |
+| `/operations`, `/operations/integration` | Independent workforce entry and platform integration report. Reporting requires a local `integration.read` grant. |
 | `/entitlement-matrix` | Debug/reference: every tier x status combination and its gate/CTA outcome, fully offline |
 
 The integration checks remain available from the deck's avatar menu. Two surfaces

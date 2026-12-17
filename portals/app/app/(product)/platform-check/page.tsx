@@ -9,11 +9,11 @@
 
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Card, Icon, NativeSelect, SectionHeader, StatusBadge, ViewHeader } from "../../ds";
 import { ProductContent } from "../../framework/product-content";
 import { productGateHref } from "../../framework/product-experience";
-import { DAILY_PROBES, type Check, type PlatformReport, type Probe, type ProbeReceipt } from "../../platform-demo/types";
+import { PROBES, type Check, type PlatformReport, type Probe, type ProbeReceipt } from "../../platform-demo/types";
 import "./platform-check.css";
 
 const checkGroups = [
@@ -79,19 +79,26 @@ export default function PlatformCheckPage() {
   const [outcomes, setOutcomes] = useState<ProbeOutcomes>({});
   const [modelCode, setModelCode] = useState("");
   const pending = useRef(false);
+  const activeRead = useRef<AbortController | null>(null);
+  const lastScope = useRef<string | null | undefined>(null);
   const count = rows.filter(({ id }) => report?.checks[id]?.state === "verified").length;
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     if (pending.current) return;
     pending.current = true;
+    const controller = new AbortController();
+    activeRead.current = controller;
     setBusy("report");
     setReport(null);
-    const previousScope = report?.scopeKey;
     setError(null);
     try {
-      const response = await fetch("/api/platform-check", { cache: "no-store", signal: AbortSignal.timeout(40_000) });
+      const response = await fetch("/api/platform-check", {
+        cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(40_000)]),
+      });
       const current = await readResponse<PlatformReport>(response);
-      const sameScope = !!current.scopeKey && current.scopeKey === previousScope;
+      controller.signal.throwIfAborted();
+      const sameScope = !!current.scopeKey && current.scopeKey === lastScope.current;
+      lastScope.current = current.scopeKey;
       if (!sameScope) {
         setModelCode("");
       } else {
@@ -99,7 +106,7 @@ export default function PlatformCheckPage() {
       }
       setOutcomes((previous) => {
         const next: ProbeOutcomes = sameScope ? { ...previous } : {};
-        for (const probe of DAILY_PROBES) {
+        for (const probe of PROBES) {
           const receipt = current.receipts?.[probe];
           if (receipt) next[probe] = { receipt };
         }
@@ -107,14 +114,30 @@ export default function PlatformCheckPage() {
       });
       setReport(current);
     } catch (failure) {
+      if (controller.signal.aborted) return;
+      lastScope.current = null;
       setOutcomes({});
       setModelCode("");
       setError(failure instanceof Error ? failure.message : "当前无法完成核验");
     } finally {
-      pending.current = false;
-      setBusy(null);
+      if (activeRead.current === controller) {
+        activeRead.current = null;
+        pending.current = false;
+        setBusy(null);
+      }
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+    return () => {
+      if (activeRead.current) {
+        activeRead.current.abort();
+        activeRead.current = null;
+        pending.current = false;
+      }
+    };
+  }, [refresh]);
 
   function recordOutcome(probe: Probe, result: ProbeReceipt) {
     setOutcomes((previous) => ({
@@ -141,6 +164,7 @@ export default function PlatformCheckPage() {
       });
       const body = await response.json() as ProbeReceipt;
       if (response.status === 401 || body.code === "WORKSPACE_CHANGED") {
+        lastScope.current = null;
         setReport(null);
         setOutcomes({});
         setModelCode("");
@@ -217,7 +241,7 @@ export default function PlatformCheckPage() {
               const receipt = outcome?.receipt;
               const directModel = probe === "atlas-model-inference";
               return (
-                <li className="platform-demo__action" key={probe}>
+                <li className="platform-demo__action" key={probe} id={`probe-${probe}`}>
                   <Card className="platform-demo__card platform-demo__action-card">
                     <header className="platform-demo__action-title">
                       <SectionHeader title={name} level={3} divider={false} />

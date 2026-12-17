@@ -1,4 +1,4 @@
-import { createRegisteredPlaneApp, type RegisteredPlaneOptions } from "@vxturestudio/app-framework-server";
+import { createRegisteredPlaneApp, WorkforceError, type RegisteredPlaneOptions } from "@vxturestudio/app-framework-server";
 import { isProductPlanePath } from "@vxturestudio/app-framework/contracts";
 import type { ProductPlane, ProductRegistrationSource } from "./registration";
 import type { createProductPlaneHost } from "./plane-host";
@@ -44,6 +44,20 @@ export function mountRegisteredVxtplPlanes(input: {
           owns: request => isProductPlanePath(plane, new URL(request.url).pathname),
           handleMounted: request => app.handleMounted(request), dispose: () => app.dispose(),
           serverContext: request => app.serverContext(request),
+          ...(workforce && {
+            async integrationAccess(request: Request) {
+              const context = await app.requirePermission(request, "integration.read");
+              return context && { sessionId: context.id, revision: context.association.revision };
+            },
+            async checkWorkforceDirectory(request: Request) {
+              try {
+                await app.members(request);
+                return "passed" as const;
+              } catch (error) {
+                return error instanceof WorkforceError && error.code === "denied" ? "denied" as const : "unavailable" as const;
+              }
+            },
+          }),
         }));
       } catch (error) { app.dispose(); throw error; }
       apps[plane] = app;

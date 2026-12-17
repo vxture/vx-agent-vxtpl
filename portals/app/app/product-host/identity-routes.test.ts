@@ -4,6 +4,7 @@ import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { config as middlewareConfig } from "../../middleware";
 import { GET as customerAccess } from "../api/access/route";
 import { GET as workforceAccess } from "../api/operations/access/route";
+import { GET as workforceIntegration } from "../api/operations/integration/route";
 import { GET as workforceResources } from "../api/operations/[...action]/route";
 import { GET as authedStatus } from "../api/status/route";
 import { POST as customerBackchannel } from "../auth/backchannel-logout/route";
@@ -36,10 +37,10 @@ const request = (path: string, method = "GET") => new Request(origin + path, {
 });
 
 test("workforce auth bypasses the customer page gate without widening the matcher to sibling routes", () => {
-  for (const url of ["/favicon-operations.ico", "/operations", "/operations/auth/login", "/operations/auth/callback", "/api/operations/access"]) {
+  for (const url of ["/favicon-operations.ico", "/operations", "/operations/integration?domain=models", "/operations/auth/login", "/operations/auth/callback", "/api/operations/access"]) {
     assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), false, url);
   }
-  for (const url of ["/workspace", "/operations-extra", "/operations/configuration", "/operations/authentication"]) {
+  for (const url of ["/workspace", "/operations-extra", "/operations/configuration", "/operations/integration-extra", "/operations/authentication"]) {
     assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), true, url);
   }
 });
@@ -91,6 +92,59 @@ test("with a trusted mount each Next route dispatches to its own plane", async t
   assert.deepEqual(await staff.json(), { plane: "workforce", path: "/operations/auth/callback", method: "GET" });
   assert.deepEqual(await access.json(), { plane: "workforce", path: "/api/operations/access", method: "GET" });
   assert.deepEqual(await revoke.json(), { plane: "workforce", path: "/operations/auth/backchannel-logout", method: "POST" });
+});
+
+test("integration reports require a current workforce grant and return only observations", async t => {
+  environment(t, registrationEnvironment());
+  const read = productRegistrations.read("workforce");
+  assert.equal(read.status, "ready");
+  const path = "/api/operations/integration";
+  assert.equal((await workforceIntegration(request(path))).status, 503);
+
+  let granted = false;
+  let directoryReads = 0;
+  let duringDirectory = () => {};
+  t.after(productPlanes.mount(read.registration, {
+    owns: incoming => new URL(incoming.url).pathname === path,
+    async handleMounted() { throw Error("Unexpected route dispatch"); },
+    async integrationAccess(incoming) {
+      assert.equal(incoming.method, "GET");
+      assert.equal(new URL(incoming.url).origin, origin);
+      return granted && incoming.headers.get("cookie")?.includes("operator_session=")
+        ? { sessionId: "private-session", revision: "2" } : null;
+    },
+    async checkWorkforceDirectory() {
+      directoryReads++;
+      duringDirectory();
+      return "passed";
+    },
+    dispose() {},
+  }));
+  assert.equal((await workforceIntegration(request(path))).status, 403);
+  granted = true;
+  assert.equal((await workforceIntegration(new Request(origin + path))).status, 403);
+  assert.equal((await workforceIntegration(new Request(origin + path, {
+    headers: { cookie: "customer_session=opaque" },
+  }))).status, 403);
+  assert.equal((await workforceIntegration(request(path + "?check=atlas.chat"))).status, 400);
+  assert.equal(directoryReads, 0);
+
+  const response = await workforceIntegration(request(path));
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
+  const payload = await response.text();
+  assert.doesNotMatch(payload, /private-session|operator-registration|accounts.example/);
+  const { observations } = JSON.parse(payload);
+  assert.equal(observations.find((item: { id: string }) => item.id === "workforce.access").state, "passed");
+  assert.equal(observations.find((item: { id: string }) => item.id === "c3.reserve").detail, "verification_planned");
+  assert.equal(observations.find((item: { id: string }) => item.id === "atlas.chat").state, "not_checked");
+  assert.equal(directoryReads, 1);
+
+  duringDirectory = () => { granted = false; };
+  assert.equal((await workforceIntegration(request(path + "?check=workforce.members"))).status, 403);
+  granted = true;
+  duringDirectory = () => { process.env.WORKFORCE_CONFIG_GENERATION = "2"; };
+  assert.equal((await workforceIntegration(request(path + "?check=workforce.members"))).status, 503);
 });
 
 test("the unspecified mode retains the customer runtime default", async t => {
