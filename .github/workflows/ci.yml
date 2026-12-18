@@ -202,7 +202,7 @@ jobs:
       - name: Run tests
         run: |
           pnpm check:runtime
-          node --test scripts/framework-migration/runtime.test.mjs scripts/framework-migration/package-cohort.test.mjs
+          node --test scripts/framework-migration/runtime.test.mjs scripts/framework-migration/package-cohort.test.mjs scripts/doctor/db-init-verify.test.mjs
           pnpm audit:cohort --strict --stable --if-framework
           pnpm --filter @vxtpl/app exec tsx --test ../../scripts/framework-migration/identity-preflight.test.mts
           pnpm audit:identity
