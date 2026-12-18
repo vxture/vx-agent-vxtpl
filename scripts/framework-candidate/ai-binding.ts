@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {sameScope,type RunSnapshot} from '@vxturestudio/ai-framework/contracts';
 import {createAiServer,createAiHttpHandler,type AiActor,type AiRuntimePorts,type Operation,type Execution} from '@vxturestudio/ai-framework-server';
 import type {ProductApp} from './planes.js';
-export interface VxtplAiBinding {
+export interface ProductAiBinding {
  readonly productCode:'vxtpl';readonly deploymentId:string;readonly plane:'customer'|'workforce';readonly configGeneration:number;
  readonly app:ProductApp;readonly origin:string;readonly namespace:string;
  readonly store:AiRuntimePorts['store'];readonly audit:AiRuntimePorts['audit'];
@@ -12,7 +12,7 @@ export interface VxtplAiBinding {
  execute(context:Execution):Promise<void>;
 }
 /** Request-scoped bridge: server context and authority are resolved again for every runtime operation. */
-export function createVxtplAiBinding(binding:VxtplAiBinding){
+export function createProductAiBinding(binding:ProductAiBinding){
  if(binding.productCode!=='vxtpl'||!Number.isSafeInteger(binding.configGeneration)||binding.configGeneration<1||!binding.deploymentId||!binding.namespace)throw Error('Invalid Vxtpl AI binding');
  const makeScope=(subject:string,org:string|null,workspace:string|null)=>({productId:'vxtpl',deploymentId:binding.deploymentId,plane:binding.plane,key:createHash('sha256').update(JSON.stringify([binding.namespace,subject,org,workspace])).digest('hex'),generation:binding.configGeneration});
  async function authenticate(request:Request,operation:Operation='read',run:RunSnapshot|null=null):Promise<AiActor|null>{

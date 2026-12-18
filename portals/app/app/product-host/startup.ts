@@ -1,6 +1,6 @@
 import { BRAND } from "@vxtpl/shared/brand";
 import { customerResourceReport, workforceResourceReport } from "@vxturestudio/app-framework-server";
-import { createVxtplIdentityBootstrap } from "./registered-bootstrap";
+import { createProductIdentityBootstrap } from "./registered-bootstrap";
 import { createRegisteredCustomerPlatform } from "./customer-platform";
 import { openIdentityRedis } from "./identity-redis";
 import { productPlanes, productRegistrations } from "./runtime";
@@ -15,7 +15,7 @@ async function startIdentity() {
   if (mode === "legacy" && !workforce) return true;
 
   const workforceRegistration = workforce?.registration;
-  const bootstrap = createVxtplIdentityBootstrap({
+  const bootstrap = createProductIdentityBootstrap({
     source: productRegistrations,
     host: productPlanes,
     customerMode: mode,
