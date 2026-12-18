@@ -46,7 +46,8 @@ export function AssistantFrame({ children, access, renderHeader, className }: {
   );
   // Keep the frame mounted on first open, including its primary content.
   if (access) return render(access);
-  return <ChatWorkspaceAccess enabled={started || show} showRecovery={show}>{render}</ChatWorkspaceAccess>;
+  return <ChatWorkspaceAccess enabled={started || show} showRecovery={show}
+    onRecoveryDismiss={standalone ? undefined : () => setOpen(false)}>{render}</ChatWorkspaceAccess>;
 }
 
 function AssistantSurface({ access, children, standalone, returnTo, open, onOpenChange, renderHeader, className }: {

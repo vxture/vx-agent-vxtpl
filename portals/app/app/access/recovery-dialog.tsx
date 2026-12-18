@@ -1,6 +1,6 @@
 "use client";
 
-import { resolveGate, type CustomerGateState } from "@vxturestudio/app-framework/gates";
+import { resolveGate, type CustomerGateState, type GateLocale } from "@vxturestudio/app-framework/gates";
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ds";
 
 export type RecoveryAction = { label: string } & (
@@ -8,13 +8,15 @@ export type RecoveryAction = { label: string } & (
   | { onClick: () => void }
 );
 
-export function RecoveryDialog({ status, actions }: {
+export function RecoveryDialog({ status, actions, locale, onDismiss }: {
   status: CustomerGateState;
   actions: readonly RecoveryAction[];
+  locale: GateLocale;
+  onDismiss?: () => void;
 }) {
-  const copy = resolveGate({ plane: "customer", state: status }, "en-US");
+  const copy = resolveGate({ plane: "customer", state: status }, locale);
   return (
-    <Dialog open>
+    <Dialog open onOpenChange={open => { if (!open) onDismiss?.(); }}>
       <DialogContent showCloseButton={false}>
         <DialogHeader aria-busy={copy.busy}>
           <DialogTitle>{copy.title}</DialogTitle>
