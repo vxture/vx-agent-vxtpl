@@ -11,13 +11,17 @@
 
 import { useEffect, useId, useRef } from "react";
 import { BRAND } from "@vxtpl/shared/brand";
+import { useProductPreferences } from "../framework/product-preferences";
 import { EntryCard, type EntryAction } from "./entry-card";
 import type { EntryStatus } from "./entry-copy";
+import type { DisplayIdentity } from "../auth/lib/display";
 
-export function RecoveryDialog({ status, actions }: {
+export function RecoveryDialog({ status, actions, identity }: {
   status: EntryStatus;
   actions: ReadonlyArray<EntryAction>;
+  identity?: DisplayIdentity;
 }) {
+  const { locale } = useProductPreferences();
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   useEffect(() => {
@@ -33,7 +37,7 @@ export function RecoveryDialog({ status, actions }: {
       aria-labelledby={title}
       onCancel={(event) => event.preventDefault()}
     >
-      <EntryCard productName={BRAND.displayName} locale="en-US" status={status} actions={actions} overlay titleId={title} />
+      <EntryCard productName={BRAND.displayName} locale={locale} status={status} actions={actions} identity={identity} overlay titleId={title} />
     </dialog>
   );
 }

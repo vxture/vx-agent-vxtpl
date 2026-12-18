@@ -10,6 +10,7 @@
 @config "../tailwind.config.mjs";
 @import "@vxture/design-system/styles/globals.css";
 @import "@vxture/design-system/styles/brands/vxture.css";
+@import "./framework/content-cards.css";
 
 /* --- vxtpl's own surface -------------------------------------------------
  * Everything below is vxtpl's, loaded after the DS so it wins on the classes
@@ -24,6 +25,16 @@
  * `--radius` and `--radius-sm` are gone from here entirely: the DS means the
  * same thing by them, so it should be the one that says what they are.
  */
+
+.vxtpl-view-header { border-block-end: 1px dashed var(--border); }
+
+html { scrollbar-width: none; }
+
+/* Opt in on the action row of a column-flex card. */
+.card-action-row {
+  flex-shrink: 0;
+  margin-block-start: auto;
+}
 
 :root {
   --vxtpl-paper: #f6f7f9;
@@ -48,8 +59,6 @@
   --vxtpl-code-ink: #d9dee6;
   --vxtpl-shadow: 0 1px 2px rgba(20, 23, 31, 0.04), 0 8px 24px -12px rgba(20, 23, 31, 0.12);
   --vxtpl-shadow-sm: 0 1px 2px rgba(20, 23, 31, 0.06);
-  --vxtpl-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --vxtpl-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, "Sarasa Mono SC", monospace;
 }
 
 /* Keyed on `.dark`, not `prefers-color-scheme`, because that is the signal the
@@ -95,21 +104,14 @@ body {
   margin: 0;
   background: var(--vxtpl-paper);
   color: var(--vxtpl-ink);
-  font-family: var(--vxtpl-sans);
-  font-size: 15px;
-  line-height: 1.55;
+  font-family: var(--body-font-family);
+  font-size: var(--body-font-size);
+  line-height: var(--body-line-height);
   -webkit-font-smoothing: antialiased;
 }
 
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--vxtpl-sans);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  margin: 0;
-  color: var(--vxtpl-ink);
+@layer base {
+  h1, h2, h3, h4 { margin: 0; }
 }
 
 p {
@@ -117,11 +119,11 @@ p {
 }
 
 a {
-  color: var(--vxtpl-accent);
+  color: var(--link);
   text-decoration: none;
 }
-a:hover {
-  text-decoration: underline;
+@layer base {
+  a:hover { text-decoration: underline; }
 }
 
 /* A DS `Button asChild` renders an <a> carrying the button's own utility
@@ -137,10 +139,14 @@ a[data-slot="button"]:hover {
   text-decoration: none;
 }
 
+@layer base {
 code,
 .mono {
-  font-family: var(--vxtpl-mono);
-  font-size: 0.9em;
+  font-family: var(--code-font-family);
+  font-size: var(--code-font-size);
+  line-height: var(--code-line-height);
+  letter-spacing: var(--code-letter-spacing);
+}
 }
 
 table {
@@ -148,38 +154,44 @@ table {
   width: 100%;
 }
 
-button,
-input,
-select {
-  font-family: inherit;
-  font-size: inherit;
+/* Native control fallback must not override DS typography utilities. */
+@layer base {
+  button, input, select { font-family: inherit; font-size: inherit; }
 }
 
 ::selection {
   background: var(--vxtpl-accent);
   color: #fff;
 }
-:focus-visible {
-  outline: 2px solid var(--vxtpl-accent);
-  outline-offset: 2px;
+/* DS components own their focus treatment. Keep the native-element fallback
+ * below component/utilities layers so compound fields do not get two rings. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
 
 /* --- page typography --- */
 
 .eyebrow {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-size: var(--overline-font-size);
+  font-weight: var(--vx-font-weight-bold);
+  letter-spacing: var(--vx-tracking-widest);
   text-transform: uppercase;
   color: var(--vxtpl-accent);
+  font-family: var(--overline-font-family);
+  line-height: var(--overline-line-height);
 }
 
 .lede {
   color: var(--vxtpl-slate);
-  font-size: 0.95rem;
+  font-size: var(--body-large-font-size);
   max-width: 62ch;
   margin-top: 0.6rem;
-  line-height: 1.6;
+  line-height: var(--body-large-line-height);
+  font-family: var(--body-large-font-family);
+  letter-spacing: var(--body-large-letter-spacing);
 }
 
 /* --- cards / surfaces --- */
@@ -189,13 +201,16 @@ select {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.28rem 0;
-  font-size: 0.87rem;
+  font-size: var(--body-font-size);
+  font-family: var(--body-font-family);
+  line-height: var(--body-line-height);
+  letter-spacing: var(--body-letter-spacing);
 }
 .field-row .k {
   color: var(--vxtpl-slate);
 }
 .field-row .v {
-  font-family: var(--vxtpl-mono);
+  font-family: var(--code-font-family);
   color: var(--vxtpl-ink-soft);
   text-align: right;
   word-break: break-word;
@@ -207,79 +222,11 @@ select {
 .ref .tier-heading {
   background: var(--accent);
   color: var(--primary-text);
-  font-weight: 700;
-  font-size: var(--label-sm-font-size);
-  letter-spacing: 0.06em;
+  font-weight: var(--vx-font-weight-bold);
+  font-size: var(--label-small-font-size);
+  letter-spacing: var(--vx-tracking-wider);
   text-transform: uppercase;
   text-align: left;
-}
-
-/* --- chat composer ---------------------------------------------------------
- * The bottom block: the input row, and under it the model/skill pills. That
- * order is the one every major assistant arrived at, and the reason is reading
- * order - these are the last decision before Send, so they belong at the end of
- * the path rather than above the transcript, where they read as settings fixed
- * before the conversation began.
- *
- * The whole block is one bordered region so it reads as a single composer
- * rather than an input with a stray strip beneath it.
- *
- * The pill is deliberately not a DS control: the DS's NativeSelect is a form
- * field with a field's weight, and two of them under an input read as a form
- * the chat happens to sit above. Values are DS tokens even so, so the pills
- * re-brand with everything else.
- */
-
-.chat-composer {
-  border-top: 1px solid var(--border);
-  padding: 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.chat-composer__row {
-  display: flex;
-  gap: 8px;
-}
-
-.chat-toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  flex-wrap: wrap;
-}
-
-.pill-select {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--background);
-  padding: 0.28rem 0.75rem 0.28rem 0.85rem;
-  font-size: var(--label-sm-font-size);
-  color: var(--foreground);
-}
-.pill-select .pill-label {
-  color: var(--muted-foreground);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.pill-select select {
-  border: none;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  padding: 0;
-  cursor: pointer;
-  max-width: 160px;
-}
-.pill-select select:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--ring);
-  border-radius: 4px;
 }
 
 /* --- table --- */
@@ -292,19 +239,24 @@ select {
   box-shadow: var(--vxtpl-shadow-sm);
 }
 table.ref {
-  font-size: 0.85rem;
+  font-size: var(--body-font-size);
+  font-family: var(--body-font-family);
+  line-height: var(--body-line-height);
+  letter-spacing: var(--body-letter-spacing);
 }
 table.ref th {
   text-align: left;
-  font-weight: 700;
-  font-size: 0.7rem;
-  letter-spacing: 0.05em;
+  font-weight: var(--vx-font-weight-bold);
+  font-size: var(--body-small-font-size);
+  letter-spacing: var(--vx-tracking-wider);
   text-transform: uppercase;
   color: var(--vxtpl-slate);
   background: var(--vxtpl-paper);
   padding: 0.6rem 0.85rem;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
+  font-family: var(--body-small-font-family);
+  line-height: var(--body-small-line-height);
 }
 table.ref td {
   padding: 0.55rem 0.85rem;
@@ -332,5 +284,21 @@ table.ref tr:last-child td {
   display: flex;
   gap: 1rem;
   flex-wrap: wrap;
-  font-size: 0.86rem;
+  font-size: var(--body-font-size);
+  font-family: var(--body-font-family);
+  line-height: var(--body-line-height);
+  letter-spacing: var(--body-letter-spacing);
 }
+
+/* Title-like links use color feedback, never text decoration. */
+:is(h1,h2,h3,h4,h5,h6) a,
+a:has(> :is(h1,h2,h3,h4,h5,h6)),
+a:is(.product-brand-text,.vx-brand-lockup,.title-link,.card-title-link),
+.product-framework-nav a,
+.framework-catalogue a,
+.management-sidebar a,
+.operations-sidebar a {
+  text-decoration: none;
+}
+:is(h1,h2,h3,h4,h5,h6) a:hover,
+a:is(.title-link,.card-title-link):hover { color: var(--link); }

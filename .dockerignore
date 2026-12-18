@@ -1,11 +1,14 @@
 .git
 **/node_modules
 **/.next
+**/.next-design-check
 **/dist
 **/out
 **/build
 **/coverage
 data
+output
+.playwright-cli
 *.log
 .env
 .env.*

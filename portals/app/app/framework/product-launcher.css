@@ -1,0 +1,29 @@
+/* DS owns controls, rows, typography and overlay surface. This composes navigation. */
+.product-launcher-panel {
+  inline-size: var(--container-page-md);
+  max-inline-size: calc(100vw - var(--space-lg) * 2);
+  max-block-size: min(var(--radix-popover-content-available-height), calc(100dvh - var(--space-xl) * 2));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-lg);
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--primary) 12%, var(--popover)) 0%,
+    color-mix(in srgb, var(--primary) 4%, var(--popover)) 48%,
+    var(--popover) 100%);
+}
+.product-launcher-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+.product-launcher-shortcuts {
+  padding-block-end: var(--space-md);
+  margin-block-end: var(--space-md);
+  border-block-end: 1px dashed var(--border);
+}
+.product-launcher-group { min-inline-size: 0; }
+@media (max-width: 767px) {
+  .product-launcher-panel { padding: var(--space-md); }
+  .product-launcher-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+  .product-launcher-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

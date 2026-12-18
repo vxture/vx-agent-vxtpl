@@ -90,6 +90,8 @@ export interface IdProfile {
   displayName: string | null;
   picture: string | null;
   email: string | null;
+  phoneNumber?: string | null;
+  phoneVerified?: boolean;
 }
 
 export const EMPTY_PROFILE: IdProfile = { displayName: null, picture: null, email: null };
@@ -102,6 +104,10 @@ export function profileFromClaims(payload: Record<string, unknown>): IdProfile {
     displayName: s(payload["name"]) ?? s(payload["nickname"]) ?? s(payload["preferred_username"]),
     picture: s(payload["picture"]),
     email: s(payload["email"]),
+    ...(s(payload["phone_number"]) ? {
+      phoneNumber: s(payload["phone_number"]),
+      phoneVerified: payload["phone_number_verified"] === true,
+    } : {}),
   };
 }
 
@@ -127,6 +133,8 @@ export function mergeProfile(base: IdProfile, extra: IdProfile | null): IdProfil
     displayName: base.displayName ?? extra.displayName,
     picture: base.picture ?? extra.picture,
     email: base.email ?? extra.email,
+    ...(base.phoneNumber ? { phoneNumber: base.phoneNumber, phoneVerified: base.phoneVerified === true }
+      : extra.phoneNumber ? { phoneNumber: extra.phoneNumber, phoneVerified: extra.phoneVerified === true } : {}),
   };
 }
 

@@ -10,16 +10,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Icon } from "../ds";
-import { subscribeUrl } from "../entitlement/deeplink";
-import { productExperience } from "../framework/product-experience";
+import type { WorkspaceEntryMode } from "../auth/lib/workspace-session";
+import { entryStatusFor, entryActionsFor, verifiedAccessHref } from "./entry-policy";
+import { productGateHref } from "../framework/product-experience";
 import { gateLoginHref, type GateFailure } from "./destination";
 import { EntryCard, type EntryAction } from "./entry-card";
 import type { EntryLocale, EntryStatus } from "./entry-copy";
 import { isThrough, type AccessState } from "./types";
 
 const ACCESS_DEADLINE_MS = 8000;
-const CONSOLE = (process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.vxture.com").replace(/\/$/, "");
+
 
 type CheckResult =
   | { kind: "resolved"; state: AccessState }
@@ -54,14 +54,16 @@ function checkAccess(): Promise<CheckResult> {
 }
 
 /* Presentation and explicit next actions */
-export function ProductGate({ productName, destination, failure, locale, landing }: {
+export function ProductGate({ productName, destination, entryMode, failure, locale, landing }: {
   productName: string;
   destination: string;
+  entryMode: WorkspaceEntryMode;
   failure?: GateFailure;
   locale: EntryLocale;
   landing: boolean;
 }) {
-  const [attempt, setAttempt] = useState(landing || failure ? 0 : 1);
+  const canSignIn = entryMode === "signin";
+  const [attempt, setAttempt] = useState(!landing && !failure && canSignIn ? 1 : 0);
   const [result, setResult] = useState<CheckResult>();
   const [rateWait, setRateWait] = useState(false);
   const checking = attempt > 0 && !result;
@@ -96,51 +98,21 @@ export function ProductGate({ productName, destination, failure, locale, landing
   const login: EntryAction = { labels: ["\u7ee7\u7eed\u767b\u5f55", "Continue to sign in"], href: gateLoginHref(destination) };
   const recheck: EntryAction = { labels: ["\u91cd\u65b0\u68c0\u67e5", "Check again"], onClick: retry, disabled: rateWait };
   let status: EntryStatus = "checking";
-  let actions: EntryAction[] = [];
+  let actions: EntryAction[] = canSignIn ? [login] : [];
 
-  if (!attempt && failure) {
+  if (!attempt && entryMode === "unconfigured") {
+    status = "unconfigured";
+  } else if (!attempt && failure) {
     status = failure;
-    actions = failure === "unavailable" ? [recheck] : [login];
+    actions = failure === "unavailable" || !canSignIn ? [recheck] : [login];
   } else if (result?.kind === "failed") {
     status = result.status;
-    actions = [recheck];
+    actions = canSignIn ? [recheck, login] : [recheck];
   } else if (result?.kind === "resolved") {
     const state = result.state;
-    switch (state.status) {
-      case "anonymous":
-        status = "signin";
-        actions = [login];
-        break;
-      case "no-workspace":
-        status = "workspace";
-        actions = [{ labels: ["\u524d\u5f80\u63a7\u5236\u53f0", "Open console"], href: CONSOLE }, recheck];
-        break;
-      case "inactive-account":
-        status = "inactive";
-        actions = [recheck];
-        break;
-      case "unconfigured":
-        status = "unconfigured";
-        actions = [recheck];
-        break;
-      case "authenticated": {
-        if (state.gates.seatRequired) {
-          status = "seat-required";
-          actions = [recheck];
-          break;
-        }
-        const renew = state.gates.cta === "renew" || state.gates.cta === "pay";
-        const owner = state.user.isWorkspaceOwner;
-        status = renew ? (owner ? "renew" : "renew-member") : owner ? "subscription" : "subscription-member";
-        actions = owner
-          ? [{ labels: renew ? ["\u67e5\u770b\u8ba2\u9605", "Review subscription"] : ["\u5f00\u901a\u4ea7\u54c1", "Subscribe"], href: subscribeUrl() }, recheck]
-          : [recheck];
-        break;
-      }
-      default:
-        status = "unavailable";
-        actions = [recheck];
-    }
+    status = entryStatusFor(state);
+    actions = state.status === "anonymous" ? [login]
+      : entryActionsFor(status, recheck, verifiedAccessHref(state) ?? productGateHref(destination));
   }
 
   const zh = locale === "zh-CN";
@@ -149,20 +121,11 @@ export function ProductGate({ productName, destination, failure, locale, landing
       <div className="vx-entry-shell-content">
         <p className="vx-entry-positioning">{zh ? "\u7edf\u4e00\u5de5\u4f5c\u7a7a\u95f4" : "Unified workspace"}</p>
         {landing && !attempt ? (
-          <section className="vx-entry-card vx-entry-landing">
-            <div className="vx-entry-card-mark" aria-hidden="true"><Icon name="app-grid" size="lg" /></div>
-            <div className="vx-entry-card-heading">
-              <h1>{productName}</h1>
-              <p>{zh ? "\u4ece\u8fd9\u91cc\u5f00\u59cb\u5de5\u4f5c\uff0c\u7ee7\u7eed\u5bf9\u8bdd" : "Start work or continue a conversation."}{productExperience.example ? zh ? `\uff0c\u6216\u8fdb\u5165 ${productExperience.example.label}` : ` Open ${productExperience.example.label} to try the example.` : null}</p>
-            </div>
-            <div className="vx-entry-card-actions">
-              <button type="button" className="vx-entry-action vx-entry-action-primary" onClick={retry}>
-                {zh ? "\u8fdb\u5165\u5de5\u4f5c\u7a7a\u95f4" : "Open workspace"}
-              </button>
-            </div>
-            <p className="vx-entry-card-footnote">{zh ? "\u4f7f\u7528 Vxture \u5e73\u53f0\u8d26\u53f7\u8fdb\u5165" : "Enter with your Vxture account"}</p>
-          </section>
-        ) : <EntryCard productName={productName} status={status} locale={locale} actions={actions} />}
+          <EntryCard productName={productName} status="signin" locale={locale}
+            copy={[productName, "从这里开始工作，继续对话。", productName, "Start work or continue a conversation."]}
+            actions={[canSignIn ? { labels: ["进入工作空间", "Open workspace"], onClick: retry }
+              : { labels: entryMode === "preview" ? ["进入本地预览", "Open local preview"] : ["查看访问状态", "Check access status"], href: entryMode === "preview" ? destination : productGateHref(destination) }]} />
+        ) : <EntryCard productName={productName} status={status} locale={locale} actions={actions} identity={result?.kind === "resolved" && result.state.status === "authenticated" ? result.state.user : undefined} />}
         <div className="vx-entry-description">
           <p>{zh ? "\u5728\u540c\u4e00\u5904\u7ee7\u7eed\u624b\u4e0a\u7684\u5de5\u4f5c" : "Bring your work together in one place"}</p>
           <p>{zh ? "Your work, connected" : "A Vxture product"}</p>

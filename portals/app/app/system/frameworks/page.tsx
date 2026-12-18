@@ -17,7 +17,7 @@ export default function FrameworkCatalogue() {
     <div className="product-framework">
       <ProductHeader workspace />
       <ProductContent>
-        <h1 className="text-title-xl">Platform product frameworks</h1>
+        <h1 className="text-heading-1">Platform product frameworks</h1>
         <ul className="framework-catalogue">
           {frameworkSamples.map(({ key, title, href, summary }) => (
             <li key={key}><Link href={href}>{title}</Link><p>{summary}</p></li>

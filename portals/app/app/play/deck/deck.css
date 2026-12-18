@@ -187,9 +187,9 @@
   background: transparent;
   color: var(--vxtpl-deck-dim);
   font-family: inherit;
-  font-size: 0.58rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
+  font-size: var(--label-micro-font-size);
+  font-weight: var(--vx-font-weight-extrabold);
+  letter-spacing: var(--vx-tracking-widest);
   cursor: pointer;
   clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
 }
@@ -244,8 +244,8 @@
   border: 1px solid rgba(245, 166, 35, 0.4);
   background: rgba(245, 166, 35, 0.12);
   color: var(--vxtpl-deck-gold-bright);
-  font-size: 0.68rem;
-  font-weight: 800;
+  font-size: var(--label-micro-font-size);
+  font-weight: var(--vx-font-weight-extrabold);
 }
 /* Platform avatar image: same slot as the initial circle. */
 .deck-id__img {
@@ -257,9 +257,9 @@
   display: block;
 }
 .deck-id__name {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  font-size: var(--label-micro-font-size);
+  font-weight: var(--vx-font-weight-bold);
+  letter-spacing: var(--vx-tracking-widest);
   color: var(--vxtpl-deck-dim);
 }
 .deck-id__ava:hover .deck-id__name {
@@ -276,9 +276,9 @@
   background: none;
   cursor: pointer;
   font-family: inherit;
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
+  font-size: var(--label-micro-font-size);
+  font-weight: var(--vx-font-weight-bold);
+  letter-spacing: var(--vx-tracking-widest);
   color: var(--vxtpl-deck-dim);
 }
 .deck-id__btn:hover {
@@ -302,7 +302,7 @@
 }
 .deck-menu__who {
   padding: 8px 10px;
-  font-size: 0.66rem;
+  font-size: var(--label-micro-font-size);
   color: var(--vxtpl-deck-dim);
   border-bottom: 1px solid var(--vxtpl-deck-line-faint);
   overflow: hidden;
@@ -311,9 +311,9 @@
 }
 .deck-menu__group {
   padding: 7px 10px 3px;
-  font-size: 0.54rem;
-  font-weight: 800;
-  letter-spacing: 0.24em;
+  font-size: var(--label-micro-font-size);
+  font-weight: var(--vx-font-weight-extrabold);
+  letter-spacing: var(--vx-tracking-widest);
   color: var(--vxtpl-deck-dim);
 }
 .deck-menu form {
@@ -327,9 +327,9 @@
   background: none;
   text-align: left;
   font-family: inherit;
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  font-size: var(--label-micro-font-size);
+  font-weight: var(--vx-font-weight-bold);
+  letter-spacing: var(--vx-tracking-widest);
   color: var(--vxtpl-deck-gold-bright);
   cursor: pointer;
 }
@@ -374,14 +374,14 @@
   box-shadow: 0 0 8px rgba(245, 166, 35, 0.8);
 }
 .deck-mod__title {
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.22em;
+  font-size: var(--label-micro-font-size);
+  font-weight: var(--vx-font-weight-extrabold);
+  letter-spacing: var(--vx-tracking-widest);
   text-transform: uppercase;
 }
 .deck-mod__toggle {
   margin-left: auto;
-  font-family: var(--vxtpl-mono);
+  font-family: var(--code-font-family);
   color: var(--vxtpl-deck-gold);
 }
 .deck-mod__body {
@@ -409,17 +409,17 @@
   padding-top: 8px;
 }
 .deck-mod__sub {
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
+  font-size: var(--label-micro-font-size);
+  font-weight: var(--vx-font-weight-bold);
+  letter-spacing: var(--vx-tracking-widest);
   text-transform: uppercase;
   color: var(--vxtpl-deck-dim);
 }
 .deck-mod__loading {
   padding: 10px 12px;
-  font-family: var(--vxtpl-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.24em;
+  font-family: var(--code-font-family);
+  font-size: var(--label-micro-font-size);
+  letter-spacing: var(--vx-tracking-widest);
   color: var(--vxtpl-deck-dim);
 }
 
@@ -432,7 +432,7 @@
   align-items: baseline;
   gap: 8px;
   padding: 4px 2px;
-  font-size: 0.76rem;
+  font-size: var(--body-small-font-size);
   border-bottom: 1px dashed rgba(245, 166, 35, 0.12);
 }
 .deck-row:last-child {
@@ -446,9 +446,9 @@
 }
 .deck-row__rank {
   min-width: 2.4em;
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-size: var(--label-micro-font-size);
+  font-weight: var(--vx-font-weight-extrabold);
+  letter-spacing: var(--vx-tracking-wider);
   text-transform: uppercase;
   color: var(--vxtpl-deck-gold);
 }
@@ -456,20 +456,20 @@
   color: var(--vxtpl-deck-dim);
 }
 .deck-row__sign {
-  font-family: var(--vxtpl-mono);
-  font-weight: 600;
+  font-family: var(--code-font-family);
+  font-weight: var(--vx-font-weight-semibold);
   color: var(--vxtpl-deck-ink);
 }
 .deck-row__value {
-  font-family: var(--vxtpl-mono);
-  font-weight: 700;
+  font-family: var(--code-font-family);
+  font-weight: var(--vx-font-weight-bold);
   color: var(--vxtpl-deck-ink);
 }
 .deck-row__value--win {
   color: #6fdc8f;
 }
 .deck-row__meta {
-  font-size: 0.64rem;
+  font-size: var(--label-micro-font-size);
   color: var(--vxtpl-deck-dim);
 }
 
@@ -480,8 +480,8 @@
   gap: 9px;
 }
 .deck-lock__note {
-  font-size: 0.72rem;
-  line-height: 1.6;
+  font-size: var(--label-micro-font-size);
+  line-height: var(--label-micro-line-height);
   color: var(--vxtpl-deck-dim);
 }
 
@@ -508,9 +508,9 @@
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 }
 .deck-chip__label {
-  font-size: 0.56rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
+  font-size: var(--label-micro-font-size);
+  font-weight: var(--vx-font-weight-bold);
+  letter-spacing: var(--vx-tracking-widest);
   text-transform: uppercase;
   color: var(--vxtpl-deck-dim);
 }
@@ -522,11 +522,11 @@
   align-items: baseline;
   gap: 8px;
   margin-top: 2px;
-  font-size: 0.85rem;
+  font-size: var(--body-font-size);
 }
 .deck-chip__sep {
   color: rgba(245, 166, 35, 0.35);
-  font-weight: 400;
+  font-weight: var(--vx-font-weight-normal);
 }
 .deck-chip .deck-ticks {
   margin-top: 4px;
@@ -560,31 +560,31 @@
   transform: scaleX(-1);
 }
 .deck-title__text {
-  font-size: 0.95rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
+  font-size: var(--body-font-size);
+  font-weight: var(--vx-font-weight-extrabold);
+  letter-spacing: var(--vx-tracking-widest);
   text-transform: uppercase;
   text-shadow: 0 0 18px rgba(245, 166, 35, 0.45);
 }
 .deck-title__sub {
   margin-top: 3px;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.34em;
+  font-size: var(--label-micro-font-size);
+  font-weight: var(--vx-font-weight-bold);
+  letter-spacing: var(--vx-tracking-widest);
   color: var(--vxtpl-deck-gold);
 }
 
 /* shared value type for chips and modules */
 .deck-panel__value {
   margin-top: 3px;
-  font-family: var(--vxtpl-mono);
-  font-size: 1rem;
-  font-weight: 700;
+  font-family: var(--code-font-family);
+  font-size: var(--body-large-font-size);
+  font-weight: var(--vx-font-weight-bold);
   color: var(--vxtpl-deck-ink);
 }
 .deck-panel__dim {
   color: var(--vxtpl-deck-dim);
-  font-weight: 400;
+  font-weight: var(--vx-font-weight-normal);
 }
 
 .deck-ticks {
@@ -631,14 +631,16 @@
     0 0 42px rgba(245, 140, 20, 0.08),
     0 0 120px rgba(245, 140, 20, 0.05);
 }
+.deck-hud-score { font: var(--vx-font-weight-semibold) var(--vx-text-2xl) / var(--vx-text-2xl--line-height) var(--code-font-family); }
+.deck-hud-label { font: var(--vx-font-weight-bold) var(--vx-text-2xs) / var(--vx-text-2xs--line-height) var(--code-font-family); }
 .deck-countdown {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  font-family: var(--vxtpl-mono);
-  font-size: clamp(4rem, 12vmin, 7rem);
-  font-weight: 800;
+  font-family: var(--code-font-family);
+  font-size: var(--vx-text-8xl);
+  font-weight: var(--vx-font-weight-extrabold);
   color: var(--vxtpl-deck-gold-bright);
   text-shadow: 0 0 32px rgba(245, 166, 35, 0.6);
   pointer-events: none;
@@ -689,23 +691,23 @@ button.deck-orb:hover {
     inset 0 -20px 44px rgba(120, 50, 0, 0.35);
 }
 .deck-orb__label {
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.32em;
+  font-size: var(--label-micro-font-size);
+  font-weight: var(--vx-font-weight-extrabold);
+  letter-spacing: var(--vx-tracking-widest);
   color: rgba(58, 31, 0, 0.72);
 }
 .deck-orb__big {
-  font-family: var(--vxtpl-mono);
-  font-size: clamp(2rem, 6.4vmin, 2.9rem);
-  font-weight: 800;
-  line-height: 1.05;
+  font-family: var(--code-font-family);
+  font-size: var(--vx-text-5xl);
+  font-weight: var(--vx-font-weight-extrabold);
+  line-height: var(--body-line-height);
   color: #fffdf2;
   text-shadow: 0 1px 8px rgba(120, 50, 0, 0.35);
 }
 .deck-orb__sub {
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: var(--label-micro-font-size);
+  font-weight: var(--vx-font-weight-semibold);
+  letter-spacing: var(--vx-tracking-wider);
   color: rgba(58, 31, 0, 0.78);
 }
 
@@ -723,9 +725,9 @@ button.deck-orb:hover {
   background: rgba(245, 166, 35, 0.08);
   color: var(--vxtpl-deck-gold-bright);
   font-family: inherit;
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
+  font-size: var(--label-micro-font-size);
+  font-weight: var(--vx-font-weight-extrabold);
+  letter-spacing: var(--vx-tracking-widest);
   cursor: pointer;
   clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
 }
@@ -749,7 +751,7 @@ button.deck-orb:hover {
   border-color: var(--vxtpl-deck-line-faint);
   background: transparent;
   color: var(--vxtpl-deck-dim);
-  font-weight: 700;
+  font-weight: var(--vx-font-weight-bold);
 }
 .deck-btn-quiet:hover {
   border-color: var(--vxtpl-deck-line);
@@ -770,28 +772,28 @@ button.deck-orb:hover {
   clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
 }
 .deck-dialog__title {
-  font-size: 0.95rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  font-size: var(--body-font-size);
+  font-weight: var(--vx-font-weight-extrabold);
+  letter-spacing: var(--vx-tracking-widest);
   text-transform: uppercase;
 }
 .deck-dialog__body {
-  font-size: 0.82rem;
-  line-height: 1.65;
+  font-size: var(--body-font-size);
+  line-height: var(--body-line-height);
   color: var(--vxtpl-deck-dim);
   max-width: 46ch;
 }
 
 .deck-hintline {
-  font-size: 0.76rem;
-  letter-spacing: 0.06em;
+  font-size: var(--body-small-font-size);
+  letter-spacing: var(--vx-tracking-wider);
   color: var(--vxtpl-deck-dim);
   max-width: 52ch;
 }
 
 .deck-status {
-  font-family: var(--vxtpl-mono);
-  letter-spacing: 0.34em;
+  font-family: var(--code-font-family);
+  letter-spacing: var(--vx-tracking-widest);
   color: var(--vxtpl-deck-gold);
 }
 .deck-error {
@@ -799,7 +801,7 @@ button.deck-orb:hover {
   bottom: 6px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 0.76rem;
+  font-size: var(--body-small-font-size);
   color: #ff8a70;
   white-space: nowrap;
 }
@@ -832,9 +834,9 @@ button.deck-orb:hover {
   box-shadow: 0 0 10px rgba(245, 166, 35, 0.6);
 }
 .deck-hint {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.3em;
+  font-size: var(--label-micro-font-size);
+  font-weight: var(--vx-font-weight-bold);
+  letter-spacing: var(--vx-tracking-widest);
   text-transform: uppercase;
   color: var(--vxtpl-deck-dim);
 }
@@ -881,12 +883,12 @@ button.deck-orb:hover {
 }
 .trend-goal-label {
   fill: var(--vxtpl-success);
-  font-size: 10px;
-  font-weight: 600;
+  font-size: var(--label-micro-font-size);
+  font-weight: var(--vx-font-weight-semibold);
 }
 .trend-tick {
   fill: var(--vxtpl-slate-faint);
-  font-size: 10px;
+  font-size: var(--label-micro-font-size);
 }
 .trend-crosshair {
   stroke: var(--vxtpl-border-strong);
@@ -912,19 +914,19 @@ button.deck-orb:hover {
   border-radius: var(--radius-sm, 6px);
   box-shadow: var(--vxtpl-shadow);
   padding: 0.4rem 0.6rem;
-  font-size: 0.75rem;
-  line-height: 1.5;
+  font-size: var(--body-small-font-size);
+  line-height: var(--body-small-line-height);
   color: var(--vxtpl-ink-soft);
   pointer-events: none;
   white-space: nowrap;
 }
 .trend-tooltip__day {
-  font-weight: 700;
+  font-weight: var(--vx-font-weight-bold);
   color: var(--vxtpl-ink);
 }
 .trend-empty {
   color: var(--vxtpl-slate-faint);
-  font-size: 0.88rem;
+  font-size: var(--body-font-size);
 }
 
 /* the chart re-grounded on the deck: same marks, deck ink and lines (the
@@ -957,5 +959,5 @@ button.deck-orb:hover {
 }
 .deck .trend-empty {
   color: var(--vxtpl-deck-dim);
-  font-size: 0.74rem;
+  font-size: var(--label-micro-font-size);
 }

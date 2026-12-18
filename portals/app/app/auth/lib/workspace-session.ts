@@ -26,14 +26,21 @@ export type WorkspaceSession =
   | { [Status in ClosedStatus]: { status: Status } }[ClosedStatus]
   | { status: "no-workspace"; user: AuthUser };
 
+export type WorkspaceEntryMode = "signin" | "preview" | "unconfigured";
+
+/** Resolve the entry action without querying or refreshing a session. */
+export function workspaceEntryMode(cfg = getOidcConfig()): WorkspaceEntryMode {
+  if (!cfg.enabled) return isDeployedStage() ? "unconfigured" : "preview";
+  return cfg.clientSecret && cfg.redirectUri ? "signin" : "unconfigured";
+}
+
 export async function readWorkspaceSession(): Promise<WorkspaceSession> {
   const cfg = getOidcConfig();
-  if (!cfg.enabled) {
-    return isDeployedStage()
-      ? { status: "unconfigured" }
-      : { status: "development", workspaceId: "ws_local_dev", sub: "usr_local_dev", scopeKey: "development" };
+  const mode = workspaceEntryMode(cfg);
+  if (mode === "unconfigured") return { status: "unconfigured" };
+  if (mode === "preview") {
+    return { status: "development", workspaceId: "ws_local_dev", sub: "usr_local_dev", scopeKey: "development" };
   }
-  if (!cfg.clientSecret || !cfg.redirectUri) return { status: "unconfigured" };
 
   const sessionId = (await cookies()).get(cfg.cookieName)?.value;
   if (!sessionId) return { status: "anonymous" };

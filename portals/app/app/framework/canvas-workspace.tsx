@@ -9,10 +9,14 @@
 
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BRAND } from "@vxtpl/shared/brand";
-import { ShellBrand, ShellIconButton, ShellIconGroup } from "../ds";
-import { ProductSession, SessionControl } from "../session-control";
+import { ProductAiMark } from "./product-ai-mark";
+
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { ShellIconButton, ShellIconGroup, Button, Icon, useTheme } from "../ds";
+import { ProductBrand } from "./product-brand";
+import { ProductSession, SessionControl, SessionScope } from "../session-control";
+import { ProductHeaderSearch } from "./product-header-search";
+import { ProductNavigation } from "./product-navigation";
 import { ProductHeaderFrame } from "./product-chrome";
 import { productRoutes } from "./product-experience";
 import "./canvas-workspace.css";
@@ -26,6 +30,22 @@ interface CanvasWorkspaceProps {
 }
 
 export function CanvasWorkspace({ title, view, children, information, tools }: CanvasWorkspaceProps) {
+  const { theme } = useTheme();
+  // Canvas owns a temporary dark rendering scope, including body portals.
+  // DS preference storage is untouched; restore its resolved theme on exit.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const enforce = () => { if (!root.classList.contains("dark")) root.classList.add("dark"); };
+    // The global preference provider can hydrate after this route's layout
+    // effect. Keep the temporary rendering scope through that initialization.
+    const observer = new MutationObserver(enforce);
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    enforce();
+    return () => {
+      observer.disconnect();
+      root.classList.toggle("dark", theme === "dark");
+    };
+  }, [theme]);
   const [focused, setFocused] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [showInformation, setShowInformation] = useState(false);
@@ -85,7 +105,7 @@ export function CanvasWorkspace({ title, view, children, information, tools }: C
   }
 
   return (
-    <div className="product-framework canvas-workspace dark">
+    <div className="product-framework canvas-workspace">
       <main id="canvas-stage" className="canvas-stage" aria-label={title}>{children}</main>
       <ProductSession>
         <div className="canvas-chrome" hidden={focused}>
@@ -93,20 +113,19 @@ export function CanvasWorkspace({ title, view, children, information, tools }: C
             variant="canvas"
             leading={
               <>
-                <ShellBrand
-                  href={productRoutes.home}
-                  logoSrc="/logo.svg"
-                  label={<span className="canvas-brand-title">{title}</span>}
-                  className="canvas-brand"
-                />
-                <div className="canvas-brand-aux"><strong>{BRAND.displayName}</strong><span>Fullscreen view</span></div>
-                <div className="canvas-view-label">{view}</div>
+                <ProductBrand href={productRoutes.home} authenticated />
+                <span className="product-header-divider" data-header-group="3" aria-hidden="true" />
+                <div className="product-header-group product-header-tenant" data-header-group="4"><SessionScope /></div>
               </>
             }
+            navigation={<ProductNavigation />}
             tools={
               <>
-                {tools}
-                <ShellIconGroup label="Canvas controls" className="product-display-controls">
+                <div className="product-header-group product-header-search-group" data-header-group="6"><ProductHeaderSearch /></div>
+                <div className="product-header-group" data-header-group="7"><Button asChild size="icon-default" variant="ghost" className="product-assistant-control"><a href={productRoutes.chat} aria-label="AI assistant"><ProductAiMark animated /></a></Button></div>
+                <div className="product-header-group" data-header-group="8"><ShellIconGroup label="Canvas controls" className="product-display-controls">
+                  <span className="canvas-view-label" aria-label="Current canvas view">{view}</span>
+                  {tools}
                   {information && (
                     <ShellIconButton
                       icon="info"
@@ -126,8 +145,8 @@ export function CanvasWorkspace({ title, view, children, information, tools }: C
                     active={fullscreen}
                     onClick={toggleFullscreen}
                   />
-                </ShellIconGroup>
-                <SessionControl />
+                </ShellIconGroup></div>
+                <div className="product-header-group" data-header-group="9"><SessionControl /></div>
               </>
             }
           />

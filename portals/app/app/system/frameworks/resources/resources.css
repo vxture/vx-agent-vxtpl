@@ -1,0 +1,42 @@
+/**
+ * Responsive layouts for the resource collection and document sample.
+ * @package @vxtpl/app
+ * @layer Presentation
+ * @category Styles
+ * @author AI-Generated
+ * @date 2026-11-28
+ */
+
+.resource-filter, .resource-card-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.resource-filter, .resource-sample-meta, .resource-version-section { margin-block: var(--space-lg); }
+.resource-sample-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+.resource-sample-card {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.resource-sample-card header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.resource-sample-card header > :is(h2, h3) { flex: 1; font-weight: var(--vx-font-weight-semibold); }
+.resource-sample-card header > svg { color: var(--primary-text); }
+.resource-sample-card :is(p, time), .resource-sample-meta dt { color: var(--muted-foreground); }
+.resource-card-action { justify-content: space-between; }
+.resource-card-action > a:first-child { margin-inline-start: auto; }
+.resource-sample-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--space-md); }
+.resource-sample-meta dd { margin: 0; }
+.resource-version-section > h2 { margin-block-end: var(--space-sm); font-weight: var(--vx-font-weight-semibold); }
+.resource-document-prose, .resource-document-source { margin-block-start: var(--space-lg); }
+.resource-document-prose { display: grid; gap: var(--space-lg); }
+.resource-document-prose h2 { margin-block-end: var(--space-xs); font-size: var(--vx-text-lg); font-weight: var(--vx-font-weight-semibold); }
+.resource-document-prose p + p { margin-block-start: var(--space-xs); }
+.resource-document-source { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--card); border: 1px solid var(--border); padding: var(--space-md); }

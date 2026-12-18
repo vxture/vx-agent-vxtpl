@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { FullscreenProvider, ThemeProvider, themeBootstrapScript } from "@vxture/design-system";
+import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { FullscreenProvider, ThemeProvider, ViewHeader as DesignViewHeader, themeBootstrapScript } from "@vxture/design-system";
 
 // The single client boundary through which server components reach the design
 // system.
@@ -26,12 +26,19 @@ export {
   ShellBrand,
   ShellBootScreen,
   ShellFullscreenToggle,
+  ShellHeader,
   ShellIconButton,
   ShellIconGroup,
   ShellLegalFooter,
   ShellLocaleSwitcher,
   ShellPanelContent,
+  ShellPanelControlRow,
+  ShellPanelHeader,
+  ShellPanelRow,
+  ShellPanelSection,
+  ShellPreferencePanel,
   ShellScopeButton,
+  ShellSearchBox,
   ShellSidebarNav,
   ShellThemeToggle,
   ShellUserMenu,
@@ -80,18 +87,45 @@ export {
  * Routing everything through here means the trap cannot be copied.
  */
 export {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
   Button,
   Checkbox,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   DataTable,
+  EmptyState,
   Icon,
   Input,
   NativeSelect,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Popover,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
   PopoverTrigger,
   SectionHeader,
+  SegmentedControl,
   ShellSidebarFrame,
-  ViewHeader,
+  Textarea,
 } from "@vxture/design-system";
+
+// Apply the shared title separator to every product ViewHeader.
+export const ViewHeader = forwardRef<HTMLElement, ComponentPropsWithoutRef<typeof DesignViewHeader>>(
+  function ViewHeader({ className, ...props }, ref) {
+    return <DesignViewHeader ref={ref} className={className ? "vxtpl-view-header " + className : "vxtpl-view-header"} {...props} />;
+  },
+);
 
 /**
  * Theme wiring: the pre-paint class-setter plus the provider.

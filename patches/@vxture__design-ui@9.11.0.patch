@@ -1,0 +1,133 @@
+diff --git a/dist/chunk-EOY5NUPG.mjs b/dist/chunk-EOY5NUPG.mjs
+index da9d8b31a72001d28fe829cc5b9c8dcb65258e76..8fb77766d2bab618b4375dc014b53f23581f8c7e 100644
+--- a/dist/chunk-EOY5NUPG.mjs
++++ b/dist/chunk-EOY5NUPG.mjs
+@@ -909,7 +909,7 @@ function Banner({
+         ),
+         /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-1 flex-col gap-2xs", children: [
+           /* @__PURE__ */ jsx("span", { className: "text-label-md", children: title }),
+-          description ? /* @__PURE__ */ jsx("span", { className: "text-body-sm opacity-muted", children: description }) : null
++          description ? /* @__PURE__ */ jsx("span", { className: "text-body-sm", children: description }) : null
+         ] }),
+         action ? /* @__PURE__ */ jsx("div", { className: "shrink-0", children: action }) : null,
+         onDismiss ? /* @__PURE__ */ jsx(
+diff --git a/dist/index.cjs b/dist/index.cjs
+index 6a68b940fc3ccde3338184949c8ff109a2e480f4..427518a5ba6ec53b1240a410d0ed1c2b79a44e8a 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -1382,7 +1382,7 @@ function Banner({
+         ),
+         /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex min-w-0 flex-1 flex-col gap-2xs", children: [
+           /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-label-md", children: title }),
+-          description ? /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-body-sm opacity-muted", children: description }) : null
++          description ? /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-body-sm", children: description }) : null
+         ] }),
+         action ? /* @__PURE__ */ jsxRuntime.jsx("div", { className: "shrink-0", children: action }) : null,
+         onDismiss ? /* @__PURE__ */ jsxRuntime.jsx(
+@@ -2808,7 +2808,7 @@ var Input = React12__namespace.forwardRef(
+           // 底色透明：输入框要贴着所在表面（卡片上是卡片色，页面上是页面色）。
+           // 暗色下给一层浅填充，否则纯描边框在深底上几乎看不见。
+           "bg-transparent shadow-raised dark:bg-input/30",
+-          "text-body-lg md:text-body-md text-foreground placeholder:text-muted-foreground",
++          "text-body-lg max-md:[font-size:max(16px,var(--body-lg-font-size))] md:text-body-md text-foreground placeholder:text-muted-foreground",
+           "file:inline-flex file:border-0 file:bg-transparent file:text-label-md file:text-foreground",
+           interactive,
+           invalid,
+@@ -2882,7 +2882,7 @@ var InputGroupInput = React12__namespace.forwardRef(function InputGroupInput2({
+       "data-slot": "input-group-input",
+       className: cn(
+         "h-full w-full min-w-0 flex-1 bg-transparent px-sm outline-none",
+-        "text-body-lg md:text-body-md text-foreground placeholder:text-muted-foreground",
++        "text-body-lg max-md:[font-size:max(16px,var(--body-lg-font-size))] md:text-body-md text-foreground placeholder:text-muted-foreground",
+         "disabled:cursor-not-allowed",
+         className
+       ),
+@@ -3022,7 +3022,7 @@ var NativeSelect = React12__namespace.forwardRef(function NativeSelect2({ classN
+               // pr-2xl 反倒白吃 8px 文字宽,把刚好放得下的值又挤出界(owner 2026-09-02 实测)。回 pr-xl。
+               "flex h-control-md w-full min-w-0 appearance-none rounded-md border border-input pl-sm pr-xl py-2xs",
+               "bg-transparent shadow-raised dark:bg-input/30",
+-              "text-body-lg md:text-body-md text-foreground",
++              "text-body-lg max-md:[font-size:max(16px,var(--body-lg-font-size))] md:text-body-md text-foreground",
+               interactive,
+               invalid,
+               "disabled:cursor-not-allowed",
+@@ -3544,7 +3544,7 @@ var SelectTrigger = React12__namespace.forwardRef(
+           "flex h-control-md w-full items-center justify-between gap-xs",
+           "rounded-md border border-input px-sm py-2xs",
+           "bg-transparent shadow-raised dark:bg-input/30",
+-          "text-body-lg md:text-body-md placeholder:text-muted-foreground",
++          "text-body-lg max-md:[font-size:max(16px,var(--body-lg-font-size))] md:text-body-md placeholder:text-muted-foreground",
+           interactive,
+           invalid,
+           expandable,
+@@ -4070,7 +4070,7 @@ var Textarea = React12__namespace.forwardRef(
+         className: cn(
+           "flex field-sizing-content min-h-row-4xl w-full rounded-md border border-input px-sm py-xs",
+           "bg-transparent shadow-raised dark:bg-input/30",
+-          "text-body-lg md:text-body-md text-foreground placeholder:text-muted-foreground",
++          "text-body-lg max-md:[font-size:max(16px,var(--body-lg-font-size))] md:text-body-md text-foreground placeholder:text-muted-foreground",
+           interactive,
+           invalid,
+           "disabled:cursor-not-allowed",
+diff --git a/dist/index.mjs b/dist/index.mjs
+index f0c7451833e088beece97d1632e365e4297746fc..58099ef4bdad8035cfd9ece04ddbb544f18ed2a7 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -1681,7 +1681,7 @@ var Input = React9.forwardRef(
+           // 底色透明：输入框要贴着所在表面（卡片上是卡片色，页面上是页面色）。
+           // 暗色下给一层浅填充，否则纯描边框在深底上几乎看不见。
+           "bg-transparent shadow-raised dark:bg-input/30",
+-          "text-body-lg md:text-body-md text-foreground placeholder:text-muted-foreground",
++          "text-body-lg max-md:[font-size:max(16px,var(--body-lg-font-size))] md:text-body-md text-foreground placeholder:text-muted-foreground",
+           "file:inline-flex file:border-0 file:bg-transparent file:text-label-md file:text-foreground",
+           interactive,
+           invalid,
+@@ -1755,7 +1755,7 @@ var InputGroupInput = React9.forwardRef(function InputGroupInput2({ className, .
+       "data-slot": "input-group-input",
+       className: cn(
+         "h-full w-full min-w-0 flex-1 bg-transparent px-sm outline-none",
+-        "text-body-lg md:text-body-md text-foreground placeholder:text-muted-foreground",
++        "text-body-lg max-md:[font-size:max(16px,var(--body-lg-font-size))] md:text-body-md text-foreground placeholder:text-muted-foreground",
+         "disabled:cursor-not-allowed",
+         className
+       ),
+@@ -1895,7 +1895,7 @@ var NativeSelect = React9.forwardRef(function NativeSelect2({ className, wrapper
+               // pr-2xl 反倒白吃 8px 文字宽,把刚好放得下的值又挤出界(owner 2026-09-02 实测)。回 pr-xl。
+               "flex h-control-md w-full min-w-0 appearance-none rounded-md border border-input pl-sm pr-xl py-2xs",
+               "bg-transparent shadow-raised dark:bg-input/30",
+-              "text-body-lg md:text-body-md text-foreground",
++              "text-body-lg max-md:[font-size:max(16px,var(--body-lg-font-size))] md:text-body-md text-foreground",
+               interactive,
+               invalid,
+               "disabled:cursor-not-allowed",
+@@ -2417,7 +2417,7 @@ var SelectTrigger = React9.forwardRef(
+           "flex h-control-md w-full items-center justify-between gap-xs",
+           "rounded-md border border-input px-sm py-2xs",
+           "bg-transparent shadow-raised dark:bg-input/30",
+-          "text-body-lg md:text-body-md placeholder:text-muted-foreground",
++          "text-body-lg max-md:[font-size:max(16px,var(--body-lg-font-size))] md:text-body-md placeholder:text-muted-foreground",
+           interactive,
+           invalid,
+           expandable,
+@@ -2918,7 +2918,7 @@ var Textarea = React9.forwardRef(
+         className: cn(
+           "flex field-sizing-content min-h-row-4xl w-full rounded-md border border-input px-sm py-xs",
+           "bg-transparent shadow-raised dark:bg-input/30",
+-          "text-body-lg md:text-body-md text-foreground placeholder:text-muted-foreground",
++          "text-body-lg max-md:[font-size:max(16px,var(--body-lg-font-size))] md:text-body-md text-foreground placeholder:text-muted-foreground",
+           interactive,
+           invalid,
+           "disabled:cursor-not-allowed",
+diff --git a/dist/server.cjs b/dist/server.cjs
+index 54b02c90e60d4a6a2454338bdf83f13a18c06c15..873cf5bbe70e405288c8047a62d129d7e4016f4e 100644
+--- a/dist/server.cjs
++++ b/dist/server.cjs
+@@ -885,7 +885,7 @@ function Banner({
+         ),
+         /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex min-w-0 flex-1 flex-col gap-2xs", children: [
+           /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-label-md", children: title }),
+-          description ? /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-body-sm opacity-muted", children: description }) : null
++          description ? /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-body-sm", children: description }) : null
+         ] }),
+         action ? /* @__PURE__ */ jsxRuntime.jsx("div", { className: "shrink-0", children: action }) : null,
+         onDismiss ? /* @__PURE__ */ jsxRuntime.jsx(

@@ -16,7 +16,11 @@ export const frameworkSamples = [
   { key: "business", title: "Business", href: `${base}/business`, summary: "Workspace with optional resources and properties" },
   { key: "canvas", title: "Map canvas", href: `${base}/canvas`, summary: "Fullscreen stage with dedicated dark header" },
   { key: "gate", title: "Gate", href: productRoutes.gate, summary: "Workspace access and entitlement checkpoint" },
+  { key: "gate-states", title: "Gate states", href: `${base}/gate`, summary: "Controlled access-state presentation verification" },
   { key: "management", title: "Management", href: `${base}/management`, summary: "Fixed navigation and flat tables" },
+  { key: "operations", title: "Product operations", href: `${base}/operations`, summary: "Product-wide operations and maintenance; full header and simplified employee gate" },
+  { key: "resources", title: "Resources", href: `${base}/resources`, summary: "Resource collection, details and versioned document reader" },
+  { key: "agent", title: "Agent interactions", href: `${base}/agent`, summary: "Controlled composer, scope isolation and dispatch verification" },
 ] as const;
 
 export const managementPages = [

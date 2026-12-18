@@ -1,0 +1,335 @@
+<!--
+  Public entry scene geometry from the CoSpace page kit.
+  @package @vxtpl/app
+  @layer Presentation
+  @category Artwork
+  @author AI-Generated
+  @date 2026-11-28
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -160 1600 1000">
+  <style>
+    path, circle { stroke: currentColor; stroke-width: 0.8; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+    .site-ground-grid { opacity: 0.045; }
+    .site-road { fill: currentColor; fill-opacity: 0.035; stroke: none; }
+    .site-road-center { opacity: 0.17; stroke-dasharray: 12 18; }
+    .site-garden { fill: currentColor; fill-opacity: 0.025; stroke: none; }
+    .site-walkway { opacity: 0.07; stroke-width: 22; }
+    .site-building { fill: var(--vxtpl-gate-scene-surface); fill-opacity: 0.25; stroke: none; }
+    .site-corridor { fill: currentColor; fill-opacity: 0.03; stroke-opacity: 0.07; }
+    .site-room-floor, .site-office-floor { fill: currentColor; fill-opacity: 0.015; stroke-opacity: 0.06; }
+    .site-workshop-floor { fill: currentColor; fill-opacity: 0.025; stroke-opacity: 0.06; }
+    .site-wall { fill: currentColor; fill-opacity: 0.035; stroke-opacity: 0.17; }
+    .site-device { stroke-opacity: 0.22; }
+    .site-device-front { fill: currentColor; fill-opacity: 0.045; }
+    .site-device-side { fill: currentColor; fill-opacity: 0.075; }
+    .site-device-top { fill: var(--vxtpl-gate-scene-surface); fill-opacity: 0.5; }
+    .site-windows { opacity: 0.12; }
+    .site-loading { fill: currentColor; fill-opacity: 0.04; stroke-opacity: 0.12; }
+    .site-parking { opacity: 0.14; }
+    .site-tree-shadow { fill: currentColor; opacity: 0.035; stroke: none; }
+    .site-tree-canopy { fill: currentColor; fill-opacity: 0.045; stroke-opacity: 0.1; }
+    .site-trees path { stroke-opacity: 0.13; }
+    .site-crossing-stripe { fill: var(--vxtpl-gate-scene-surface); fill-opacity: 0.65; stroke: none; }
+    .site-route { opacity: 0.35; }
+    .site-route-line { stroke-width: 1.5; }
+    .site-route ellipse { stroke: currentColor; fill: currentColor; fill-opacity: 0.08; stroke-width: 0.6; }
+    .site-route circle { fill: currentColor; stroke: var(--vxtpl-gate-scene-surface); stroke-width: 1; }
+  </style>
+  <g id="entry-scene" fill="none">
+    <g class="site-ground-grid">
+      <path d="M780,-1215 L-2370,360M510,-1260 L3840,405" />
+      <path d="M843,-1183.5 L-2307,391.5M447,-1228.5 L3777,436.5" />
+      <path d="M906,-1152 L-2244,423M384,-1197 L3714,468" />
+      <path d="M969,-1120.5 L-2181,454.5M321,-1165.5 L3651,499.5" />
+      <path d="M1032,-1089 L-2118,486M258,-1134 L3588,531" />
+      <path d="M1095,-1057.5 L-2055,517.5M195,-1102.5 L3525,562.5" />
+      <path d="M1158,-1026 L-1992,549M132,-1071 L3462,594" />
+      <path d="M1221,-994.5 L-1929,580.5M69,-1039.5 L3399,625.5" />
+      <path d="M1284,-963 L-1866,612M6,-1008 L3336,657" />
+      <path d="M1347,-931.5 L-1803,643.5M-57,-976.5 L3273,688.5" />
+      <path d="M1410,-900 L-1740,675M-120,-945 L3210,720" />
+      <path d="M1473,-868.5 L-1677,706.5M-183,-913.5 L3147,751.5" />
+      <path d="M1536,-837 L-1614,738M-246,-882 L3084,783" />
+      <path d="M1599,-805.5 L-1551,769.5M-309,-850.5 L3021,814.5" />
+      <path d="M1662,-774 L-1488,801M-372,-819 L2958,846" />
+      <path d="M1725,-742.5 L-1425,832.5M-435,-787.5 L2895,877.5" />
+      <path d="M1788,-711 L-1362,864M-498,-756 L2832,909" />
+      <path d="M1851,-679.5 L-1299,895.5M-561,-724.5 L2769,940.5" />
+      <path d="M1914,-648 L-1236,927M-624,-693 L2706,972" />
+      <path d="M1977,-616.5 L-1173,958.5M-687,-661.5 L2643,1003.5" />
+      <path d="M2040,-585 L-1110,990M-750,-630 L2580,1035" />
+      <path d="M2103,-553.5 L-1047,1021.5M-813,-598.5 L2517,1066.5" />
+      <path d="M2166,-522 L-984,1053M-876,-567 L2454,1098" />
+      <path d="M2229,-490.5 L-921,1084.5M-939,-535.5 L2391,1129.5" />
+      <path d="M2292,-459 L-858,1116M-1002,-504 L2328,1161" />
+      <path d="M2355,-427.5 L-795,1147.5M-1065,-472.5 L2265,1192.5" />
+      <path d="M2418,-396 L-732,1179M-1128,-441 L2202,1224" />
+      <path d="M2481,-364.5 L-669,1210.5M-1191,-409.5 L2139,1255.5" />
+      <path d="M2544,-333 L-606,1242M-1254,-378 L2076,1287" />
+      <path d="M2607,-301.5 L-543,1273.5M-1317,-346.5 L2013,1318.5" />
+      <path d="M2670,-270 L-480,1305M-1380,-315 L1950,1350" />
+      <path d="M2733,-238.5 L-417,1336.5M-1443,-283.5 L1887,1381.5" />
+      <path d="M2796,-207 L-354,1368M-1506,-252 L1824,1413" />
+      <path d="M2859,-175.5 L-291,1399.5M-1569,-220.5 L1761,1444.5" />
+      <path d="M2922,-144 L-228,1431M-1632,-189 L1698,1476" />
+      <path d="M2985,-112.5 L-165,1462.5M-1695,-157.5 L1635,1507.5" />
+      <path d="M3048,-81 L-102,1494M-1758,-126 L1572,1539" />
+      <path d="M3111,-49.5 L-39,1525.5M-1821,-94.5 L1509,1570.5" />
+      <path d="M3174,-18 L24,1557M-1884,-63 L1446,1602" />
+      <path d="M3237,13.5 L87,1588.5M-1947,-31.5 L1383,1633.5" />
+      <path d="M3300,45 L150,1620M-2010,0 L1320,1665" />
+      <path d="M3363,76.5 L213,1651.5M-2073,31.5 L1257,1696.5" />
+      <path d="M3426,108 L276,1683M-2136,63 L1194,1728" />
+      <path d="M3489,139.5 L339,1714.5M-2199,94.5 L1131,1759.5" />
+      <path d="M3552,171 L402,1746M-2262,126 L1068,1791" />
+      <path d="M3615,202.5 L465,1777.5M-2325,157.5 L1005,1822.5" />
+      <path d="M3678,234 L528,1809M-2388,189 L942,1854" />
+      <path d="M3741,265.5 L591,1840.5M-2451,220.5 L879,1885.5" />
+      <path d="M3804,297 L654,1872M-2514,252 L816,1917" />
+      <path d="M3867,328.5 L717,1903.5M-2577,283.5 L753,1948.5" />
+      <path d="M3930,360 L780,1935M-2640,315 L690,1980" />
+    </g>
+    <polygon class="site-road" points="2611.5,-299.25 2805,-202.5 -255,1327.5 -448.5,1230.75" />
+    <path class="site-road-center" d="M2707.8,-251.10000000000002 L-442.20000000000005,1323.9" />
+    <polygon class="site-garden" points="690,-540 1806,18 1365,238.5 249,-319.5" />
+    <polygon class="site-garden" points="2391,40.5 2949,319.5 789,1399.5 231,1120.5" />
+    <g class="site-walkway">
+      <path d="M213,-301.5 L1356,270 L1252.5,321.75 L1311,351" />
+      <path d="M1014,693 L1419,895.5" />
+    </g>
+    <polygon class="site-building" points="330,-90 1212,351 627,643.5 -255,202.5" />
+    <polygon class="site-corridor" points="60,45 942,486 852,531 -30,90" />
+    <polygon class="site-room-floor" points="330,-90 654,72 384,207 60,45" />
+    <polygon class="site-room-floor" points="654,72 960,225 690,360 384,207" />
+    <polygon class="site-workshop-floor" points="960,225 1212,351 942,486 690,360" />
+    <polygon class="site-office-floor" points="-30,90 249,229.5 24,342 -255,202.5" />
+    <polygon class="site-room-floor" points="249,229.5 501,355.5 276,468 24,342" />
+    <polygon class="site-workshop-floor" points="501,355.5 852,531 627,643.5 276,468" />
+    <g class="site-walls">
+      <polygon class="site-wall" points="330,-90 1212,351 1212,266 330,-175" />
+      <polygon class="site-wall" points="330,-90 -255,202.5 -255,117.5 330,-175" />
+      <polygon class="site-wall" points="654,72 384,207 384,145 654,10" />
+      <polygon class="site-wall" points="960,225 690,360 690,298 960,163" />
+      <polygon class="site-wall" points="60,45 222,126 222,64 60,-17" />
+      <polygon class="site-wall" points="285,157.5 514.5,272.25 514.5,210.25 285,95.5" />
+      <polygon class="site-wall" points="577.5,303.75 771,400.5 771,338.5 577.5,241.75" />
+      <polygon class="site-wall" points="843,436.5 942,486 942,424 843,374.5" />
+      <polygon class="site-wall" points="-30,90 150,180 150,118 -30,28" />
+      <polygon class="site-wall" points="208.5,209.25 330,270 330,208 208.5,147.25" />
+      <polygon class="site-wall" points="393,301.5 582,396 582,334 393,239.5" />
+      <polygon class="site-wall" points="654,432 852,531 852,469 654,370" />
+      <polygon class="site-wall" points="249,229.5 24,342 24,280 249,167.5" />
+      <polygon class="site-wall" points="501,355.5 276,468 276,406 501,293.5" />
+      <polygon class="site-wall" points="1212,351 951,481.5 951,419.5 1212,289" />
+      <polygon class="site-wall" points="843,535.5 627,643.5 627,581.5 843,473.5" />
+    </g>
+    <g class="site-equipment">
+      <g class="site-device">
+        <polygon class="site-device-front" points="357,-40.5 400.2,-18.900000000000006 400.2,-83.9 357,-105.5" />
+        <polygon class="site-device-side" points="400.2,-18.900000000000006 362.4,0 362.4,-65 400.2,-83.9" />
+        <polygon class="site-device-top" points="357,-105.5 400.2,-83.9 362.4,-65 319.2,-86.60000000000001" />
+        <path d="M361.5,-50.25 L395.7,-33.150000000000006" />
+      </g>
+      <g class="site-device">
+        <polygon class="site-device-front" points="429,-4.5 472.2,17.099999999999994 472.2,-47.900000000000006 429,-69.5" />
+        <polygon class="site-device-side" points="472.2,17.099999999999994 434.4,36 434.4,-29 472.2,-47.900000000000006" />
+        <polygon class="site-device-top" points="429,-69.5 472.2,-47.900000000000006 434.4,-29 391.2,-50.60000000000001" />
+        <path d="M433.5,-14.25 L467.7,2.8499999999999943" />
+      </g>
+      <g class="site-device">
+        <polygon class="site-device-front" points="501,31.5 544.2,53.1 544.2,-11.899999999999999 501,-33.5" />
+        <polygon class="site-device-side" points="544.2,53.1 506.4,72 506.4,7 544.2,-11.899999999999999" />
+        <polygon class="site-device-top" points="501,-33.5 544.2,-11.899999999999999 506.4,7 463.2,-14.600000000000001" />
+        <path d="M505.5,21.75 L539.7,38.85" />
+      </g>
+      <g class="site-device">
+        <polygon class="site-device-front" points="235.5,24.75 348,81 348,49 235.5,-7.25" />
+        <polygon class="site-device-side" points="348,81 289.5,110.25 289.5,78.25 348,49" />
+        <polygon class="site-device-top" points="235.5,-7.25 348,49 289.5,78.25 177,22" />
+        <path d="M240,15 L343.5,66.75" />
+      </g>
+      <g class="site-device">
+        <polygon class="site-device-front" points="388.5,110.25 435.29999999999995,133.65 435.29999999999995,88.65 388.5,65.25" />
+        <polygon class="site-device-side" points="435.29999999999995,133.65 385.8,158.4 385.8,113.4 435.29999999999995,88.65" />
+        <polygon class="site-device-top" points="388.5,65.25 435.29999999999995,88.65 385.8,113.4 339,90" />
+        <path d="M393,100.5 L430.8,119.4" />
+      </g>
+      <g class="site-device">
+        <polygon class="site-device-front" points="663,117 706.2,138.6 706.2,66.6 663,45" />
+        <polygon class="site-device-side" points="706.2,138.6 663,160.2 663,88.19999999999999 706.2,66.6" />
+        <polygon class="site-device-top" points="663,45 706.2,66.6 663,88.19999999999999 619.8,66.6" />
+        <path d="M667.5,107.25 L701.7,124.35" />
+      </g>
+      <g class="site-device">
+        <polygon class="site-device-front" points="735,153 778.2,174.60000000000002 778.2,102.60000000000002 735,81" />
+        <polygon class="site-device-side" points="778.2,174.60000000000002 735,196.2 735,124.19999999999999 778.2,102.60000000000002" />
+        <polygon class="site-device-top" points="735,81 778.2,102.60000000000002 735,124.19999999999999 691.8,102.60000000000002" />
+        <path d="M739.5,143.25 L773.7,160.35000000000002" />
+      </g>
+      <g class="site-device">
+        <polygon class="site-device-front" points="807,189 850.2,210.60000000000002 850.2,138.60000000000002 807,117" />
+        <polygon class="site-device-side" points="850.2,210.60000000000002 807,232.20000000000002 807,160.20000000000002 850.2,138.60000000000002" />
+        <polygon class="site-device-top" points="807,117 850.2,138.60000000000002 807,160.20000000000002 763.8,138.60000000000002" />
+        <path d="M811.5,179.25 L845.7,196.35000000000002" />
+      </g>
+      <g class="site-device">
+        <polygon class="site-device-front" points="541.5,195.75 694.5,272.25 694.5,247.25 541.5,170.75" />
+        <polygon class="site-device-side" points="694.5,272.25 649.5,294.75 649.5,269.75 694.5,247.25" />
+        <polygon class="site-device-top" points="541.5,170.75 694.5,247.25 649.5,269.75 496.5,193.25" />
+        <path d="M546,186 L690,258" />
+      </g>
+      <g class="site-device">
+        <polygon class="site-device-front" points="960,288 1068,342 1068,307 960,253" />
+        <polygon class="site-device-side" points="1068,342 969,391.5 969,356.5 1068,307" />
+        <polygon class="site-device-top" points="960,253 1068,307 969,356.5 861,302.5" />
+        <path d="M964.5,278.25 L1063.5,327.75" />
+      </g>
+      <g class="site-device">
+        <polygon class="site-device-front" points="573,463.5 703.5,528.75 703.5,502.75 573,437.5" />
+        <polygon class="site-device-side" points="703.5,528.75 645,558 645,532 703.5,502.75" />
+        <polygon class="site-device-top" points="573,437.5 703.5,502.75 645,532 514.5,466.75" />
+        <path d="M577.5,453.75 L699,514.5" />
+      </g>
+      <g class="site-device">
+        <polygon class="site-device-front" points="532.5,528.75 591,558 591,515 532.5,485.75" />
+        <polygon class="site-device-side" points="591,558 550.5,578.25 550.5,535.25 591,515" />
+        <polygon class="site-device-top" points="532.5,485.75 591,515 550.5,535.25 492,506" />
+        <path d="M537,519 L586.5,543.75" />
+      </g>
+      <g class="site-device">
+        <polygon class="site-device-front" points="-39,157.5 46.5,200.25 46.5,176.25 -39,133.5" />
+        <polygon class="site-device-side" points="46.5,200.25 1.5,222.75 1.5,198.75 46.5,176.25" />
+        <polygon class="site-device-top" points="-39,133.5 46.5,176.25 1.5,198.75 -84,156" />
+        <path d="M-34.5,147.75 L42,186" />
+      </g>
+      <g class="site-device">
+        <polygon class="site-device-front" points="10.5,249.75 60,274.5 60,250.5 10.5,225.75" />
+        <polygon class="site-device-side" points="60,274.5 15,297 15,273 60,250.5" />
+        <polygon class="site-device-top" points="10.5,225.75 60,250.5 15,273 -34.5,248.25" />
+        <path d="M15,240 L55.5,260.25" />
+      </g>
+      <g class="site-device">
+        <polygon class="site-device-front" points="226.5,294.75 316.5,339.75 316.5,315.75 226.5,270.75" />
+        <polygon class="site-device-side" points="316.5,339.75 269.7,363.15000000000003 269.7,339.15000000000003 316.5,315.75" />
+        <polygon class="site-device-top" points="226.5,270.75 316.5,315.75 269.7,339.15000000000003 179.7,294.15" />
+        <path d="M231,285 L312,325.5" />
+      </g>
+      <g class="site-device">
+        <polygon class="site-device-front" points="267,387 310.2,408.6 310.2,353.6 267,332" />
+        <polygon class="site-device-side" points="310.2,408.6 267,430.2 267,375.2 310.2,353.6" />
+        <polygon class="site-device-top" points="267,332 310.2,353.6 267,375.2 223.8,353.6" />
+        <path d="M271.5,377.25 L305.7,394.35" />
+      </g>
+    </g>
+    <g class="site-windows">
+      <path d="M393,-96.5 L451.5,-67.25 L451.5,-97.25 L393,-126.5 L393,-96.5" />
+      <path d="M505.5,-40.25 L564,-11 L564,-41 L505.5,-70.25 L505.5,-40.25" />
+      <path d="M618,16 L676.5,45.25 L676.5,15.25 L618,-14 L618,16" />
+      <path d="M730.5,72.25 L789,101.5 L789,71.5 L730.5,42.25 L730.5,72.25" />
+      <path d="M843,128.5 L901.5,157.75 L901.5,127.75 L843,98.5 L843,128.5" />
+      <path d="M1045.5,229.75 L1104,259 L1104,229 L1045.5,199.75 L1045.5,229.75" />
+    </g>
+    <polygon class="site-loading" points="825,544.5 874.5,569.25 712.5,650.25 663,625.5" />
+    <g class="site-parking">
+      <path d="M1405.5,537.75 L1491,580.5 L1437,607.5 L1351.5,564.75" />
+      <path d="M1329,576 L1414.5,618.75 L1360.5,645.75 L1275,603" />
+      <path d="M1252.5,614.25 L1338,657 L1284,684 L1198.5,641.25" />
+      <path d="M1176,652.5 L1261.5,695.25 L1207.5,722.25 L1122,679.5" />
+      <path d="M1099.5,690.75 L1185,733.5 L1131,760.5 L1045.5,717.75" />
+    </g>
+    <g class="site-device">
+      <polygon class="site-device-front" points="1405.5,551.25 1457.7,577.35 1457.7,555.35 1405.5,529.25" />
+      <polygon class="site-device-side" points="1457.7,577.35 1367.7,622.35 1367.7,600.35 1457.7,555.35" />
+      <polygon class="site-device-top" points="1405.5,529.25 1457.7,555.35 1367.7,600.35 1315.5,574.25" />
+      <path d="M1410,541.5 L1453.2,563.1" />
+    </g>
+    <g class="site-device">
+      <polygon class="site-device-front" points="1180.5,663.75 1232.7,689.85 1232.7,667.85 1180.5,641.75" />
+      <polygon class="site-device-side" points="1232.7,689.85 1151.7,730.35 1151.7,708.35 1232.7,667.85" />
+      <polygon class="site-device-top" points="1180.5,641.75 1232.7,667.85 1151.7,708.35 1099.5,682.25" />
+      <path d="M1185,654 L1228.2,675.6" />
+    </g>
+    <g class="site-trees">
+      <g>
+        <ellipse cx="608" cy="-271" rx="30" ry="15" class="site-tree-shadow" />
+        <path d="M600,-279 L600,-315" />
+        <ellipse cx="600" cy="-321" rx="23" ry="28" class="site-tree-canopy" />
+      </g>
+      <g>
+        <ellipse cx="878" cy="-217" rx="30" ry="15" class="site-tree-shadow" />
+        <path d="M870,-225 L870,-261" />
+        <ellipse cx="870" cy="-267" rx="28" ry="32" class="site-tree-canopy" />
+      </g>
+      <g>
+        <ellipse cx="972.5" cy="-75.25" rx="30" ry="15" class="site-tree-shadow" />
+        <path d="M964.5,-83.25 L964.5,-119.25" />
+        <ellipse cx="964.5" cy="-125.25" rx="33" ry="36" class="site-tree-canopy" />
+      </g>
+      <g>
+        <ellipse cx="1274" cy="-37" rx="30" ry="15" class="site-tree-shadow" />
+        <path d="M1266,-45 L1266,-81" />
+        <ellipse cx="1266" cy="-87" rx="23" ry="28" class="site-tree-canopy" />
+      </g>
+      <g>
+        <ellipse cx="1314.5" cy="118.25" rx="30" ry="15" class="site-tree-shadow" />
+        <path d="M1306.5,110.25 L1306.5,74.25" />
+        <ellipse cx="1306.5" cy="68.25" rx="28" ry="32" class="site-tree-canopy" />
+      </g>
+      <g>
+        <ellipse cx="1728.5" cy="482.75" rx="30" ry="15" class="site-tree-shadow" />
+        <path d="M1720.5,474.75 L1720.5,438.75" />
+        <ellipse cx="1720.5" cy="432.75" rx="33" ry="36" class="site-tree-canopy" />
+      </g>
+      <g>
+        <ellipse cx="1620.5" cy="667.25" rx="30" ry="15" class="site-tree-shadow" />
+        <path d="M1612.5,659.25 L1612.5,623.25" />
+        <ellipse cx="1612.5" cy="617.25" rx="23" ry="28" class="site-tree-canopy" />
+      </g>
+      <g>
+        <ellipse cx="1085" cy="867.5" rx="30" ry="15" class="site-tree-shadow" />
+        <path d="M1077,859.5 L1077,823.5" />
+        <ellipse cx="1077" cy="817.5" rx="28" ry="32" class="site-tree-canopy" />
+      </g>
+      <g>
+        <ellipse cx="1094" cy="998" rx="30" ry="15" class="site-tree-shadow" />
+        <path d="M1086,990 L1086,954" />
+        <ellipse cx="1086" cy="948" rx="33" ry="36" class="site-tree-canopy" />
+      </g>
+      <g>
+        <ellipse cx="-454" cy="206" rx="30" ry="15" class="site-tree-shadow" />
+        <path d="M-462,198 L-462,162" />
+        <ellipse cx="-462" cy="156" rx="23" ry="28" class="site-tree-canopy" />
+      </g>
+    </g>
+    <g class="site-crossing">
+      <polygon class="site-crossing-stripe" points="870,585 880.8,590.4000000000001 822.3,619.65 811.5,614.25" />
+      <polygon class="site-crossing-stripe" points="893.4,596.7 904.2,602.1 845.7,631.35 834.9,625.95" />
+      <polygon class="site-crossing-stripe" points="916.8,608.4 927.6,613.8000000000001 869.1,643.0500000000001 858.3,637.65" />
+      <polygon class="site-crossing-stripe" points="940.2,620.1 951,625.5 892.5,654.75 881.7,649.35" />
+      <polygon class="site-crossing-stripe" points="963.6,631.8000000000001 974.4000000000001,637.2 915.9,666.45 905.1,661.0500000000001" />
+      <polygon class="site-crossing-stripe" points="987,643.5 997.8,648.9 939.3,678.15 928.5,672.75" />
+      <polygon class="site-crossing-stripe" points="1010.4000000000001,655.2 1021.2,660.6 962.7,689.85 951.9000000000001,684.45" />
+    </g>
+    <g class="site-route">
+      <g opacity="0.18">
+        <path id="entry-route" class="site-route-line" fill="none" d="M307.5,321.75 L415.5,267.75 L609,364.5 L699,409.5 L843,481.5 L960,540 L1041,580.5 L1194,504 L1392,405 L1234.5,326.25 L1221,193.5 L996,81" />
+      </g>
+      <g>
+        <ellipse cx="307.5" cy="321.75" rx="10" ry="5" />
+        <circle cx="307.5" cy="321.75" r="3" />
+      </g>
+      <g>
+        <ellipse cx="699" cy="409.5" rx="10" ry="5" />
+        <circle cx="699" cy="409.5" r="3" />
+      </g>
+      <g>
+        <ellipse cx="1194" cy="504" rx="10" ry="5" />
+        <circle cx="1194" cy="504" r="3" />
+      </g>
+      <g>
+        <ellipse cx="996" cy="81" rx="10" ry="5" />
+        <circle cx="996" cy="81" r="3" />
+      </g>
+    </g>
+  </g>
+</svg>

@@ -35,6 +35,15 @@
   overflow: auto;
 }
 
+.workspace-center-pane[data-layout="business"] {
+  display: flex;
+  overflow: hidden;
+}
+
+.workspace-regions:has(> .workspace-center-pane[data-layout="business"]) :is(.workspace-region, .workspace-region-body, .workspace-region-drawer-content) {
+  scrollbar-width: none;
+}
+
 .workspace-center-pane > main {
   min-block-size: 100%;
 }
@@ -61,20 +70,21 @@
 }
 
 .workspace-region-content { padding: var(--space-lg, 16px); }
-.workspace-region-content h2 { font-size: 14px; font-weight: 600; margin-block-end: 8px; }
+.workspace-region-content h2 { font-size: var(--heading-2-font-size); font-weight: var(--vx-font-weight-semibold); margin-block-end: 8px; font-family: var(--heading-2-font-family); line-height: var(--heading-2-line-height); letter-spacing: var(--heading-2-letter-spacing); }
 .workspace-region-content a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .workspace-region-content p { color: var(--muted-foreground); }
 .management-sidebar { block-size: 100%; max-inline-size: 100%; }
-.workspace-page-heading { inline-size: 100%; display: grid; gap: 12px; padding-block-end: 16px; border-block-end: 1px solid var(--border); }
-.workspace-page-heading > a { font-size: 13px; color: var(--muted-foreground); }
-.workspace-width-control { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
-.workspace-width-control select, .workspace-draft textarea { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--foreground); padding: 8px; }
+.workspace-preview-controls { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-block-start: var(--space-lg); }
+.workspace-preview-controls label { display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; font-size: var(--label-small-font-size); font-family: var(--label-small-font-family); line-height: var(--label-small-line-height); letter-spacing: var(--label-small-letter-spacing); }
+.workspace-preview-controls select, .workspace-draft textarea { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--foreground); padding-inline: var(--space-xs); }
+.workspace-preview-controls select { block-size: var(--space-control-md); }
+.workspace-draft textarea { padding-block: var(--space-xs); }
 .workspace-draft { margin-block-start: 24px; display: grid; inline-size: 100%; gap: 8px; }
-.workspace-draft h2 { font-size: 16px; font-weight: 600; }
-.workspace-draft-byline { font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
+.workspace-draft h2 { font-size: var(--heading-2-font-size); font-weight: var(--vx-font-weight-semibold); font-family: var(--heading-2-font-family); line-height: var(--heading-2-line-height); letter-spacing: var(--heading-2-letter-spacing); }
+.workspace-draft-byline { font-size: var(--body-font-size); line-height: var(--body-line-height); color: var(--muted-foreground); font-family: var(--body-font-family); letter-spacing: var(--body-letter-spacing); }
 .workspace-draft textarea { inline-size: 100%; min-block-size: 240px; resize: vertical; }
 .framework-resource-list { display: grid; gap: 8px; }
-.framework-resource-list [aria-current="page"] { color: var(--primary); }
+.framework-resource-list [aria-current="page"] { color: var(--link); }
 
 /* Drawers */
 
@@ -112,13 +122,35 @@
   inline-size: min(calc(100% - 12px), 560px);
 }
 
-.workspace-region-drawer-header {
+.workspace-region[data-heading] {
   display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.workspace-region-heading {
+  display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 16px;
+  gap: var(--space-xs);
+  block-size: var(--spacing-header-lg);
+  padding-inline: var(--space-md);
   border-block-end: 1px solid var(--border);
 }
 
-.workspace-region-drawer-header h2 { font-weight: 600; font-size: 14px; }
+.workspace-region-heading h2 {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--vx-font-weight-semibold);
+  font-size: var(--vx-text-sm);
+}
+
+.workspace-region-heading button {
+  flex: none;
+}
+
+.workspace-region-body,
 .workspace-region-drawer-content { flex: 1; min-block-size: 0; overflow: auto; }

@@ -1,4 +1,6 @@
 import { BRAND } from "@vxtpl/shared/brand";
+import { redirect } from "next/navigation";
+import { workspaceEntryMode } from "../auth/lib/workspace-session";
 import { gateDestination, gateFailure } from "../access/destination";
 import { EntryShell } from "../access/entry-shell";
 
@@ -24,7 +26,9 @@ export default async function GatePage({
   // crafted `?from=` cannot turn the gate into an open redirect.
   const destination = gateDestination(typeof raw === "string" ? raw : undefined);
 
-  return (
-    <EntryShell destination={destination} failure={gateFailure(params.result)} />
-  );
+  const failure = gateFailure(params.result);
+  const entryMode = workspaceEntryMode();
+  if (entryMode === "preview" && !failure) redirect(destination);
+
+  return <EntryShell destination={destination} entryMode={entryMode} failure={failure} />;
 }

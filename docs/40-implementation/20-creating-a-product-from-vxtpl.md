@@ -43,6 +43,9 @@ pages use `portals/app/product.config.json` for the entry mode, direct target an
 sample navigation. Development opens all five framework previews at
 `/system/frameworks`. The recent-work card and lists consume a domain work
 source through `framework/recent-work.server.ts`.
+Set optional `homeHeadline.intervalMinutes` and `homeHeadline.pool` in the same
+product config to use a product-specific schedule. The default has 12 titles
+and changes at local midnight. A custom pool needs at least 10 distinct entries.
 
 Concretely, `my-prod` derives:
 
@@ -85,6 +88,13 @@ Run `pnpm doctor --stage production --env <file> --url <origin>` to check
 configuration and the public runtime. Add `--expect-version <version>` when
 checking a release candidate. Signed-in workspace operations and their real
 receipts complete platform acceptance.
+
+## Agent products
+
+Follow [agent assembly and adapters](35-agent-framework-adapters.md) for the
+configuration surface, scoped session ownership, router boundary and supported
+platform capabilities. Keep the pinned DS versions and pnpm patches until an
+upstream release replaces the fixes and passes consumer checks.
 
 ## Adding a beta tier
 

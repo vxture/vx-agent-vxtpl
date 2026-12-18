@@ -32,7 +32,7 @@ export function ManagementSample({ mode }: { mode: SampleMode }) {
       <nav className="management-breadcrumb" aria-label="Breadcrumb">
         <Link href={productRoutes.frameworks}>Framework catalogue</Link><span aria-hidden="true"> / </span>Management
       </nav>
-      <ViewHeader title={page?.title ?? "Framework catalogue"} />
+      <ViewHeader icon={page?.icon ?? "table"} title={page?.title ?? "Framework catalogue"} />
       <div className="management-table-heading">
         <SectionHeader title="Frameworks" description={`${rows.length} results`} />
       </div>

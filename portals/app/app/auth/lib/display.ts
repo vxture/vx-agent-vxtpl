@@ -22,6 +22,11 @@ export interface DisplayIdentity {
   activeWorkspace?: string | null;
   activeWorkspaceName?: string | null;
   activeOrgName?: string | null;
+  activeOrgShortName?: string | null;
+  activeOrgLogo?: string | null;
+  activeOrgType?: string | null;
+  phoneNumber?: string | null;
+  phoneVerified?: boolean;
 }
 
 function clean(v: string | null | undefined): string {

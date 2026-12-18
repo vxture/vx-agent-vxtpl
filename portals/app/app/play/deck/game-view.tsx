@@ -52,6 +52,9 @@ export interface GameFinish {
 export function GameView({ seed, onFinish }: { seed: string; onFinish: (f: GameFinish) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const hudScoreRef = useRef<HTMLSpanElement>(null);
+  const hudLabelRef = useRef<HTMLSpanElement>(null);
+  const hudFonts = useRef({ score: "", label: "" });
   const [countdown, setCountdown] = useState(3);
 
   const finishRef = useRef(onFinish);
@@ -110,11 +113,11 @@ export function GameView({ seed, onFinish }: { seed: string; onFinish: (f: GameF
       // refilling every 20s lap.
       const qualified = state.t >= QUALIFY_MS;
       ctx.fillStyle = qualified ? QUALIFIED_INK : HUD_INK;
-      ctx.font = "600 26px ui-monospace, 'Cascadia Code', Consolas, monospace";
+      if (hudFonts.current.score) ctx.font = hudFonts.current.score;
       ctx.textAlign = "center";
       ctx.fillText(formatScoreMs(state.t), ARENA_W / 2, 40);
       if (qualified) {
-        ctx.font = "700 10px ui-monospace, 'Cascadia Code', Consolas, monospace";
+        if (hudFonts.current.label) ctx.font = hudFonts.current.label;
         ctx.fillText("QUALIFIED", ARENA_W / 2, 56);
       }
       ctx.fillStyle = HUD_TRACK;
@@ -139,6 +142,15 @@ export function GameView({ seed, onFinish }: { seed: string; onFinish: (f: GameF
     if (!canvas || !wrap) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+
+    // Scene typography uses fixed DS atomic steps in arena coordinates. Resolve
+    // once per run, outside RAF; canvas scaling handles viewport size and DPR.
+    if (hudScoreRef.current && hudLabelRef.current) {
+      hudFonts.current = {
+        score: getComputedStyle(hudScoreRef.current).font,
+        label: getComputedStyle(hudLabelRef.current).font,
+      };
+    }
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -252,6 +264,8 @@ export function GameView({ seed, onFinish }: { seed: string; onFinish: (f: GameF
 
   return (
     <div ref={wrapRef} className="deck-arena">
+      <span ref={hudScoreRef} className="deck-hud-score sr-only" aria-hidden />
+      <span ref={hudLabelRef} className="deck-hud-label sr-only" aria-hidden />
       <canvas
         ref={canvasRef}
         className="deck-arena__canvas"

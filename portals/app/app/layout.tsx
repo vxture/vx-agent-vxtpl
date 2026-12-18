@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 import { BRAND } from "@vxtpl/shared/brand";
 import { AppTheme } from "./ds";
+import { ProductPreferences } from "./framework/product-preferences";
+import { AgentSessionProvider } from "./framework/agent-session-provider";
+import { ProductSessionEnvironment } from "./session-control";
+import { isDeployedStage } from "./lib/deploy-stage";
 import "./globals.css";
 
 export const metadata = {
@@ -30,7 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang={BRAND.defaultLocale} suppressHydrationWarning>
       <body>
-        <AppTheme>{children}</AppTheme>
+        <AppTheme><ProductPreferences><ProductSessionEnvironment localFallback={!isDeployedStage() && process.env.NODE_ENV === "development"}><AgentSessionProvider>{children}</AgentSessionProvider></ProductSessionEnvironment></ProductPreferences></AppTheme>
       </body>
     </html>
   );

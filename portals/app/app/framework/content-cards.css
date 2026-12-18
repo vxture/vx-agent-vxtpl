@@ -1,0 +1,29 @@
+/* Shared spacing for product-owned collection cards. DS Card owns its own layout. */
+:is(.workspace-work-grid, .workspace-watch-grid, .resource-sample-grid, .operations-metrics, .platform-demo__checks, .platform-demo__actions) {
+  gap: var(--space-lg);
+}
+
+:is(.workspace-work-card, .workspace-watch-card, .resource-sample-card) {
+  gap: var(--space-md);
+  padding: var(--space-lg);
+}
+
+:is(.collection-card-footer, .resource-card-action) {
+  padding-block-start: var(--space-md);
+  border-block-start: 1px dashed var(--border);
+}
+
+:is(.workspace-work-card-copy > h3, .workspace-watch-card-heading > h3, .resource-sample-card header > :is(h2, h3)) {
+  font: var(--heading-2-font-weight) var(--heading-2-font-size) / var(--heading-2-line-height) var(--heading-2-font-family);
+  letter-spacing: var(--heading-2-letter-spacing);
+}
+
+:is(.workspace-work-card-copy > p, .workspace-watch-body, .resource-sample-card > p) {
+  font: var(--body-small-font-weight) var(--body-small-font-size) / var(--body-small-line-height) var(--body-small-font-family);
+  letter-spacing: var(--body-small-letter-spacing);
+  color: var(--muted-foreground);
+}
+
+.collection-card-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); }
+.collection-card-footer-meta { display: inline-flex; align-items: baseline; gap: var(--space-2xs); flex-wrap: wrap; min-inline-size: 0; overflow-wrap: anywhere; color: var(--muted-foreground); font: var(--body-small-font-weight) var(--body-small-font-size) / var(--body-small-line-height) var(--body-small-font-family); }
+.collection-card-footer-actions { display: flex; align-items: center; gap: var(--space-2xs); margin-inline-start: auto; }

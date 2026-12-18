@@ -9,46 +9,43 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import { BRAND } from "@vxtpl/shared/brand";
+import type { WorkspaceEntryMode } from "../auth/lib/workspace-session";
 import { ShellLocaleSwitcher } from "../ds";
 import { ProductFooter, ProductHeader } from "../framework/product-chrome";
-import type { EntryLocale } from "./entry-copy";
+import { productLocales, useProductPreferences } from "../framework/product-preferences";
 import type { GateFailure } from "./destination";
 import { ProductGate } from "./product-gate";
+import entryScene from "./public-entry-scene.svg";
 
-const LOCALE_STORAGE = `${BRAND.productCode}-entry-locale`;
-
-export function EntryShell({ destination, failure, landing = false }: {
+export function EntryShell({ destination, entryMode, failure, landing = false }: {
   destination: string;
+  entryMode: WorkspaceEntryMode;
   failure?: GateFailure;
   landing?: boolean;
 }) {
-  const [locale, setLocale] = useState<EntryLocale>("zh-CN");
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(LOCALE_STORAGE) === "en-US") setLocale("en-US");
-    } catch {
-      // Locale switching remains usable within this page.
-    }
-  }, []);
+  const { locale, setLocale } = useProductPreferences();
+  const zh = locale === "zh-CN";
   return (
-    <div className="product-framework">
+    <div className="product-framework product-public-shell">
+      <div className="vx-entry-scene" aria-hidden="true">
+        <svg viewBox="0 -160 1600 1000" preserveAspectRatio="xMidYMid slice">
+          <use href={entryScene.src + "#entry-scene"} />
+          <use className="vx-entry-scene-flow" href={entryScene.src + "#entry-route"} />
+        </svg>
+      </div>
       <ProductHeader entryLocaleControl={
         <ShellLocaleSwitcher
           currentLocale={locale}
-          options={[{ locale: "zh-CN", nativeName: "\u7b80\u4f53\u4e2d\u6587" }, { locale: "en-US", nativeName: "English" }]}
-          panelLabel={locale === "zh-CN" ? "\u8bed\u8a00\u9009\u62e9" : "Language"}
-          buttonLabel={locale === "zh-CN" ? "\u5207\u6362\u8bed\u8a00" : "Change language"}
+          options={[...productLocales]}
+          panelLabel={zh ? "\u8bed\u8a00\u9009\u62e9" : "Language"}
+          buttonLabel={zh ? "\u5207\u6362\u8bed\u8a00" : "Change language"}
           buttonClassName="product-display-control"
-          onLocaleChange={(value) => {
-            setLocale(value);
-            try { localStorage.setItem(LOCALE_STORAGE, value); } catch {}
-          }}
+          onLocaleChange={value => { if (value === "zh-CN" || value === "en-US") setLocale(value); }}
         />
       } />
-      <ProductGate productName={BRAND.displayName} destination={destination} failure={failure} locale={locale} landing={landing} />
-      <ProductFooter />
+      <ProductGate productName={BRAND.displayName} destination={destination} entryMode={entryMode} failure={failure} locale={locale} landing={landing} />
+      <ProductFooter locale={locale} />
     </div>
   );
 }

@@ -8,10 +8,13 @@
  */
 
 import { BRAND } from "@vxtpl/shared/brand";
-import { getUsageStore, type UsageRow, type UsageStore } from "./store";
+import { getUsageStore, type UsageRow, type UsageScope, type UsageStore } from "./store";
 import { invalidateWorkspaceEntitlement } from "../../entitlement/platform-resolver";
 import { assertInternalTarget } from "../../lib/internal-target";
 import { invalidateS2SToken, mintS2S, PLATFORM_AUDIENCE } from "../../lib/s2s-token";
+
+// Accounts subjects carry a realm prefix. The optional C3 attribution field takes a UUID.
+const CUSTOMER_ACCOUNT_ID = /^(?:usr_)?([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
 
 // ============================================================================
 // Receipts and batch results
@@ -34,6 +37,7 @@ export interface FlushOptions {
   consume?: ConsumeFn;
   invalidate?: (workspaceId: string) => Promise<void>;
   batchSize?: number;
+  scope?: UsageScope;
 }
 
 export interface FlushSummary {
@@ -60,7 +64,7 @@ export async function flushUsage(opts: FlushOptions = {}): Promise<FlushSummary>
   const consume = opts.consume ?? (baseUrl ? makePlatformConsume(baseUrl) : null);
   if (!consume) return { scanned: 0, flushed: 0, gated: 0, replayed: 0, retried: 0, skipped: true };
 
-  const rows = await store.unflushed(opts.batchSize ?? 50);
+  const rows = await store.unflushed(opts.batchSize ?? 50, opts.scope);
   const done: string[] = [];
   let flushed = 0;
   let gated = 0;
@@ -112,6 +116,7 @@ export function makePlatformConsume(baseUrl: string): ConsumeFn {
         claims.workspace_id !== row.workspaceId || claims.sub !== undefined) {
       throw new Error("Invalid product usage ticket scope");
     }
+    const endUserId = row.endUserId?.match(CUSTOMER_ACCOUNT_ID)?.[1];
     const res = await fetch(url, {
       method: "POST",
       headers: {
@@ -127,7 +132,7 @@ export function makePlatformConsume(baseUrl: string): ConsumeFn {
         metric: row.metric,
         amount: row.amount,
         idempotency_key: row.idempotencyKey,
-        ...(row.endUserId ? { end_user_id: row.endUserId } : {}),
+        ...(endUserId ? { end_user_id: endUserId } : {}),
       }),
       cache: "no-store",
     });

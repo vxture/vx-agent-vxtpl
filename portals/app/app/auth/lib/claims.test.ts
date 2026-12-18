@@ -144,3 +144,17 @@ test("profileIsComplete gates the UserInfo call", () => {
   assert.equal(profileIsComplete({ displayName: "Ada", picture: null, email: "e" }), false);
   assert.equal(profileIsComplete(EMPTY_PROFILE), false);
 });
+
+
+test("phone verification stays bound to the phone from the same verified claims", () => {
+  const phone = profileFromClaims({ phone_number: "+8613800000000", phone_number_verified: true });
+  assert.equal(phone.phoneNumber, "+8613800000000");
+  assert.equal(phone.phoneVerified, true);
+  assert.equal(profileFromClaims({ phone_number: "+8613800000000", phone_number_verified: "true" }).phoneVerified, false);
+  const base = { ...EMPTY_PROFILE, phoneNumber: "+8613900000000", phoneVerified: false };
+  const merged = mergeProfile(base, phone);
+  assert.equal(merged.phoneNumber, base.phoneNumber);
+  assert.equal(merged.phoneVerified, false);
+  assert.equal(mergeProfile(EMPTY_PROFILE, phone).phoneVerified, true);
+  assert.equal(profileFromClaims({ phone_number_verified: true }).phoneNumber, undefined);
+});

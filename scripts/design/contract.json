@@ -1,0 +1,90 @@
+{
+  "revision": "2026-11-30.5",
+  "authority": "platform/docs/10-standards/061-design-system-consumer-acceptance.md",
+  "references": {
+    "panels": "Owner-confirmed Jadera screenshots, 2026-11-29",
+    "navigation": "Console ShellSidebarFrame + ShellSidebarNav",
+    "controls": "Owner-approved DS17 F00-F06; platform 060/061; canonical default size and per-family preference boundaries",
+    "typography": "Owner 2026-11-30: all CSS typography uses published DS tokens; Canvas scene geometry exception, platform 060",
+    "cards": "Owner 2026-11-30: 24px grid / 24px padding / 16px information groups; platform 060",
+    "gates": "Owner 2026-11-30: all gates max outer width 400px; HTML content height and padding; platform 060"
+  },
+  "dsVersion": "17.0.0",
+  "scopeRows": [
+    "AI credits",
+    "Storage",
+    "App center",
+    "Organization information",
+    "Switch organization"
+  ],
+  "scopeText": [
+    "AI \u70b9\u6570",
+    "\u5b58\u50a8\u5bb9\u91cf",
+    "\u5e94\u7528\u4e2d\u5fc3",
+    "\u7ec4\u7ec7\u4fe1\u606f",
+    "\u5207\u6362\u7ec4\u7ec7"
+  ],
+  "userText": [
+    "\u72b6\u6001\u672a\u77e5",
+    "\u624b\u673a\u53f7\u5f85\u540c\u6b65",
+    "\u8d26\u53f7\u4e2d\u5fc3",
+    "\u5207\u6362\u7528\u6237",
+    "\u9000\u51fa\u767b\u5f55"
+  ],
+  "accountOrigin": "https://accounts.vxture.com",
+  "appCenterOrigin": "https://ruyin.work",
+  "viewports": [
+    {
+      "width": 1579,
+      "height": 893
+    },
+    {
+      "width": 360,
+      "height": 640
+    }
+  ],
+  "menu": {
+    "fontSize": "14px",
+    "fontWeight": "700",
+    "gap": "24px",
+    "padding": "24px"
+  },
+  "panelWidth": 320,
+  "controlSize": 32,
+  "navigationConsumers": [
+    "system/frameworks/management/layout.tsx",
+    "system/frameworks/operations/page.tsx"
+  ],
+  "requiredArtifacts": [
+    "1579x893-scope.png",
+    "1579x893-user.png",
+    "360x640-scope.png",
+    "360x640-user.png",
+    "operations-navigation.png",
+    "employee-gate.png",
+    "1579x893-canvas-theme.png",
+    "1579x893-recovery-zh.png",
+    "1579x893-chat-safety.png",
+    "360x640-canvas-theme.png",
+    "360x640-recovery-zh.png",
+    "360x640-chat-safety.png",
+    "1579x893-hero-controls.png",
+    "360x640-hero-controls.png",
+    "1579x893-home-cards.png",
+    "1579x893-work-cards.png",
+    "360x640-home-cards.png",
+    "360x640-work-cards.png"
+  ],
+  "launcher": {
+    "outerPx": 32,
+    "iconPx": 24
+  },
+  "gate": {
+    "outerWidth": 400,
+    "desktopPadding": 40,
+    "mobilePaddingX": 24,
+    "mobilePaddingY": 32,
+    "desktopContentMin": 480,
+    "mobileContentMin": 440
+  }
+}

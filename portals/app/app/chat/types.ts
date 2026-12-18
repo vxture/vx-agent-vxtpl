@@ -11,8 +11,18 @@ export interface ChatMessage {
 }
 
 export const CHAT_SCOPE_HEADER = "x-vxtpl-workspace-context";
+export const DOCUMENT_CONVERSION_SKILL = "document-conversion";
+export const WEB_SEARCH_SKILL = "web-search";
+
+export type ChatTarget =
+  | { endpointCode: string; modelCode?: never }
+  | { modelCode: string; endpointCode?: never };
+
+export type AtlasModelChoice = { code: string; name: string; provider: string };
 
 export interface ChatOptions {
+  target?: ChatTarget;
+  /** Legacy Vxtpl callers supplied a route code here. */
   modelCode?: string;
   skillCode?: string;
 }
@@ -25,6 +35,20 @@ export interface SkillOutcome {
   status: "ran" | "unavailable" | "failed" | "not-invoked";
   detail: string;
   callId?: string;
+  operation?: string;
+  version?: string;
+  resultKind?: "executed" | "distributed";
+  contentDigest?: string;
+  sources?: string[];
+  errorCode?: string;
+  outcomeAcknowledged?: boolean;
+}
+
+export interface ChatFailureEvidence {
+  taskId?: string;
+  skill?: SkillOutcome;
+  atlasRequestId?: string;
+  atlasErrorCode?: string;
 }
 
 export interface ChatReply {
@@ -34,6 +58,8 @@ export interface ChatReply {
   modelCode: string;
   skillCode: string | null;
   skill?: SkillOutcome;
+  taskId?: string;
+  requestId?: string;
   /**
    * Absent when the upstream reported no usage. Atlas returns zeros in that case
    * while recording nothing, so a zero here would be a claim about consumption
@@ -43,6 +69,17 @@ export interface ChatReply {
   latencyMs?: number;
   finishReason?: string;
 }
+
+interface TurnTarget {
+  atlasTarget: ChatTarget;
+  skillCode?: string;
+}
+
+export type TurnVerification = TurnTarget & (
+  | { state: "pending" }
+  | { state: "received"; reply: ChatReply }
+  | { state: "failed"; message?: string; runosBlockedAtlas: boolean; runosCallId?: string; evidence?: ChatFailureEvidence }
+);
 
 export const MAX_HISTORY_MESSAGES = 20;
 // 500, not 4000 (owner decision 2026-09-01): chat is a DEBUG surface that

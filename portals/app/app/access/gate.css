@@ -7,56 +7,99 @@
  * @date 2026-11-25
  */
 
+@import "@fontsource/funnel-display/latin-600.css";
+
 /* Public entry geometry */
+/* Match the color layers of the CoSpace public entry. */
+.product-framework.product-public-shell {
+  --vxtpl-gate-base: var(--background);
+  --vxtpl-gate-sky: color-mix(in srgb, var(--primary) 11%, var(--vxtpl-gate-base));
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(to bottom, var(--vxtpl-gate-sky) 0%, color-mix(in srgb, var(--primary) 5%, var(--vxtpl-gate-base)) 20%, transparent 52%),
+    radial-gradient(ellipse at 50% 38%, var(--card), var(--vxtpl-gate-base) 72%);
+}
+
+:root:not(.dark) .product-public-shell { --vxtpl-gate-base: color-mix(in srgb, var(--primary) 2%, var(--background)); }
+
+.vx-entry-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.vx-entry-scene svg {
+  --vxtpl-gate-scene-surface: var(--card);
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--primary);
+  opacity: 0.7;
+}
+
+.vx-entry-scene-flow {
+  stroke-dasharray: 4 10;
+  opacity: 0.35;
+  animation: vx-entry-route-travel 24s linear infinite;
+}
+
+@keyframes vx-entry-route-travel {
+  to { stroke-dashoffset: -280; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-entry-scene-flow { animation: none; }
+}
+
+.vx-entry-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--vxtpl-gate-sky) 68%, transparent), transparent 48%),
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--vxtpl-gate-base) 25%, transparent), transparent 65%);
+}
+
 .vx-gate {
   position: relative;
   display: grid;
   place-items: center;
   isolation: isolate;
   inline-size: 100%;
-  padding-inline: 20px;
-  background:
-    radial-gradient(ellipse at 23% 5%, color-mix(in srgb, var(--primary) 13%, transparent), transparent 52%),
-    radial-gradient(ellipse at 88% 90%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 46%),
-    var(--background);
+  padding-inline: 16px;
 }
 .vx-entry-shell-content { display: grid; justify-items: center; gap: 16px; inline-size: min(100%, 560px); }
-.vx-entry-positioning { font-size: 14px; font-weight: 600; color: var(--foreground); }
-.vx-entry-description { display: grid; justify-items: center; gap: 5px; color: var(--foreground); text-align: center; font-size: 14px; }
-.vx-entry-description p + p { color: var(--muted-foreground); font-size: 12px; }
+.vx-entry-positioning { font-size: var(--body-font-size); font-weight: var(--vx-font-weight-semibold); color: var(--foreground); font-family: var(--body-font-family); line-height: var(--body-line-height); letter-spacing: var(--body-letter-spacing); }
+.vx-entry-description { display: grid; justify-items: center; gap: 5px; color: var(--foreground); text-align: center; font-size: var(--body-font-size); font-family: var(--body-font-family); line-height: var(--body-line-height); letter-spacing: var(--body-letter-spacing); }
+.vx-entry-description p + p { color: var(--muted-foreground); font-size: var(--body-small-font-size); font-family: var(--body-small-font-family); line-height: var(--body-small-line-height); letter-spacing: var(--body-small-letter-spacing); }
 
 /* Card and states */
+/* Owner-approved outer width, including padding and border. */
 .vx-entry-card {
-  inline-size: min(100%, 408px);
-  min-block-size: 480px;
-  padding: 32px;
-  display: grid;
-  grid-template-rows: auto 1fr auto auto;
-  align-items: start;
-  justify-items: stretch;
-  text-align: center;
-  gap: 18px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--primary) 5%, var(--card)), var(--card) 62%);
-  border: 1px solid var(--border);
-  border-radius: 18px;
+  box-sizing: border-box;
+  inline-size: min(100%, 400px);
+  padding: 40px;
+  background: color-mix(in srgb, var(--card) 34%, transparent);
+  backdrop-filter: blur(3px);
+  border: 1px solid color-mix(in srgb, var(--primary) 14%, var(--border));
+  border-radius: 14px;
   box-shadow: var(--shadow-raised);
   color: var(--foreground);
 }
-.vx-entry-card-mark {
-  display: grid;
-  place-items: center;
-  justify-self: center;
-  inline-size: 54px;
-  block-size: 54px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--primary);
-}
-.vx-entry-card-heading { display: grid; gap: 12px; justify-items: center; }
-.vx-entry-card-heading :is(h1,h2) { font-size: clamp(24px, 4vw, 29px); font-weight: 650; line-height: 1.2; overflow-wrap: anywhere; }
-.vx-entry-card-heading p, .vx-entry-card-footnote { color: var(--muted-foreground); font-size: 14px; }
-.vx-entry-card-heading .vx-entry-welcome { font-size: 11px; letter-spacing: .12em; font-weight: 650; }
-.vx-entry-card-actions { display: grid; gap: 8px; }
+.vx-entry-content { min-block-size: 480px; display: flex; flex-direction: column; text-align: center; position: relative; isolation: isolate; }
+.vx-entry-card-heading { display: grid; gap: 16px; justify-items: center; }
+.vx-entry-motif { position: absolute; left: 50%; top: 169px; transform: translate(-50%, -50%) scale(.8, 1.08); inline-size: 280px; block-size: 155px; opacity: .52; z-index: -1; pointer-events: none; background: var(--primary); mask: url('/entry-motif.svg') center / contain no-repeat; }
+.vx-entry-core { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding-block-start: 116px; gap: 24px; }
+.vx-entry-identity { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; row-gap: 4px; padding: 16px; min-inline-size: 0; text-align: start; background: color-mix(in srgb, var(--muted) 65%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 14%, var(--border)); border-radius: 8px; font: var(--label-font-weight) var(--label-font-size) / var(--label-line-height) var(--label-font-family); }
+.vx-entry-identity .product-inline-person { display: contents; }
+.vx-entry-identity .product-inline-avatar { grid-row: span 2; }
+.vx-entry-identity p { grid-column: 2; overflow-wrap: anywhere; color: var(--muted-foreground); font: var(--body-small-font-weight) var(--body-small-font-size) / var(--body-small-line-height) var(--body-small-font-family); }
+.vx-entry-card-heading :is(h1,h2) { font-size: var(--vx-text-2xl); font-weight: var(--vx-font-weight-semibold); line-height: var(--display-xs-line-height); overflow-wrap: anywhere; font-family: var(--display-xs-font-family); letter-spacing: var(--display-xs-letter-spacing); text-wrap: balance; }
+.vx-entry-card-heading p { color: var(--muted-foreground); font: var(--label-small-font-weight) var(--label-small-font-size) / var(--label-small-line-height) var(--label-small-font-family); }
+.vx-entry-card-actions { display: grid; gap: 12px; }
 .vx-entry-action {
   display: inline-flex;
   align-items: center;
@@ -65,24 +108,25 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   min-block-size: 48px;
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: var(--vx-font-weight-semibold);
+  font-size: var(--body-font-size);
   cursor: pointer;
+  font-family: var(--body-font-family);
+  line-height: var(--body-line-height);
+  letter-spacing: var(--body-letter-spacing);
 }
 .vx-entry-action:hover { background: var(--accent); text-decoration: none; }
 .vx-entry-action-primary { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
 .vx-entry-action-primary:hover { background: var(--primary-hover); }
 .vx-entry-action:disabled { cursor: default; opacity: .6; }
-.vx-entry-card-footnote { border-block-start: 1px solid var(--border); padding-block-start: 14px; font-size: 12px; }
-.vx-entry-card[data-entry-state="checking"] .vx-entry-card-mark svg { animation: vx-entry-spin 1s linear infinite; }
-@keyframes vx-entry-spin { to { transform: rotate(1turn); } }
+.vx-entry-card-footnote { flex: none; margin-block-start: 24px; padding-block-start: 20px; min-block-size: 41px; border-block-start: 1px solid color-mix(in srgb, var(--primary) 14%, var(--border)); color: var(--muted-foreground); font: var(--body-small-font-weight) var(--body-small-font-size) / var(--body-small-line-height) var(--body-small-font-family); text-wrap: pretty; }
 
 /* Recovery layer */
 .vx-entry-recovery {
   position: fixed;
   inset: 0;
   margin: auto;
-  inline-size: min(calc(100% - 32px), 408px);
+  inline-size: min(calc(100% - 32px), 400px);
   max-block-size: calc(100dvh - 32px);
   padding: 0;
   border: 0;
@@ -91,13 +135,13 @@
   color: var(--foreground);
 }
 .vx-entry-recovery::backdrop { background: rgb(17 25 41 / 42%); backdrop-filter: blur(12px); }
-.vx-entry-recovery .vx-entry-card { min-block-size: 360px; }
+.vx-entry-recovery .vx-entry-card { inline-size: 100%; }
 
 @media (max-width: 480px) {
-  .vx-entry-card { min-block-size: 440px; padding: 24px; }
+  .vx-entry-card { padding: 32px 24px; }
+  .vx-entry-content { min-block-size: 440px; }
+  .vx-entry-motif { top: 149px; inline-size: 244px; block-size: 136px; }
+  .vx-entry-core { padding-block-start: 110px; gap: 20px; }
   .vx-entry-shell-content { gap: 12px; }
-  .vx-entry-description { font-size: 13px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vx-entry-card[data-entry-state="checking"] .vx-entry-card-mark svg { animation: none; }
+  .vx-entry-description { font-size: var(--body-small-font-size); font-family: var(--body-small-font-family); line-height: var(--body-small-line-height); letter-spacing: var(--body-small-letter-spacing); }
 }

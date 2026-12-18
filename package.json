@@ -37,6 +37,12 @@
     "lint:placeholders": "node scripts/guardrails/check-no-placeholders.mjs --strict",
     "lint:ports": "node scripts/guardrails/check-port-consistency.mjs --strict",
     "lint:ruleset": "node scripts/guardrails/check-ruleset.mjs --strict",
-    "lint:sca": "node scripts/guardrails/check-sca-consistency.mjs --strict"
+    "lint:sca": "node scripts/guardrails/check-sca-consistency.mjs --strict",
+    "check:design:static": "node scripts/design/static.mjs && node --test scripts/design/static.test.mjs",
+    "check:design": "node scripts/design/check.mjs",
+    "check:design:evidence": "node scripts/design/evidence.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
   }
 }

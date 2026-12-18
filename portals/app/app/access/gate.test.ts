@@ -25,9 +25,6 @@ import { dirname, resolve as resolvePath } from "node:path";
 
 const require_ = createRequire(import.meta.url);
 
-/** Tokens vxtpl defines for itself. Everything else must come from the DS. */
-const OURS = /^--vx-gate/;
-
 /** Read a CSS file and every file it @imports, depth-first, once each. */
 function readCssGraph(entry: string, seen = new Set<string>()): string {
   const file = seen.has(entry) ? null : entry;
@@ -78,7 +75,8 @@ test("every DS token the gate uses is one the design system defines", () => {
   assert.ok(available.size > 50, `expected the DS to define many tokens, found ${available.size}`);
 
   const gate = readFileSync(new URL("./gate.css", import.meta.url), "utf8");
-  const missing = [...tokensUsedBy(gate)].filter((t) => !OURS.test(t) && !available.has(t)).sort();
+  const local = definedTokens(gate);
+  const missing = [...tokensUsedBy(gate)].filter((t) => !(t.startsWith("--vxtpl-") && local.has(t)) && !available.has(t)).sort();
 
   assert.deepEqual(
     missing,

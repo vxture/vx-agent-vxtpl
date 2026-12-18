@@ -13,6 +13,21 @@ rather than inheriting one.
 [Template foundation batches](10-template-foundation-batches.md) tracks the
 HTML 1.12 implementation and acceptance.
 
+## Agent design framework - IN PROGRESS
+
+[Execution batches DF-00 to DF-09](20-agent-design-framework-batches.md) is the
+current plan for scope, dependencies, deliverables, release gates and next work.
+
+[Agent design framework](../30-design/40-agent-framework.md) tracks shared
+interaction states, Figma component and responsive studies, implementation
+ownership, contract drift checks and release gates. The first controlled run
+receipt and model are implemented; 19 targeted tests and TypeScript pass.
+Typography alignment, remaining UI, verified service adapters, browser
+accessibility, cross-product validation and release remain open.
+2026-11-29: adopted logo exported as SVG/PNG package; controlled Composer added
+with a local verification route. Related tests now 27 passing. Mobile default
+input is 16px in browser and Figma; broader typography/CJK migration remains open.
+
 ## Batch 1 (governance shell) - runbook batches A-D
 
 | Batch | Scope | Acceptance | State |
@@ -100,3 +115,8 @@ silently disable the mock guard.
 What batch F does NOT deliver is a verified live call - that needs the
 platform-side rows in `docs/50-deployment/10-platform-registration-checklist.md`
 and is batch 3.
+
+- [Header and operations alignment](30-header-operations-alignment.md) - five-surface implementation and remaining live adapters.
+- [DS foundation optimization](40-ds-foundation-optimization.md) - batch confirmation and consumer migration coordination.
+
+- [Product framework extraction batches](50-product-framework-extraction.md) - PF00-PF06, package boundaries and independent product authorization acceptance.

@@ -15,6 +15,8 @@
 export const BRAND = {
   productCode: "vxtpl",
   displayName: "Vxtpl",
+  headerName: "\u5982\u5f71",
+  headerDescription: "\u4e13\u6ce8\u8bad\u7ec3\u667a\u80fd\u4f53",
   defaultLocale: "en",
 } as const;
 

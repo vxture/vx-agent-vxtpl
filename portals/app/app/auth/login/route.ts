@@ -21,10 +21,15 @@ export async function GET(req: Request): Promise<Response> {
   // IdP error page with no way back. Refuse here instead, where the reason is
   // visible - C1 not being provisioned yet is a deployment state, not a bug.
   const url = new URL(req.url);
-  const silent = url.searchParams.get("silent") === "1";
+  const switchUser = url.searchParams.get("switch") === "1";
+  const silent = !switchUser && url.searchParams.get("silent") === "1";
   const returnTo = safeReturnTo(url.searchParams.get("returnTo"));
 
   if (!cfg.enabled || !cfg.clientSecret || !cfg.redirectUri) {
+    if (switchUser) return new NextResponse(null, {
+      status: 303,
+      headers: { location: gateFailureHref(returnTo, "unavailable"), "cache-control": "no-store" },
+    });
     // A silent attempt is a background round trip the visitor did not ask for,
     // so a misconfigured deployment must not answer it with a JSON error page.
     // Send them where they were going; the product's own surface reports it.
@@ -60,6 +65,7 @@ export async function GET(req: Request): Promise<Response> {
   authorize.searchParams.set("code_challenge", challenge);
   authorize.searchParams.set("code_challenge_method", "S256");
   if (silent) authorize.searchParams.set("prompt", "none");
+  if (switchUser) authorize.searchParams.set("prompt", "login");
   const response = NextResponse.redirect(authorize, { status: 303, headers: { "cache-control": "no-store" } });
   response.cookies.set(authBindingCookieName(cfg, state), browserBinding, { ...sessionCookieOptions(cfg), maxAge: AUTH_STATE_TTL });
   return response;

@@ -49,3 +49,23 @@ first, then mirror it here - do not invent a standard inside a product repo.
 - See `CLAUDE.md` (repo root) for the full working agreement,
   `docs/40-implementation/10-app-workspace.md` for how the app fits together, and
   `docs/70-workplan/00-index.md` for the batch tracker.
+
+## Mandatory product Header
+
+Read `docs/30-design/47-product-header-contract.md` and `48-product-header.contract.json` before any shell change. G1 Launcher, G2 Logo+Name+Tier, G3 divider, G4 tenant, G5 menu, G6 search, G7 AI, G8 actions, G9 avatar. Gaps: 16px between groups, 8px within groups, 4px within actions. Header NEVER contains sign-in; authentication belongs to the gate. Business/framework pages display authenticated chrome. Do not restore the obsolete tools-only G1-G4 numbering.
+
+## Product administration and header contexts
+
+Read docs/30-design/50-product-operations-framework.md before changing tenant/admin chrome. Product administration keeps full G1-G9; only its employee gate is simplified. Inject administration Launcher/search/scope/navigation; never route an admin AI control to tenant chat. Local development fallback is display-only, enabled server-side for dev plus NODE_ENV=development; APIs keep real authority. DS16 migration uses system 16.0.0 (design-ui 13.0.0 / tokens 5.0.0); registry install and current acceptance evidence determine completion. Interactive xs/sm/md/lg/xl = 24/28/32/40/48px; toolbars md, forms lg, Hero xl. Density changes layout, text preference changes fonts, target size remains stable. Read docs/30-design/53-workspace-home-spacing.md before changing Hero actions; never restore local control height/font/padding overrides. Use native ShellUserMenu / ShellPreferencePanel including contentWidth; scope uses ShellPanel primitives. Keep only verified identity-size and stable-scope bridges still needed by this release; do not restore the removed DS 12 preference or badge overrides. Offline HTML sources live in D:/MyWebSite/Vxtpl-通用产品页面套件-v2.3.0-rc; rebuild generated files with scripts/build.mjs.
+
+## Mandatory reuse rules (owner, 2026-11-29)
+
+Title/brand/navigation/card-title links NEVER underline in any state; hover changes DS color only, preserve focus rings. Configuration management MUST use DS ShellSidebarFrame + ShellSidebarNav; do not hand-build a competing navigation panel. Gate pages MUST reuse EntryShell/EntryCard/ProductGate or copy their existing specification with provenance; simplify admin permission flow, never invent another gate layout/component. Read docs/30-design/50-product-operations-framework.md before implementation. These rules also apply to HTML and Figma previews.
+
+## Never repeat the DS integration failure (owner, 2026-11-29)
+
+Importing/rendering a DS component DOES NOT prove standard compliance. The agent caused the prior mismatch through extra domain headings, poor grouping/icons, custom sidebar surfaces/layout, fixed body typography and unlayered control overrides. Do not blame DS before isolating consumer parameters, versions, token/class generation, cascade and parent geometry. Use the confirmed Console composition; preserve DS typography, spacing and state behavior. Before claiming compliance measure actual browser output and check hover/focus, collapse, scrolling and narrow layouts. Type checks/import names/one width measurement are insufficient. Mandatory regression checks live in app/design-reuse.test.ts; read the full incident and prohibitions in docs/30-design/50-product-operations-framework.md. Do not create parallel management navigation or gates, including previews.
+
+## Executable design acceptance
+
+Before changing Header/panels/navigation/gates/styles, read docs/30-design/51-design-consumer-acceptance.md. `pnpm check:design` is the full structural, mutation and browser gate; `pnpm check:design:evidence` rejects results from older sources. Do not claim parity from imports, type checks or screenshots alone. CI design-checks is a required dependency of quality-gate. Contract changes need a recorded authority/reference reason and must keep negative controls.

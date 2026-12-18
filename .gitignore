@@ -59,3 +59,9 @@ coverage/
 # Python bytecode (local compileall artifacts)
 __pycache__/
 *.pyc
+
+# Reproducible design acceptance evidence and isolated build cache
+output/design/
+.next-design-check/
+
+.design-check.tsconfig.json

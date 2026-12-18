@@ -40,6 +40,7 @@ export function useAssistantConversations(
   const [activeId, setActiveId] = useState(1);
   const [conversations, setConversations] = useState(() => [emptyConversation(1)]);
   const active = conversations.find((conversation) => conversation.id === activeId) ?? conversations[0];
+  const canSend = Boolean(modelCode && scopeKey);
 
   function update(id: number, patch: Partial<Conversation>) {
     setConversations((current) => current.map((conversation) => conversation.id === id ? { ...conversation, ...patch } : conversation));
@@ -56,12 +57,12 @@ export function useAssistantConversations(
     update(active.id, { ...emptyConversation(active.id), busy: false, error: undefined });
   }
 
-  async function send() {
-    const { id, draft, messages } = active;
+  async function send(draft = active.draft) {
+    const { id, messages } = active;
     const text = draft.trim();
     if (!text || !modelCode || !scopeKey || sending.current.has(id)) return;
     sending.current.add(id);
-    update(id, { busy: true, error: undefined });
+    update(id, { draft, busy: true, error: undefined });
     const history = [...messages, { role: "user" as const, content: text }];
     try {
       const reply = await requestChatTurn(history, scopeKey, { modelCode });
@@ -74,5 +75,5 @@ export function useAssistantConversations(
     }
   }
 
-  return { active, conversations, setActiveId, start, clear, send, setDraft: (draft: string) => update(active.id, { draft }) };
+  return { active, conversations, canSend, setActiveId, start, clear, send, setDraft: (draft: string) => update(active.id, { draft }) };
 }
