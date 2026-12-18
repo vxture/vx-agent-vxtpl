@@ -89,7 +89,8 @@ cmd_start() {
   local reg="${IMAGE_REGISTRY:-ghcr.io}" ns="${IMAGE_NAMESPACE:-vxture}" tag="${IMAGE_TAG:-latest}"
   local primary="${reg}/${ns}/${IMAGE_NAME}:${tag}"
   log "pulling ${primary}"
-  if ! docker pull "$primary"; then
+  # Reserve time in the deployment job for the mirror if a pull stalls.
+  if ! timeout --kill-after=15s 15m docker pull "$primary"; then
     local fb="${FALLBACK_IMAGE_REGISTRY:-}/${FALLBACK_IMAGE_NAMESPACE:-}/${IMAGE_NAME}:${tag}"
     log "primary pull failed; trying fallback ${fb}"
     docker pull "$fb"
