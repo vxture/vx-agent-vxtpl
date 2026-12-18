@@ -74,7 +74,8 @@ if [ "$ACTION" = "verify" ]; then
   echo "[db-init] contract + domain schema tables:"
   list_tables
   echo "[db-init] service role state:"
-  run -c "SELECT rolname, rolcanlogin, (rolpassword IS NOT NULL) AS has_password FROM pg_roles WHERE rolname = '${SNAKE}_svc';"
+  # pg_roles masks rolpassword for every role. Report only observable facts.
+  run -c "SELECT rolname, rolcanlogin FROM pg_roles WHERE rolname = '${SNAKE}_svc';"
   if [ -n "$svc_pw" ]; then echo "[db-init] .env DATABASE_URL carries a svc password: yes"; else echo "[db-init] .env DATABASE_URL carries a svc password: no"; fi
   ledger_present="$(q "SELECT to_regclass('${LEDGER}') IS NOT NULL")"
   if [ "$ledger_present" = "t" ]; then
