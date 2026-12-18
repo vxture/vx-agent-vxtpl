@@ -14,7 +14,7 @@ Both roles are deliberate and reinforce each other. vxtpl is the reference
 build every new Vxture product is copied from (ADR-001), and a reference nobody
 runs drifts from reality within weeks - while a product nobody USES verifies
 the integration surface but never the product surface. By deploying vxtpl at
-`https://vxtpl.vxture.com`, giving it users, and holding it to the same gates
+`https://vxtpl.ruyin.work`, giving it users, and holding it to the same gates
 as any product, both the integration contracts and the tier-gating patterns
 stay verified by execution rather than by review.
 
@@ -32,8 +32,10 @@ board, identity, and conversion. Records and the board stay in collapsible rails
 | `/home/work`, `/home/work/:id` | Personal challenge history for the active workspace and current season, with the same history limits as the deck. Record details check access again. |
 | `/play` | Emberstorm fullscreen deck. Old `/challenge` links redirect here and retain their query parameters. |
 | `/chat` | Tier-gated integration chat and assistant. Session recovery retains the draft in this tab after the same workspace and account are confirmed. Limits: 500 chars/message, 20-message history, and 6 turns/minute per (workspace, sub). |
+| `/assistant` | Workspace assistant canvas. The conversation panel also opens from the product header. The canvas shows the current response, progress and available provider receipts. |
 | `/status` | Debug/reference: live configuration state of every integration channel, presence booleans only |
-| `/platform-check` | Debug/reference: read-only connectivity probes against Atlas and Runos |
+| `/platform-check` | Customer acceptance: automatic read-only preflight, explicit probes and scoped daily receipts for the registered acceptance workspace. |
+| `/operations`, `/operations/integration` | Independent workforce entry and platform integration report. Reporting requires a local `integration.read` grant. |
 | `/entitlement-matrix` | Debug/reference: every tier x status combination and its gate/CTA outcome, fully offline |
 
 The integration checks remain available from the deck's avatar menu. Two surfaces

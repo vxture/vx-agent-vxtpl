@@ -1,7 +1,10 @@
 "use client";
 
-import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
-import { FullscreenProvider, ThemeProvider, ViewHeader as DesignViewHeader, themeBootstrapScript } from "@vxture/design-system";
+import { forwardRef, useEffect, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { ThemeProvider as PersistentThemeProvider, useTheme as usePersistentTheme } from "next-themes";
+import { BRAND } from "@vxtpl/shared/brand";
+import { Button, CONTENT_WIDTH_LIMITS, ContentWidthProvider, ControlledThemeProvider, DENSITY_STORAGE_KEY, FullscreenProvider, PREFERENCE_CONSTANTS,
+  THEME_CONSTANTS, ViewHeader as DesignViewHeader, type ContentWidth, type ThemeContextValue } from "@vxture/design-system";
 
 // The single client boundary through which server components reach the design
 // system.
@@ -23,6 +26,8 @@ import { FullscreenProvider, ThemeProvider, ViewHeader as DesignViewHeader, them
 // only bites when the server graph reaches it.
 
 export {
+  AgentAvatar,
+  ShellAgentButton,
   ShellBrand,
   ShellBootScreen,
   ShellFullscreenToggle,
@@ -31,6 +36,9 @@ export {
   ShellLegalFooter,
   ShellLocaleSwitcher,
   ShellPanelContent,
+  ShellPanelControlRow,
+  ContentWidthContainer,
+  useContentWidth,
   ShellScopeButton,
   ShellSearchBox,
   ShellSidebarNav,
@@ -87,8 +95,19 @@ export {
   CollapsibleContent,
   CollapsibleTrigger,
   DataTable,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  EmptyState,
   Icon,
   Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
   NativeSelect,
   Select,
   SelectContent,
@@ -96,10 +115,15 @@ export {
   SelectTrigger,
   SelectValue,
   Popover,
+  PopoverContent,
   PopoverTrigger,
   SectionHeader,
   SegmentedControl,
   ShellSidebarFrame,
+  ShellPanelContext,
+  ShellPanelRow,
+  ShellPanelSection,
+  ShellPanelToolbar,
   Textarea,
 } from "@vxture/design-system";
 
@@ -110,24 +134,79 @@ export const ViewHeader = forwardRef<HTMLElement, ComponentPropsWithoutRef<typeo
   },
 );
 
-/**
- * Theme wiring: the pre-paint class-setter plus the provider.
- *
- * The script has to be rendered HERE rather than in the server layout for the
- * same reason: `themeBootstrapScript` is a plain string exported from a client
- * module, and a server component that imports one gets a client reference, not
- * the text. Rendered from a client component it is still emitted into the SSR
- * HTML, so it runs while the document is parsing - which is the whole point,
- * since an effect would run one frame too late and the frame is where the
- * flash lives.
- */
+/** Link destinations use the same DS button treatment and keep native navigation. */
+export function ButtonLink({ href, children, variant, size }: {
+  href: string;
+  children: ReactNode;
+  variant?: Exclude<ComponentPropsWithoutRef<typeof Button>["variant"], "destructive">;
+  size?: ComponentPropsWithoutRef<typeof Button>["size"];
+}) {
+  return <Button nativeButton={false} render={<a href={href} />} variant={variant} size={size}>{children}</Button>;
+}
+
+const contentWidthKey = `${BRAND.productCode}:content-width`;
+const contentWidthBoot = `(function(){try{
+  var data=document.currentScript.dataset;
+  var mode=localStorage.getItem(data.storageKey);
+  if(mode!=="narrow"&&mode!=="default"&&mode!=="wide")return;
+  var width=Number(data[mode]);
+  if(Number.isFinite(width)&&width>0)document.documentElement.style.setProperty("--vx-content-width-boot",width+"px");
+}catch(_){}})();`;
+
 export function AppTheme({ children }: { children: ReactNode }) {
   return (
-    <>
-      <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
-      <ThemeProvider defaultMode="system">
-        <FullscreenProvider>{children}</FullscreenProvider>
-      </ThemeProvider>
-    </>
+    <PersistentThemeProvider attribute="class" defaultTheme="system" storageKey={THEME_CONSTANTS.STORAGE_KEY}>
+      <script data-storage-key={contentWidthKey} data-narrow={CONTENT_WIDTH_LIMITS.narrow}
+        data-default={CONTENT_WIDTH_LIMITS.default} data-wide={CONTENT_WIDTH_LIMITS.wide}
+        dangerouslySetInnerHTML={{ __html: contentWidthBoot }} />
+      <AppThemeBridge><FullscreenProvider>{children}</FullscreenProvider></AppThemeBridge>
+    </PersistentThemeProvider>
+  );
+}
+
+function AppThemeBridge({ children }: { children: ReactNode }) {
+  const themePreference = usePersistentTheme();
+  const [density, setDensity] = useState<ThemeContextValue["density"]>("default");
+  const [fontSize, setFontSize] = useState<ThemeContextValue["fontSize"]>("default");
+  const [contentWidth, setContentWidth] = useState<ContentWidth>("default");
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
+  useEffect(() => {
+    try {
+      const savedDensity = localStorage.getItem(DENSITY_STORAGE_KEY);
+      const savedSize = localStorage.getItem(PREFERENCE_CONSTANTS.FONTSIZE_STORAGE_KEY);
+      const savedWidth = localStorage.getItem(contentWidthKey);
+      if (savedWidth === "narrow" || savedWidth === "default" || savedWidth === "wide") setContentWidth(savedWidth);
+      if (savedDensity === "compact" || savedDensity === "default" || savedDensity === "comfortable") setDensity(savedDensity);
+      if (savedSize === "small" || savedSize === "default" || savedSize === "large") setFontSize(savedSize);
+    } catch { /* The default display settings remain usable without storage. */ }
+    setPreferencesLoaded(true);
+  }, []);
+  const mode = themePreference.theme === "dark" || themePreference.theme === "light" ? themePreference.theme : "system";
+  const theme = themePreference.resolvedTheme === "dark" ? "dark" : "light";
+  const value: ThemeContextValue = {
+    mode, theme, density, fontSize,
+    setMode: themePreference.setTheme,
+    setTheme: (next) => {
+      if (next === "system" || next === "dark" || next === "light") themePreference.setTheme(next);
+    },
+    toggle: () => themePreference.setTheme(theme === "dark" ? "light" : "dark"),
+    setDensity: (next) => {
+      setDensity(next);
+      try { localStorage.setItem(DENSITY_STORAGE_KEY, next); } catch {}
+    },
+    setFontSize: (next) => {
+      setFontSize(next);
+      try { localStorage.setItem(PREFERENCE_CONSTANTS.FONTSIZE_STORAGE_KEY, next); } catch {}
+    },
+  };
+  return (
+    <ControlledThemeProvider value={value}>
+      <ContentWidthProvider value={contentWidth} bootstrap={!preferencesLoaded} onValueChange={(next) => {
+        setContentWidth(next);
+        try { localStorage.setItem(contentWidthKey, next); } catch {}
+      }}>
+        {children}
+      </ContentWidthProvider>
+    </ControlledThemeProvider>
   );
 }

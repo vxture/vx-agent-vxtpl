@@ -62,7 +62,7 @@ function safeResolve(spec: string, importer: string): string | null {
  * guard did, to a real class, on the commit that added one.
  */
 function definedIn(css: string): string[] {
-  return [...css.matchAll(/(?:^|[{;\s])(--[a-zA-Z0-9-]+)\s*:/g)].map((m) => m[1]);
+  return [...css.matchAll(/(?:^|[{;\s])(--[a-zA-Z0-9_-]+)\s*:/g)].map((m) => m[1]);
 }
 
 function dsTokens(): Set<string> {
@@ -183,6 +183,7 @@ test("a BEM modifier with a pseudo-class is not a token definition", () => {
   // ...while the real thing is still caught, in every position it can occupy.
   assert.deepEqual(definedIn(":root{--vxtpl-x:1;--vxtpl-y:2}"), ["--vxtpl-x", "--vxtpl-y"]);
   assert.deepEqual(definedIn("  --vxtpl-z : 3;"), ["--vxtpl-z"]);
+  assert.deepEqual(definedIn(":root { --example_app-spacing: 1rem; }"), ["--example_app-spacing"]);
   // A var() READ is not a definition.
   assert.deepEqual(definedIn("color: var(--vxtpl-deck-dim);"), []);
 });

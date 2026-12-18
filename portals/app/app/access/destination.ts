@@ -16,7 +16,7 @@ function productPath(value: string | null | undefined): string {
   const path = safeReturnTo(value);
   try {
     const pathname = decodeURIComponent(new URL(path, "https://product.invalid").pathname);
-    if (pathname !== "/" && !/^\/(?:api|auth|gate|_next)(?:\/|$)/i.test(pathname) && !pathname.startsWith("//") && !pathname.includes("\\")) {
+    if (pathname !== "/" && !/^\/(?:api|auth|gate|operations|_next)(?:\/|$)/i.test(pathname) && !pathname.startsWith("//") && !pathname.includes("\\")) {
       return path;
     }
   } catch {

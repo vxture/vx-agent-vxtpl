@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Banner, Card, CardContent, CardHeader, CardTitle, Grid, Section, StatusBadge } from "../../ds";
+import { Banner, Card, CardContent, CardHeader, CardTitle, Grid, Section, StatusBadge, ViewHeader } from "../../ds";
 import type { IntegrationStatus } from "../../lib/status";
 import { ProductContent } from "../../framework/product-content";
 
@@ -74,13 +74,13 @@ export default function StatusPage() {
   }, []);
 
   return (
-    <ProductContent width="narrow">
+    <ProductContent>
       <div className="eyebrow">Verification surface</div>
-      <Section
-        level={1}
+      <ViewHeader
         title="Integration status"
         description={<span className="block max-w-[62ch]">Non-secret config presence + live channel probes across every platform-integration surface.</span>}
-      >
+      />
+      <Section>
         {gate && <p style={{ color: "var(--vxtpl-slate)" }}>{gate}</p>}
 
         {status?.integrationConfigIncomplete && (

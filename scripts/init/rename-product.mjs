@@ -172,6 +172,7 @@ const REPLACEMENTS = [
   [`__${currentSnake}`, `__${snake}`],                    // runtime global keys
   [`PRODUCT_CODE_SNAKE:-${currentSnake}`, `PRODUCT_CODE_SNAKE:-${snake}`],
   [`OIDC_CLIENT_ID=${currentHost}`, `OIDC_CLIENT_ID=${hostSlug}`],
+  [`${currentHost}.ruyin.work`, `${hostSlug}.vxture.com`], // template's live origin
   [`${currentHost}.vxture.com`, `${hostSlug}.vxture.com`], // public hostname
   [`@${CURRENT}`, `@${code}`],                            // npm scope
   [currentTitle, titleCase(code)],                        // BRAND.displayName

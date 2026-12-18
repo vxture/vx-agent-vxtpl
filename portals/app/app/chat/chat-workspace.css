@@ -9,11 +9,9 @@
 
 /* Workspace regions */
 
-.chat-shell { container-type: size; }
-
-.chat-shell > .workspace-center-pane > .product-framework-content {
-  max-inline-size: none;
-  padding: 0;
+.chat-shell > .vx-auxiliary-host {
+  --vxtpl-region-right: var(--container-panel-sm);
+  container-type: size;
 }
 
 .chat-workspace { container: chat-workspace / inline-size; }
@@ -30,7 +28,7 @@
   display: flex;
   flex-direction: column;
   inline-size: 100%;
-  max-inline-size: var(--vxtpl-content-max);
+  max-inline-size: var(--container-content-ultra-3xl);
   min-inline-size: 0;
   min-block-size: 100cqh;
   margin-inline: auto;

@@ -65,7 +65,7 @@ export const config = {
    *   /gate            the door itself - gating it is an infinite redirect
    *   /auth/*          the login round trip, including the callback that SETS
    *                    the cookie this middleware looks for
-   *   /operations/auth/*  independent staff sign-in using the workforce host
+   *   Operations pages and auth routes check the registered workforce host
    *   /api/*           routes enforce their own access and answer JSON; a 302
    *                    to an HTML page would surface as a JSON parse error
    *   /_next, favicon  build output and assets
@@ -90,6 +90,6 @@ export const config = {
    * 但记在这里：它们该收紧成精确匹配。
    */
   matcher: [
-    "/((?!gate|auth|api|operations/auth/|_next/static|_next/image|favicon.ico|logo\\.svg$).*)",
+    "/((?!gate|auth|api|operations(?:$|/integration$|/auth/)|_next/static|_next/image|favicon.ico|favicon-operations\\.ico$|logo\\.svg$).*)",
   ],
 };

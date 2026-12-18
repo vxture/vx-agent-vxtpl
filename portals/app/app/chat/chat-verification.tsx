@@ -68,11 +68,9 @@ function EvidenceField({ label, children }: { label: string; children: ReactNode
 function ReceiptDisclosure({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Collapsible className="chat-receipt-disclosure">
-      <CollapsibleTrigger asChild>
-        <Button type="button" size="sm" variant="ghost" className="chat-result-toggle">
-          <Icon name="chevron-down" size="sm" aria-hidden="true" />
-          {label}
-        </Button>
+      <CollapsibleTrigger render={<Button type="button" size="sm" variant="ghost" className="chat-result-toggle" />}>
+        <Icon name="chevron-down" size="sm" aria-hidden="true" />
+        {label}
       </CollapsibleTrigger>
       <CollapsibleContent>{children}</CollapsibleContent>
     </Collapsible>
@@ -132,7 +130,7 @@ export function ChatVerification({
               aria-labelledby="chat-receipt-history-label chat-receipt-history-value">
               <SelectValue id="chat-receipt-history-value" />
             </SelectTrigger>
-            <SelectContent className="chat-receipt-history-options" position="popper" align="start">
+            <SelectContent className="chat-receipt-history-options" align="start">
               <SelectItem value={latest}>{"\u6700\u65b0\u4e00\u8f6e"}</SelectItem>
               {history.map((saved, index) => {
                 const label = `\u7b2c ${index + 1} \u8f6e \u00b7 ${saved.prompt.replace(/\s+/g, " ")}`;

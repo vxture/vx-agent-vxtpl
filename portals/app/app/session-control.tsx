@@ -4,8 +4,9 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { usePathname } from "next/navigation";
 import { useSessionRevocation } from "./auth/session-events-client";
 import { gateLoginHref } from "./access/destination";
+import { ProductAccountMenu } from "./framework/product-account-menu";
 import { displayNameFor, workspaceLabelFor, type DisplayIdentity } from "./auth/lib/display";
-import { Button, Popover, PopoverTrigger, ShellPanelContent, ShellScopeButton, ShellUserMenu } from "./ds";
+import { Popover, PopoverTrigger, ShellPanelContent, ShellScopeButton } from "./ds";
 
 // The nav's sign-in / sign-out control.
 //
@@ -43,13 +44,13 @@ export function SessionScope() {
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
+      <PopoverTrigger render={
         <ShellScopeButton
           label={<span className="product-scope-label"><span>{organization || workspace}</span>{organization && workspace && <small>{workspace}</small>}</span>}
           ariaLabel={[organization, workspace].filter(Boolean).join(" / ")}
           className="product-scope-trigger"
         />
-      </PopoverTrigger>
+      } />
       <ShellPanelContent align="start" aria-label="Current organization and workspace">
         <dl className="product-scope-details">
           {organization && <div><dt>Organization</dt><dd>{organization}</dd></div>}
@@ -68,32 +69,16 @@ export function SessionControl() {
     setReturnTo(window.location.pathname + window.location.search);
   }, [pathname]);
 
-  if (!state) return null;
-
-  if (!state.authenticated) {
-    return (
-      <a className="product-account-sign-in" href={gateLoginHref(returnTo)}>
-        Sign in
-      </a>
-    );
-  }
-
-  const workspace = workspaceLabelFor(state.user);
+  const user = state?.authenticated ? state.user : undefined;
+  const workspace = workspaceLabelFor(user);
   return (
-    <ShellUserMenu
+    <ProductAccountMenu
       user={{
-        displayName: displayNameFor(state.user, "Signed in"),
-        avatarSrc: state.user?.picture || undefined,
+        displayName: state?.authenticated ? displayNameFor(user, "已登录") : "访客",
+        avatarSrc: user?.picture || undefined,
         meta: workspace || undefined,
       }}
-      openLabel="Account menu"
-      online={false}
-      triggerClassName="product-account-trigger"
-      extras={
-        <form method="post" action="/auth/logout">
-          <Button type="submit" variant="ghost">Sign out</Button>
-        </form>
-      }
+      {...(state?.authenticated ? { signOut: "/auth/logout" } : { signIn: gateLoginHref(returnTo) })}
     />
   );
 }

@@ -15,20 +15,17 @@ import { ViewHeader } from "../../../ds";
 import { InlinePerson } from "../../../framework/inline-person";
 import { ProductHeader } from "../../../framework/product-chrome";
 import { productRoutes } from "../../../framework/product-experience";
-import type { ProductContentWidth } from "../../../framework/product-content";
 import { WorkspaceRegions } from "../../../framework/workspace-regions";
 import { frameworkSamples } from "../catalog";
 
 export default function BusinessSample() {
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
-  const [width, setWidth] = useState<ProductContentWidth>("1536");
   const [draft, setDraft] = useState("");
 
   return (
     <WorkspaceRegions
-      width={width}
-      renderHeader={(actions) => <ProductHeader workspace actions={actions} />}
+      renderHeader={(actions) => <ProductHeader actions={actions} />}
       left={{
         title: "Resources",
         open: leftOpen,
@@ -53,7 +50,6 @@ export default function BusinessSample() {
             <h2>Properties</h2>
             <dl className="product-scope-details">
               <div><dt>Draft characters</dt><dd>{draft.length}</dd></div>
-              <div><dt>Content width limit</dt><dd>{width}px</dd></div>
             </dl>
           </div>
         ),
@@ -61,18 +57,7 @@ export default function BusinessSample() {
     >
       <div className="workspace-page-heading">
         <Link href={productRoutes.frameworks}>Framework catalogue</Link>
-        <ViewHeader
-          title="Business workspace"
-          action={
-            <label className="workspace-width-control">
-              Content width
-              <select value={width} onChange={(event) => setWidth(event.target.value === "1920" ? "1920" : "1536")}>
-                <option value="1536">1536px</option>
-                <option value="1920">1920px</option>
-              </select>
-            </label>
-          }
-        />
+        <ViewHeader title="Business workspace" />
       </div>
       <section className="workspace-draft" aria-labelledby="draft-title">
         <h2 id="draft-title">Draft</h2>

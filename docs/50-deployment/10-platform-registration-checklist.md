@@ -29,8 +29,13 @@ no hint about which of these steps is missing.
 - [x] `client_secret_hash` provisioned. **This same client_id/client_secret pair
       is also the S2S credential** (ADR-003) - there is no separate S2S secret to
       request, and asking for one is asking for something that does not exist.
-- [ ] `redirect_uri`, `post_logout_redirect_uri`, and `back_channel_logout_uri`
-      set on each client.
+- [x] The production customer client uses `https://vxtpl.ruyin.work` for
+      `/auth/callback` and `/` after sign-out.
+- [ ] Verify the production customer back-channel at `/auth/backchannel-logout`
+      with a real central logout.
+- [ ] Register the production workforce client on the same origin with
+      `/operations/auth/callback`, `/operations`, and
+      `/operations/auth/backchannel-logout`, and verify the effective settings.
 - [x] Allowed scopes `openid profile email phone`. Nothing needs adding for S2S:
       the exchange grant never reads `allowed_scopes` and derives the minted
       scope from the audience alone.
@@ -106,8 +111,11 @@ and revocation on the intended deployed environment.
 
 ## Candidate acceptance
 
-Check the deployed version using `pnpm doctor --stage production --url
-https://vxtpl.ruyin.work --expect-version <version>`. Verify Atlas and Runos URL
+Check the deployed environment and version using `pnpm run doctor --stage production --url
+https://vxtpl.ruyin.work --expect-version <version> --expect-sha <commit>`.
+For beta acceptance, supply the beta origin and `--stage beta`. The doctor
+compares the Git SHA at the precision published by the build health endpoint.
+Verify Atlas and Runos URL
 presence, an active authorized Atlas chat route eligible at the product tier, and the approved read-only Runos
 capability in the designated workspace. The product needs
 `PLATFORM_DEMO_WORKSPACE_ID`, `PLATFORM_DEMO_SUBJECT`, and

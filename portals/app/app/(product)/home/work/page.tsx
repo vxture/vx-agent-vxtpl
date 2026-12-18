@@ -8,7 +8,7 @@
  */
 
 import { redirect } from "next/navigation";
-import { Button, ViewHeader } from "../../../ds";
+import { ButtonLink, ViewHeader } from "../../../ds";
 import { ProductContent } from "../../../framework/product-content";
 import { productGateHref, productRoutes } from "../../../framework/product-experience";
 import { ALL_WORK_PAGE_SIZE } from "../../../framework/recent-work";
@@ -26,7 +26,7 @@ export default async function AllWorkPage({ searchParams }: { searchParams: Prom
   return (
     <ProductContent>
       <div lang="zh-CN">
-        <ViewHeader title={"\u5168\u90e8\u5de5\u4f5c"} action={<Button variant="ghost" asChild><a href={productRoutes.home}>{"\u8fd4\u56de\u5de5\u4f5c\u9996\u9875"}</a></Button>} />
+        <ViewHeader title={"\u5168\u90e8\u5de5\u4f5c"} action={<ButtonLink variant="ghost" href={productRoutes.home}>{"\u8fd4\u56de\u5de5\u4f5c\u9996\u9875"}</ButtonLink>} />
         {work.status === "ready" && work.items.length > 0 ? (
           <section className="workspace-work-section" aria-label={"\u5de5\u4f5c\u8bb0\u5f55"}>
             <div className="workspace-work-grid">

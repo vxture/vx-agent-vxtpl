@@ -1,5 +1,24 @@
 # The app workspace
 
+The RP04 development branch pins App Framework and its server package to
+`1.0.0-rc.0`, with Design System `18.0.0-rc.0`. The product importer and
+GitHub Packages tarball integrity are checked by `pnpm audit:cohort --strict`.
+The stable cohort audit continues to reject prerelease packages.
+
+Next instrumentation mounts registered identity only in the Node runtime.
+The customer plane opts in through `VXTPL_IDENTITY_RUNTIME=registered`.
+Workforce requires its own registration and uses the product's PostgreSQL
+grants and audit store. Apply the reviewed workforce migration through the
+existing db-init process before enabling the operator plane in a deployment.
+The product-owned Redis connection must pass its startup check before either
+selected plane is mounted. Customer entitlement cache invalidation covers
+the application and registered Framework caches. Workforce history projection
+and resource metric inventories remain outside this identity adoption batch.
+
+The identity preflight checks installed packages and local configuration.
+A running server and real platform verification supply separate deployment
+evidence.
+
 ## Layout
 
 A pnpm workspace with two packages under `portals/`, per the governance
@@ -83,7 +102,47 @@ tells open pages when their RP session ends. A transport reconnect rechecks
 the session store. Chat opens its recovery overlay and retains the draft.
 Ordinary work pages and Emberstorm return to the gate.
 
+## Assistant workspace
+
+`/assistant` uses the published Framework AuxiliaryHost and DS panel controls.
+The same conversation surface docks beside workspace pages and the Atlas
+verification chat. The standalone workspace pairs the conversation with a
+canvas that shows the latest result and available Atlas or Runos receipts.
+Opening a panel reads the existing `/api/chat` workspace catalogue. Sending
+uses the same workspace, tier and capability checks as the verification chat.
+
+The assistant starts in confirm-each-turn mode. Users can choose direct text
+chat, and selecting a Runos skill still opens the confirmation. The browser
+keeps drafts and available replies in session storage keyed by the verified
+workspace and account scope. A refresh with a request still pending marks its
+outcome unknown and keeps the original draft. This tab can show up to twelve
+recent conversations with twenty turns each. Voice input is a visual control.
+File upload and server-side task recovery are pending adoption of the
+published AI client and server packages.
+
+The product has a PostgreSQL compare-and-exchange adapter for the AI server
+scope document. Increment `0005_ai_scope_state.sql` is applied through db-init.
+The service role can insert documents and update their values and versions.
+The scope key is immutable, and only the database owner can manage the schema
+or delete state. The current assistant still uses the chat route until the AI
+server, product authorization, and executor are mounted together.
+
 ## Product access and provisioning
+
+The operations integration page uses the published Framework diagnostics view.
+Its GET report checks the registered workforce session, the current platform
+association and the local `integration.read` grant before reading evidence and
+again before returning it. The directory preflight uses Framework's owner and
+`members.read` checks. The report contains observations and an opaque scope key.
+Authorization decisions use the existing workforce audit store.
+
+Customer acceptance runs at `/platform-check` with a separate account and
+workspace. Opening the page reads status and available receipts. Metering replay,
+Atlas route and model inference, and the Runos sample still require an explicit
+operation in the registered acceptance workspace. Successful receipts can be
+read again within the same UTC day and scope. The integration report links to
+these actions and marks ACK orchestration, reservation, absolute usage gauges
+and Atlas data services as planned.
 
 The web gate, chat, game APIs and recent work read the current platform seat
 for the verified account and workspace before returning protected data or
@@ -290,3 +349,36 @@ removes its database and service role. `VT05_OUTPUT` chooses the evidence folder
 The result records the installed package hashes, actual adapter and DDL hashes,
 type check and PostgreSQL cases. Candidate validation uses synthetic authority
 and upstream responses.
+
+
+## Assistant tasks and text attachments
+
+The development RC branch pins Framework AI and AI Server to the same published
+version. With `DATABASE_URL` configured the product assistant dock and
+`/assistant` use the same Framework session and PostgreSQL task endpoints.
+The existing `/api/chat` turn path continues handling the Atlas model grant,
+Runos skill authorization and usage record for both entry points.
+
+`/api/assistant/[operation]` derives the customer scope from the verified session,
+workspace membership and configuration generation. Writes require the app's
+origin and the verified chat scope header. Submit, confirm and cancel record
+durable receipts. After responding, Next.js schedules a bounded queue pass
+within the same verified customer scope. The pass rechecks the session,
+workspace seat and applicable grants before execution. The browser polls
+read-only snapshots while a task is pending; a reload or history read never
+dispatches work. An unclaimed task can be explicitly woken after reconnecting
+or after a process restart. An independent worker would require a durable
+execution grant that can be revalidated outside the initiating request.
+Claimed or unknown actions remain fenced against replay. Cancellation is
+available before external dispatch.
+
+The upload accepts up to two UTF-8 `.txt` or `.md` files per message, 4 KiB
+each, with an inventory cap of 40 immutable uploads per scope. The product
+stores private text in `vxtpl_ai.attachment`. Framework receives only opaque file
+metadata. Each execution verifies the exact metadata and ownership before
+reading the text. Attachments are available for plain conversation; format
+conversion, binary uploads and retention automation need their own acceptance.
+Removing an attachment from a draft leaves its immutable storage object
+available to existing tasks. Production requires the numbered storage DDL
+applied through db-init and the configured product origin, deployment ID and
+generation.

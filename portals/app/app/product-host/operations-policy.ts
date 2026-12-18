@@ -1,10 +1,10 @@
 import type { WorkforceAssociation, WorkforceAudit, WorkforcePolicy } from "@vxturestudio/app-framework-server";
 import { createProductPermissionResolver, ProductPermissionError, type ProductPermissionPort } from "@vxturestudio/app-framework-server/operations";
-import { VXTPL_OPERATIONS_ACTIONS } from "../../portals/app/app/product-host/operations-directory.js";
-import type { ProductRegistration, ProductRegistrationSource } from "../../portals/app/app/product-host/registration.js";
+import { VXTPL_OPERATIONS_ACTIONS } from "./operations-directory";
+import type { ProductRegistration, ProductRegistrationSource } from "./registration";
 
 /** Local grants/storage remain product owned. No central owner-to-operator conversion. */
-export function createVxtplOperationsPolicy(input: {
+export function createProductOperationsPolicy(input: {
   readonly source: ProductRegistrationSource;
   readonly registration: ProductRegistration;
   readonly permissions: (association: WorkforceAssociation, action: string, resource: string | null) => ProductPermissionPort;

@@ -55,7 +55,8 @@ export function ManagementTable<Row>({
         {selection?.selectAll && (
           <Checkbox
             aria-label="Select all visible rows"
-            checked={allSelected || (selectedCount > 0 ? "indeterminate" : false)}
+            checked={allSelected}
+            indeterminate={!allSelected && selectedCount > 0}
             disabled={rows.length === 0}
             onCheckedChange={() => select(visibleKeys, !allSelected)}
           />

@@ -68,8 +68,7 @@
 .management-sidebar { block-size: 100%; max-inline-size: 100%; }
 .workspace-page-heading { inline-size: 100%; display: grid; gap: 12px; padding-block-end: 16px; border-block-end: 1px solid var(--border); }
 .workspace-page-heading > a { font-size: 13px; color: var(--muted-foreground); }
-.workspace-width-control { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
-.workspace-width-control select, .workspace-draft textarea { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--foreground); padding: 8px; }
+.workspace-draft textarea { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--foreground); padding: 8px; }
 .workspace-draft { margin-block-start: 24px; display: grid; inline-size: 100%; gap: 8px; }
 .workspace-draft h2 { font-size: 16px; font-weight: 600; }
 .workspace-draft-byline { font-size: 14px; line-height: 20px; color: var(--muted-foreground); }

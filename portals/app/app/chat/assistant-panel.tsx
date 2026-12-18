@@ -1,165 +1,169 @@
-/**
- * Workspace assistant conversation panel.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Component
- * @author AI-Generated
- * @date 2026-11-25
- */
-
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Button, Icon, ShellIconButton, Textarea } from "../ds";
-import { conversationTitle, type useAssistantConversations } from "./assistant-conversations";
-import { handleChatComposerKey, isChatEscapeKey, useChatInputHistory } from "./chat-keyboard";
-import { MAX_MESSAGE_LENGTH } from "./types";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  AgentAvatar, Banner, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  EmptyState, Icon, InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea, Popover, PopoverContent,
+  PopoverTrigger, ShellIconButton, ShellPanelContext, ShellPanelRow, ShellPanelSection, ShellPanelToolbar, StatusBadge,
+} from "../ds";
+import { type useAssistantConversations } from "./assistant-conversations";
+import { conversationTitle } from "./assistant-journal";
+import { handleChatComposerKey, isChatEscapeKey } from "./chat-keyboard";
+import { DOCUMENT_CONVERSION_SKILL, MAX_MESSAGE_LENGTH, WEB_SEARCH_SKILL } from "./types";
+import type { ChatContext } from "./client";
 import "./assistant-panel.css";
 
-// Panel layout
+const skillLabels: Record<string, string> = {
+  [DOCUMENT_CONVERSION_SKILL]: "文档转换",
+  [WEB_SEARCH_SKILL]: "网页搜索",
+};
 
-interface AssistantPanelProps {
-  readonly chat: ReturnType<typeof useAssistantConversations>;
-  readonly wide: boolean;
-  readonly onWidthChange: () => void;
-  readonly onClose: () => void;
-}
+const modeLabels = {
+  confirm: "逐项确认",
+  direct: "对话直发",
+};
+type Mode = keyof typeof modeLabels;
 
-function WidthGlyph({ wide }: { wide: boolean }) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 3v18m-8-9h5m6 0h5" />
-      <path d={wide ? "m6 9 3 3-3 3m12-6-3 3 3 3" : "m7 9-3 3 3 3m10-6 3 3-3 3"} />
-    </svg>
-  );
-}
-
-// Conversation controls and focus
-
-export function AssistantPanel({ chat, wide, onWidthChange, onClose }: AssistantPanelProps) {
-  const messages = useRef<HTMLDivElement>(null);
-  const composer = useRef<HTMLTextAreaElement>(null);
-  const historyTrigger = useRef<HTMLButtonElement>(null);
-  const actionsTrigger = useRef<HTMLButtonElement>(null);
-  const menuContent = useRef<HTMLDivElement>(null);
-  const id = useId();
-  const [menu, setMenu] = useState<"history" | "actions" | null>(null);
+export function AssistantPanel({ chat, context, blocked, actions, onClose }: {
+  chat: ReturnType<typeof useAssistantConversations>;
+  context: ChatContext | null;
+  blocked: boolean;
+  actions: ReactNode;
+  onClose?: () => void;
+}) {
+  const [mode, setMode] = useState<Mode>("confirm");
+  const [skill, setSkill] = useState("");
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [review, setReview] = useState<{ prompt: string; endpoint: string; skill?: string } | null>(null);
+  const transcript = useRef<HTMLDivElement>(null);
   const { active } = chat;
-  const prompts = useMemo(() => active.messages.filter(({ role }) => role === "user").map(({ content }) => content), [active.messages]);
-  const { value: input, handleHistoryKey, resetHistory } = useChatInputHistory(prompts, active.draft);
-  const canSend = chat.canSend && !active.busy && Boolean(input.trim());
-  useEffect(() => {
-    if (messages.current) messages.current.scrollTop = messages.current.scrollHeight;
-  }, [active.messages]);
+  const busy = active?.turns.at(-1)?.state === "pending";
+  const unknown = active?.turns.at(-1)?.state === "unknown";
+  const recentTurns = blocked ? undefined : active?.turns;
+  const endpoint = context?.models.find(item => item.code === context.defaultModelCode && item.allowed)
+    ?? context?.models.find(item => item.allowed);
+  const skillOptions = context?.skills.filter(item => Object.hasOwn(skillLabels, item.code)) ?? [];
+  const allowedSkill = skillOptions.find(item => item.code === skill && item.allowed)?.code;
+  const canSend = !blocked && !busy && !unknown && Boolean(endpoint && active?.draft.trim()) && (!skill || Boolean(allowedSkill));
 
   useEffect(() => {
-    // Let a narrow native dialog open before moving focus into its composer.
-    const frame = requestAnimationFrame(() => composer.current?.focus({ preventScroll: true }));
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
+    if (transcript.current) transcript.current.scrollTop = transcript.current.scrollHeight;
+  }, [recentTurns]);
   useEffect(() => {
-    if (!menu) return;
-    const content = menuContent.current;
-    const target = content?.querySelector<HTMLButtonElement>('[aria-current="true"]') ??
-      content?.querySelector<HTMLButtonElement>("button:enabled");
-    target?.focus();
-  }, [menu]);
-
-  function focusComposer() {
-    resetHistory();
-    setMenu(null);
-    composer.current?.focus({ preventScroll: true });
-  }
+    if (blocked) {
+      setReview(null);
+      setHistoryOpen(false);
+    }
+  }, [blocked]);
 
   return (
-    <section
-      className="assistant-panel"
-      aria-label="AI assistant conversation"
-      aria-keyshortcuts="Escape"
-      onKeyDown={(event) => {
-        if (!isChatEscapeKey(event)) return;
-        event.preventDefault();
-        event.stopPropagation();
-        if (event.repeat) return;
-        if (!menu) {
-          onClose();
-          return;
-        }
-        setMenu(null);
-        (menu === "history" ? historyTrigger : actionsTrigger).current?.focus();
-      }}
-    >
-      <header className="assistant-panel-header">
-        <h2><Icon name="sparkles" size="sm" aria-hidden="true" /><span>AI assistant</span></h2>
-        <div className="assistant-panel-actions">
-          <ShellIconButton icon="arrow-left-right" label={wide ? "Narrow assistant" : "Widen assistant"} onClick={onWidthChange}>
-            <WidthGlyph wide={wide} />
-          </ShellIconButton>
-          <ShellIconButton icon="plus" label="New conversation" onClick={() => { chat.start(); focusComposer(); }} />
-          <ShellIconButton ref={historyTrigger} icon="list" label="All conversations" active={menu === "history"}
-            aria-expanded={menu === "history"} aria-controls={menu === "history" ? id + "-history" : undefined}
-            onClick={() => setMenu(menu === "history" ? null : "history")} />
-          <ShellIconButton ref={actionsTrigger} icon="dots-three" label="More conversation actions" active={menu === "actions"}
-            aria-expanded={menu === "actions"} aria-controls={menu === "actions" ? id + "-actions" : undefined}
-            onClick={() => setMenu(menu === "actions" ? null : "actions")} />
-          <ShellIconButton icon="x" label="Close assistant" onClick={onClose} />
-          {menu === "history" && (
-            <div id={id + "-history"} ref={menuContent} className="assistant-panel-menu" aria-label="All conversations">
-              <ul className="assistant-conversation-list">
-                {chat.conversations.map((conversation) => (
-                  <li key={conversation.id}>
-                    <button
-                      type="button"
-                      aria-current={active.id === conversation.id || undefined}
-                      onClick={() => { chat.setActiveId(conversation.id); focusComposer(); }}
-                    >
-                      {conversationTitle(conversation)}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {menu === "actions" && (
-            <div id={id + "-actions"} ref={menuContent} className="assistant-panel-menu" aria-label="Conversation actions">
-              <Button variant="ghost" disabled={active.busy || (!active.messages.length && !active.draft)} onClick={() => { chat.clear(); focusComposer(); }}>Clear conversation</Button>
-            </div>
-          )}
-        </div>
-      </header>
-      <div ref={messages} className="assistant-panel-messages" role="log" aria-label="Conversation messages" tabIndex={0}>
-        {active.messages.length === 0 && (
-          <div className="assistant-panel-empty">
-            <Icon name="sparkles" size="xl" aria-hidden="true" />
-            <h3>Where should we start?</h3>
-            <p>Tell me what you want to work on.</p>
-          </div>
-        )}
-        {active.messages.map((message, index) => (
-          <div className="assistant-panel-message" key={index} data-role={message.role}>{message.content}</div>
+    <section className="assistant-panel" aria-label="小影对话" onKeyDown={event => {
+      if (!onClose || review || historyOpen || !isChatEscapeKey(event)) return;
+      event.preventDefault();
+      onClose();
+    }}>
+      <ShellPanelToolbar title="小影" lead={<AgentAvatar size="md" running={busy} />}
+        overflowLabel="更多操作"
+        titleAside={<Popover>
+          <PopoverTrigger render={<Button variant="ghost" size="sm" disabled={blocked || busy || unknown}
+            aria-label={`确认模式：${modeLabels[mode]}`}>{modeLabels[mode]}</Button>} />
+          <PopoverContent align="start" width="sm">
+            <ShellPanelSection title="确认模式">
+              <ShellPanelRow label={modeLabels.confirm} active={mode === "confirm"} onClick={() => setMode("confirm")} />
+              <ShellPanelRow label={modeLabels.direct} active={mode === "direct"} onClick={() => setMode("direct")} />
+              <p className="text-body-small text-muted-foreground">运行技能始终需要确认。</p>
+            </ShellPanelSection>
+          </PopoverContent>
+        </Popover>}
+        actions={<>
+          <ShellIconButton icon="plus" label="新对话" disabled={!active || blocked || busy} onClick={chat.start} />
+          <Popover open={!blocked && historyOpen} onOpenChange={setHistoryOpen}>
+            <PopoverTrigger render={<ShellIconButton icon="clock-counter-clockwise" label="对话历史" disabled={!active || blocked || busy} />} />
+            <PopoverContent align="end" width="md">
+              <ShellPanelSection title="本标签页对话">
+                {chat.conversations.map(item => <ShellPanelRow key={item.id} label={conversationTitle(item)}
+                  active={item.id === active?.id} onClick={() => { chat.select(item.id); setHistoryOpen(false); }} />)}
+              </ShellPanelSection>
+            </PopoverContent>
+          </Popover>
+          {actions}
+        </>} />
+      <ShellPanelContext lead={<Icon name="map-pin" size="sm" />} title="对话范围"
+        actions={context?.atlasSource === "mock" && !blocked ? <StatusBadge tone="neutral" icon={false}>本地样例</StatusBadge> : undefined}>
+        {blocked ? "正在核验工作空间" : "对话范围：当前工作空间"}
+      </ShellPanelContext>
+      <div className="assistant-panel-messages" ref={transcript} role="log" aria-label="对话消息">
+        {!recentTurns?.length && <EmptyState icon="sparkles" title="想先处理哪件事？"
+          description="说明你的目标，小影会和你一起梳理。" />}
+        {recentTurns?.map(turn => (
+          <article key={turn.id} className="flex flex-col gap-sm">
+            <p className="assistant-panel-prompt whitespace-pre-wrap break-words">{turn.prompt}</p>
+            {turn.state === "received" && <p className="whitespace-pre-wrap break-words">{turn.reply.message.content}</p>}
+            {turn.state === "pending" && <p className="text-muted-foreground">正在等待回复…</p>}
+            {turn.state === "failed" && <p className="text-destructive">{turn.message}</p>}
+            {turn.state === "unknown" && <Banner tone="warning" title="未取得这次请求的最终回执"
+              description="草稿仍保留在本标签页。可新建对话继续其他工作。" />}
+          </article>
         ))}
-        {active.busy && <p role="status">Thinking...</p>}
       </div>
-      <form className="assistant-panel-composer" onSubmit={(event) => {
+      <form className="assistant-panel-composer" onSubmit={event => {
         event.preventDefault();
-        if (!canSend) return;
-        focusComposer();
-        void chat.send(input);
+        if (!canSend || !endpoint || !active) return;
+        const prompt = active.draft.trim();
+        if (mode === "confirm" || allowedSkill) setReview({ prompt, endpoint: endpoint.code, skill: allowedSkill });
+        else void chat.send(prompt, endpoint.code);
       }}>
-        {active.error && <p role="alert">{active.error}</p>}
-        <div className="assistant-panel-composer-row">
-          <Textarea ref={composer} aria-label="Message assistant" aria-describedby={id + "-shortcuts"}
-            aria-keyshortcuts="ArrowUp ArrowDown" value={input}
-            onChange={(event) => { resetHistory(); chat.setDraft(event.target.value); }}
-            onKeyDown={(event) => { if (!handleHistoryKey(event)) handleChatComposerKey(event, canSend); }}
-            rows={2} maxLength={MAX_MESSAGE_LENGTH} readOnly={active.busy} />
-          <Button type="submit" disabled={!canSend} aria-keyshortcuts="Enter Control+Enter Meta+Enter">Send</Button>
-        </div>
-        <div id={id + "-shortcuts"} className="assistant-panel-shortcuts">
-          <kbd>Enter</kbd> to send <span aria-hidden="true">&middot;</span> <kbd>Shift+Enter</kbd> for a new line <span aria-hidden="true">&middot;</span> <kbd>{"\u2191/\u2193"}</kbd> for history
-        </div>
+        {chat.storageError && <p role="alert" className="text-body-small text-destructive">{chat.storageError}</p>}
+        <InputGroup appearance="composer" aria-label="编写消息">
+          <InputGroupTextarea aria-label="给小影发消息" placeholder="给小影发消息"
+            value={blocked ? "" : active?.draft ?? ""} readOnly={blocked || !active || busy || unknown}
+            onChange={event => chat.setDraft(event.target.value)} onKeyDown={event => handleChatComposerKey(event, canSend)}
+            rows={3} maxLength={MAX_MESSAGE_LENGTH} />
+          <InputGroupAddon align="block-end">
+            <Popover>
+              <PopoverTrigger render={<Button variant="ghost" size="sm" disabled={blocked || busy || unknown || !skillOptions.length}>
+                <Icon name="sparkles" size="sm" />{skill ? skillLabels[skill] : "技能"}
+              </Button>} />
+              <PopoverContent align="start" width="sm">
+                <ShellPanelSection title="选择技能">
+                  <ShellPanelRow label="普通对话" active={!skill} onClick={() => setSkill("")} />
+                  {skillOptions.map(item => <ShellPanelRow key={item.code} label={skillLabels[item.code]}
+                    active={skill === item.code} disabled={!item.allowed} onClick={() => setSkill(item.code)} />)}
+                </ShellPanelSection>
+              </PopoverContent>
+            </Popover>
+            <Button type="button" variant="ghost" size="icon-sm" aria-disabled="true" aria-label="附件上传，规划中" title="附件上传，规划中">
+              <Icon name="paperclip" size="sm" />
+            </Button>
+            <Button type="button" variant="ghost" size="icon-sm" aria-disabled="true" aria-label="语音输入，规划中" title="语音输入，规划中">
+              <Icon name="microphone" size="sm" />
+            </Button>
+            <InputGroupButton className="ml-auto" type="submit" size="icon-sm" aria-label="发送" disabled={!canSend}>
+              <Icon name="arrow-up" size="sm" />
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
       </form>
+      <Dialog open={Boolean(review && !blocked)} onOpenChange={open => { if (!open) setReview(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>确认发送</DialogTitle>
+            <DialogDescription>{review?.skill
+              ? `使用 ${skillLabels[review.skill]} 和 Atlas 处理本条消息。`
+              : "使用 Atlas 处理本条消息。"}</DialogDescription>
+          </DialogHeader>
+          <p className="max-h-40 overflow-auto whitespace-pre-wrap break-words text-body">{review?.prompt}</p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setReview(null)}>返回编辑</Button>
+            <Button disabled={!canSend || !review || review.endpoint !== endpoint?.code || review.skill !== allowedSkill}
+              onClick={() => {
+                if (!review || !canSend) return;
+                setReview(null);
+                void chat.send(review.prompt, review.endpoint, review.skill);
+              }}>确认执行</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

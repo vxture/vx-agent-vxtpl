@@ -15,7 +15,7 @@ import { frameworkSamples } from "./catalog";
 export default function FrameworkCatalogue() {
   return (
     <div className="product-framework">
-      <ProductHeader workspace />
+      <ProductHeader />
       <ProductContent>
         <h1 className="text-title-xl">Platform product frameworks</h1>
         <ul className="framework-catalogue">

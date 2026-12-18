@@ -10,11 +10,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, Checkbox, Icon, NativeSelect, SectionHeader, SegmentedControl, ShellIconButton, StatusBadge, Textarea, ViewHeader } from "../ds";
+import { Button, ButtonLink, Checkbox, Icon, NativeSelect, SectionHeader, SegmentedControl, ShellIconButton, StatusBadge, Textarea, ViewHeader } from "../ds";
 import { ProductHeader } from "../framework/product-chrome";
-import { WorkspaceRegions } from "../framework/workspace-regions";
-import { AssistantPanel } from "./assistant-panel";
-import { useAssistantConversations } from "./assistant-conversations";
+import { ProductContent } from "../framework/product-content";
+import { AssistantFrame } from "./assistant-frame";
 import { ChatVerification } from "./chat-verification";
 import { readChatHistory, saveChatTurn, type SavedTurn } from "./chat-history";
 import { handleChatComposerKey, isChatEscapeKey, useChatInputHistory } from "./chat-keyboard";
@@ -73,8 +72,6 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
   const [sendError, setSendError] = useState<string>();
   const [selectedReceiptId, setSelectedReceiptId] = useState<string | null>(null);
   const [receiptOpen, setReceiptOpen] = useState(true);
-  const [assistantOpen, setAssistantOpen] = useState(false);
-  const [assistantWide, setAssistantWide] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const receiptRef = useRef<HTMLElement>(null);
@@ -108,7 +105,6 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
   const sample = converting ? HTML_EXAMPLE : useRunos ? null : CHAT_EXAMPLE;
   const canSend = !blocked && Boolean(scopedHistory && atlasTarget) && (!useRunos || Boolean(skill));
   const canSubmit = canSend && !busy && Boolean(input.trim());
-  const assistant = useAssistantConversations(blocked ? undefined : defaultRoute?.code, ctx?.scopeKey, onAccessFailure);
 
   useEffect(() => {
     if (!scopeKey) return;
@@ -226,12 +222,12 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
   // Conversation and controls
 
   return (
-    <WorkspaceRegions
+    <AssistantFrame
       className="chat-shell"
-      width="wide"
-      renderHeader={(actions, control) => (
+      access={{ context: ctx, blocked, onAccessFailure }}
+      renderHeader={(control, assistantOpen) => (
         <>
-          <ProductHeader workspace actions={actions} assistant={control} sessionRevision={revision} />
+          <ProductHeader assistant={control} sessionRevision={revision} />
           {!receiptOpen && !assistantOpen && (
             <div className="chat-receipt-edge">
               <ShellIconButton ref={receiptLauncherRef} className="chat-receipt-edge-button"
@@ -241,18 +237,8 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
           )}
         </>
       )}
-      right={defaultRoute || assistantOpen ? {
-        title: "AI assistant",
-        assistant: true,
-        open: assistantOpen,
-        onOpenChange: setAssistantOpen,
-        wide: assistantWide,
-        content: (_, close) => (
-          <AssistantPanel chat={assistant} wide={assistantWide} onWidthChange={() => setAssistantWide((wide) => !wide)} onClose={close} />
-        ),
-      } : undefined}
     >
-      <div className="chat-workspace">
+      {assistantOpen => <ProductContent full className="chat-workspace">
         <div className="chat-workspace-grid" data-assistant-open={assistantOpen || undefined}
           data-receipt-closed={!receiptOpen || undefined}>
           <div className="chat-main">
@@ -262,11 +248,9 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
               description={"\u901a\u8fc7 Atlas \u8def\u7531\u6216\u6307\u5b9a\u6a21\u578b\u53d1\u8d77\u5bf9\u8bdd\u3002"}
               secondary={ctx?.atlasSource === "mock" ? <StatusBadge tone="warning">{"\u79bb\u7ebf\u6837\u4f8b"}</StatusBadge> : undefined}
               action={(
-                <Button asChild size="sm" variant="ghost">
-                  <a href="/platform-check#platform-actions">
+                <ButtonLink size="sm" variant="ghost" href="/platform-check#platform-actions">
                     {"\u63a5\u53e3\u9a8c\u6536"} <Icon name="arrow-right" size="sm" aria-hidden="true" />
-                  </a>
-                </Button>
+                  </ButtonLink>
               )}
             />
             <section className="chat-conversation" aria-label={"\u5bf9\u8bdd"}>
@@ -442,7 +426,7 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
             onReturnFocus={blocked ? undefined : returnFromReceipt}
           />
         </div>
-      </div>
-    </WorkspaceRegions>
+      </ProductContent>}
+    </AssistantFrame>
   );
 }

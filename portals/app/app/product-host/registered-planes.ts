@@ -1,19 +1,19 @@
-import { createRegisteredPlaneApp, type RegisteredPlaneOptions } from "@vxturestudio/app-framework-server";
+import { createRegisteredPlaneApp, WorkforceError, type RegisteredPlaneOptions } from "@vxturestudio/app-framework-server";
 import { isProductPlanePath } from "@vxturestudio/app-framework/contracts";
-import type { ProductPlane, ProductRegistrationSource } from "../../portals/app/app/product-host/registration.js";
-import type { createProductPlaneHost } from "../../portals/app/app/product-host/plane-host.js";
-import { createVxtplOperationsPolicy } from "./operations-policy.js";
+import type { ProductPlane, ProductRegistrationSource } from "./registration";
+import type { createProductPlaneHost } from "./plane-host";
+import { createProductOperationsPolicy } from "./operations-policy";
 
-export type VxtplRegisteredPorts = Pick<RegisteredPlaneOptions, "redis" | "presentation" | "customerAccess">;
+export type RegisteredProductPorts = Pick<RegisteredPlaneOptions, "redis" | "presentation" | "customerAccess">;
 /** Preferred composition. Install only after approved packages exist; never copy protocol code. */
-export function mountRegisteredVxtplPlanes(input: {
+export function mountRegisteredProductPlanes(input: {
   readonly source: ProductRegistrationSource;
   readonly host: ReturnType<typeof createProductPlaneHost>;
-  readonly customer?: VxtplRegisteredPorts;
-  readonly workforce?: Omit<VxtplRegisteredPorts, "presentation" | "customerAccess"> & {
+  readonly customer?: RegisteredProductPorts;
+  readonly workforce?: Omit<RegisteredProductPorts, "presentation" | "customerAccess"> & {
     readonly presentation: Omit<RegisteredPlaneOptions["presentation"], "policy" | "customer">;
-    readonly permissions: Parameters<typeof createVxtplOperationsPolicy>[0]["permissions"];
-    readonly audit: Parameters<typeof createVxtplOperationsPolicy>[0]["audit"];
+    readonly permissions: Parameters<typeof createProductOperationsPolicy>[0]["permissions"];
+    readonly audit: Parameters<typeof createProductOperationsPolicy>[0]["audit"];
   };
 }) {
   const releases: (() => void)[] = [];
@@ -27,7 +27,7 @@ export function mountRegisteredVxtplPlanes(input: {
       const authorization = () => input.source.authorization(reg);
       const workforce = plane === "workforce" ? input.workforce : undefined;
       const app = createRegisteredPlaneApp({ redis: ports.redis, namespace: reg.namespace,
-        ...(workforce ? { presentation: { ...workforce.presentation, policy: createVxtplOperationsPolicy({ source: input.source, registration: reg, permissions: workforce.permissions, audit: workforce.audit }) } } : { presentation: input.customer!.presentation, customerAccess: input.customer!.customerAccess }),
+        ...(workforce ? { presentation: { ...workforce.presentation, policy: createProductOperationsPolicy({ source: input.source, registration: reg, permissions: workforce.permissions, audit: workforce.audit }) } } : { presentation: input.customer!.presentation, customerAccess: input.customer!.customerAccess }),
         app: { plane, environment: reg.environment, appOrigin: reg.appOrigin, cookieName: reg.cookieName, sessionTtlSeconds: reg.sessionTtlSeconds },
         oidc: { current, async binding() {
           if (!await current(reg.namespace)) throw Error("Product registration changed");
@@ -44,6 +44,20 @@ export function mountRegisteredVxtplPlanes(input: {
           owns: request => isProductPlanePath(plane, new URL(request.url).pathname),
           handleMounted: request => app.handleMounted(request), dispose: () => app.dispose(),
           serverContext: request => app.serverContext(request),
+          ...(workforce && {
+            async integrationAccess(request: Request) {
+              const context = await app.requirePermission(request, "integration.read");
+              return context && { sessionId: context.id, revision: context.association.revision };
+            },
+            async checkWorkforceDirectory(request: Request) {
+              try {
+                await app.members(request);
+                return "passed" as const;
+              } catch (error) {
+                return error instanceof WorkforceError && error.code === "denied" ? "denied" as const : "unavailable" as const;
+              }
+            },
+          }),
         }));
       } catch (error) { app.dispose(); throw error; }
       apps[plane] = app;

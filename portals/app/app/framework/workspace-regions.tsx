@@ -12,7 +12,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { ShellIconButton } from "../ds";
-import { ProductContent, type ProductContentWidth } from "./product-content";
+import { ProductContent } from "./product-content";
 import "./workspace-regions.css";
 
 export interface WorkspaceRegion {
@@ -21,7 +21,6 @@ export interface WorkspaceRegion {
   readonly onOpenChange: (open: boolean) => void;
   readonly collapsed?: boolean;
   readonly toggleInHeader?: boolean;
-  readonly assistant?: boolean;
   readonly wide?: boolean;
   readonly content: ReactNode | ((docked: boolean, close: () => void) => ReactNode);
 }
@@ -32,9 +31,9 @@ interface WorkspaceRegionsProps {
   readonly children: ReactNode;
   readonly left?: WorkspaceRegion;
   readonly right?: WorkspaceRegion;
-  readonly width?: ProductContentWidth;
+  readonly full?: boolean;
   readonly className?: string;
-  readonly renderHeader?: (actions: ReactNode, assistant?: ReactNode) => ReactNode;
+  readonly renderHeader?: (actions: ReactNode) => ReactNode;
 }
 
 /* Use the width of the layout rather than the viewport for embedded workspaces. */
@@ -74,8 +73,7 @@ function RegionDrawer({ region, children }: { region: WorkspaceRegion; children:
   return (
     <dialog
       ref={ref}
-      aria-label={region.assistant ? region.title : undefined}
-      aria-labelledby={region.assistant ? undefined : titleId}
+      aria-labelledby={titleId}
       className="workspace-region-drawer"
       data-wide={region.wide || undefined}
       onCancel={(event) => {
@@ -87,12 +85,10 @@ function RegionDrawer({ region, children }: { region: WorkspaceRegion; children:
       }}
     >
       <div className="workspace-region-drawer-body">
-        {!region.assistant && (
-          <div className="workspace-region-drawer-header">
-            <h2 id={titleId}>{region.title}</h2>
-            <ShellIconButton icon="x" label={`Close ${region.title.toLowerCase()}`} onClick={() => region.onOpenChange(false)} />
-          </div>
-        )}
+        <div className="workspace-region-drawer-header">
+          <h2 id={titleId}>{region.title}</h2>
+          <ShellIconButton icon="x" label={`Close ${region.title.toLowerCase()}`} onClick={() => region.onOpenChange(false)} />
+        </div>
         <div className="workspace-region-drawer-content">{children}</div>
       </div>
     </dialog>
@@ -119,7 +115,7 @@ function SideRegion({ region, side, docked }: { region: WorkspaceRegion; side: R
 }
 
 /* The center stays in place across every change in auxiliary region state. */
-export function WorkspaceRegions({ children, left, right, width, className = "", renderHeader }: WorkspaceRegionsProps) {
+export function WorkspaceRegions({ children, left, right, full, className = "", renderHeader }: WorkspaceRegionsProps) {
   const { ref, layout } = useRegionLayout(Boolean(left?.open));
   const pathname = usePathname();
   const [drawer, setDrawer] = useState<RegionSide | null>(null);
@@ -135,11 +131,9 @@ export function WorkspaceRegions({ children, left, right, width, className = "",
       <ShellIconButton
         key={side}
         ref={side === "left" ? leftControl : rightControl}
-        icon={region.assistant ? "sparkles" : side === "left" ? "sidebar" : "faders"}
-        label={region.assistant ? region.title : `${open ? "Hide" : "Show"} ${region.title.toLowerCase()}`}
-        className={region.assistant ? "product-assistant-control" : "product-display-control"}
-        iconClassName={region.assistant ? "product-assistant-icon" : undefined}
-        activeClassName={region.assistant ? "product-assistant-active" : undefined}
+        icon={side === "left" ? "sidebar" : "faders"}
+        label={`${open ? "Hide" : "Show"} ${region.title.toLowerCase()}`}
+        className="product-display-control"
         active={open}
         onClick={() => docked ? region.onOpenChange(!open) : setDrawer(open ? null : side)}
       />
@@ -168,14 +162,14 @@ export function WorkspaceRegions({ children, left, right, width, className = "",
     <div ref={ref} className={`workspace-regions ${className}`} data-docked-left={layout.left && left?.open || undefined}>
       {left && <SideRegion region={displayedRegion(left, "left")} side="left" docked={layout.left} />}
       <div className="workspace-center-pane">
-        <ProductContent width={width}>{children}</ProductContent>
+        <ProductContent full={full}>{children}</ProductContent>
       </div>
       {right && <SideRegion region={displayedRegion(right, "right")} side="right" docked={layout.right} />}
     </div>
   );
   return renderHeader ? (
     <div className="product-framework">
-      {renderHeader([regionAction("left"), right?.assistant ? null : regionAction("right")], right?.assistant ? regionAction("right") : undefined)}
+      {renderHeader([regionAction("left"), regionAction("right")])}
       {regions}
     </div>
   ) : regions;

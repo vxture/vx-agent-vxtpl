@@ -4,6 +4,7 @@ import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { config as middlewareConfig } from "../../middleware";
 import { GET as customerAccess } from "../api/access/route";
 import { GET as workforceAccess } from "../api/operations/access/route";
+import { GET as workforceIntegration } from "../api/operations/integration/route";
 import { GET as workforceResources } from "../api/operations/[...action]/route";
 import { GET as authedStatus } from "../api/status/route";
 import { POST as customerBackchannel } from "../auth/backchannel-logout/route";
@@ -13,6 +14,7 @@ import { GET as customerLogin } from "../auth/login/route";
 import { POST as customerLogout } from "../auth/logout/route";
 import { GET as customerSession } from "../auth/session/route";
 import { GET as workforceAuth, POST as workforceAuthPost } from "../operations/auth/[...action]/route";
+import { readWorkforceEntryGate } from "../operations/entry-access";
 import { registrationEnvironment } from "./registration.fixture";
 import { productPlanes, productRegistrations } from "./runtime";
 
@@ -35,10 +37,10 @@ const request = (path: string, method = "GET") => new Request(origin + path, {
 });
 
 test("workforce auth bypasses the customer page gate without widening the matcher to sibling routes", () => {
-  for (const url of ["/operations/auth/login", "/operations/auth/callback", "/api/operations/access"]) {
+  for (const url of ["/favicon-operations.ico", "/operations", "/operations/integration?domain=models", "/operations/auth/login", "/operations/auth/callback", "/api/operations/access"]) {
     assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), false, url);
   }
-  for (const url of ["/workspace", "/operations/authentication"]) {
+  for (const url of ["/workspace", "/operations-extra", "/operations/configuration", "/operations/integration-extra", "/operations/authentication"]) {
     assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), true, url);
   }
 });
@@ -92,9 +94,126 @@ test("with a trusted mount each Next route dispatches to its own plane", async t
   assert.deepEqual(await revoke.json(), { plane: "workforce", path: "/operations/auth/backchannel-logout", method: "POST" });
 });
 
+test("integration reports require a current workforce grant and return only observations", async t => {
+  environment(t, registrationEnvironment());
+  const read = productRegistrations.read("workforce");
+  assert.equal(read.status, "ready");
+  const path = "/api/operations/integration";
+  assert.equal((await workforceIntegration(request(path))).status, 503);
+
+  let granted = false;
+  let directoryReads = 0;
+  let duringDirectory = () => {};
+  t.after(productPlanes.mount(read.registration, {
+    owns: incoming => new URL(incoming.url).pathname === path,
+    async handleMounted() { throw Error("Unexpected route dispatch"); },
+    async integrationAccess(incoming) {
+      assert.equal(incoming.method, "GET");
+      assert.equal(new URL(incoming.url).origin, origin);
+      return granted && incoming.headers.get("cookie")?.includes("operator_session=")
+        ? { sessionId: "private-session", revision: "2" } : null;
+    },
+    async checkWorkforceDirectory() {
+      directoryReads++;
+      duringDirectory();
+      return "passed";
+    },
+    dispose() {},
+  }));
+  assert.equal((await workforceIntegration(request(path))).status, 403);
+  granted = true;
+  assert.equal((await workforceIntegration(new Request(origin + path))).status, 403);
+  assert.equal((await workforceIntegration(new Request(origin + path, {
+    headers: { cookie: "customer_session=opaque" },
+  }))).status, 403);
+  assert.equal((await workforceIntegration(request(path + "?check=atlas.chat"))).status, 400);
+  assert.equal(directoryReads, 0);
+
+  const response = await workforceIntegration(request(path));
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
+  const payload = await response.text();
+  assert.doesNotMatch(payload, /private-session|operator-registration|accounts.example/);
+  const { observations } = JSON.parse(payload);
+  assert.equal(observations.find((item: { id: string }) => item.id === "workforce.access").state, "passed");
+  assert.equal(observations.find((item: { id: string }) => item.id === "c3.reserve").detail, "verification_planned");
+  assert.equal(observations.find((item: { id: string }) => item.id === "atlas.chat").state, "not_checked");
+  assert.equal(directoryReads, 1);
+
+  duringDirectory = () => { granted = false; };
+  assert.equal((await workforceIntegration(request(path + "?check=workforce.members"))).status, 403);
+  granted = true;
+  duringDirectory = () => { process.env.WORKFORCE_CONFIG_GENERATION = "2"; };
+  assert.equal((await workforceIntegration(request(path + "?check=workforce.members"))).status, 503);
+});
+
 test("the unspecified mode retains the customer runtime default", async t => {
   environment(t, { VXTPL_IDENTITY_RUNTIME: undefined, DEPLOY_STAGE: "dev", OIDC_RP_ENABLED: "off" });
   const response = await customerAccess();
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { status: "open", reason: "dev-no-oidc" });
+});
+
+test("the operations landing checks its own access decision and fails closed on other responses", async t => {
+  environment(t, { ...registrationEnvironment(), VXTPL_IDENTITY_RUNTIME: "registered" });
+  assert.equal(await readWorkforceEntryGate(null), "unavailable");
+  const read = productRegistrations.read("workforce");
+  assert.equal(read.status, "ready");
+  let result: { status?: number; decision: Record<string, unknown> } = {
+    status: 401, decision: { state: "login", plane: "workforce", reason: "sign-in" },
+  };
+  t.after(productPlanes.mount(read.registration, {
+    owns: request => new URL(request.url).pathname === "/api/operations/access",
+    async handleMounted(request) {
+      assert.equal(new URL(request.url).origin, origin);
+      assert.equal(request.headers.get("cookie"), "operator_session=opaque");
+      return Response.json({ decision: result.decision }, { status: result.status });
+    },
+    dispose() {},
+  }));
+  const check = () => readWorkforceEntryGate("operator_session=opaque");
+  assert.equal(await check(), "signin");
+  result = { decision: { state: "denied", plane: "workforce", reason: "unassigned" } };
+  assert.equal(await check(), "permission-required");
+  const allowed = { state: "allowed", plane: "workforce", scopeKey: "operations", generation: 1, authorityRevision: "2" };
+  result = { decision: allowed };
+  assert.equal(await check(), null);
+  result = { status: 401, decision: allowed };
+  assert.equal(await check(), "unavailable");
+  result = { decision: { ...allowed, plane: "customer" } };
+  assert.equal(await check(), "unavailable");
+  result = { decision: {} };
+  assert.equal(await check(), "unavailable");
+});
+
+test("registered callback failures return to the owning gate and clear handshake cookies", async t => {
+  environment(t, { ...registrationEnvironment(), VXTPL_IDENTITY_RUNTIME: "registered" });
+  for (const plane of ["customer", "workforce"] as const) {
+    const read = productRegistrations.read(plane);
+    assert.equal(read.status, "ready");
+    t.after(productPlanes.mount(read.registration, {
+      owns: () => true,
+      async handleMounted(incoming) {
+        const status = new URL(incoming.url).searchParams.has("retry") ? 503 : 400;
+        return Response.json({ error: status === 503 ? "authentication_failed" : "cancelled" }, {
+          status, headers: { "set-cookie": "binding=; Max-Age=0; Path=/; HttpOnly" },
+        });
+      },
+      dispose() {},
+    }));
+  }
+  for (const [route, path, gate] of [
+    [customerCallback, "/auth/callback", "/gate"],
+    [workforceAuth, "/operations/auth/callback", "/operations"],
+  ] as const) {
+    for (const [query, state] of [["", "cancelled"], ["?retry=1", "unavailable"]] as const) {
+      const response = await route(request(path + query));
+      assert.equal(response.status, 303);
+      const target = new URL(response.headers.get("location")!, origin);
+      assert.equal(target.pathname, gate);
+      assert.equal(target.searchParams.get("result"), state);
+      assert.equal(response.headers.get("cache-control"), "no-store");
+      assert.match(response.headers.getSetCookie()[0], /Max-Age=0/);
+    }
+  }
 });
