@@ -271,16 +271,18 @@ export async function postChatTurn(req: Request, attachments?: string): Promise<
   // it; what vxtpl owns is "a chat message was served". Buffered locally and
   // reported by the flush job - a metering failure must never fail the turn the
   // user already paid for in latency.
-  try {
-    await recordUsage({
-      workspaceId: caller.workspaceId,
-      metric: USAGE_METRIC,
-      amount: 1,
-      idempotencyKey: reply.taskId ?? randomUUID(),
-      endUserId: caller.sub,
-    });
-  } catch (err) {
-    console.error(`[chat] usage record failed for workspace ${caller.workspaceId}:`, err);
+  if (caller.session.status === "ready") {
+    try {
+      await recordUsage({
+        workspaceId: caller.workspaceId,
+        metric: USAGE_METRIC,
+        amount: 1,
+        idempotencyKey: reply.taskId ?? randomUUID(),
+        endUserId: caller.sub,
+      });
+    } catch (err) {
+      console.error(`[chat] usage record failed for workspace ${caller.workspaceId}:`, err);
+    }
   }
 
   return NextResponse.json(reply);
