@@ -44,6 +44,13 @@ ACR 镜像，经脚本复演和主干检查通过，合入 `d77f0ce`。已提交
 · [修复 PR #129](https://github.com/vxture/vx-agent-vxtpl/pull/129)
 · [v0.4.14 部署](https://github.com/vxture/vx-agent-vxtpl/actions/runs/50350298472)
 
+`v0.4.14` 经生产审批部署成功。部署日志显示本次 GHCR 正常拉取，容器两次健康验证通过。
+正式域名回读 `production`、`v0.4.14`、`d77f0cea`，PostgreSQL 和 Redis 探测均有响应。
+用已有正式客户会话进入工作台，执行一局 Emberstorm。实际成绩 `7.39s`，工作台生成新记录，
+通过「查看上次记录」打开同一详情，刷新后成绩仍一致。正式接入演示预检为 `10/10`。
+Opera 显示开通回执「空间已就绪」。该条回执显示的时间早于本次部署，且平台汇总仍提示开通、
+投递和权益分布在不同工作区。同一工作区的 C3 全链路及发布后新回执仍待验证。
+
 2026-12-18 确认先完成 production 的功能和使用效果。现役 `https://vxtpl.ruyin.work`
 报告 `production`、`v0.4.12`、`206f088b`，PostgreSQL／Redis 探测均有响应。
 匿名客户业务页跳转门禁，独立运营准入 API 返回 404。平台登记的
