@@ -1,8 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 
 import * as standard from "./route";
 import * as legacy from "../../../provisioning/webhook/route";
+import { InMemoryProvisioningStore, setProvisioningStore } from "../../../provisioning/lib/store";
 
 /**
  * 迁移期两条路必须是**同一个处理器**（X-4 第 ① 步）。
@@ -30,4 +32,35 @@ test("标准路径与旧路径导出同一个 POST 处理器", () => {
  */
 test("标准路径声明了 dynamic = force-dynamic", () => {
   assert.equal(standard.dynamic, "force-dynamic");
+});
+
+
+test("signed production lifecycle delivery does not update a beta deployment", async (t) => {
+  const previousStage = process.env.DEPLOY_STAGE;
+  const previousSigningKey = process.env.PROVISION_WEBHOOK_SECRET;
+  const signingKey = "fixture-signing-key";
+  process.env.DEPLOY_STAGE = "beta";
+  process.env.PROVISION_WEBHOOK_SECRET = signingKey;
+  const store = new InMemoryProvisioningStore();
+  setProvisioningStore(store);
+  t.after(() => {
+    if (previousStage === undefined) delete process.env.DEPLOY_STAGE;
+    else process.env.DEPLOY_STAGE = previousStage;
+    if (previousSigningKey === undefined) delete process.env.PROVISION_WEBHOOK_SECRET;
+    else process.env.PROVISION_WEBHOOK_SECRET = previousSigningKey;
+    setProvisioningStore(null);
+  });
+
+  const workspaceId = "00000000-0000-0000-0000-000000000001";
+  const body = JSON.stringify({
+    id: "00000000-0000-0000-0000-000000000008", seq: 8,
+    type: "tenant.provisioned", workspace_id: workspaceId, application: "vxtpl", release_channel: "stable",
+  });
+  const timestamp = Math.floor(Date.now() / 1000);
+  const signature = createHmac("sha256", signingKey).update(timestamp + "." + body).digest("hex");
+  const response = await standard.POST(new Request("http://127.0.0.1/api/webhooks/vxture", {
+    method: "POST", body, headers: { "x-vxture-signature": "t=" + timestamp + ",v1=" + signature },
+  }));
+  assert.equal(response.status, 403);
+  assert.equal(await store.instanceStatus(workspaceId, "vxtpl"), null);
 });

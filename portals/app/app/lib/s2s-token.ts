@@ -108,6 +108,8 @@ export interface S2SClaims {
   act?: { sub?: string };
   mode?: "obo" | "service";
   scope?: string;
+  client_id?: string;
+  release_channel?: "stable" | "beta" | "canary";
   /** Present in OBO mode only; service-mode tokens omit it entirely. */
   sub?: string;
   workspace_id?: string | null;

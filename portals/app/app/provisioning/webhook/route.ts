@@ -6,7 +6,7 @@ import { isWorkspaceUuid, provisioningClient } from "../lib/platform-client";
 import { acknowledgeProvisioned } from "../lib/reconcile";
 import { invalidateWorkspaceEntitlement } from "../../entitlement/platform-resolver";
 import { prismaEnabled } from "../../lib/db";
-import { isDeployedStage } from "../../lib/deploy-stage";
+import { deployStage, isDeployedStage } from "../../lib/deploy-stage";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +25,7 @@ export async function POST(req: Request): Promise<Response> {
   const { id, type, seq, workspace_id, application } = payload;
   const delivery = req.headers.get("x-vxture-delivery");
   const isLifecycle = type === "tenant.provisioned" || type === "tenant.deprovisioned";
-  const validSeq = typeof seq === "number" && Number.isSafeInteger(seq) && seq >= 0;
+  const validSeq = typeof seq === "number" && Number.isSafeInteger(seq) && seq > 0;
   if (typeof id !== "string" || !id || id.length > 128 || id.startsWith("ack:") ||
       (delivery !== null && delivery !== id) || typeof type !== "string" || !type || type.length > 64 ||
       typeof application !== "string" || !isWorkspaceUuid(workspace_id) ||
@@ -33,6 +33,9 @@ export async function POST(req: Request): Promise<Response> {
     return new Response("invalid provisioning event", { status: 400 });
   }
   if (application !== BRAND.productCode) return new Response(null, { status: 204 });
+  if (deployStage() === "beta" || (payload.release_channel !== undefined && payload.release_channel !== "stable")) {
+    return new Response(null, { status: 403 });
+  }
   if (!prismaEnabled() && isDeployedStage()) return new Response(null, { status: 503 });
 
   const store = getProvisioningStore();
