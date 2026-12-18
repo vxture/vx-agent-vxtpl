@@ -31,7 +31,7 @@ name: db-init
 # superuser (docker exec, in-container trust), then sets the vxtpl_svc role's
 # password from the operator .env's DATABASE_URL so the app can authenticate
 # (generating + patching one in place if the URL has none yet). `verify` reports
-# schema tables, role password presence, and ledger coverage without DB writes.
+# schema tables, service role login state, and ledger coverage without DB writes.
 on:
   workflow_dispatch:
     inputs:

@@ -105,8 +105,11 @@ variable in the path any more.
 - [ ] ONCE, for a database that predates the ledger: db-init refuses to run
       until told where the database stands -
       `gh workflow run db-init.yml -f environment=production -f action=apply -f confirm=yes -f expected_sha=<sha> -f bootstrap_through=0003`
-      records baseline + 0001..0003 as applied and carries on. Passing it again
-      once the ledger has rows is refused.
+      checks the 0003 usage attribution column and, for the example, the 0002
+      challenge constraint before recording baseline + 0001..0003. Each new
+      increment and its ledger entry commit together. Passing bootstrap again
+      once the ledger has rows is refused. Retry with the bootstrap input empty
+      if the ledger was initialized and a later increment failed.
 - [ ] Before changing a deployed database, run `action=verify` with the pinned
       source SHA and the target Environment. This reads the product and
       platform tables, service role state, and migration ledger without

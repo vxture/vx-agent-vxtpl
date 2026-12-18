@@ -181,6 +181,14 @@ jobs:
     name: test-coverage
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: fixture-only
+        ports:
+          - 5432/tcp
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -212,3 +220,31 @@ jobs:
           pnpm --filter @vxtpl/app exec tsx --test ../../scripts/framework-migration/identity-preflight.test.mts
           pnpm audit:identity
           pnpm --filter @vxtpl/app test
+
+      - name: Rehearse legacy database ledger bootstrap
+        env:
+          DB_URL: postgresql://postgres:fixture-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres
+          ACTION: apply
+          REPO_DIR: deploy
+          DB_ENV: prod
+          PROJECT_NAME: vxtpl
+          SNAKE: vxtpl
+        run: |
+          set -euo pipefail
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f deploy/database/ddl/00_baseline.sql \
+            -f deploy/database/ddl/97_service_role.sql -f deploy/database/ddl/98_column_locks.sql
+          for file in deploy/database/ddl/incr/000[1-3]_*.sql; do
+            [ -f "$file" ] || continue
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$file"
+          done
+          BOOTSTRAP_THROUGH=0003 bash deploy/db-init-remote.sh
+          for file in deploy/database/ddl/incr/*.sql; do
+            name="$(basename "$file" .sql)"
+            expected=db-init
+            if [ "${name%%_*}" -le 3 ]; then expected=bootstrap; fi
+            test "$(psql "$DB_URL" -Atc "SELECT applied_by FROM vxtpl_meta.applied_ddl WHERE name = '$name'")" = "$expected"
+          done
+          bash deploy/db-init-remote.sh
+          output="$(ACTION=verify bash deploy/db-init-remote.sh)"
+          printf '%s\n' "$output"
+          if grep -q '\[db-init\] pending:' <<< "$output"; then exit 1; fi
