@@ -9,7 +9,6 @@ import { usePublicEntryChrome } from "../access/public-entry-chrome";
 import { ProductAccountMenu } from "../framework/product-account-menu";
 import { ProductHeader } from "../framework/product-chrome";
 import { ProductContent } from "../framework/product-content";
-import { ButtonLink, ViewHeader } from "../ds";
 
 export function OperationsEntry({ gate, destination = "/operations", children }: {
   gate: WorkforceGateState | null;
@@ -32,8 +31,7 @@ export function OperationsEntry({ gate, destination = "/operations", children }:
     <div className="product-framework" data-plane="workforce">
       <ProductHeader plane="workforce" account={<OperationsAccount />} />
       <ProductContent>
-        {children ?? <ViewHeader title="产品运营" description="已通过当前产品的工作人员准入验证。"
-          action={<ButtonLink href="/operations/integration">平台接入</ButtonLink>} />}
+        {children}
       </ProductContent>
     </div>
   );

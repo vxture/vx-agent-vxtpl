@@ -3,7 +3,7 @@
 **vxtpl** is a deployed Vxture product and the reference build every new Vxture
 product is copied from. Those are deliberately the same thing: a template nobody
 runs drifts from reality, so vxtpl proves the platform integration surface by
-consuming it in production at `https://vxtpl.vxture.com`.
+consuming it in production at `https://vxtpl.ruyin.work`.
 
 The workspace shows **Vxtpl** as its product brand. **Emberstorm** is its
 optional challenge module, with daily quota, personal records, leaderboard

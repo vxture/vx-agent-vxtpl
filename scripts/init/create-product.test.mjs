@@ -23,6 +23,11 @@ function verify(output, code, example) {
   const manifest = JSON.parse(read("portals/app/package.json"));
   assert.equal(manifest.name, `@${code}/app`);
   assert.equal(config.example !== null, example);
+  const origin = `https://${code.replace(/[-_]+/g, "-").replace(/-$/, "")}.vxture.com`;
+  const environment = read(".env.example").split(/\r?\n/);
+  assert.ok(environment.includes(`NEXT_PUBLIC_APP_URL=${origin}`));
+  assert.ok(environment.includes(`OIDC_REDIRECT_URI=${origin}/auth/callback`));
+  assert.ok(environment.includes(`WORKFORCE_OIDC_REDIRECT_URI=${origin}/operations/auth/callback`));
   assert.equal(existsSync(join(output, "portals/app/app/play/page.tsx")), example);
   assert.match(read("portals/app/prisma/schema.prisma"), new RegExp(`"${code.replaceAll("-", "_")}_ai"`));
 }

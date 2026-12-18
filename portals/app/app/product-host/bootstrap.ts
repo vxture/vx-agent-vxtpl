@@ -1,6 +1,22 @@
 import type { ProductPlane, ProductRegistrationSource } from "./registration";
 import type { createProductPlaneHost } from "./plane-host";
 
+type StartupResult = "ready" | "unconfigured" | "unavailable";
+
+/** Reattempt only host startup. Requests continue to use the normal access guard. */
+export function createRecoveringStartup(
+  initialize: () => Promise<StartupResult>,
+  schedule: (retry: () => void) => void = retry => { setTimeout(retry, 15000).unref(); },
+) {
+  let current: Promise<boolean> | undefined;
+  async function attempt(): Promise<boolean> {
+    const result = await initialize().catch(() => "unavailable" as const);
+    if (result === "unavailable") schedule(() => { current = attempt(); });
+    return result === "ready";
+  }
+  return () => current ??= attempt();
+}
+
 /** Product startup lifecycle. The trusted factory is compiled against approved FW packages. */
 export function createProductBootstrap(input: {
   readonly source: ProductRegistrationSource;

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { type IntegrationDomain, type OperationsDiagnosticsSnapshot } from "@vxturestudio/app-framework/contracts";
 import { DiagnosticsClientError } from "@vxturestudio/app-framework/client";
 import { OperationsDiagnosticsPage, type OperationsDiagnosticsAdapter } from "@vxturestudio/app-framework/pages/react";
-import { Button, ButtonLink, ViewHeader } from "../../ds";
+import { Button, ButtonLink, Stack, ViewHeader } from "../../ds";
 import { productGateHref, productRoutes } from "../../framework/product-experience";
 import type { Probe } from "../../platform-demo/types";
 
@@ -64,18 +64,16 @@ export function IntegrationDiagnostics({ domain }: { domain?: IntegrationDomain 
     if (probe) router.push(productGateHref(`${productRoutes.platformCheck}#probe-${probe}`));
   }
 
-  if (failure) {
-    return <ViewHeader title="平台接入" icon="plugs-connected" description={<span role="alert">{failure}</span>}
-      action={<Button onClick={() => setFailure(null)}>重新预检</Button>} />;
-  }
-
   return (
-    <section className="flex min-w-0 flex-col gap-md" aria-label="平台接入">
-      <div className="flex flex-wrap items-center justify-between gap-sm">
-        <ButtonLink href="/operations" variant="ghost" size="sm">返回产品运营</ButtonLink>
+    <Stack gap="md" aria-label="平台接入">
+      <Stack gap="sm" align="center" className="flex-row flex-wrap justify-between">
+        <ButtonLink href="/operations" variant="ghost" size="sm">返回运营概览</ButtonLink>
         <ButtonLink href={productRoutes.platformCheck} variant="outline" size="sm">客户工作区验收</ButtonLink>
-      </div>
-      <OperationsDiagnosticsPage view="integration" domain={domain} adapter={adapter} navigate={navigate} />
-    </section>
+      </Stack>
+      {failure
+        ? <ViewHeader title="平台接入" icon="plugs-connected" description={<span role="alert">{failure}</span>}
+          action={<Button onClick={() => setFailure(null)}>重新预检</Button>} />
+        : <OperationsDiagnosticsPage view="integration" domain={domain} adapter={adapter} navigate={navigate} />}
+    </Stack>
   );
 }

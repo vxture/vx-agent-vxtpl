@@ -14,7 +14,7 @@ Both roles are deliberate and reinforce each other. vxtpl is the reference
 build every new Vxture product is copied from (ADR-001), and a reference nobody
 runs drifts from reality within weeks - while a product nobody USES verifies
 the integration surface but never the product surface. By deploying vxtpl at
-`https://vxtpl.vxture.com`, giving it users, and holding it to the same gates
+`https://vxtpl.ruyin.work`, giving it users, and holding it to the same gates
 as any product, both the integration contracts and the tier-gating patterns
 stay verified by execution rather than by review.
 

@@ -26,6 +26,10 @@
 #   DB_URL         a postgres URL; psql runs here instead of in the container,
 #                  and the service-role password step is skipped.
 set -euo pipefail
+case "$ACTION" in
+  apply|verify) ;;
+  *) echo "[db-init] FATAL: action must be apply or verify" >&2; exit 1 ;;
+esac
 cd "$REPO_DIR"
 DB="vxturebiz_${SNAKE}_${DB_ENV}"
 CONT="${PROJECT_NAME}-db"
@@ -43,8 +47,15 @@ q() { run -Atc "$1"; }
 is_applied() { [ "$(q "SELECT 1 FROM ${LEDGER} WHERE name = '$1'")" = "1" ]; }
 record() { q "INSERT INTO ${LEDGER} (name, applied_by, git_sha) VALUES ('$1', '$2', '${GIT_SHA:-}') ON CONFLICT (name) DO NOTHING" >/dev/null; }
 list_tables() {
-  run -c "SELECT table_schema||'.'||table_name FROM information_schema.tables WHERE table_schema IN ('vx_provision','local_authz','local_usage','vxtpl_game') ORDER BY 1;"
+  run -c "SELECT table_schema||'.'||table_name FROM information_schema.tables WHERE table_schema IN ('vx_provision','local_authz','local_usage','vxtpl_ai','vxtpl_game') ORDER BY 1;"
 }
+
+shopt -s nullglob
+incr_files=(database/ddl/incr/*.sql)
+if [ "${#incr_files[@]}" -ne "${EXPECTED_INCR:-${#incr_files[@]}}" ]; then
+  echo "[db-init] FATAL: ${#incr_files[@]} increment file(s) arrived; the pinned commit carries ${EXPECTED_INCR}" >&2
+  exit 1
+fi
 
 # Service-role password. The role is created LOGIN-only (no password) by
 # 97_service_role.sql; the app connects as vxtpl_svc over TCP (scram), so the
@@ -53,14 +64,11 @@ list_tables() {
 # host and never transits CI. Empty if the URL carries no password.
 svc_pw=""
 if [ -f "$ENV_FILE" ]; then
-  db_url="$(grep -E '^DATABASE_URL=' "$ENV_FILE" | head -1 | sed 's/^DATABASE_URL=//')"
+  db_url="$(sed -n '/^DATABASE_URL=/{s/^DATABASE_URL=//;p;q;}' "$ENV_FILE")"
   db_url="${db_url%\"}"; db_url="${db_url#\"}"
   creds="${db_url#*://}"; creds="${creds%%@*}"
   case "$creds" in *:*) svc_pw="${creds#*:}" ;; esac
 fi
-
-# THE LEDGER FIRST, always - it is what tells the rest of this script what to do.
-apply_file database/ddl/ledger.sql
 
 if [ "$ACTION" = "verify" ]; then
   echo "[db-init] contract + domain schema tables:"
@@ -68,17 +76,24 @@ if [ "$ACTION" = "verify" ]; then
   echo "[db-init] service role state:"
   run -c "SELECT rolname, rolcanlogin, (rolpassword IS NOT NULL) AS has_password FROM pg_roles WHERE rolname = '${SNAKE}_svc';"
   if [ -n "$svc_pw" ]; then echo "[db-init] .env DATABASE_URL carries a svc password: yes"; else echo "[db-init] .env DATABASE_URL carries a svc password: no"; fi
-  echo "[db-init] ledger: $(q "SELECT count(*) FROM ${LEDGER}") file(s) recorded; latest:"
-  run -c "SELECT name, applied_at, applied_by, git_sha FROM ${LEDGER} ORDER BY applied_at DESC, name DESC LIMIT 5;"
+  ledger_present="$(q "SELECT to_regclass('${LEDGER}') IS NOT NULL")"
+  if [ "$ledger_present" = "t" ]; then
+    recorded="$(q "SELECT count(*) FROM ${LEDGER}")"
+    echo "[db-init] ledger: $recorded file(s) recorded; latest:"
+    run -c "SELECT name, applied_at, applied_by, git_sha FROM ${LEDGER} ORDER BY applied_at DESC, name DESC LIMIT 5;"
+    for file in baseline "${incr_files[@]}"; do
+      name="$(basename "$file" .sql)"
+      applied="$(q "SELECT 1 FROM ${LEDGER} WHERE name = '$name'")"
+      if [ "$applied" != "1" ]; then echo "[db-init] pending: $name"; fi
+    done
+  else
+    echo "[db-init] ledger: absent, migration history unverified"
+  fi
   exit 0
 fi
 
-shopt -s nullglob
-incr_files=(database/ddl/incr/*.sql)
-if [ "${#incr_files[@]}" -ne "${EXPECTED_INCR:-${#incr_files[@]}}" ]; then
-  echo "[db-init] FATAL: ${#incr_files[@]} increment file(s) arrived; the pinned commit carries ${EXPECTED_INCR}" >&2
-  exit 1
-fi
+# The write path creates the ledger before recording the baseline and increments.
+apply_file database/ddl/ledger.sql
 
 # A DATABASE THAT PREDATES THE LEDGER. Nothing recorded, yet the baseline is
 # there: the files have been applied, just never written down. Re-running
