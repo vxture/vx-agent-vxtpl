@@ -112,7 +112,8 @@ function deriveFiles(paths, includeExample) {
   write(deployment, read(deployment).split("\n").filter((line) => !line.includes("30-l1-integration-plan.md")).join("\n"));
   const agreement = "CLAUDE.md";
   const sourceAgreement = read(agreement);
-  const introduction = sourceAgreement.indexOf("\n## What ");
+  const productIntroduction = sourceAgreement.indexOf("\n## What ");
+  const introduction = productIntroduction >= 0 ? productIntroduction : sourceAgreement.indexOf("\n## Product foundation\n");
   const nameCascade = sourceAgreement.indexOf("\n## Name cascade", introduction);
   if (introduction === -1 || nameCascade === -1) throw new Error("Product introduction is missing in CLAUDE.md");
   write(agreement, sourceAgreement.slice(0, introduction) +

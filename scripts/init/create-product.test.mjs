@@ -9,6 +9,24 @@ const root = resolve(import.meta.dirname, "../..");
 const currentName = JSON.parse(readFileSync(join(root, "portals/app/package.json"), "utf8")).name;
 const exampleAvailable = existsSync(join(root, "portals/app/app/play/page.tsx"));
 
+function generate(source, output, code, example = false) {
+  execFileSync(process.execPath, ["scripts/init/create-product.mjs", code, "--output", output,
+    ...(example ? ["--with-emberstorm"] : [])], { cwd: source });
+}
+
+function verify(output, code, example) {
+  const run = script => execFileSync(process.execPath, [script, "--strict"], { cwd: output, encoding: "utf8" });
+  assert.match(run("scripts/framework-migration/check-runtime.mjs"), /Node 24 runtime contract passed/);
+  assert.match(run("scripts/guardrails/check-data-architecture.mjs"), /tables in lockstep/);
+  const read = path => readFileSync(join(output, path), "utf8");
+  const config = JSON.parse(read("portals/app/product.config.json"));
+  const manifest = JSON.parse(read("portals/app/package.json"));
+  assert.equal(manifest.name, `@${code}/app`);
+  assert.equal(config.example !== null, example);
+  assert.equal(existsSync(join(output, "portals/app/app/play/page.tsx")), example);
+  assert.match(read("portals/app/prisma/schema.prisma"), new RegExp(`"${code.replaceAll("-", "_")}_ai"`));
+}
+
 for (const { preferredCode, example } of [
   { preferredCode: "slate_ops", example: false },
   ...(exampleAvailable ? [{ preferredCode: "slate-works", example: true }] : []),
@@ -18,17 +36,17 @@ for (const { preferredCode, example } of [
     const temporary = mkdtempSync(join(tmpdir(), "product-template-"));
     t.after(() => rmSync(temporary, { recursive: true, force: true }));
     const output = join(temporary, code);
-    execFileSync(process.execPath, ["scripts/init/create-product.mjs", code, "--output", output,
-      ...(example ? ["--with-emberstorm"] : [])], { cwd: root });
-    const run = script => execFileSync(process.execPath, [script, "--strict"], { cwd: output, encoding: "utf8" });
-    assert.match(run("scripts/framework-migration/check-runtime.mjs"), /Node 24 runtime contract passed/);
-    assert.match(run("scripts/guardrails/check-data-architecture.mjs"), /tables in lockstep/);
-    const read = path => readFileSync(join(output, path), "utf8");
-    const config = JSON.parse(read("portals/app/product.config.json"));
-    const manifest = JSON.parse(read("portals/app/package.json"));
-    assert.equal(manifest.name, `@${code}/app`);
-    assert.equal(config.example !== null, example);
-    assert.equal(existsSync(join(output, "portals/app/app/play/page.tsx")), example);
-    assert.match(read("portals/app/prisma/schema.prisma"), new RegExp(`"${code.replaceAll("-", "_")}_ai"`));
+    generate(root, output, code, example);
+    verify(output, code, example);
+    if (!example && exampleAvailable) {
+      const git = (...args) => execFileSync("git", args, { cwd: output });
+      git("-c", "core.safecrlf=false", "add", "--all");
+      git("-c", "user.name=Template Fixture", "-c", "user.email=fixture@example.invalid", "-c", "core.hooksPath=.git/hooks",
+        "commit", "--no-gpg-sign", "-m", "Bootstrap template fixture");
+      const childCode = "quartz-work";
+      const child = join(temporary, childCode);
+      generate(output, child, childCode);
+      verify(child, childCode, false);
+    }
   });
 }
