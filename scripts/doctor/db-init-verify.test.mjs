@@ -18,7 +18,8 @@ case "$*" in
   *"SELECT 1 FROM"*"'baseline'"*) echo 1 ;;
   *"SELECT 1 FROM"*) ;;
   *"FROM information_schema.tables"*"vxtpl_ai"*) echo vxtpl_ai.scope_state ;;
-  *"FROM pg_roles"*|*"SELECT name, applied_at"*) ;;
+  *"SELECT rolname, rolcanlogin FROM pg_roles"*) echo "vxtpl_svc can login" ;;
+  *"SELECT name, applied_at"*) ;;
   *) echo "Unexpected or mutating psql call" >&2; exit 90 ;;
 esac
 `, { mode: 0o755 });
@@ -41,6 +42,7 @@ esac
   assert.match(verify("f"), /ledger: absent, migration history unverified/);
   const result = verify("t");
   assert.match(result, /vxtpl_ai\.scope_state/);
+  assert.match(result, /vxtpl_svc can login/);
   assert.match(result, /pending: 0005_ai_scope_state/);
   assert.doesNotMatch(result, /pending: baseline/);
 });
