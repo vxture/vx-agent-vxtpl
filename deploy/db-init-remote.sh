@@ -33,7 +33,7 @@ esac
 cd "$REPO_DIR"
 DB="vxturebiz_${SNAKE}_${DB_ENV}"
 CONT="${PROJECT_NAME}-db"
-ENV_FILE="${ENV_FILE:-$(cd "$REPO_DIR/.." && pwd)/etc/.env}"
+ENV_FILE="${ENV_FILE:-$(cd .. && pwd)/etc/.env}"
 if [ -n "${DB_URL:-}" ]; then
   run() { psql "$DB_URL" -v ON_ERROR_STOP=1 "$@"; }
 else
@@ -44,10 +44,35 @@ fi
 apply_file() { run < "$1"; }
 LEDGER="vxtpl_meta.applied_ddl"
 q() { run -Atc "$1"; }
-is_applied() { [ "$(q "SELECT 1 FROM ${LEDGER} WHERE name = '$1'")" = "1" ]; }
-record() { q "INSERT INTO ${LEDGER} (name, applied_by, git_sha) VALUES ('$1', '$2', '${GIT_SHA:-}') ON CONFLICT (name) DO NOTHING" >/dev/null; }
+applied_entry() { q "SELECT 1 FROM ${LEDGER} WHERE name = '$1'"; }
+record_statement() { printf "INSERT INTO %s (name, applied_by, git_sha) VALUES ('%s', '%s', '%s');\n" "$LEDGER" "$1" "$2" "${GIT_SHA:-}"; }
+apply_and_record() {
+  local name="$1"
+  shift
+  {
+    printf 'BEGIN;\n'
+    cat "$@" && printf '\n' && record_statement "$name" db-init && printf 'COMMIT;\n'
+  } | run
+}
 list_tables() {
   run -c "SELECT table_schema||'.'||table_name FROM information_schema.tables WHERE table_schema IN ('vx_provision','local_authz','local_usage','vxtpl_ai','vxtpl_game') ORDER BY 1;"
+}
+
+check_legacy_0003() {
+  local usage_column game_score
+  usage_column="$(q "SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('local_usage.raw') AND attname = 'end_user_id' AND NOT attisdropped AND NOT attnotnull AND format_type(atttypid, atttypmod) = 'character varying(128)')")" || return
+  if [ "$usage_column" != "t" ]; then
+    echo "[db-init] 0003 fingerprint: usage attribution column missing or mismatched" >&2
+    return 1
+  fi
+  if [ -f database/ddl/incr/0002_unbounded_score.sql ]; then
+    game_score="$(q "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = to_regclass('${SNAKE}_game.run') AND conname = 'chk_run_score_ms' AND contype = 'c' AND convalidated AND regexp_replace(pg_get_expr(conbin, conrelid), '[[:space:]()]', '', 'g') = 'score_ms>=0ANDscore_ms<=600000')")" || return
+    if [ "$game_score" != "t" ]; then
+      echo "[db-init] 0003 fingerprint: challenge score constraint missing or mismatched" >&2
+      return 1
+    fi
+  fi
+  echo "[db-init] 0003 fingerprint: verified"
 }
 
 shopt -s nullglob
@@ -84,7 +109,7 @@ if [ "$ACTION" = "verify" ]; then
     run -c "SELECT name, applied_at, applied_by, git_sha FROM ${LEDGER} ORDER BY applied_at DESC, name DESC LIMIT 5;"
     for file in baseline "${incr_files[@]}"; do
       name="$(basename "$file" .sql)"
-      applied="$(q "SELECT 1 FROM ${LEDGER} WHERE name = '$name'")"
+      applied="$(applied_entry "$name")"
       if [ "$applied" != "1" ]; then echo "[db-init] pending: $name"; fi
     done
   else
@@ -93,52 +118,69 @@ if [ "$ACTION" = "verify" ]; then
   exit 0
 fi
 
-# The write path creates the ledger before recording the baseline and increments.
-apply_file database/ddl/ledger.sql
-
 # A DATABASE THAT PREDATES THE LEDGER. Nothing recorded, yet the baseline is
 # there: the files have been applied, just never written down. Re-running
 # them is exactly what this ledger exists to stop, so the operator says where
 # the database stands and that much is recorded as applied. Once.
-recorded="$(q "SELECT count(*) FROM ${LEDGER}")"
+recorded=0
+ledger_present="$(q "SELECT to_regclass('${LEDGER}') IS NOT NULL")"
+if [ "$ledger_present" = "t" ]; then recorded="$(q "SELECT count(*) FROM ${LEDGER}")"; fi
 has_baseline="$(q "SELECT to_regclass('local_authz.member') IS NOT NULL")"
+bootstrap_entries=()
 if [ "$recorded" = "0" ] && [ "$has_baseline" = "t" ]; then
   if [ -z "${BOOTSTRAP_THROUGH:-}" ]; then
     echo "::error::this database predates the ledger and is not empty - pass bootstrap_through=NNNN (the last increment it already has) to record where it stands" >&2
     exit 1
   fi
-  record baseline bootstrap
-  n=0
+  if ! [[ "$BOOTSTRAP_THROUGH" =~ ^[0-9]{4}$ ]]; then
+    echo "::error::bootstrap_through must be a four-digit increment number" >&2
+    exit 1
+  fi
+  through_exists=false
+  if [ "$BOOTSTRAP_THROUGH" = "0000" ]; then through_exists=true; fi
   for f in "${incr_files[@]}"; do
     name="$(basename "$f" .sql)"
     num="${name%%_*}"
-    if [ "$((10#$num))" -le "$((10#$BOOTSTRAP_THROUGH))" ]; then record "$name" bootstrap; n=$((n + 1)); fi
+    if [ "$num" = "$BOOTSTRAP_THROUGH" ]; then through_exists=true; fi
+    if [ "$((10#$num))" -le "$((10#$BOOTSTRAP_THROUGH))" ]; then bootstrap_entries+=("$name"); fi
   done
-  echo "[db-init] ledger bootstrapped: baseline + $n increment(s) through $BOOTSTRAP_THROUGH recorded as already applied"
+  if [ "$through_exists" = "false" ]; then
+    echo "::error::bootstrap_through is absent from the pinned DDL files" >&2
+    exit 1
+  fi
+  if [ "$BOOTSTRAP_THROUGH" = "0003" ]; then check_legacy_0003; fi
 elif [ -n "${BOOTSTRAP_THROUGH:-}" ]; then
   echo "::error::bootstrap_through given but the ledger already has $recorded row(s) (or the database is empty) - refusing to guess" >&2
   exit 1
 fi
 
+apply_file database/ddl/ledger.sql
+if [ -n "${BOOTSTRAP_THROUGH:-}" ]; then
+  {
+    printf 'BEGIN;\n'
+    for name in baseline "${bootstrap_entries[@]}"; do record_statement "$name" bootstrap; done
+    printf 'COMMIT;\n'
+  } | run
+  echo "[db-init] ledger bootstrapped: baseline + ${#bootstrap_entries[@]} increment(s) through $BOOTSTRAP_THROUGH recorded as already applied"
+fi
+
 # THE TRIO, on a fresh database only.
-if is_applied baseline; then
+baseline_entry="$(applied_entry baseline)"
+if [ "$baseline_entry" = "1" ]; then
   echo "[db-init] baseline trio already applied; skipping 00 / 97 / 98"
 else
-  for f in database/ddl/00_baseline.sql database/ddl/97_service_role.sql database/ddl/98_column_locks.sql; do
-    echo "[db-init] applying $(basename "$f")"
-    apply_file "$f"
-  done
-  record baseline db-init
+  echo "[db-init] applying baseline trio"
+  apply_and_record baseline database/ddl/00_baseline.sql database/ddl/97_service_role.sql database/ddl/98_column_locks.sql
 fi
 
 # EVERY INCREMENT NOT YET RECORDED, in order.
 applied=0; skipped=0
 for f in "${incr_files[@]}"; do
   name="$(basename "$f" .sql)"
-  if is_applied "$name"; then skipped=$((skipped + 1)); continue; fi
+  entry="$(applied_entry "$name")"
+  if [ "$entry" = "1" ]; then skipped=$((skipped + 1)); continue; fi
   echo "[db-init] applying incr $name"
-  apply_file "$f"
-  record "$name" db-init
+  apply_and_record "$name" "$f"
   applied=$((applied + 1))
 done
 echo "[db-init] increments: $applied applied, $skipped already recorded"
