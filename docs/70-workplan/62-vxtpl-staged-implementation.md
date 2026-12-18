@@ -54,11 +54,15 @@ Opera 显示开通回执「空间已就绪」。该条回执显示的时间早�
 同一正式验收工作区再次预检 `10/10`，平台实时准入通过，权益读取和本地开通记录可见。C3 一次
 计量及回放返回原平台事件 `9f413049-4d51-4bcd-ae3f-84a5de36841c`。首次应答明确「额度未覆盖」，
 这里只确认事件入账和幂等，额度扣减待实际额度池验证。Atlas 路由 `chat/default` 实际返回
-`deepseek-v4-flash`，请求 `1d3e1ba6-f46d-4e76-84c6-d33d64930759`。Runos 的固定样本文档
-转换成功且结果回报获确认，回执 `01a28a75-cec7-72d6-9a79-ca95fc59ca4d`。刷新后这两条
-提供方回执可由预检直接恢复。C3 的回执在 `v0.4.14` 需要再次显式回放才能看到。PR #130
+`deepseek-v4-flash`，请求 `1d3e1ba6-f46d-4e76-84c6-d33d64930759`。Atlas 指定模型请求
+`8a70dbc6-9adc-4ebb-a053-f8f822b8c211` 的请求和实际模型同为 `deepseek-v4-flash`。Runos 的
+固定样本文档转换成功且结果回报获确认，回执 `01a28a75-cec7-72d6-9a79-ca95fc59ca4d`。
+刷新后这三条提供方回执可由预检直接恢复。C3 的回执在 `v0.4.14` 需要再次显式回放才能看到。PR #130
 复用已有当日会话范围缓存恢复 C3 回执，保留首次覆盖状态，预检不发起计量写入。249 项应用测试
-通过，修复已合入 `e866db0`。正式站待发版复验。[PR #130](https://github.com/vxture/vx-agent-vxtpl/pull/130)
+通过，修复已合入 `e866db0`。正式站待 `v0.4.15` 发布复验。Opera 汇总独立取产品最新开通及
+投递记录，各自只取一条。现有汇总仍不能复核指定工作区的同一代投递、开通回执和权益。
+[PR #130](https://github.com/vxture/vx-agent-vxtpl/pull/130)
+· [v0.4.15 部署](https://github.com/vxture/vx-agent-vxtpl/actions/runs/50363770476)
 
 2026-12-18 确认先完成 production 的功能和使用效果。现役 `https://vxtpl.ruyin.work`
 报告 `production`、`v0.4.12`、`206f088b`，PostgreSQL／Redis 探测均有响应。
