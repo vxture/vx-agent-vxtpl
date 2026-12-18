@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { AiAttachment, RunSnapshot, SubmitCommand } from "@vxturestudio/ai-framework/contracts";
 import type { AiActor, AiRuntimePorts, Execution, createAiHttpHandler } from "@vxturestudio/ai-framework-server";
+import { BRAND } from "@vxtpl/shared/brand";
 import { acceptsBrowserOrigin } from "../auth/lib/request-origin";
+import type { ChatExecutionContext } from "../chat/http";
 import { CHAT_SCOPE_HEADER, MAX_HISTORY_MESSAGES, MAX_MESSAGE_LENGTH, type ChatMessage, type ChatReply } from "../chat/types";
 import { AiAttachmentCapacity, parseAssistantFiles } from "./ai-attachments";
 
@@ -13,7 +15,7 @@ interface Ports {
   current(): Promise<{ actor: AiActor; skillAllowed(code: string): boolean } | null>;
   loadAttachments(actor: AiActor, files: readonly AiAttachment[]): Promise<Document[] | null>;
   saveAttachments(actor: AiActor, files: Awaited<ReturnType<typeof parseAssistantFiles>>): Promise<readonly AiAttachment[]>;
-  executeChat(request: Request, attachments?: string): Promise<Response>;
+  executeChat(request: Request, execution: ChatExecutionContext): Promise<Response>;
   schedule?(work: () => Promise<void>): void;
 }
 
@@ -210,7 +212,16 @@ async function executeAssistant(task: Execution, request: Request, origin: strin
     headers: { "content-type": "application/json", [CHAT_SCOPE_HEADER]: request.headers.get(CHAT_SCOPE_HEADER) ?? "" },
     body: JSON.stringify({ history, skillCode }),
   });
-  const response = await ports.executeChat(upstream, attachments.length ? JSON.stringify(attachments) : undefined);
+  const taskId = `${BRAND.productCode}-${task.run.runId}`;
+  // Store the correlation ID before dispatch so it survives a lost upstream response.
+  await task.emit({ type: "message.upsert", payload: {
+    id: randomUUID(), role: "system", state: "complete", revision: 1,
+    text: `原执行任务号 ${taskId}`,
+  } });
+  const response = await ports.executeChat(upstream, {
+    taskId,
+    attachments: attachments.length ? JSON.stringify(attachments) : undefined,
+  });
   if (!response.ok) {
     if (response.status >= 500) throw Error("Assistant result requires reconciliation");
     await task.emit({ type: "message.upsert", payload: {

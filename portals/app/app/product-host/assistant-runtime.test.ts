@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AiAttachment } from "@vxturestudio/ai-framework/contracts";
 import type { AiActor, CasValue } from "@vxturestudio/ai-framework-server";
+import { BRAND } from "@vxtpl/shared/brand";
+import type { ChatExecutionContext } from "../chat/http";
 import { CHAT_SCOPE_HEADER } from "../chat/types";
 import { handleAssistant } from "./assistant-runtime";
 
@@ -16,7 +18,7 @@ function fixture(background = false) {
   const files = new Map<string, { owner: string; reference: AiAttachment; content: string }>();
   let assigned: AiActor | null = actor;
   let failure = false;
-  const calls: { text: string; attachments?: string }[] = [];
+  const calls: ({ text: string } & ChatExecutionContext)[] = [];
   const ports: Parameters<typeof handleAssistant>[3] = {
     schedule: background ? work => { scheduled.push(work); } : undefined,
     current: async () => assigned && ({ actor: assigned, skillAllowed: () => false }),
@@ -44,10 +46,10 @@ function fixture(background = false) {
       }
       return rows;
     },
-    async executeChat(request, attachments) {
+    async executeChat(request, execution) {
       assert.equal(request.headers.get(CHAT_SCOPE_HEADER), "fixture");
       const { history } = await request.json();
-      calls.push({ text: history.at(-1).content, attachments });
+      calls.push({ text: history.at(-1).content, ...execution });
       return failure ? Response.json({}, { status: 502 }) :
         Response.json({ message: { role: "assistant", content: "Fixture answer" }, requestId: "atlas-receipt" });
     },
@@ -112,7 +114,11 @@ test("assistant mount preserves unknown results and can cancel a queued run with
   const { createRunProjection, requestCancellation } = await import("@vxturestudio/ai-framework/contracts");
   const { snapshot: first } = await (await f.fetch("submit", await submit())).json();
   f.fail();
-  assert.equal((await (await f.execute(first.runId)).json()).status, "outcome-unknown");
+  const unknown = await (await f.execute(first.runId)).json();
+  const taskId = `${BRAND.productCode}-${first.runId}`;
+  assert.equal(unknown.status, "outcome-unknown");
+  assert.equal(unknown.messages.at(-1).text, `原执行任务号 ${taskId}`);
+  assert.equal(f.calls[0].taskId, taskId);
   await f.execute(first.runId);
   assert.equal(f.calls.length, 1);
   const { snapshot: second } = await (await f.fetch("submit", await submit(actor, "intent-2"))).json();
