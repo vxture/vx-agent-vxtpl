@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { BRAND } from "@vxtpl/shared/brand";
 import { getOidcConfig } from "../../../auth/lib/config";
 import { readWorkspaceSession } from "../../../auth/lib/workspace-session";
@@ -59,6 +60,7 @@ async function assistant(request: Request, { params }: { params: Promise<{ opera
       loadAttachments: (actor, files) => loadAiAttachments(database, actor, files),
       saveAttachments: (actor, files) => saveAiAttachments(database, actor, files),
       executeChat: postChatTurn,
+      schedule: after,
     });
   } catch {
     return assistantJson({ error: "assistant-unavailable" }, 503);

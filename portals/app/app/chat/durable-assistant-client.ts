@@ -26,10 +26,7 @@ export function createDurableAssistantTransport(scopeKey: string, onAccessFailur
     request<unknown>("execute?runId=" + encodeURIComponent(runId), signal, {}).then(parseRunSnapshot);
   async function dispatch(operation: string, body: object, signal: AbortSignal) {
     const result = await request<{ receipt: unknown; snapshot: unknown }>(operation, signal, body);
-    const snapshot = parseRunSnapshot(result.snapshot);
-    // The committed receipt is useful even if the execution request disconnects.
-    const latest = await execute(snapshot.runId, signal).catch(() => snapshot);
-    return { receipt: result.receipt, snapshot: latest };
+    return { receipt: result.receipt, snapshot: parseRunSnapshot(result.snapshot) };
   }
   const adapter: AiSessionAdapter = {
     submit: (command, _discussion, signal) => dispatch("submit", command, signal),

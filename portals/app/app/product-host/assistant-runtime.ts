@@ -14,6 +14,7 @@ interface Ports {
   loadAttachments(actor: AiActor, files: readonly AiAttachment[]): Promise<Document[] | null>;
   saveAttachments(actor: AiActor, files: Awaited<ReturnType<typeof parseAssistantFiles>>): Promise<readonly AiAttachment[]>;
   executeChat(request: Request, attachments?: string): Promise<Response>;
+  schedule?(work: () => Promise<void>): void;
 }
 
 const headers = { "cache-control": "no-store", "x-content-type-options": "nosniff" };
@@ -39,6 +40,11 @@ async function readJson(request: Request, limit: number): Promise<unknown> {
     reader.releaseLock();
   }
   return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks)));
+}
+
+function canExecute(run: RunSnapshot) {
+  return run.status === "queued" || run.status === "cancelling" ||
+    (run.status === "running" && !!run.confirmation && run.confirmation.state !== "pending");
 }
 
 function canCancel(run: RunSnapshot) {
@@ -80,7 +86,6 @@ export async function handleAssistant(
     }
   }
 
-  let executeRun: string | null = null;
   const optionalPolicy = async (command: SubmitCommand) => {
     const latest = await match();
     const skills = command.options?.skillIds ?? [];
@@ -92,9 +97,7 @@ export async function handleAssistant(
     productId: actor.scope.productId, deploymentId: actor.scope.deploymentId, namespace: "assistant",
   }, {
     store: ports.store,
-    authorize: async (_actor, action, run) => Boolean(await match() &&
-      (action !== "execute" || !run || run.runId === executeRun) &&
-      (action !== "cancel" || !run || canCancel(run))),
+    authorize: async (_actor, action, run) => Boolean(await match() && (action !== "cancel" || !run || canCancel(run))),
     authorizeOptions: (_actor, command) => optionalPolicy(command),
     authorizeAttachments: async (_actor, command) => await optionalPolicy(command) &&
       await ports.loadAttachments(actor, command.attachments ?? []) !== null,
@@ -107,6 +110,28 @@ export async function handleAssistant(
     csrf: async req => !!req.headers.get(CHAT_SCOPE_HEADER) && !!await match(),
   });
 
+  async function executeQueued(runId: string, signal: AbortSignal) {
+    // FW claims at most one action at a time within this verified scope.
+    // Older pending work can precede this run, so a wake-up may claim it first.
+    for (let index = 0; index < 8 && !signal.aborted; index++) {
+      if (!canExecute(await server.snapshot(actor, runId))) break;
+      if (!await server.executeNext(actor, signal)) break;
+    }
+  }
+  function schedule(run: RunSnapshot) {
+    if (!canExecute(run)) return;
+    ports.schedule?.(async () => {
+      try {
+        await executeQueued(run.runId, AbortSignal.timeout(220_000));
+      } catch (error) {
+        const { AiServerError } = await import("@vxturestudio/ai-framework-server");
+        if (!(error instanceof AiServerError && ["conflict", "denied"].includes(error.code))) {
+          console.warn("[assistant] Queued work requires a status check.");
+        }
+      }
+    });
+  }
+
   if (operation === "submit" && write) {
     let command: SubmitCommand;
     try {
@@ -116,7 +141,9 @@ export async function handleAssistant(
     }
     if (!await optionalPolicy(command)) return assistantJson({ error: "denied" }, 403);
     try {
-      return assistantJson(await server.submit(actor, command));
+      const result = await server.submit(actor, command);
+      schedule(result.snapshot);
+      return assistantJson(result);
     } catch (error) {
       return runtimeError(error);
     }
@@ -127,18 +154,23 @@ export async function handleAssistant(
     if (!runId) return assistantJson({ error: "invalid" }, 400);
     try {
       const run = await server.snapshot(actor, runId);
-      if (run.status === "queued" || run.status === "cancelling" ||
-        run.status === "running" && run.confirmation?.state !== "pending" && run.confirmation) {
-        executeRun = run.runId;
-        await server.executeNext(actor, request.signal);
+      if (ports.schedule) {
+        schedule(run);
+        return assistantJson(run);
       }
+      await executeQueued(run.runId, request.signal);
       return assistantJson(await server.snapshot(actor, run.runId));
     } catch (error) {
       return runtimeError(error);
     }
   }
 
-  return handler(request, operation as Operation);
+  const response = await handler(request, operation as Operation);
+  if (write && response.ok && ports.schedule && (operation === "confirm" || operation === "cancel")) {
+    const result = await response.clone().json() as { snapshot: RunSnapshot };
+    schedule(result.snapshot);
+  }
+  return response;
 }
 
 async function runtimeError(error: unknown) {

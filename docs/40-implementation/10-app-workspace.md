@@ -362,12 +362,15 @@ Runos skill authorization and usage record for both entry points.
 `/api/assistant/[operation]` derives the customer scope from the verified session,
 workspace membership and configuration generation. Writes require the app's
 origin and the verified chat scope header. Submit, confirm and cancel record
-durable receipts. The browser explicitly requests execution after acceptance.
-History, refresh and original-intent reconciliation read existing records.
-A queued task can be explicitly executed after reconnecting. A claimed or
-unknown task requires outcome reconciliation; the product does not replay
-upstream effects. Cancellation is available before external dispatch.
-There is no independent background scheduler in this batch.
+durable receipts. After responding, Next.js schedules a bounded queue pass
+within the same verified customer scope. The pass rechecks the session,
+workspace seat and applicable grants before execution. The browser polls
+read-only snapshots while a task is pending; a reload or history read never
+dispatches work. An unclaimed task can be explicitly woken after reconnecting
+or after a process restart. An independent worker would require a durable
+execution grant that can be revalidated outside the initiating request.
+Claimed or unknown actions remain fenced against replay. Cancellation is
+available before external dispatch.
 
 The upload accepts up to two UTF-8 `.txt` or `.md` files per message, 4 KiB
 each, with an inventory cap of 40 immutable uploads per scope. The product

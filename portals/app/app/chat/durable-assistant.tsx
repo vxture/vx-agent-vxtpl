@@ -81,7 +81,7 @@ export function DurableAssistantPanel({ session, transport, context, actions }: 
     return () => clearTimeout(timer);
   }, [confirmationExpiry]);
   useEffect(() => {
-    if (data.busy || !run || terminal(run.status) || !["running", "cancelling"].includes(run.status)) return;
+    if (data.busy || !run || terminal(run.status) || !["queued", "running", "cancelling"].includes(run.status)) return;
     const timer = setInterval(() => void session.recover(), 3000);
     return () => clearInterval(timer);
   }, [data.busy, run?.runId, run?.status, session]);
@@ -104,7 +104,8 @@ export function DurableAssistantPanel({ session, transport, context, actions }: 
   const offered = context.skills.filter(skill => skill.allowed);
   const skillIds = options.skillIds.filter(id => offered.some(skill => skill.code === id));
   const attachmentSelected = Boolean(view.draft.attachments?.length);
-  const canResume = run?.status === "queued" || run?.status === "running" && Boolean(run.confirmation && run.confirmation.state !== "pending");
+  const canResume = run?.status === "queued" || run?.status === "cancelling" ||
+    run?.status === "running" && Boolean(run.confirmation && run.confirmation.state !== "pending");
   const cancel = run?.status === "queued" || run?.status === "awaiting-confirmation" ? session.cancel : undefined;
   return <AiPanel controller={session.controller} labels={labels} agentName="小影" contextLabel="当前工作空间"
     headerActions={actions} sample={context.atlasSource === "mock"} now={now} busy={data.busy || resuming}

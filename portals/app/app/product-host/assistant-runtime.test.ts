@@ -10,13 +10,15 @@ const actor: AiActor = { principal: "customer", scope: {
   productId: "vxtpl", deploymentId: "isolated", plane: "customer", key: "workspace", generation: 1,
 } };
 
-function fixture() {
+function fixture(background = false) {
+  const scheduled: (() => Promise<void>)[] = [];
   const cells = new Map<string, CasValue>();
   const files = new Map<string, { owner: string; reference: AiAttachment; content: string }>();
   let assigned: AiActor | null = actor;
   let failure = false;
   const calls: { text: string; attachments?: string }[] = [];
   const ports: Parameters<typeof handleAssistant>[3] = {
+    schedule: background ? work => { scheduled.push(work); } : undefined,
     current: async () => assigned && ({ actor: assigned, skillAllowed: () => false }),
     store: {
       async load(key) { return cells.get(key) ?? null; },
@@ -58,7 +60,7 @@ function fixture() {
     }), path.split("?")[0], origin, ports,
   );
   const execute = (runId: string) => fetch("execute?runId=" + runId, {});
-  return { fetch, execute, calls, actor: (next: AiActor | null) => { assigned = next; }, fail: () => { failure = true; } };
+  return { fetch, execute, calls, scheduled, actor: (next: AiActor | null) => { assigned = next; }, fail: () => { failure = true; } };
 }
 async function submit(owner = actor, id = "intent-1") {
   const { prepareSubmission, editDraft, createDraft } = await import("@vxturestudio/ai-framework/contracts");
@@ -118,4 +120,48 @@ test("assistant mount preserves unknown results and can cancel a queued run with
   assert.equal((await f.fetch("cancel", command)).status, 200);
   assert.equal((await (await f.execute(second.runId)).json()).status, "cancelled");
   assert.equal(f.calls.length, 1);
+});
+
+
+test("accepted writes schedule execution after acknowledgement, recheck access, and never replay completed work", async () => {
+  const f = fixture(true);
+  const { createRunProjection, createConfirmationCommand } = await import("@vxturestudio/ai-framework/contracts");
+  const draft = { ...await submit(), options: { confirmationMode: "ask_always", skillIds: [] } };
+  const { snapshot } = await (await f.fetch("submit", draft)).json();
+  assert.equal(snapshot.status, "queued");
+  assert.equal(f.scheduled.length, 1);
+  assert.equal(f.calls.length, 0);
+  await f.fetch("history");
+  await f.fetch("reconcile", draft);
+  assert.equal(f.scheduled.length, 1);
+  f.actor(null);
+  await f.scheduled.shift()!();
+  assert.equal(f.calls.length, 0);
+
+  f.actor(actor);
+  assert.equal((await (await f.execute(snapshot.runId)).json()).status, "queued");
+  await f.scheduled.shift()!();
+  const read = async () => (await f.fetch("snapshot?runId=" + snapshot.runId)).json();
+  const pending = await read();
+  assert.equal(pending.status, "awaiting-confirmation");
+  assert.equal(f.calls.length, 0);
+  const confirmation = createConfirmationCommand(createRunProjection(pending), "approve", Date.now());
+  assert.equal((await f.fetch("confirm", confirmation)).status, 200);
+  // A second wake-up can arrive after refresh. The framework claim fences one execution.
+  await f.execute(snapshot.runId);
+  assert.equal(f.scheduled.length, 2);
+  await Promise.all(f.scheduled.splice(0).map(run => run()));
+  assert.equal((await read()).status, "succeeded");
+  assert.equal(f.calls.length, 1);
+});
+
+test("a newer accepted run wakes the verified scope queue even when an older task is waiting", async () => {
+  const f = fixture(true);
+  await f.fetch("submit", await submit(actor, "older-intent"));
+  const { snapshot } = await (await f.fetch("submit", await submit(actor, "newer-intent"))).json();
+  await f.scheduled[1]();
+  assert.equal((await (await f.fetch("snapshot?runId=" + snapshot.runId)).json()).status, "succeeded");
+  assert.equal(f.calls.length, 2);
+  await f.scheduled[0]();
+  assert.equal(f.calls.length, 2);
 });
