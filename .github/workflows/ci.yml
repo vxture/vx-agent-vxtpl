@@ -233,8 +233,12 @@ jobs:
             psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$file"
           done
           BOOTSTRAP_THROUGH=0003 bash deploy/db-init-remote.sh
-          test "$(psql "$DB_URL" -Atc "SELECT applied_by FROM vxtpl_meta.applied_ddl WHERE name = '0003_usage_end_user'")" = bootstrap
-          test "$(psql "$DB_URL" -Atc "SELECT applied_by FROM vxtpl_meta.applied_ddl WHERE name = '0006_ai_attachment'")" = db-init
+          for file in deploy/database/ddl/incr/*.sql; do
+            name="$(basename "$file" .sql)"
+            expected=db-init
+            if [ "${name%%_*}" -le 3 ]; then expected=bootstrap; fi
+            test "$(psql "$DB_URL" -Atc "SELECT applied_by FROM vxtpl_meta.applied_ddl WHERE name = '$name'")" = "$expected"
+          done
           bash deploy/db-init-remote.sh
           output="$(ACTION=verify bash deploy/db-init-remote.sh)"
           printf '%s\n' "$output"
