@@ -29,7 +29,7 @@ import type { MintOptions } from "../lib/s2s-token";
 import { getRunosClientConfig } from "../runos/client";
 import { checkRunosSample, runRunosSample } from "./runos-sample";
 import {
-  DAILY_PROBES, PROBES, type AtlasModelChoice, type Check, type DailyProbe, type PlatformReport,
+  DAILY_PROBES, PROBES, type AtlasModelChoice, type Check, type PlatformReport,
   type Probe, type ProbeCommand, type ProbeReceipt,
 } from "./types";
 
@@ -130,7 +130,7 @@ function utcDay(): string {
   return new Date().toISOString().slice(0, 10).replaceAll("-", "");
 }
 
-function dailyProbeKeys(session: SignedWorkspace, probe: DailyProbe, day: string) {
+function dailyProbeKeys(session: SignedWorkspace, probe: Probe, day: string) {
   const attempt = `vx:acceptance:${deployStage()}:${BRAND.productCode}:${session.workspaceId}:${probe}:${day}`;
   return { attempt, receipt: `${attempt}:receipt:${session.scopeKey}` };
 }
@@ -151,13 +151,17 @@ async function applyDailyProbeState(
   details: PlatformReport["actionDetails"],
 ): Promise<PlatformReport["receipts"]> {
   const day = utcDay();
-  const keys = DAILY_PROBES.map((probe) => dailyProbeKeys(session, probe, day));
+  const keys = PROBES.map((probe) => dailyProbeKeys(session, probe, day));
   const receipts: PlatformReport["receipts"] = {};
   try {
     const values = await rpRedis().mget(...keys.flatMap(({ attempt, receipt }) => [attempt, receipt]));
-    DAILY_PROBES.forEach((probe, index) => {
+    PROBES.forEach((probe, index) => {
       const receipt = parseReceipt(values[2 * index + 1]);
       if (receipt) receipts[probe] = receipt;
+      if (probe === "c3-replay") {
+        if (receipt) details[probe] = "已恢复本 UTC 日的验收回执";
+        return;
+      }
       if (values[2 * index] !== null || receipt) {
         actions[probe] = false;
         details[probe] = receipt ? "已恢复本 UTC 日的验收回执" : DAILY_ATTEMPT_USED;
@@ -171,6 +175,16 @@ async function applyDailyProbeState(
     }
   }
   return receipts;
+}
+
+async function saveProbeReceipt(key: string, probe: Probe, result: ProbeReceipt): Promise<void> {
+  if (!result.ok) return;
+  try {
+    await rpRedis().set(key, JSON.stringify(result), "EX", DAILY_TTL_SECONDS, "NX");
+  } catch (error) {
+    console.error("[platform-check] unable to store acceptance receipt", { probe, error });
+    result.detail = `${result.detail}，当前回执暂时无法从新会话恢复`;
+  }
 }
 
 // Platform report
@@ -274,7 +288,12 @@ export async function runPlatformProbe(session: SignedWorkspace, command: ProbeC
       return { status: 403, result: { ok: false, detail: "平台准入未通过" } };
     }
     const day = utcDay();
-    if (probe === "c3-replay") return await checkUsageReplay(session, day, baseUrl);
+    const keys = dailyProbeKeys(session, probe, day);
+    if (probe === "c3-replay") {
+      const response = await checkUsageReplay(session, day, baseUrl);
+      await saveProbeReceipt(keys.receipt, probe, response.result);
+      return response;
+    }
     const identity = { subjectToken: session.accessToken };
     const taskId = `${BRAND.productCode}-acceptance-${randomUUID()}`;
     let invoke = () => runRunosSample({ identity, taskId, delegate: true });
@@ -306,20 +325,12 @@ export async function runPlatformProbe(session: SignedWorkspace, command: ProbeC
       }
       invoke = () => runAtlasSample(atlas, identity, target, taskId);
     }
-    const keys = dailyProbeKeys(session, probe, day);
     const redis = rpRedis();
     if (!await redis.set(keys.attempt, taskId, "EX", DAILY_TTL_SECONDS, "NX")) {
       return { status: 409, result: { ok: false, detail: DAILY_ATTEMPT_USED } };
     }
     const result = await invoke();
-    if (result.ok) {
-      try {
-        await redis.set(keys.receipt, JSON.stringify(result), "EX", DAILY_TTL_SECONDS);
-      } catch (error) {
-        console.error("[platform-check] unable to store acceptance receipt", { taskId, probe, error });
-        result.detail = `${result.detail}，当前回执暂时无法从新会话恢复`;
-      }
-    }
+    await saveProbeReceipt(keys.receipt, probe, result);
     return { status: result.ok ? 200 : 502, result };
   } catch (error) {
     if (error instanceof AtlasError && error.envelope.code === "NOT_ENTITLED") {

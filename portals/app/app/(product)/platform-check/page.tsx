@@ -13,7 +13,7 @@ import { useRef, useState } from "react";
 import { Button, Card, Icon, NativeSelect, SectionHeader, StatusBadge, ViewHeader } from "../../ds";
 import { ProductContent } from "../../framework/product-content";
 import { productGateHref } from "../../framework/product-experience";
-import { DAILY_PROBES, type Check, type PlatformReport, type Probe, type ProbeReceipt } from "../../platform-demo/types";
+import { PROBES, type Check, type PlatformReport, type Probe, type ProbeReceipt } from "../../platform-demo/types";
 import "./platform-check.css";
 
 const checkGroups = [
@@ -99,7 +99,7 @@ export default function PlatformCheckPage() {
       }
       setOutcomes((previous) => {
         const next: ProbeOutcomes = sameScope ? { ...previous } : {};
-        for (const probe of DAILY_PROBES) {
+        for (const probe of PROBES) {
           const receipt = current.receipts?.[probe];
           if (receipt) next[probe] = { receipt };
         }

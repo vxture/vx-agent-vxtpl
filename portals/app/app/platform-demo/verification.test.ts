@@ -60,7 +60,7 @@ const session: SignedWorkspace = {
 
 // Acceptance flow
 
-test("Atlas verification independently exercises the route and direct model paths", async (t) => {
+test("Acceptance probes restore scoped C3 and Atlas receipts", async (t) => {
   const environment = {
     OIDC_ISSUER: "http://accounts.internal", OIDC_CLIENT_ID: "vxtpl", OIDC_CLIENT_SECRET: "fixture-only",
     ATLAS_API_URL: "http://atlas.internal", PLATFORM_API_URL: "http://platform.internal",
@@ -91,6 +91,7 @@ test("Atlas verification independently exercises the route and direct model path
   let typedCatalog = true;
   let modelAllowed = true;
   let catalogReads = 0;
+  let usageCalls = 0;
   const route = "acceptance-dialogue";
   const model = {
     modelCode: "acceptance-testing-model", modelName: "Acceptance model", provider: "fixture-provider",
@@ -108,10 +109,13 @@ test("Atlas verification independently exercises the route and direct model path
         return Response.json({ keys: [{ kty: "RSA" }] });
       case "/oidc/token": {
         const form = new URLSearchParams(String(init?.body));
-        assert.equal(form.get("subject_token"), session.accessToken);
+        const service = form.has("workspace_id");
+        if (service) assert.equal(form.get("workspace_id"), session.workspaceId);
+        else assert.equal(form.get("subject_token"), session.accessToken);
         const aud = form.get("audience");
         const payload = Buffer.from(JSON.stringify({
-          ...scope, aud, mode: "obo", scope: `tool:${aud}`, sub: subject, act: { sub: scope.product },
+          ...scope, aud, mode: service ? "service" : "obo", scope: `tool:${aud}`,
+          ...(service ? {} : { sub: subject }), act: { sub: scope.product },
         })).toString("base64url");
         return Response.json({ access_token: `fixture.${payload}.signature`, expires_in: 300 });
       }
@@ -121,6 +125,14 @@ test("Atlas verification independently exercises the route and direct model path
         return Response.json({ ...scope, authorization_mode: "assigned_seats", version: "1", nextCursor: null, items: [] });
       case "/platform/entitlements":
         return Response.json({ ...scope, status: "active", tier: "pro", bundled: false, limits: {}, quota_pools: [] });
+      case "/usage/consume": {
+        const request = JSON.parse(String(init?.body));
+        assert.equal(request.workspace_id, session.workspaceId);
+        assert.equal(request.amount, 1);
+        assert.match(request.idempotency_key, /^probe-replay-ws-fixture-\d{8}$/);
+        const replayed = usageCalls++ > 0;
+        return Response.json({ event_id: "c3-event", replayed, gated: !replayed });
+      }
       case "/v1/model-routes":
         return Response.json({ endpoints: granted ? [{ endpointCode: route, category: "chat", state: "active" }] : [] });
       case "/v1/models": {
@@ -201,6 +213,19 @@ test("Atlas verification independently exercises the route and direct model path
   const differentScope = await readPlatformReport({ ...session, scopeKey: "different-scope" });
   assert.deepEqual(differentScope.receipts, {});
   assert.equal(differentScope.actions["atlas-inference"], false);
+
+  const usage = { probe: "c3-replay" } as const;
+  const usageFirst = await runPlatformProbe(session, usage);
+  assert.equal(usageFirst.status, 200);
+  assert.equal(usageFirst.result.receipt, "c3-event");
+  assert.match(usageFirst.result.detail, /额度未覆盖/);
+  const usageReplay = await runPlatformProbe(session, usage);
+  assert.equal(usageReplay.result.receipt, usageFirst.result.receipt);
+  assert.equal(usageCalls, 4);
+  const usageRestored = await readPlatformReport({ ...session, sessionId: "new-rp-session" });
+  assert.deepEqual(usageRestored.receipts[usage.probe], usageFirst.result);
+  assert.equal(usageCalls, 4);
+  assert.equal((await readPlatformReport({ ...session, scopeKey: "different-scope" })).receipts[usage.probe], undefined);
 
   // Clear only the fixture's reservations to simulate another acceptance day.
   keys.clear();

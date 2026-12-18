@@ -25,7 +25,7 @@ export type PlatformReport = {
   actions: Record<Probe, boolean>;
   actionDetails: Record<Probe, string>;
   atlasModelChoices: AtlasModelChoice[];
-  receipts: Partial<Record<DailyProbe, ProbeReceipt>>;
+  receipts: Partial<Record<Probe, ProbeReceipt>>;
   checks: {
     issuer: Check;
     session: Check;
