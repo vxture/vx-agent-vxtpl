@@ -106,8 +106,12 @@ variable in the path any more.
       until told where the database stands -
       `gh workflow run db-init.yml -f environment=production -f action=apply -f confirm=yes -f expected_sha=<sha> -f bootstrap_through=0003`
       records baseline + 0001..0003 as applied and carries on. Passing it again
-      once the ledger has rows is refused. `action=verify` prints the ledger's
-      count and last five rows.
+      once the ledger has rows is refused.
+- [ ] Before changing a deployed database, run `action=verify` with the pinned
+      source SHA and the target Environment. This reads the product and
+      platform tables, service role state, and migration ledger without
+      changing the database. Review missing ledger history and pending files
+      before considering `apply`.
 
 ### Turning the beta tier on (ADR-007; a product's choice, off for vxtpl)
 
