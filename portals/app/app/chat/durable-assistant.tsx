@@ -142,7 +142,7 @@ export function DurableAssistantCanvas({ session }: { session: AiSession }) {
   if (!run) return <EmptyState variant="inline" icon="clipboard" title="等待协作任务" description="从对话开始，在这里查看进展与成果。" />;
   const question = run.messages.findLast(message => message.role === "user");
   const answer = run.messages.findLast(message => message.role === "assistant");
-  const result = run.messages.findLast(message => message.role === "system")?.text;
+  const records = run.messages.filter(message => message.role === "system");
   return <Stack gap="lg">
     <SectionHeader title="当前协作" icon="list-checks" divider={false}
       action={<StatusBadge tone={run.status === "succeeded" ? "success" : run.status === "failed" ? "danger" : "neutral"}>
@@ -154,6 +154,6 @@ export function DurableAssistantCanvas({ session }: { session: AiSession }) {
       <SectionHeader title="协作成果" icon="clipboard" divider={false} />
       <p className="whitespace-pre-wrap break-words text-body">{answer.text}</p>
     </>}
-    {result && <p className="whitespace-pre-wrap break-all text-body-small text-muted-foreground">{result}</p>}
+    {records.map(record => <p key={record.id} className="whitespace-pre-wrap break-all text-body-small text-muted-foreground">{record.text}</p>)}
   </Stack>;
 }

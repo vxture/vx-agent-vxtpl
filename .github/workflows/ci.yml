@@ -203,7 +203,7 @@ jobs:
       - name: Run tests
         run: |
           pnpm check:runtime
-          node --test scripts/framework-migration/runtime.test.mjs scripts/framework-migration/package-cohort.test.mjs
+          node --test scripts/framework-migration/runtime.test.mjs scripts/framework-migration/package-cohort.test.mjs scripts/init/create-product.test.mjs
           if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF_NAME" = codex/vxtpl-rp04-published-app ]; then
             pnpm audit:cohort --strict --if-framework
           else

@@ -4,7 +4,7 @@ import type { AiActor, AiRuntimePorts, Execution, createAiHttpHandler } from "@v
 import { BRAND } from "@vxtpl/shared/brand";
 import { acceptsBrowserOrigin } from "../auth/lib/request-origin";
 import type { ChatExecutionContext } from "../chat/http";
-import { CHAT_SCOPE_HEADER, MAX_HISTORY_MESSAGES, MAX_MESSAGE_LENGTH, type ChatMessage, type ChatReply } from "../chat/types";
+import { CHAT_SCOPE_HEADER, MAX_HISTORY_MESSAGES, MAX_MESSAGE_LENGTH, type ChatFailureEvidence, type ChatMessage, type ChatReply } from "../chat/types";
 import { AiAttachmentCapacity, parseAssistantFiles } from "./ai-attachments";
 
 type Operation = Parameters<ReturnType<typeof createAiHttpHandler>>[1];
@@ -215,19 +215,26 @@ async function executeAssistant(task: Execution, request: Request, origin: strin
   const taskId = `${BRAND.productCode}-${task.run.runId}`;
   // Store the correlation ID before dispatch so it survives a lost upstream response.
   await task.emit({ type: "message.upsert", payload: {
-    id: randomUUID(), role: "system", state: "complete", revision: 1,
-    text: `原执行任务号 ${taskId}`,
+    id: randomUUID(), role: "system", state: "complete", revision: 1, text: `原执行任务号 ${taskId}`,
   } });
   const response = await ports.executeChat(upstream, {
     taskId,
     attachments: attachments.length ? JSON.stringify(attachments) : undefined,
   });
   if (!response.ok) {
-    if (response.status >= 500) throw Error("Assistant result requires reconciliation");
-    await task.emit({ type: "message.upsert", payload: {
-      id: randomUUID(), role: "system", state: "failed", revision: 1,
-      text: response.status === 429 ? "请求过于频繁，请稍后再试。" : "当前工作空间无法执行此请求。",
-    } });
+    const result = await response.json().catch(() => null) as { evidence?: ChatFailureEvidence } | null;
+    const evidence = result?.evidence;
+    const receipts = evidence?.taskId === taskId ? receiptLines(evidence.atlasRequestId, evidence.skill?.callId) : [];
+    const uncertain = response.status >= 500;
+    if (receipts.length || !uncertain) {
+      const notice = uncertain ? "结果待确认。" : response.status === 429 ?
+        "请求过于频繁，请稍后再试。" : "当前工作空间无法执行此请求。";
+      await task.emit({ type: "message.upsert", payload: {
+        id: randomUUID(), role: "system", state: uncertain ? "complete" : "failed", revision: 1,
+        text: [notice, ...receipts].join("\n"),
+      } });
+    }
+    if (uncertain) throw Error("Assistant result requires reconciliation");
     await task.emit({ type: "run.status", payload: { status: "failed" } });
     return;
   }
@@ -236,9 +243,18 @@ async function executeAssistant(task: Execution, request: Request, origin: strin
   await task.emit({ type: "message.upsert", payload: {
     id: randomUUID(), role: "assistant", state: "complete", revision: 1, text: reply.message.content.slice(0, 16000),
   } });
-  const receipts = [reply.requestId && `Atlas 回执 ${reply.requestId}`, reply.skill?.callId && `Runos 回执 ${reply.skill.callId}`].filter(Boolean);
+  const receipts = receiptLines(reply.requestId, reply.skill?.callId);
   if (receipts.length) await task.emit({ type: "message.upsert", payload: {
     id: randomUUID(), role: "system", state: "complete", revision: 1, text: receipts.join("\n"),
   } });
   await task.emit({ type: "run.status", payload: { status: "succeeded" } });
+}
+
+function receiptLines(atlas: unknown, runos: unknown): string[] {
+  const lines = [];
+  const isReceiptId = (value: unknown): value is string =>
+    typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$/.test(value);
+  if (isReceiptId(atlas)) lines.push(`Atlas 回执 ${atlas}`);
+  if (isReceiptId(runos)) lines.push(`Runos 回执 ${runos}`);
+  return lines;
 }

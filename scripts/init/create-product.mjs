@@ -20,7 +20,7 @@ import { parseArgs } from "node:util";
 const root = resolve(import.meta.dirname, "../..");
 const managedRootFiles = new Set([
   ".dockerignore", ".editorconfig", ".env.example", ".gitattributes", ".gitignore",
-  ".gitleaks.toml", ".npmrc", ".osv-scanner.toml", "AGENTS.md", "CLAUDE.md", "README.md",
+  ".gitleaks.toml", ".node-version", ".npmrc", ".osv-scanner.toml", "AGENTS.md", "CLAUDE.md", "README.md",
   "docker-compose.yml", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml",
 ]);
 const managedPrefixes = [".github/", ".husky/", "configs/", "deploy/", "docs/", "portals/", "scripts/"];
@@ -54,6 +54,7 @@ function managedFiles(includeCandidate, includeExample) {
 // ============================================================================
 
 function replaceRequired(text, from, to, path) {
+  if (to && text?.includes(to) && !text.includes(from)) return text;
   if (!text?.includes(from)) throw new Error(`Template anchor is missing in ${path}`);
   return text.replace(from, to);
 }

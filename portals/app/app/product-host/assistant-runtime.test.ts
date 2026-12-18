@@ -17,7 +17,7 @@ function fixture(background = false) {
   const cells = new Map<string, CasValue>();
   const files = new Map<string, { owner: string; reference: AiAttachment; content: string }>();
   let assigned: AiActor | null = actor;
-  let failure = false;
+  let failure: ((execution: ChatExecutionContext) => Response) | undefined;
   const calls: ({ text: string } & ChatExecutionContext)[] = [];
   const ports: Parameters<typeof handleAssistant>[3] = {
     schedule: background ? work => { scheduled.push(work); } : undefined,
@@ -50,7 +50,7 @@ function fixture(background = false) {
       assert.equal(request.headers.get(CHAT_SCOPE_HEADER), "fixture");
       const { history } = await request.json();
       calls.push({ text: history.at(-1).content, ...execution });
-      return failure ? Response.json({}, { status: 502 }) :
+      return failure ? failure(execution) :
         Response.json({ message: { role: "assistant", content: "Fixture answer" }, requestId: "atlas-receipt" });
     },
   };
@@ -62,7 +62,8 @@ function fixture(background = false) {
     }), path.split("?")[0], origin, ports,
   );
   const execute = (runId: string) => fetch("execute?runId=" + runId, {});
-  return { fetch, execute, calls, scheduled, actor: (next: AiActor | null) => { assigned = next; }, fail: () => { failure = true; } };
+  return { fetch, execute, calls, scheduled, actor: (next: AiActor | null) => { assigned = next; },
+    fail: (response: typeof failure) => { failure = response; } };
 }
 async function submit(owner = actor, id = "intent-1") {
   const { prepareSubmission, editDraft, createDraft } = await import("@vxturestudio/ai-framework/contracts");
@@ -113,11 +114,18 @@ test("assistant mount preserves unknown results and can cancel a queued run with
   const f = fixture();
   const { createRunProjection, requestCancellation } = await import("@vxturestudio/ai-framework/contracts");
   const { snapshot: first } = await (await f.fetch("submit", await submit())).json();
-  f.fail();
+  f.fail(({ taskId }) => Response.json({
+    evidence: { taskId, atlasRequestId: "atlas-failed-1", skill: { callId: "runos-call-1", detail: "excluded" } },
+  }, { status: 502 }));
   const unknown = await (await f.execute(first.runId)).json();
   const taskId = `${BRAND.productCode}-${first.runId}`;
   assert.equal(unknown.status, "outcome-unknown");
-  assert.equal(unknown.messages.at(-1).text, `原执行任务号 ${taskId}`);
+  assert.deepEqual(unknown.messages.filter((message: { role: string }) => message.role === "system")
+    .map((message: { text: string }) => message.text), [
+    `原执行任务号 ${taskId}`, "结果待确认。\nAtlas 回执 atlas-failed-1\nRunos 回执 runos-call-1",
+  ]);
+  const restored = await (await f.fetch("snapshot?runId=" + first.runId)).json();
+  assert.deepEqual(restored.messages, unknown.messages);
   assert.equal(f.calls[0].taskId, taskId);
   await f.execute(first.runId);
   assert.equal(f.calls.length, 1);
@@ -126,6 +134,24 @@ test("assistant mount preserves unknown results and can cancel a queued run with
   assert.equal((await f.fetch("cancel", command)).status, 200);
   assert.equal((await (await f.execute(second.runId)).json()).status, "cancelled");
   assert.equal(f.calls.length, 1);
+});
+
+test("assistant keeps its original task reference when upstream evidence is missing, malformed or mismatched", async () => {
+  const f = fixture();
+  const replies = [
+    () => new Response("unavailable", { status: 502 }),
+    ({ taskId }: ChatExecutionContext) => Response.json({
+      evidence: { taskId, atlasRequestId: "invalid\nheader", skill: { callId: "x".repeat(161) } },
+    }, { status: 502 }),
+    () => Response.json({ evidence: { taskId: "other-task", atlasRequestId: "other-receipt" } }, { status: 502 }),
+  ];
+  for (const [index, response] of replies.entries()) {
+    f.fail(response);
+    const { snapshot } = await (await f.fetch("submit", await submit(actor, "invalid-evidence-" + index))).json();
+    const result = await (await f.execute(snapshot.runId)).json();
+    assert.equal(result.status, "outcome-unknown");
+    assert.equal(result.messages.at(-1).text, `原执行任务号 ${BRAND.productCode}-${snapshot.runId}`);
+  }
 });
 
 
