@@ -1,5 +1,7 @@
 # 70-workplan - Build plan and batch tracker
 
+[VT04 C3 当前版本回执](62-vxtpl-staged-implementation.md#vt04-续批--c3-当前版本开通回执)。独立 PR #128 补齐当前版本绑定和历史回执的自动补发。真实回执与临时入口仍待验证。
+
 2026-12-18：[受限候选入口准备](62-vxtpl-staged-implementation.md#受限候选入口准备)。精确候选完成 Linux standalone 构建、隔离数据库初始化和本地 HTTP 复核。临时 HTTPS 入口、双端登记与真实平台回执仍待完成。
 
 2026-12-18：[生产优先交付](62-vxtpl-staged-implementation.md#生产优先交付)。生产账本补登与 `0004–0006` 完成，DS 稳定三包已发布并从 Registry 逐件校验。FW 稳定发布控制已合入，私有源准备见 FW PR #30。
