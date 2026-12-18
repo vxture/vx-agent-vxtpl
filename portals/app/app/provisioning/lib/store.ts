@@ -30,7 +30,8 @@ export interface ProvisioningStore {
 }
 
 export function acknowledgementKey(change: ProvisioningChange): string {
-  return `ack:${change.product}:${change.workspaceId}:${change.seq}`;
+  // Historical ack: rows can represent legacy platform receipts without generation binding.
+  return `ack:bound:${change.product}:${change.workspaceId}:${change.seq}`;
 }
 
 export class InMemoryProvisioningStore implements ProvisioningStore {
