@@ -33,7 +33,7 @@ esac
 cd "$REPO_DIR"
 DB="vxturebiz_${SNAKE}_${DB_ENV}"
 CONT="${PROJECT_NAME}-db"
-ENV_FILE="${ENV_FILE:-$(cd "$REPO_DIR/.." && pwd)/etc/.env}"
+ENV_FILE="${ENV_FILE:-$(cd .. && pwd)/etc/.env}"
 if [ -n "${DB_URL:-}" ]; then
   run() { psql "$DB_URL" -v ON_ERROR_STOP=1 "$@"; }
 else
