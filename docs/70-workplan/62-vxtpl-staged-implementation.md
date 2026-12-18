@@ -35,6 +35,15 @@ VT02–VT05 使用经过审查并发布的精确版本。已发布的 RC 用于�
 预发布双端登记和 Beta 部署。首轮正式验收聚焦客户登录、工作台、一次挑战执行及同一记录
 的回显，并在实际工作区核对 C3 当前序号。Framework 稳定采用及其余完整交付能力仍在后续批次。
 
+`v0.4.13` 的镜像构建和生产审批通过。部署主机从 GHCR 拉取最后一个镜像层时耗尽
+45 分钟作业时限，GitHub 结束本次运行。两次健康回读确认线上仍为 `v0.4.12`。
+正式站通过已有 Accounts 会话完成登录回跳，工作台可打开既有挑战记录详情。
+新挑战及结果回显留在切换后验收。PR #129 在现有 GHCR 拉取达到 15 分钟时切换到同标签的
+ACR 镜像，经脚本复演和主干检查通过，合入 `d77f0ce`。已提交 `v0.4.14` 继续生产发布。
+[v0.4.13 部署](https://github.com/vxture/vx-agent-vxtpl/actions/runs/50339682869)
+· [修复 PR #129](https://github.com/vxture/vx-agent-vxtpl/pull/129)
+· [v0.4.14 部署](https://github.com/vxture/vx-agent-vxtpl/actions/runs/50350298472)
+
 2026-12-18 确认先完成 production 的功能和使用效果。现役 `https://vxtpl.ruyin.work`
 报告 `production`、`v0.4.12`、`206f088b`，PostgreSQL／Redis 探测均有响应。
 匿名客户业务页跳转门禁，独立运营准入 API 返回 404。平台登记的
