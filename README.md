@@ -53,6 +53,11 @@ standards rather than copying their text.
 
 ## Running it locally
 
+Use Node 24 (`.node-version`) and the pnpm version from `packageManager`.
+Run `pnpm check:runtime` to check the local/CI/container runtime agreement.
+Framework adoption progress is recorded in
+[`docs/70-workplan/62-vxtpl-staged-implementation.md`](docs/70-workplan/62-vxtpl-staged-implementation.md).
+
 ```bash
 pnpm install
 cp .env.example .env       # then fill in what you need

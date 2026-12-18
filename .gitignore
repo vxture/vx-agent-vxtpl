@@ -38,6 +38,7 @@ node_modules/
 .npm-cache/
 .next/
 out/
+output/
 build/
 dist/
 *.tsbuildinfo

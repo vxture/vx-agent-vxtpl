@@ -3,6 +3,7 @@
 **/.next
 **/dist
 **/out
+output
 **/build
 **/coverage
 data

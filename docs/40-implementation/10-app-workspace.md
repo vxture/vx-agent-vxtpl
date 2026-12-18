@@ -1,5 +1,21 @@
 # The app workspace
 
+VT02 adds app/product-host for immutable independent customer/workforce
+registration and a trusted server runtime mount. Actual operations API/auth
+routes fail closed503/no-store when no registered runtime exists. The staged
+registered-App and local permission adapters remain under
+scripts/framework-candidate until reviewed packages can be adopted; the current
+customer RP stays active. See docs/70-workplan/63-vxtpl-vt02-identity.md.
+
+VT02 continuation wires customer auth routes and getAuthContext through
+app/product-host/customer-identity. VXTPL_IDENTITY_RUNTIME=legacy keeps the
+current RP; registered requires a mounted shared App and never falls back to
+legacy sessions. The product-process Symbol shares the trusted mount across
+Next route/instrumentation bundles. Candidate bootstrap owns startup/reset/
+dispose, but actual production instrumentation remains pending approved package
+installation and product ports. pnpm audit:identity --strict reports that gap.
+See docs/70-workplan/64-vxtpl-vt02-customer-cutover.md.
+
 ## Layout
 
 A pnpm workspace with two packages under `portals/`, per the governance
@@ -24,6 +40,11 @@ value domains. Import from it rather than re-implementing - a local copy of
 `TIERS` is what TD-001 was about.
 
 ## Local development
+
+VT01 aligns local development, CI build/test and the Docker base on Node24.
+Use `.node-version` and `pnpm check:runtime`; this is a source/toolchain migration,
+not evidence that the production container has been replaced. See the
+[product migration batches](../70-workplan/62-vxtpl-staged-implementation.md).
 
 ```bash
 pnpm install                 # needs NODE_AUTH_TOKEN for the @vxture scope

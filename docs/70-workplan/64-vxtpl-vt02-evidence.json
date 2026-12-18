@@ -1,0 +1,959 @@
+{
+  "id": "VT02",
+  "subBatch": "VT02-customer-cutover",
+  "frameworkBatch": "FW78",
+  "date": "2026-12-16",
+  "status": "local-cutover-and-bootstrap-verified-formal-adoption-open",
+  "baseSha": "edc96ba53d1c9e5fdd2ce347fde058f63e1f0c19",
+  "branch": "codex/vxtpl-af06-integration",
+  "uncommitted": true,
+  "tasksCompleted": 3,
+  "tasksRemaining": 2,
+  "supplementCompleted": 3,
+  "supplementRemaining": 0,
+  "tasks": [
+    {
+      "id": "VT02-01",
+      "status": "local-verified"
+    },
+    {
+      "id": "VT02-02",
+      "status": "local-verified-runtime-not-mounted"
+    },
+    {
+      "id": "VT02-03",
+      "status": "installed-candidate-verified"
+    },
+    {
+      "id": "VT02-04",
+      "status": "open-approved-package-adoption-production-instrumentation-and-ports-required",
+      "supplement": [
+        "customer-route-and-business-session-cutover",
+        "cross-bundle-product-process-host",
+        "trusted-bootstrap-lifecycle-and-safe-preflight"
+      ]
+    },
+    {
+      "id": "VT02-05",
+      "status": "open-live-registered-identities-and-revocation-receipts-required"
+    }
+  ],
+  "sourceInputs": [
+    {
+      "file": ".env.example",
+      "sha256": "d513a733aacc4a1b098c92a99916ebfb537a2ac1e155c2ac8e56fa5774a22127"
+    },
+    {
+      "file": ".npmrc",
+      "sha256": "28e8bbf2634fb8b31cdfa6d9650ad0da855a7f199fa9969623b4b188d7e63e8d"
+    },
+    {
+      "file": "package.json",
+      "sha256": "b04914e8ca0a51c6a3a7ae281c77339d91f4b8b9c258768bf7f5f53264d5da3b"
+    },
+    {
+      "file": "portals/app/middleware.ts",
+      "sha256": "3fc650dd82dde0084f09e646cf243270505cf0d56268f6a6c454a9d638600e32"
+    },
+    {
+      "file": "portals/app/instrumentation.ts",
+      "sha256": "eda61a9fbef7f5041ad2eb273b6b6b4a377c9edb30c956f07c4d9add1341ecf5"
+    },
+    {
+      "file": "portals/app/app/api/status/route.ts",
+      "sha256": "71f160237ddde4455f70266eaf04237889d4b0b3a7c5122503cf3e9dfcc12f11"
+    },
+    {
+      "file": "portals/app/app/api/access/route.ts",
+      "sha256": "5aa811bbf0b27634456d47ec79516a00ed8167e71decd30c0e25b83422874bb3"
+    },
+    {
+      "file": "portals/app/app/auth/lib/session.ts",
+      "sha256": "9c33e5e886d8b523f28cc394f1201e6db5eb5181a4402c55ae4633acf7c34b9b"
+    },
+    {
+      "file": "portals/app/app/auth/lib/workspace-session.ts",
+      "sha256": "047183f012b0963e6338bae6008100aee130f184f73da7fd9686e259e8b29f67"
+    },
+    {
+      "file": "portals/app/app/auth/session/route.ts",
+      "sha256": "8cc21f698dbd99961c19a3ba51acd4591a5ee3a964e9b92f7cbc26ce5dbe70d6"
+    },
+    {
+      "file": "portals/app/app/auth/login/route.ts",
+      "sha256": "e45b26f65cb499c6cac654766c7b06bb4483b15ba3db419924797aa209cf5ebd"
+    },
+    {
+      "file": "portals/app/app/auth/callback/route.ts",
+      "sha256": "800b8cdd9de52655a78f7ac9e1574821eaf0fd0918da93a23b5c98989b74882c"
+    },
+    {
+      "file": "portals/app/app/auth/logout/route.ts",
+      "sha256": "e4a4364a7d856ba45e2b9ecc7a33172863cd3748ea9e1cf086a2269277b6fad5"
+    },
+    {
+      "file": "portals/app/app/auth/events/route.ts",
+      "sha256": "01d1fc5d01b307da22318d30dab1070fadc25b51fcdddf5dcc2f7e02042bc701"
+    },
+    {
+      "file": "portals/app/app/auth/backchannel-logout/route.ts",
+      "sha256": "7b411137e61448795f6be560baad3ef742f6969472d5f2c6e97a1b910262fa97"
+    },
+    {
+      "file": "portals/app/app/product-host/bootstrap.test.ts",
+      "sha256": "9037d8090e917740c1069451794a1799e85daf45b29f38bbc780d8847d5356e3"
+    },
+    {
+      "file": "portals/app/app/product-host/bootstrap.ts",
+      "sha256": "1d78eeb9554f63569998dd3e3fb6691299e32e92c47c6dce883a1255219f4a59"
+    },
+    {
+      "file": "portals/app/app/product-host/customer-identity.test.ts",
+      "sha256": "67b59f7ec4a81e84eaaf4aea1aa3b864b8d154b680e1f76a751c9bbe8e34d3fd"
+    },
+    {
+      "file": "portals/app/app/product-host/customer-identity.ts",
+      "sha256": "a454daf2d1df4c6ef4a2d7168993ac4a5d6fbe7c53f48ddb3530d1486290b148"
+    },
+    {
+      "file": "portals/app/app/product-host/operations-directory.ts",
+      "sha256": "eb5b661357fd124ea666f2f9a78b2f67b74b41997df5cb0d18e231e779489347"
+    },
+    {
+      "file": "portals/app/app/product-host/plane-host.test.ts",
+      "sha256": "5668f46ccb81199e0a8932609ad710748c1499a43ee03b27099450870d4dcc0c"
+    },
+    {
+      "file": "portals/app/app/product-host/plane-host.ts",
+      "sha256": "a5cd6d3f95d9bf01dfa99628e3a396ca98ac075ca39473f571fcb34e43ecbebe"
+    },
+    {
+      "file": "portals/app/app/product-host/registration.fixture.ts",
+      "sha256": "b77c99c5ad00e13774539d56203e60d5275c62ab6ef872f10da748a9e6e591f2"
+    },
+    {
+      "file": "portals/app/app/product-host/registration.test.ts",
+      "sha256": "dfb53ffa753f64b154f4c289df1fce317b759d2759821d11daa9d4af1d69c08c"
+    },
+    {
+      "file": "portals/app/app/product-host/registration.ts",
+      "sha256": "857ec3febd51c272e332d3db1aae3f308c32d81447c72847f15c34931fe7076d"
+    },
+    {
+      "file": "portals/app/app/product-host/routes.test.ts",
+      "sha256": "86e415a410a2cf3fbded6636fec944e55aaf564b745fcdec6ebf684660201046"
+    },
+    {
+      "file": "portals/app/app/product-host/runtime.ts",
+      "sha256": "0a69f661b7120421790c553f9dc31ddba7f0984258cc759bd78b9b2af06c0a4e"
+    },
+    {
+      "file": "scripts/framework-migration/audit.mjs",
+      "sha256": "b70939c3277baa19eab63309a5a95ea5dfb57d0ab539738cbfad813c496f81db"
+    },
+    {
+      "file": "scripts/framework-migration/check-runtime.mjs",
+      "sha256": "8b4a0fd66ee64cff7aa8c6bac145bbe048847f36480524cbac14f65ce8588667"
+    },
+    {
+      "file": "scripts/framework-migration/identity-preflight.ts",
+      "sha256": "cc7d00d2df0640d16248c89585224197dad8a7da0c7da723c0eaf7fc9b776128"
+    },
+    {
+      "file": "scripts/framework-migration/runtime-contract.mjs",
+      "sha256": "3461e629fdbcc9132cbc424e8a301186b6be0a4953e9d96b72306b3b257f3378"
+    },
+    {
+      "file": "scripts/framework-migration/runtime.test.mjs",
+      "sha256": "244176bfc03adf8a333428f6748d12ae9990054313f5ffeba86f6d87ca0e39d9"
+    },
+    {
+      "file": "scripts/framework-migration/smoke-container.mjs",
+      "sha256": "4173083fc7f7821689bf7d58c3e380304ea467a76dbc639d4195b262b150b4b3"
+    },
+    {
+      "file": "scripts/framework-migration/verify-vt02.mjs",
+      "sha256": "5c20f949ad6852f717ce2302f8b89ddf0975c6beb6ce85e127a575f9beb275a7"
+    },
+    {
+      "file": "scripts/framework-migration/vt02-cases.mjs",
+      "sha256": "aca2fb46315ac905019ae7ca89bc902f1ad58598cd6d9a6c0ef6cedce84b99f8"
+    },
+    {
+      "file": "scripts/framework-migration/vt02-session-case.mjs",
+      "sha256": "cefa8394dc450ce85b3449773f9865621228e2d8d1eab1f027754399fac8fba5"
+    },
+    {
+      "file": "scripts/framework-candidate/ai-binding.ts",
+      "sha256": "9ff6bc335c10909a990744d92d979c20825292c7bb76ca744e945d20933d4def"
+    },
+    {
+      "file": "scripts/framework-candidate/ai-store.ts",
+      "sha256": "b3557071dc78fbd86ab4ff46d04979f604a5886b01033ec518a9ecfab03036d9"
+    },
+    {
+      "file": "scripts/framework-candidate/bootstrap.ts",
+      "sha256": "95618eac8921916e8c3f42d40a30771f24a9667cdd8fd83640b7d16d5c53669d"
+    },
+    {
+      "file": "scripts/framework-candidate/operations-policy.ts",
+      "sha256": "e641feb1dfa90b3db9cbfebd2d415124394d278e9c7a5610c0bfe7a2cab358e9"
+    },
+    {
+      "file": "scripts/framework-candidate/planes.ts",
+      "sha256": "ff9bfeee3dfee2163144afe695782217ad1b92c3566f0ba1344aec3159eed62d"
+    },
+    {
+      "file": "scripts/framework-candidate/registered-planes.ts",
+      "sha256": "637e5f84b3fd9074a4b8b2edd5d0e616e6355ecf49e169ccd0315672e8bb6289"
+    }
+  ],
+  "lockfile": {
+    "sha256": "a7b188a43a4b03fd56cf6a52d8c231e0986c40b293bc33a4d416a9dc8eca3d5b",
+    "unchangedFromHead": true
+  },
+  "sourceInventory": {
+    "file": "64-vxtpl-vt02-source.json",
+    "source": {
+      "files": 167,
+      "pages": 16,
+      "routeHandlers": 25,
+      "frameworkImportingFiles": 0,
+      "filesWithFrameworkImports": []
+    },
+    "dependencies": {
+      "designSystem": "^5.0.0",
+      "framework": {
+        "@vxturestudio/app-framework": null,
+        "@vxturestudio/app-framework-server": null,
+        "@vxturestudio/ai-framework": null,
+        "@vxturestudio/ai-framework-server": null
+      }
+    }
+  },
+  "validation": {
+    "productTests": 260,
+    "productTypes": true,
+    "runtimeTests": 4,
+    "coverage": {
+      "lines": 87.94,
+      "branches": 84.85,
+      "functions": 86.05
+    },
+    "candidate": {
+      "passed": true,
+      "scope": "installed unpublished candidate only",
+      "inputs": [
+        {
+          "file": "scripts/framework-candidate/registered-planes.ts",
+          "sha256": "637e5f84b3fd9074a4b8b2edd5d0e616e6355ecf49e169ccd0315672e8bb6289"
+        },
+        {
+          "file": "scripts/framework-candidate/operations-policy.ts",
+          "sha256": "e641feb1dfa90b3db9cbfebd2d415124394d278e9c7a5610c0bfe7a2cab358e9"
+        },
+        {
+          "file": "scripts/framework-candidate/bootstrap.ts",
+          "sha256": "95618eac8921916e8c3f42d40a30771f24a9667cdd8fd83640b7d16d5c53669d"
+        },
+        {
+          "file": "portals/app/app/product-host/bootstrap.ts",
+          "sha256": "1d78eeb9554f63569998dd3e3fb6691299e32e92c47c6dce883a1255219f4a59"
+        },
+        {
+          "file": "portals/app/app/product-host/customer-identity.ts",
+          "sha256": "a454daf2d1df4c6ef4a2d7168993ac4a5d6fbe7c53f48ddb3530d1486290b148"
+        },
+        {
+          "file": "portals/app/app/auth/lib/claims.ts",
+          "sha256": "d91617621ace1923ea065f86904d358d2941afe862160b4bdbd74a8fdb7e83fc"
+        },
+        {
+          "file": "portals/app/app/product-host/registration.ts",
+          "sha256": "857ec3febd51c272e332d3db1aae3f308c32d81447c72847f15c34931fe7076d"
+        },
+        {
+          "file": "portals/app/app/product-host/registration.fixture.ts",
+          "sha256": "b77c99c5ad00e13774539d56203e60d5275c62ab6ef872f10da748a9e6e591f2"
+        },
+        {
+          "file": "portals/app/app/product-host/plane-host.ts",
+          "sha256": "a5cd6d3f95d9bf01dfa99628e3a396ca98ac075ca39473f571fcb34e43ecbebe"
+        },
+        {
+          "file": "portals/app/app/product-host/operations-directory.ts",
+          "sha256": "eb5b661357fd124ea666f2f9a78b2f67b74b41997df5cb0d18e231e779489347"
+        },
+        {
+          "file": "portals/app/app/auth/lib/client-auth.ts",
+          "sha256": "4f4166d929a269159d2f81639f434cd36d3acb687878369ed53819f76a516ade"
+        }
+      ],
+      "consumer": "D:/MyWebSite/vxture/vxture-framework/output/fw74/clean-00NRKv",
+      "installed": [
+        {
+          "name": "@vxturestudio/app-framework",
+          "version": "0.0.0",
+          "private": true,
+          "files": [
+            {
+              "file": "package.json",
+              "sha256": "79bed0f8fd1839d1cfa41fb6f293c9a3eb0d19ce7ddf8d2491db8cf5349e0829"
+            },
+            {
+              "file": "dist/contracts/index.js",
+              "sha256": "f2893beecf6c4ac4c76b10e3abf71b0f68f3eb9ff6f8ccfc8a5fbb86e5b5a598"
+            },
+            {
+              "file": "dist/contracts/planes.js",
+              "sha256": "6ef330e5f847c3182acaf132139ed02fcb1feece205a086b2692df035a7ab7c3"
+            }
+          ]
+        },
+        {
+          "name": "@vxturestudio/app-framework-server",
+          "version": "0.0.0",
+          "private": true,
+          "files": [
+            {
+              "file": "package.json",
+              "sha256": "fd34d899cfae0e8276844396870026bf466ed0396c70a476811f658e20838571"
+            },
+            {
+              "file": "dist/index.js",
+              "sha256": "1b4a8091357f7cdda7639b191e868ebf6b016aa295d9fc33eb916f414d591c2f"
+            },
+            {
+              "file": "dist/registered-app.js",
+              "sha256": "baad50c1b29a5b35dbaaea60cd5e9985b3b3601c7b19c6851d4db51016606244"
+            },
+            {
+              "file": "dist/customer-app.js",
+              "sha256": "8d6c9fffb8e633b2d82cb27d81cce7a8a42322d2d2696395f5ec6f13fada7ed4"
+            },
+            {
+              "file": "dist/oidc.js",
+              "sha256": "c166b01f3b208b188ee57b43d56cb9323eb887ad26e350d2b2967c46a1cbd9ce"
+            },
+            {
+              "file": "dist/rp-store.js",
+              "sha256": "cac33e5f0f54412466036fce7d06b634fc661ba490eaa372dff7ea0caefab050"
+            },
+            {
+              "file": "dist/workforce-authority.js",
+              "sha256": "3159b502b172054e8a049fbc63d22c9bff767f3ae39cdf6764391f87ceaf5949"
+            },
+            {
+              "file": "dist/operations/permissions.js",
+              "sha256": "954bf2b19dcacfbe89d7b0ea4105eb13a08cdc4a3c254ebc168eb1e9aa35c8a7"
+            }
+          ]
+        }
+      ],
+      "typecheck": {
+        "exit": 0,
+        "strict": true,
+        "skipLibCheck": false,
+        "sourceAliases": false
+      },
+      "productBundleInputs": [
+        {
+          "file": "portals/app/app/product-host/runtime.ts",
+          "sha256": "0a69f661b7120421790c553f9dc31ddba7f0984258cc759bd78b9b2af06c0a4e"
+        },
+        {
+          "file": "portals/packages/shared/src/brand.ts",
+          "sha256": "82498533d15e4ba042d37a9a4a17553fa3bec2a54c680e2492cc53b4de8913e7"
+        }
+      ],
+      "bundleResolution": {
+        "frameworkSourceAliases": false,
+        "productBrandMappedToOwnSource": true
+      },
+      "checks": [
+        {
+          "name": "actual product server host is shared across independently compiled route/startup bundles",
+          "passed": true
+        },
+        {
+          "name": "central owner alone grants no product action; explicit local actions and audit work",
+          "passed": true
+        },
+        {
+          "name": "operator qualification cannot be supplied by customer/foreign/stale product facts",
+          "passed": true
+        },
+        {
+          "name": "revocation while auditing prevents authorization and rotation invalidates policy",
+          "passed": true
+        },
+        {
+          "name": "resource actions require current relation and command grants; no global fallback",
+          "passed": true
+        },
+        {
+          "name": "local permission stamp changes during command check stop execution",
+          "passed": true
+        },
+        {
+          "name": "registered shared workforce runtime mounts actual product routes without borrowing customer session",
+          "passed": true
+        },
+        {
+          "name": "mount failure rolls back prior shared runtimes",
+          "passed": true
+        },
+        {
+          "name": "both registered planes coexist with separate anonymous DTOs and exact route ownership",
+          "passed": true
+        },
+        {
+          "name": "trusted startup installs the actual registered composition and releases both plane mounts",
+          "passed": true
+        },
+        {
+          "name": "signed OIDC login/callback/session, local permission revocation, central revocation and tenant rejection",
+          "passed": true
+        },
+        {
+          "name": "signed customer OIDC login, business context projection, backchannel revocation and workforce ticket rejection",
+          "passed": true
+        }
+      ],
+      "liveSso": false,
+      "productionMounted": false
+    },
+    "linuxDockerBuild": true,
+    "containers": {
+      "legacy": {
+        "passed": true,
+        "image": "sha256:c1d3486b3775be530d9bd9882d6b55564ba65ab71f7eb5ae030fe56769bbd16a",
+        "os": "linux",
+        "network": "none",
+        "mounts": [],
+        "publishedPorts": [],
+        "observed": {
+          "node": "24.24.0",
+          "uid": 100,
+          "health": {
+            "status": 200,
+            "body": {
+              "status": "ok",
+              "service": "vxtpl-app",
+              "product": "vxtpl",
+              "version": "dev",
+              "gitSha": "unknown",
+              "stage": "dev",
+              "buildTime": "unknown",
+              "time": "2026-12-16T07:19:23.889Z"
+            }
+          },
+          "entry": {
+            "status": 200,
+            "location": null
+          },
+          "operations": [
+            {
+              "path": "/api/operations/access",
+              "method": "GET",
+              "status": 503,
+              "cacheControl": "no-store",
+              "body": {
+                "schemaVersion": 1,
+                "plane": "workforce",
+                "status": "unavailable",
+                "reason": "registration-unavailable"
+              }
+            },
+            {
+              "path": "/api/operations/resources",
+              "method": "GET",
+              "status": 503,
+              "cacheControl": "no-store",
+              "body": {
+                "schemaVersion": 1,
+                "plane": "workforce",
+                "status": "unavailable",
+                "reason": "registration-unavailable"
+              }
+            },
+            {
+              "path": "/operations/auth/login",
+              "method": "GET",
+              "status": 503,
+              "cacheControl": "no-store",
+              "body": {
+                "schemaVersion": 1,
+                "plane": "workforce",
+                "status": "unavailable",
+                "reason": "registration-unavailable"
+              }
+            },
+            {
+              "path": "/operations/auth/callback",
+              "method": "GET",
+              "status": 503,
+              "cacheControl": "no-store",
+              "body": {
+                "schemaVersion": 1,
+                "plane": "workforce",
+                "status": "unavailable",
+                "reason": "registration-unavailable"
+              }
+            },
+            {
+              "path": "/operations/auth/logout",
+              "method": "POST",
+              "status": 503,
+              "cacheControl": "no-store",
+              "body": {
+                "schemaVersion": 1,
+                "plane": "workforce",
+                "status": "unavailable",
+                "reason": "registration-unavailable"
+              }
+            }
+          ],
+          "customer": []
+        },
+        "productionAcceptance": false
+      },
+      "registered": {
+        "passed": true,
+        "image": "sha256:c1d3486b3775be530d9bd9882d6b55564ba65ab71f7eb5ae030fe56769bbd16a",
+        "os": "linux",
+        "network": "none",
+        "mounts": [],
+        "publishedPorts": [],
+        "observed": {
+          "node": "24.24.0",
+          "uid": 100,
+          "health": {
+            "status": 200,
+            "body": {
+              "status": "ok",
+              "service": "vxtpl-app",
+              "product": "vxtpl",
+              "version": "dev",
+              "gitSha": "unknown",
+              "stage": "dev",
+              "buildTime": "unknown",
+              "time": "2026-12-16T07:19:25.940Z"
+            }
+          },
+          "entry": {
+            "status": 200,
+            "location": null
+          },
+          "operations": [
+            {
+              "path": "/api/operations/access",
+              "method": "GET",
+              "status": 503,
+              "cacheControl": "no-store",
+              "body": {
+                "schemaVersion": 1,
+                "plane": "workforce",
+                "status": "unavailable",
+                "reason": "registration-unavailable"
+              }
+            },
+            {
+              "path": "/api/operations/resources",
+              "method": "GET",
+              "status": 503,
+              "cacheControl": "no-store",
+              "body": {
+                "schemaVersion": 1,
+                "plane": "workforce",
+                "status": "unavailable",
+                "reason": "registration-unavailable"
+              }
+            },
+            {
+              "path": "/operations/auth/login",
+              "method": "GET",
+              "status": 503,
+              "cacheControl": "no-store",
+              "body": {
+                "schemaVersion": 1,
+                "plane": "workforce",
+                "status": "unavailable",
+                "reason": "registration-unavailable"
+              }
+            },
+            {
+              "path": "/operations/auth/callback",
+              "method": "GET",
+              "status": 503,
+              "cacheControl": "no-store",
+              "body": {
+                "schemaVersion": 1,
+                "plane": "workforce",
+                "status": "unavailable",
+                "reason": "registration-unavailable"
+              }
+            },
+            {
+              "path": "/operations/auth/logout",
+              "method": "POST",
+              "status": 503,
+              "cacheControl": "no-store",
+              "body": {
+                "schemaVersion": 1,
+                "plane": "workforce",
+                "status": "unavailable",
+                "reason": "registration-unavailable"
+              }
+            }
+          ],
+          "customer": [
+            {
+              "path": "/auth/login",
+              "method": "GET",
+              "status": 503,
+              "body": {
+                "status": "unavailable",
+                "reason": "identity-runtime"
+              }
+            },
+            {
+              "path": "/auth/callback",
+              "method": "GET",
+              "status": 503,
+              "body": {
+                "status": "unavailable",
+                "reason": "identity-runtime"
+              }
+            },
+            {
+              "path": "/auth/session",
+              "method": "GET",
+              "status": 503,
+              "body": {
+                "reason": "session_unavailable"
+              }
+            },
+            {
+              "path": "/auth/logout",
+              "method": "POST",
+              "status": 503,
+              "body": {
+                "status": "unavailable",
+                "reason": "identity-runtime"
+              }
+            },
+            {
+              "path": "/auth/events",
+              "method": "GET",
+              "status": 503,
+              "body": {
+                "status": "unavailable",
+                "reason": "identity-runtime"
+              }
+            },
+            {
+              "path": "/auth/backchannel-logout",
+              "method": "POST",
+              "status": 503,
+              "body": {
+                "status": "unavailable",
+                "reason": "identity-runtime"
+              }
+            },
+            {
+              "path": "/api/access",
+              "method": "GET",
+              "status": 503,
+              "body": {
+                "status": "unavailable",
+                "reason": "session"
+              }
+            },
+            {
+              "path": "/api/entitlement",
+              "method": "GET",
+              "status": 503,
+              "body": {
+                "error": "workspace session is unavailable"
+              }
+            }
+          ]
+        },
+        "productionAcceptance": false
+      }
+    },
+    "preflight": {
+      "expectedExit": 1,
+      "result": {
+        "schemaVersion": 1,
+        "product": "vxtpl",
+        "scope": "read-only-current-process-configuration-and-dependencies",
+        "packages": [
+          {
+            "name": "@vxturestudio/app-framework",
+            "declared": false,
+            "exactVersion": false,
+            "installed": false,
+            "installedExact": false
+          },
+          {
+            "name": "@vxturestudio/app-framework-server",
+            "declared": false,
+            "exactVersion": false,
+            "installed": false,
+            "installedExact": false
+          }
+        ],
+        "registrations": [
+          {
+            "plane": "customer",
+            "status": "unconfigured"
+          },
+          {
+            "plane": "workforce",
+            "status": "unconfigured"
+          }
+        ],
+        "checks": [
+          {
+            "id": "published-exact-packages",
+            "passed": false
+          },
+          {
+            "id": "customer-registration",
+            "passed": false
+          },
+          {
+            "id": "workforce-registration",
+            "passed": false
+          },
+          {
+            "id": "registered-customer-mode",
+            "passed": false
+          },
+          {
+            "id": "redis-configuration",
+            "passed": false
+          },
+          {
+            "id": "trusted-production-bootstrap",
+            "passed": false
+          }
+        ],
+        "ready": false,
+        "livePlatformVerified": false,
+        "secretsIncluded": false
+      }
+    },
+    "staticChecks": [
+      {
+        "name": "check-docs-numbering",
+        "exit": 0
+      },
+      {
+        "name": "check-no-placeholders",
+        "exit": 0
+      },
+      {
+        "name": "check-port-consistency",
+        "exit": 0
+      },
+      {
+        "name": "check-ruleset",
+        "exit": 0
+      },
+      {
+        "name": "check-sca-consistency",
+        "exit": 0
+      },
+      {
+        "name": "check-data-architecture",
+        "exit": 0
+      }
+    ],
+    "gitleaksFindings": 0,
+    "frameworkReleaseAudit": {
+      "schemaVersion": 1,
+      "selection": "all",
+      "selected": [
+        "@vxturestudio/app-framework",
+        "@vxturestudio/app-framework-server",
+        "@vxturestudio/ai-framework",
+        "@vxturestudio/ai-framework-server"
+      ],
+      "sourceSha": "775b0d789e5313c6110df37f649527416a4fef20",
+      "sourceDigest": "a5bb4b3f85cc1e875f0204f01cded890a26e1fc8376d531c17b4050c6fdda7f0",
+      "dirty": true,
+      "policyReady": false,
+      "evidence": {
+        "verified": false,
+        "reason": "ENOENT"
+      },
+      "blockers": [
+        "uncommitted-source",
+        "policy-stage-planned",
+        "acceptance-frameworkImplementation",
+        "acceptance-packedConsumers",
+        "acceptance-productIsolation",
+        "acceptance-browserServerBoundary",
+        "acceptance-figmaParity",
+        "acceptance-vxtplAcceptance",
+        "acceptance-realPlatformAcceptance",
+        "acceptance-userVisualAcceptance",
+        "private-package-@vxturestudio/app-framework",
+        "bootstrap-version-@vxturestudio/app-framework",
+        "private-package-@vxturestudio/app-framework-server",
+        "bootstrap-version-@vxturestudio/app-framework-server",
+        "private-package-@vxturestudio/ai-framework",
+        "bootstrap-version-@vxturestudio/ai-framework",
+        "private-package-@vxturestudio/ai-framework-server",
+        "bootstrap-version-@vxturestudio/ai-framework-server",
+        "acceptance-evidence-missing-or-stale",
+        "release-policy-or-manifests-not-ready",
+        "remote-protections-not-verified",
+        "independent-human-approval-not-performed"
+      ],
+      "protections": "not-queried-use-protected-workflow-preflight",
+      "humanApproval": "not-performed",
+      "publishable": false
+    },
+    "newCi": false,
+    "liveScaScan": false
+  },
+  "failedAttempts": [
+    {
+      "scope": "identity preflight first run",
+      "reason": "tsx CJS top-level-await failure; fixed async main and separately asserted structured six-check JSON and exit1"
+    }
+  ],
+  "evidence": [
+    {
+      "file": "output/vt02b/types-current.log",
+      "sha256": "7aec56d2c525a7e48931ab0476bb00a5db9e448f7dbb43fe5487610b4df7987a"
+    },
+    {
+      "file": "output/vt02b/product-tests-final.log",
+      "sha256": "4dd44102df9ff7b0ffc8b1a173416d82aa76d34bac1ac5076013fb149bd996e5"
+    },
+    {
+      "file": "output/vt02b/candidate-final.log",
+      "sha256": "dd61798a7fc11880b163d95d81adc6aed06d3f6288757b2634eedb39d254648b"
+    },
+    {
+      "file": "output/vt02b/candidate.json",
+      "sha256": "2228aa3fe832e1f8e3d4febb33d60c9eccfd13a260c108499bd9e726769bd172"
+    },
+    {
+      "file": "output/vt02b/candidate-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "output/vt02b/identity-preflight.log",
+      "sha256": "1ed86ca0098357231e3d60b3542952bab670c9fdcca538d5c03efc7bfa6b1fc3"
+    },
+    {
+      "file": "output/vt02b/identity-preflight-final.log",
+      "sha256": "1e3ac0dcc9c109187bc179f489e580ec748a425a1e5dee842e56512f72bc2085"
+    },
+    {
+      "file": "output/vt02b/identity-preflight.json",
+      "sha256": "d61fc62d27e27dc97222016c2206eadd073c84a1527b561e6b628ce78c12d0bf"
+    },
+    {
+      "file": "output/vt02b/static-checks.json",
+      "sha256": "7f8a51ce65bb270184ffa9f080a0e3b0dbe7bf5aa334fcf4be1dbcab9190b357"
+    },
+    {
+      "file": "output/vt02b/runtime.log",
+      "sha256": "5041bcc8b300a1665588724fe6c97b554d667b2e4787f8c1c53cbc3135f9dd92"
+    },
+    {
+      "file": "output/vt02b/migration-tests.log",
+      "sha256": "e838fe3f1fdbd06aac4cf5e9940238452725ff7f4fdabe920d3409af287c7aee"
+    },
+    {
+      "file": "output/vt02b/docker-build.log",
+      "sha256": "abbb0983c32134e9fe2bff0271fb8b55e4f3bf73a805c3f7d1835646986d5c7b"
+    },
+    {
+      "file": "output/vt02b/docker-build-final.log",
+      "sha256": "9ca7ab2fa0bf1963d18ad3b687722f29c61ee4ef3253932d87f2820cbf73778e"
+    },
+    {
+      "file": "output/vt02b/container-legacy.json",
+      "sha256": "3b82bf6bffa251acd78842c35edcf777c8e9a76eb37fa03356ae1beaa5b522f9"
+    },
+    {
+      "file": "output/vt02b/container-registered.json",
+      "sha256": "01fbcd6a84c2b599027ca202191bddaa65e070d96e388e3bfcbe45e64365b9a6"
+    },
+    {
+      "file": "output/vt02b/container-legacy.log",
+      "sha256": "fcefcc7b75b7bbdb37b21a6d03dff2213ed6b24e500c538aaef98e6b485a3358"
+    },
+    {
+      "file": "output/vt02b/container-registered.log",
+      "sha256": "81acb9ab9619ec9714d8fb8073b42d733941245bc47398781db629cf58cf100e"
+    },
+    {
+      "file": "output/vt02b/registry-inventory.log",
+      "sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f"
+    },
+    {
+      "file": "output/vt02b/release-inventory.log",
+      "sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f"
+    },
+    {
+      "file": "output/vt02b/framework-release-audit.json",
+      "sha256": "b9503d0d0fdf04bd0d2718abdda384cc5c032bfa2e399e16761ac1d25ce6512b"
+    },
+    {
+      "file": "output/vt02b/gitleaks.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "file": "output/vt02b/gitleaks.log",
+      "sha256": "c752d0f08e15c9f2dbe02e5f64ce4789ea0fd5870dab70bd831d488cc0ec4662"
+    },
+    {
+      "file": "output/vt02b/diff-check.log",
+      "sha256": "cb60b68d1e3dc8f4b023ccfd4aa7283363f02d8904c70d07863c8aac303cc56e"
+    }
+  ],
+  "remaining": {
+    "thisBatch": 2,
+    "productBatches": 5,
+    "productBatchIds": [
+      "VT02",
+      "VT03",
+      "VT04",
+      "VT05",
+      "VT06"
+    ],
+    "laterUnstartedBatches": 4,
+    "frameworkSystemTasks": 4,
+    "original": [
+      "AF03",
+      "AF06",
+      "PF08",
+      "PF09"
+    ],
+    "additive": false
+  },
+  "boundaries": {
+    "actualCustomerRoutesWired": true,
+    "actualOperationsRoutesWired": true,
+    "productProcessHostShared": true,
+    "defaultCustomerMode": "legacy",
+    "frameworkPackagesInstalledInProduct": false,
+    "productionInstrumentationMounted": false,
+    "syntheticSignedCustomerAndWorkforce": true,
+    "realPlatformTraffic": false,
+    "registryReads": true,
+    "published": false,
+    "deployed": false,
+    "databaseChanged": false,
+    "committed": false
+  }
+}

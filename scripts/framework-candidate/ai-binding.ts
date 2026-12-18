@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {sameScope,type RunSnapshot} from '@vxturestudio/ai-framework/contracts';
+import {sameScope,type RunSnapshot,type SubmitCommand} from '@vxturestudio/ai-framework/contracts';
 import {createAiServer,createAiHttpHandler,type AiActor,type AiRuntimePorts,type Operation,type Execution} from '@vxturestudio/ai-framework-server';
 import type {ProductApp} from './planes.js';
 export interface VxtplAiBinding {
@@ -8,6 +8,10 @@ export interface VxtplAiBinding {
  readonly store:AiRuntimePorts['store'];readonly audit:AiRuntimePorts['audit'];
  /** Explicit business grant: the product selects feature/model/tool/resource authorization. */
  permits(request:Request,operation:Operation,run:RunSnapshot|null):Promise<boolean>;
+ /** Required for requests carrying mode/skill options; absence denies those requests. */
+ authorizeOptions?(request:Request,actor:AiActor,command:SubmitCommand):Promise<boolean>;
+ /** Verify file ownership, metadata and availability using current product storage. */
+ authorizeAttachments?(request:Request,actor:AiActor,command:SubmitCommand):Promise<boolean>;
  csrf(request:Request,actor:AiActor):Promise<boolean>;
  execute(context:Execution):Promise<void>;
 }
@@ -26,6 +30,6 @@ export function createVxtplAiBinding(binding:VxtplAiBinding){
   const context=await binding.app.requirePermission(request,'ai.'+operation,run?.runId??null);if(!context||!await binding.permits(request,operation,run))return null;
   return {principal:'p'+createHash('sha256').update(context.session.subject).digest('hex'),scope:makeScope(context.session.subject,null,null)};
  }
- function runtime(request:Request){return createAiServer({productId:'vxtpl',deploymentId:binding.deploymentId,namespace:binding.namespace},{store:binding.store,audit:binding.audit,execute:binding.execute,authorize:async(actor,operation,run)=>{const latest=await authenticate(request,operation,run);return !!latest&&latest.principal===actor.principal&&sameScope(latest.scope,actor.scope);}});}
+ function runtime(request:Request){return createAiServer({productId:'vxtpl',deploymentId:binding.deploymentId,namespace:binding.namespace},{store:binding.store,audit:binding.audit,execute:binding.execute,authorizeAttachments:async(actor,command)=>{const latest=await authenticate(request);return !!latest&&latest.principal===actor.principal&&sameScope(latest.scope,actor.scope)&&await binding.authorizeAttachments?.(request,latest,command)===true;},authorizeOptions:async(actor,command)=>{const latest=await authenticate(request);return !!latest&&latest.principal===actor.principal&&sameScope(latest.scope,actor.scope)&&await binding.authorizeOptions?.(request,latest,command)===true;},authorize:async(actor,operation,run)=>{const latest=await authenticate(request,operation,run);return !!latest&&latest.principal===actor.principal&&sameScope(latest.scope,actor.scope);}});}
  return Object.freeze({authenticate,handle(request:Request,operation:Parameters<ReturnType<typeof createAiHttpHandler>>[1]){return createAiHttpHandler(runtime(request),{origin:binding.origin,authenticate:req=>authenticate(req),csrf:binding.csrf})(request,operation);},async executeNext(request:Request,signal?:AbortSignal){const actor=await authenticate(request,'execute');if(!actor)return false;return runtime(request).executeNext(actor,signal);}});
 }

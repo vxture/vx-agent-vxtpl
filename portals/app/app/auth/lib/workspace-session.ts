@@ -12,6 +12,7 @@ import type { AuthUser } from "./claims";
 import { getOidcConfig } from "./config";
 import { getAuthContext } from "./session";
 import { isDeployedStage } from "../../lib/deploy-stage";
+import { customerIdentity } from "../../product-host/runtime";
 
 type WorkspaceIdentity = {
   workspaceId: string;
@@ -28,14 +29,16 @@ export type WorkspaceSession =
 
 export async function readWorkspaceSession(): Promise<WorkspaceSession> {
   const cfg = getOidcConfig();
-  if (!cfg.enabled) {
+  let registeredCookie: string | null;
+  try { registeredCookie = customerIdentity.cookieName(); } catch { return { status: "unavailable" }; }
+  if (!registeredCookie && !cfg.enabled) {
     return isDeployedStage()
       ? { status: "unconfigured" }
       : { status: "development", workspaceId: "ws_local_dev", sub: "usr_local_dev", scopeKey: "development" };
   }
-  if (!cfg.clientSecret || !cfg.redirectUri) return { status: "unconfigured" };
+  if (!registeredCookie && (!cfg.clientSecret || !cfg.redirectUri)) return { status: "unconfigured" };
 
-  const sessionId = (await cookies()).get(cfg.cookieName)?.value;
+  const sessionId = (await cookies()).get(registeredCookie ?? cfg.cookieName)?.value;
   if (!sessionId) return { status: "anonymous" };
   try {
     const context = await getAuthContext(cfg, sessionId);

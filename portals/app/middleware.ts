@@ -33,12 +33,16 @@ import { NextResponse, type NextRequest } from "next/server";
 function sessionCookieName(): string {
   const explicit = process.env.RP_SESSION_COOKIE_NAME;
   if (explicit) return explicit;
+  if (process.env.VXTPL_IDENTITY_RUNTIME === "registered") return (process.env.NEXT_PUBLIC_APP_URL?.startsWith("https:") ? "__Host-" : "") + "vx_rp_session";
   return process.env.NODE_ENV === "production" ? "__Host-vx_rp_session" : "vx_rp_session";
 }
 
 export function middleware(req: NextRequest): NextResponse {
   // The public product entry has no workspace data.
   if (req.nextUrl.pathname === "/") return NextResponse.next();
+  // Operations handlers have independent registration/session checks. Never redirect
+  // their login or callback through the customer cookie or customer front door.
+  if (req.nextUrl.pathname === "/operations" || req.nextUrl.pathname.startsWith("/operations/")) return NextResponse.next();
   // Sign-in not provisioned: never gate. On a developer machine this is the
   // normal state, and on a misconfigured deployment a gate would lock everyone
   // out of a product that is otherwise serving - `/api/access` reports the

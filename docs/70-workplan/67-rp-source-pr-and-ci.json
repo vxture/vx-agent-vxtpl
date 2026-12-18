@@ -1,0 +1,2525 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-16",
+  "batch": "FW81/RP02",
+  "source": {
+    "releaseWorktree": "C:/Users/Stone Smoker/.codex/worktrees/ds-rc-release-20261216/vxture-design",
+    "reviewedHead": "c9ed87048c6e0db661a6028c9d5e0d183baa07e3",
+    "mergedMain": "8356924274e58705d10f5e12e7d45433093d8422",
+    "pr": {
+      "mergeCommit": {
+        "oid": "9d454f45ba7bc5554970e107eca3c175aabf980f"
+      },
+      "mergedAt": "2026-12-16T11:46:47Z",
+      "state": "MERGED",
+      "url": "https://github.com/vxture/vxture-design/pull/167"
+    },
+    "checksPr": {
+      "headRefOid": "7e8b7f05f2f96cca8514f5b7cdd3a749dab136da",
+      "mergeCommit": {
+        "oid": "8356924274e58705d10f5e12e7d45433093d8422"
+      },
+      "mergedAt": "2026-12-16T12:06:09Z",
+      "state": "MERGED",
+      "url": "https://github.com/vxture/vxture-design/pull/168"
+    }
+  },
+  "ci": {
+    "pr": {
+      "conclusion": "success",
+      "databaseId": 49786044710,
+      "headSha": "c9ed87048c6e0db661a6028c9d5e0d183baa07e3",
+      "jobs": [
+        {
+          "completedAt": "2026-12-16T11:31:29Z",
+          "conclusion": "success",
+          "databaseId": 153381256694,
+          "name": "quality-gate",
+          "startedAt": "2026-12-16T11:28:54Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-12-16T11:28:56Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "number": 1,
+              "startedAt": "2026-12-16T11:28:55Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:28:57Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v6",
+              "number": 2,
+              "startedAt": "2026-12-16T11:28:56Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:29:08Z",
+              "conclusion": "success",
+              "name": "Run ./.github/actions/setup-node-pnpm",
+              "number": 3,
+              "startedAt": "2026-12-16T11:28:57Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:29:22Z",
+              "conclusion": "success",
+              "name": "Build design packages (tokens → ui → system)",
+              "number": 4,
+              "startedAt": "2026-12-16T11:29:08Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:29:22Z",
+              "conclusion": "success",
+              "name": "Dependency security audit",
+              "number": 5,
+              "startedAt": "2026-12-16T11:29:22Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:29:23Z",
+              "conclusion": "success",
+              "name": "Server entry safety (artifacts required)",
+              "number": 6,
+              "startedAt": "2026-12-16T11:29:22Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:29:35Z",
+              "conclusion": "success",
+              "name": "Type check",
+              "number": 7,
+              "startedAt": "2026-12-16T11:29:23Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:29:40Z",
+              "conclusion": "success",
+              "name": "Lint",
+              "number": 8,
+              "startedAt": "2026-12-16T11:29:35Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:29:44Z",
+              "conclusion": "success",
+              "name": "Format check",
+              "number": 9,
+              "startedAt": "2026-12-16T11:29:40Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:30:03Z",
+              "conclusion": "success",
+              "name": "Design guardrails",
+              "number": 10,
+              "startedAt": "2026-12-16T11:29:44Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:30:04Z",
+              "conclusion": "success",
+              "name": "Immutable release and approval negative controls",
+              "number": 11,
+              "startedAt": "2026-12-16T11:30:03Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:30:19Z",
+              "conclusion": "success",
+              "name": "Guardrail self-test (mutation)",
+              "number": 12,
+              "startedAt": "2026-12-16T11:30:04Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:31:27Z",
+              "conclusion": "success",
+              "name": "Component tests (with coverage)",
+              "number": 13,
+              "startedAt": "2026-12-16T11:30:19Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:31:27Z",
+              "conclusion": "success",
+              "name": "Post Run ./.github/actions/setup-node-pnpm",
+              "number": 25,
+              "startedAt": "2026-12-16T11:31:27Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:31:27Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v6",
+              "number": 26,
+              "startedAt": "2026-12-16T11:31:27Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:31:27Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "number": 27,
+              "startedAt": "2026-12-16T11:31:27Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/vxture/vxture-design/actions/runs/49786044710/job/153381256694"
+        },
+        {
+          "completedAt": "2026-12-16T11:34:11Z",
+          "conclusion": "success",
+          "databaseId": 153381257387,
+          "name": "preview-build",
+          "startedAt": "2026-12-16T11:28:43Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-12-16T11:28:46Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "number": 1,
+              "startedAt": "2026-12-16T11:28:44Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:28:49Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v6",
+              "number": 2,
+              "startedAt": "2026-12-16T11:28:46Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:29:06Z",
+              "conclusion": "success",
+              "name": "Run ./.github/actions/setup-node-pnpm",
+              "number": 3,
+              "startedAt": "2026-12-16T11:28:49Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:29:21Z",
+              "conclusion": "success",
+              "name": "Build design packages",
+              "number": 4,
+              "startedAt": "2026-12-16T11:29:06Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:29:48Z",
+              "conclusion": "success",
+              "name": "Build preview surface",
+              "number": 5,
+              "startedAt": "2026-12-16T11:29:21Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:30:21Z",
+              "conclusion": "success",
+              "name": "Install browser for control acceptance",
+              "number": 6,
+              "startedAt": "2026-12-16T11:29:48Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:30:26Z",
+              "conclusion": "success",
+              "name": "Controlled shell across density, typography and viewport",
+              "number": 7,
+              "startedAt": "2026-12-16T11:30:21Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:34:03Z",
+              "conclusion": "success",
+              "name": "Check controls across density and text preferences",
+              "number": 8,
+              "startedAt": "2026-12-16T11:30:26Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:34:06Z",
+              "conclusion": "success",
+              "name": "Upload browser acceptance evidence",
+              "number": 9,
+              "startedAt": "2026-12-16T11:34:03Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:34:08Z",
+              "conclusion": "success",
+              "name": "Upload production preview runtime",
+              "number": 10,
+              "startedAt": "2026-12-16T11:34:06Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:34:08Z",
+              "conclusion": "success",
+              "name": "Post Run ./.github/actions/setup-node-pnpm",
+              "number": 19,
+              "startedAt": "2026-12-16T11:34:08Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:34:09Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v6",
+              "number": 20,
+              "startedAt": "2026-12-16T11:34:08Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T11:34:09Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "number": 21,
+              "startedAt": "2026-12-16T11:34:09Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/vxture/vxture-design/actions/runs/49786044710/job/153381257387"
+        }
+      ],
+      "status": "completed",
+      "url": "https://github.com/vxture/vxture-design/actions/runs/49786044710"
+    },
+    "checksCi": {
+      "conclusion": "success",
+      "databaseId": 49791490519,
+      "headSha": "7e8b7f05f2f96cca8514f5b7cdd3a749dab136da",
+      "jobs": [
+        {
+          "completedAt": "2026-12-16T12:05:42Z",
+          "conclusion": "success",
+          "databaseId": 153399978688,
+          "name": "preview-build",
+          "startedAt": "2026-12-16T12:00:12Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-12-16T12:00:15Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "number": 1,
+              "startedAt": "2026-12-16T12:00:13Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:00:18Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v6",
+              "number": 2,
+              "startedAt": "2026-12-16T12:00:15Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:00:36Z",
+              "conclusion": "success",
+              "name": "Run ./.github/actions/setup-node-pnpm",
+              "number": 3,
+              "startedAt": "2026-12-16T12:00:18Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:00:51Z",
+              "conclusion": "success",
+              "name": "Build design packages",
+              "number": 4,
+              "startedAt": "2026-12-16T12:00:36Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:01:18Z",
+              "conclusion": "success",
+              "name": "Build preview surface",
+              "number": 5,
+              "startedAt": "2026-12-16T12:00:51Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:01:53Z",
+              "conclusion": "success",
+              "name": "Install browser for control acceptance",
+              "number": 6,
+              "startedAt": "2026-12-16T12:01:18Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:01:58Z",
+              "conclusion": "success",
+              "name": "Controlled shell across density, typography and viewport",
+              "number": 7,
+              "startedAt": "2026-12-16T12:01:53Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:05:34Z",
+              "conclusion": "success",
+              "name": "Check controls across density and text preferences",
+              "number": 8,
+              "startedAt": "2026-12-16T12:01:58Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:05:37Z",
+              "conclusion": "success",
+              "name": "Upload browser acceptance evidence",
+              "number": 9,
+              "startedAt": "2026-12-16T12:05:34Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:05:39Z",
+              "conclusion": "success",
+              "name": "Upload production preview runtime",
+              "number": 10,
+              "startedAt": "2026-12-16T12:05:37Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:05:39Z",
+              "conclusion": "success",
+              "name": "Post Run ./.github/actions/setup-node-pnpm",
+              "number": 19,
+              "startedAt": "2026-12-16T12:05:39Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:05:39Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v6",
+              "number": 20,
+              "startedAt": "2026-12-16T12:05:39Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:05:39Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "number": 21,
+              "startedAt": "2026-12-16T12:05:39Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/vxture/vxture-design/actions/runs/49791490519/job/153399978688"
+        },
+        {
+          "completedAt": "2026-12-16T12:03:08Z",
+          "conclusion": "success",
+          "databaseId": 153399979159,
+          "name": "quality-gate",
+          "startedAt": "2026-12-16T12:00:12Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-12-16T12:00:15Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "number": 1,
+              "startedAt": "2026-12-16T12:00:13Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:00:19Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v6",
+              "number": 2,
+              "startedAt": "2026-12-16T12:00:15Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:00:37Z",
+              "conclusion": "success",
+              "name": "Run ./.github/actions/setup-node-pnpm",
+              "number": 3,
+              "startedAt": "2026-12-16T12:00:19Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:00:53Z",
+              "conclusion": "success",
+              "name": "Build design packages (tokens → ui → system)",
+              "number": 4,
+              "startedAt": "2026-12-16T12:00:37Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:00:53Z",
+              "conclusion": "success",
+              "name": "Dependency security audit",
+              "number": 5,
+              "startedAt": "2026-12-16T12:00:53Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:00:54Z",
+              "conclusion": "success",
+              "name": "Server entry safety (artifacts required)",
+              "number": 6,
+              "startedAt": "2026-12-16T12:00:53Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:01:07Z",
+              "conclusion": "success",
+              "name": "Type check",
+              "number": 7,
+              "startedAt": "2026-12-16T12:00:54Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:01:12Z",
+              "conclusion": "success",
+              "name": "Lint",
+              "number": 8,
+              "startedAt": "2026-12-16T12:01:07Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:01:16Z",
+              "conclusion": "success",
+              "name": "Format check",
+              "number": 9,
+              "startedAt": "2026-12-16T12:01:12Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:01:36Z",
+              "conclusion": "success",
+              "name": "Design guardrails",
+              "number": 10,
+              "startedAt": "2026-12-16T12:01:16Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:01:37Z",
+              "conclusion": "success",
+              "name": "Immutable release and approval negative controls",
+              "number": 11,
+              "startedAt": "2026-12-16T12:01:36Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:01:53Z",
+              "conclusion": "success",
+              "name": "Guardrail self-test (mutation)",
+              "number": 12,
+              "startedAt": "2026-12-16T12:01:37Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:03:04Z",
+              "conclusion": "success",
+              "name": "Component tests (with coverage)",
+              "number": 13,
+              "startedAt": "2026-12-16T12:01:53Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:03:04Z",
+              "conclusion": "success",
+              "name": "Post Run ./.github/actions/setup-node-pnpm",
+              "number": 25,
+              "startedAt": "2026-12-16T12:03:04Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:03:04Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v6",
+              "number": 26,
+              "startedAt": "2026-12-16T12:03:04Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:03:04Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "number": 27,
+              "startedAt": "2026-12-16T12:03:04Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/vxture/vxture-design/actions/runs/49791490519/job/153399979159"
+        }
+      ],
+      "status": "completed",
+      "url": "https://github.com/vxture/vxture-design/actions/runs/49791490519"
+    },
+    "main": {
+      "conclusion": "success",
+      "databaseId": 49792595513,
+      "headSha": "8356924274e58705d10f5e12e7d45433093d8422",
+      "jobs": [
+        {
+          "completedAt": "2026-12-16T12:11:23Z",
+          "conclusion": "success",
+          "databaseId": 153403724904,
+          "name": "preview-build",
+          "startedAt": "2026-12-16T12:06:15Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-12-16T12:06:16Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "number": 1,
+              "startedAt": "2026-12-16T12:06:16Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:06:17Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v6",
+              "number": 2,
+              "startedAt": "2026-12-16T12:06:16Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:06:26Z",
+              "conclusion": "success",
+              "name": "Run ./.github/actions/setup-node-pnpm",
+              "number": 3,
+              "startedAt": "2026-12-16T12:06:17Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:06:42Z",
+              "conclusion": "success",
+              "name": "Build design packages",
+              "number": 4,
+              "startedAt": "2026-12-16T12:06:26Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:07:13Z",
+              "conclusion": "success",
+              "name": "Build preview surface",
+              "number": 5,
+              "startedAt": "2026-12-16T12:06:42Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:07:32Z",
+              "conclusion": "success",
+              "name": "Install browser for control acceptance",
+              "number": 6,
+              "startedAt": "2026-12-16T12:07:13Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:07:35Z",
+              "conclusion": "success",
+              "name": "Controlled shell across density, typography and viewport",
+              "number": 7,
+              "startedAt": "2026-12-16T12:07:32Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:11:19Z",
+              "conclusion": "success",
+              "name": "Check controls across density and text preferences",
+              "number": 8,
+              "startedAt": "2026-12-16T12:07:35Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:11:21Z",
+              "conclusion": "success",
+              "name": "Upload browser acceptance evidence",
+              "number": 9,
+              "startedAt": "2026-12-16T12:11:19Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:11:22Z",
+              "conclusion": "success",
+              "name": "Upload production preview runtime",
+              "number": 10,
+              "startedAt": "2026-12-16T12:11:21Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:11:22Z",
+              "conclusion": "success",
+              "name": "Post Run ./.github/actions/setup-node-pnpm",
+              "number": 19,
+              "startedAt": "2026-12-16T12:11:22Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:11:22Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v6",
+              "number": 20,
+              "startedAt": "2026-12-16T12:11:22Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:11:22Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "number": 21,
+              "startedAt": "2026-12-16T12:11:22Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/vxture/vxture-design/actions/runs/49792595513/job/153403724904"
+        },
+        {
+          "completedAt": "2026-12-16T12:09:00Z",
+          "conclusion": "success",
+          "databaseId": 153403725051,
+          "name": "quality-gate",
+          "startedAt": "2026-12-16T12:06:15Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-12-16T12:06:16Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "number": 1,
+              "startedAt": "2026-12-16T12:06:16Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:06:18Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v6",
+              "number": 2,
+              "startedAt": "2026-12-16T12:06:16Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:06:28Z",
+              "conclusion": "success",
+              "name": "Run ./.github/actions/setup-node-pnpm",
+              "number": 3,
+              "startedAt": "2026-12-16T12:06:18Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:06:44Z",
+              "conclusion": "success",
+              "name": "Build design packages (tokens → ui → system)",
+              "number": 4,
+              "startedAt": "2026-12-16T12:06:28Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:06:44Z",
+              "conclusion": "success",
+              "name": "Dependency security audit",
+              "number": 5,
+              "startedAt": "2026-12-16T12:06:44Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:06:45Z",
+              "conclusion": "success",
+              "name": "Server entry safety (artifacts required)",
+              "number": 6,
+              "startedAt": "2026-12-16T12:06:44Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:06:58Z",
+              "conclusion": "success",
+              "name": "Type check",
+              "number": 7,
+              "startedAt": "2026-12-16T12:06:45Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:07:03Z",
+              "conclusion": "success",
+              "name": "Lint",
+              "number": 8,
+              "startedAt": "2026-12-16T12:06:58Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:07:08Z",
+              "conclusion": "success",
+              "name": "Format check",
+              "number": 9,
+              "startedAt": "2026-12-16T12:07:03Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:07:28Z",
+              "conclusion": "success",
+              "name": "Design guardrails",
+              "number": 10,
+              "startedAt": "2026-12-16T12:07:08Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:07:29Z",
+              "conclusion": "success",
+              "name": "Immutable release and approval negative controls",
+              "number": 11,
+              "startedAt": "2026-12-16T12:07:28Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:07:46Z",
+              "conclusion": "success",
+              "name": "Guardrail self-test (mutation)",
+              "number": 12,
+              "startedAt": "2026-12-16T12:07:29Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:08:57Z",
+              "conclusion": "success",
+              "name": "Component tests (with coverage)",
+              "number": 13,
+              "startedAt": "2026-12-16T12:07:46Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:08:57Z",
+              "conclusion": "success",
+              "name": "Post Run ./.github/actions/setup-node-pnpm",
+              "number": 25,
+              "startedAt": "2026-12-16T12:08:57Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:08:58Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v6",
+              "number": 26,
+              "startedAt": "2026-12-16T12:08:57Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:08:58Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "number": 27,
+              "startedAt": "2026-12-16T12:08:58Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/vxture/vxture-design/actions/runs/49792595513/job/153403725051"
+        }
+      ],
+      "status": "completed",
+      "url": "https://github.com/vxture/vxture-design/actions/runs/49792595513"
+    },
+    "dryRun": {
+      "conclusion": "success",
+      "databaseId": 49793580883,
+      "headSha": "8356924274e58705d10f5e12e7d45433093d8422",
+      "jobs": [
+        {
+          "completedAt": "2026-12-16T12:14:23Z",
+          "conclusion": "success",
+          "databaseId": 153407142060,
+          "name": "prepare",
+          "startedAt": "2026-12-16T12:11:47Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-12-16T12:11:49Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "number": 1,
+              "startedAt": "2026-12-16T12:11:47Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:11:52Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v6",
+              "number": 2,
+              "startedAt": "2026-12-16T12:11:49Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:11:55Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-node@v6",
+              "number": 3,
+              "startedAt": "2026-12-16T12:11:52Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:11:57Z",
+              "conclusion": "success",
+              "name": "Verify reviewed main, current CI and human protections",
+              "number": 4,
+              "startedAt": "2026-12-16T12:11:55Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:12:04Z",
+              "conclusion": "success",
+              "name": "Run ./.github/actions/setup-node-pnpm",
+              "number": 5,
+              "startedAt": "2026-12-16T12:11:57Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:12:19Z",
+              "conclusion": "success",
+              "name": "Run pnpm build",
+              "number": 6,
+              "startedAt": "2026-12-16T12:12:04Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:12:32Z",
+              "conclusion": "success",
+              "name": "Run pnpm type-check",
+              "number": 7,
+              "startedAt": "2026-12-16T12:12:19Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:12:37Z",
+              "conclusion": "success",
+              "name": "Run pnpm lint",
+              "number": 8,
+              "startedAt": "2026-12-16T12:12:32Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:12:57Z",
+              "conclusion": "success",
+              "name": "Run pnpm guardrails",
+              "number": 9,
+              "startedAt": "2026-12-16T12:12:37Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:12:58Z",
+              "conclusion": "success",
+              "name": "Run pnpm lint:server-entry:strict",
+              "number": 10,
+              "startedAt": "2026-12-16T12:12:57Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:13:14Z",
+              "conclusion": "success",
+              "name": "Run pnpm test:guardrails:strict",
+              "number": 11,
+              "startedAt": "2026-12-16T12:12:58Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:14:18Z",
+              "conclusion": "success",
+              "name": "Run pnpm test",
+              "number": 12,
+              "startedAt": "2026-12-16T12:13:14Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:14:18Z",
+              "conclusion": "success",
+              "name": "Run pnpm test:release",
+              "number": 13,
+              "startedAt": "2026-12-16T12:14:18Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:14:20Z",
+              "conclusion": "success",
+              "name": "Run pnpm release:prepare",
+              "number": 14,
+              "startedAt": "2026-12-16T12:14:18Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:14:21Z",
+              "conclusion": "success",
+              "name": "Run actions/upload-artifact@v4",
+              "number": 15,
+              "startedAt": "2026-12-16T12:14:20Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:14:21Z",
+              "conclusion": "success",
+              "name": "Post Run ./.github/actions/setup-node-pnpm",
+              "number": 28,
+              "startedAt": "2026-12-16T12:14:21Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:14:21Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-node@v6",
+              "number": 29,
+              "startedAt": "2026-12-16T12:14:21Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:14:21Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v6",
+              "number": 30,
+              "startedAt": "2026-12-16T12:14:21Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:14:21Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "number": 31,
+              "startedAt": "2026-12-16T12:14:21Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/vxture/vxture-design/actions/runs/49793580883/job/153407142060"
+        },
+        {
+          "completedAt": "2026-12-16T12:11:45Z",
+          "conclusion": "skipped",
+          "databaseId": 153407145187,
+          "name": "publish",
+          "startedAt": "2026-12-16T12:11:45Z",
+          "status": "completed",
+          "steps": [],
+          "url": "https://github.com/vxture/vxture-design/actions/runs/49793580883/job/153407145187"
+        }
+      ],
+      "status": "completed",
+      "url": "https://github.com/vxture/vxture-design/actions/runs/49793580883"
+    },
+    "publishRun": {
+      "conclusion": "success",
+      "databaseId": 49794236277,
+      "headSha": "8356924274e58705d10f5e12e7d45433093d8422",
+      "jobs": [
+        {
+          "completedAt": "2026-12-16T12:18:26Z",
+          "conclusion": "success",
+          "databaseId": 153409408394,
+          "name": "publish",
+          "startedAt": "2026-12-16T12:18:11Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-12-16T12:18:13Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "number": 1,
+              "startedAt": "2026-12-16T12:18:11Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:18:14Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v6",
+              "number": 2,
+              "startedAt": "2026-12-16T12:18:13Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:18:14Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-node@v6",
+              "number": 3,
+              "startedAt": "2026-12-16T12:18:14Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:18:16Z",
+              "conclusion": "success",
+              "name": "Verify approval boundary and prior exact dry-run",
+              "number": 4,
+              "startedAt": "2026-12-16T12:18:14Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:18:18Z",
+              "conclusion": "success",
+              "name": "Run actions/download-artifact@v4",
+              "number": 5,
+              "startedAt": "2026-12-16T12:18:16Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:18:23Z",
+              "conclusion": "success",
+              "name": "Verify complete tarball set and publish without rebuilding",
+              "number": 6,
+              "startedAt": "2026-12-16T12:18:18Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:18:24Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-node@v6",
+              "number": 11,
+              "startedAt": "2026-12-16T12:18:23Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:18:24Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v6",
+              "number": 12,
+              "startedAt": "2026-12-16T12:18:24Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-12-16T12:18:24Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "number": 13,
+              "startedAt": "2026-12-16T12:18:24Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/vxture/vxture-design/actions/runs/49794236277/job/153409408394"
+        },
+        {
+          "completedAt": "2026-12-16T12:15:23Z",
+          "conclusion": "skipped",
+          "databaseId": 153409410806,
+          "name": "prepare",
+          "startedAt": "2026-12-16T12:15:23Z",
+          "status": "completed",
+          "steps": [],
+          "url": "https://github.com/vxture/vxture-design/actions/runs/49794236277/job/153409410806"
+        }
+      ],
+      "status": "completed",
+      "url": "https://github.com/vxture/vxture-design/actions/runs/49794236277"
+    },
+    "previous": {
+      "sourcePr": {
+        "mergeCommit": {
+          "oid": "dd0df489048a1ff73f5b7837ce05168dac5694b7"
+        },
+        "mergedAt": "2026-12-16T11:18:53Z",
+        "state": "MERGED",
+        "url": "https://github.com/vxture/vxture-design/pull/165"
+      },
+      "main": {
+        "conclusion": "success",
+        "databaseId": 49784307141,
+        "headSha": "dd0df489048a1ff73f5b7837ce05168dac5694b7",
+        "jobs": [
+          {
+            "completedAt": "2026-12-16T11:21:34Z",
+            "conclusion": "success",
+            "databaseId": 153375278511,
+            "name": "quality-gate",
+            "startedAt": "2026-12-16T11:18:58Z",
+            "status": "completed",
+            "steps": [
+              {
+                "completedAt": "2026-12-16T11:18:59Z",
+                "conclusion": "success",
+                "name": "Set up job",
+                "number": 1,
+                "startedAt": "2026-12-16T11:18:59Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:19:00Z",
+                "conclusion": "success",
+                "name": "Run actions/checkout@v6",
+                "number": 2,
+                "startedAt": "2026-12-16T11:18:59Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:19:08Z",
+                "conclusion": "success",
+                "name": "Run ./.github/actions/setup-node-pnpm",
+                "number": 3,
+                "startedAt": "2026-12-16T11:19:00Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:19:23Z",
+                "conclusion": "success",
+                "name": "Build design packages (tokens → ui → system)",
+                "number": 4,
+                "startedAt": "2026-12-16T11:19:08Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:19:23Z",
+                "conclusion": "success",
+                "name": "Dependency security audit",
+                "number": 5,
+                "startedAt": "2026-12-16T11:19:23Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:19:24Z",
+                "conclusion": "success",
+                "name": "Server entry safety (artifacts required)",
+                "number": 6,
+                "startedAt": "2026-12-16T11:19:23Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:19:36Z",
+                "conclusion": "success",
+                "name": "Type check",
+                "number": 7,
+                "startedAt": "2026-12-16T11:19:24Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:19:42Z",
+                "conclusion": "success",
+                "name": "Lint",
+                "number": 8,
+                "startedAt": "2026-12-16T11:19:36Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:19:46Z",
+                "conclusion": "success",
+                "name": "Format check",
+                "number": 9,
+                "startedAt": "2026-12-16T11:19:42Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:20:05Z",
+                "conclusion": "success",
+                "name": "Design guardrails",
+                "number": 10,
+                "startedAt": "2026-12-16T11:19:46Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:20:06Z",
+                "conclusion": "success",
+                "name": "Immutable release and approval negative controls",
+                "number": 11,
+                "startedAt": "2026-12-16T11:20:05Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:20:21Z",
+                "conclusion": "success",
+                "name": "Guardrail self-test (mutation)",
+                "number": 12,
+                "startedAt": "2026-12-16T11:20:06Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:21:28Z",
+                "conclusion": "success",
+                "name": "Component tests (with coverage)",
+                "number": 13,
+                "startedAt": "2026-12-16T11:20:21Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:21:32Z",
+                "conclusion": "success",
+                "name": "Post Run ./.github/actions/setup-node-pnpm",
+                "number": 25,
+                "startedAt": "2026-12-16T11:21:28Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:21:32Z",
+                "conclusion": "success",
+                "name": "Post Run actions/checkout@v6",
+                "number": 26,
+                "startedAt": "2026-12-16T11:21:32Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:21:32Z",
+                "conclusion": "success",
+                "name": "Complete job",
+                "number": 27,
+                "startedAt": "2026-12-16T11:21:32Z",
+                "status": "completed"
+              }
+            ],
+            "url": "https://github.com/vxture/vxture-design/actions/runs/49784307141/job/153375278511"
+          },
+          {
+            "completedAt": "2026-12-16T11:24:40Z",
+            "conclusion": "success",
+            "databaseId": 153375279003,
+            "name": "preview-build",
+            "startedAt": "2026-12-16T11:18:59Z",
+            "status": "completed",
+            "steps": [
+              {
+                "completedAt": "2026-12-16T11:19:01Z",
+                "conclusion": "success",
+                "name": "Set up job",
+                "number": 1,
+                "startedAt": "2026-12-16T11:19:00Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:19:02Z",
+                "conclusion": "success",
+                "name": "Run actions/checkout@v6",
+                "number": 2,
+                "startedAt": "2026-12-16T11:19:01Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:19:14Z",
+                "conclusion": "success",
+                "name": "Run ./.github/actions/setup-node-pnpm",
+                "number": 3,
+                "startedAt": "2026-12-16T11:19:02Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:19:33Z",
+                "conclusion": "success",
+                "name": "Build design packages",
+                "number": 4,
+                "startedAt": "2026-12-16T11:19:14Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:20:06Z",
+                "conclusion": "success",
+                "name": "Build preview surface",
+                "number": 5,
+                "startedAt": "2026-12-16T11:19:33Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:20:29Z",
+                "conclusion": "success",
+                "name": "Install browser for control acceptance",
+                "number": 6,
+                "startedAt": "2026-12-16T11:20:06Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:20:33Z",
+                "conclusion": "success",
+                "name": "Controlled shell across density, typography and viewport",
+                "number": 7,
+                "startedAt": "2026-12-16T11:20:29Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:24:31Z",
+                "conclusion": "success",
+                "name": "Check controls across density and text preferences",
+                "number": 8,
+                "startedAt": "2026-12-16T11:20:33Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:24:34Z",
+                "conclusion": "success",
+                "name": "Upload browser acceptance evidence",
+                "number": 9,
+                "startedAt": "2026-12-16T11:24:31Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:24:36Z",
+                "conclusion": "success",
+                "name": "Upload production preview runtime",
+                "number": 10,
+                "startedAt": "2026-12-16T11:24:34Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:24:38Z",
+                "conclusion": "success",
+                "name": "Post Run ./.github/actions/setup-node-pnpm",
+                "number": 19,
+                "startedAt": "2026-12-16T11:24:36Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:24:38Z",
+                "conclusion": "success",
+                "name": "Post Run actions/checkout@v6",
+                "number": 20,
+                "startedAt": "2026-12-16T11:24:38Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:24:38Z",
+                "conclusion": "success",
+                "name": "Complete job",
+                "number": 21,
+                "startedAt": "2026-12-16T11:24:38Z",
+                "status": "completed"
+              }
+            ],
+            "url": "https://github.com/vxture/vxture-design/actions/runs/49784307141/job/153375279003"
+          }
+        ],
+        "status": "completed",
+        "url": "https://github.com/vxture/vxture-design/actions/runs/49784307141"
+      },
+      "auditFixMain": {
+        "conclusion": "success",
+        "databaseId": 49789215985,
+        "headSha": "9d454f45ba7bc5554970e107eca3c175aabf980f",
+        "jobs": [
+          {
+            "completedAt": "2026-12-16T11:52:22Z",
+            "conclusion": "success",
+            "databaseId": 153392152455,
+            "name": "preview-build",
+            "startedAt": "2026-12-16T11:46:53Z",
+            "status": "completed",
+            "steps": [
+              {
+                "completedAt": "2026-12-16T11:46:56Z",
+                "conclusion": "success",
+                "name": "Set up job",
+                "number": 1,
+                "startedAt": "2026-12-16T11:46:54Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:46:59Z",
+                "conclusion": "success",
+                "name": "Run actions/checkout@v6",
+                "number": 2,
+                "startedAt": "2026-12-16T11:46:56Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:47:19Z",
+                "conclusion": "success",
+                "name": "Run ./.github/actions/setup-node-pnpm",
+                "number": 3,
+                "startedAt": "2026-12-16T11:46:59Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:47:34Z",
+                "conclusion": "success",
+                "name": "Build design packages",
+                "number": 4,
+                "startedAt": "2026-12-16T11:47:19Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:48:01Z",
+                "conclusion": "success",
+                "name": "Build preview surface",
+                "number": 5,
+                "startedAt": "2026-12-16T11:47:34Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:48:34Z",
+                "conclusion": "success",
+                "name": "Install browser for control acceptance",
+                "number": 6,
+                "startedAt": "2026-12-16T11:48:01Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:48:39Z",
+                "conclusion": "success",
+                "name": "Controlled shell across density, typography and viewport",
+                "number": 7,
+                "startedAt": "2026-12-16T11:48:34Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:52:13Z",
+                "conclusion": "success",
+                "name": "Check controls across density and text preferences",
+                "number": 8,
+                "startedAt": "2026-12-16T11:48:39Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:52:16Z",
+                "conclusion": "success",
+                "name": "Upload browser acceptance evidence",
+                "number": 9,
+                "startedAt": "2026-12-16T11:52:13Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:52:19Z",
+                "conclusion": "success",
+                "name": "Upload production preview runtime",
+                "number": 10,
+                "startedAt": "2026-12-16T11:52:16Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:52:19Z",
+                "conclusion": "success",
+                "name": "Post Run ./.github/actions/setup-node-pnpm",
+                "number": 19,
+                "startedAt": "2026-12-16T11:52:19Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:52:19Z",
+                "conclusion": "success",
+                "name": "Post Run actions/checkout@v6",
+                "number": 20,
+                "startedAt": "2026-12-16T11:52:19Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:52:19Z",
+                "conclusion": "success",
+                "name": "Complete job",
+                "number": 21,
+                "startedAt": "2026-12-16T11:52:19Z",
+                "status": "completed"
+              }
+            ],
+            "url": "https://github.com/vxture/vxture-design/actions/runs/49789215985/job/153392152455"
+          },
+          {
+            "completedAt": "2026-12-16T11:50:33Z",
+            "conclusion": "success",
+            "databaseId": 153392152859,
+            "name": "quality-gate",
+            "startedAt": "2026-12-16T11:46:53Z",
+            "status": "completed",
+            "steps": [
+              {
+                "completedAt": "2026-12-16T11:46:54Z",
+                "conclusion": "success",
+                "name": "Set up job",
+                "number": 1,
+                "startedAt": "2026-12-16T11:46:53Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:46:55Z",
+                "conclusion": "success",
+                "name": "Run actions/checkout@v6",
+                "number": 2,
+                "startedAt": "2026-12-16T11:46:54Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:47:08Z",
+                "conclusion": "success",
+                "name": "Run ./.github/actions/setup-node-pnpm",
+                "number": 3,
+                "startedAt": "2026-12-16T11:46:55Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:47:28Z",
+                "conclusion": "success",
+                "name": "Build design packages (tokens → ui → system)",
+                "number": 4,
+                "startedAt": "2026-12-16T11:47:08Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:47:29Z",
+                "conclusion": "success",
+                "name": "Dependency security audit",
+                "number": 5,
+                "startedAt": "2026-12-16T11:47:28Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:47:30Z",
+                "conclusion": "success",
+                "name": "Server entry safety (artifacts required)",
+                "number": 6,
+                "startedAt": "2026-12-16T11:47:29Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:47:48Z",
+                "conclusion": "success",
+                "name": "Type check",
+                "number": 7,
+                "startedAt": "2026-12-16T11:47:30Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:47:55Z",
+                "conclusion": "success",
+                "name": "Lint",
+                "number": 8,
+                "startedAt": "2026-12-16T11:47:48Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:48:01Z",
+                "conclusion": "success",
+                "name": "Format check",
+                "number": 9,
+                "startedAt": "2026-12-16T11:47:55Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:48:30Z",
+                "conclusion": "success",
+                "name": "Design guardrails",
+                "number": 10,
+                "startedAt": "2026-12-16T11:48:01Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:48:30Z",
+                "conclusion": "success",
+                "name": "Immutable release and approval negative controls",
+                "number": 11,
+                "startedAt": "2026-12-16T11:48:30Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:48:54Z",
+                "conclusion": "success",
+                "name": "Guardrail self-test (mutation)",
+                "number": 12,
+                "startedAt": "2026-12-16T11:48:30Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:50:31Z",
+                "conclusion": "success",
+                "name": "Component tests (with coverage)",
+                "number": 13,
+                "startedAt": "2026-12-16T11:48:54Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:50:31Z",
+                "conclusion": "success",
+                "name": "Post Run ./.github/actions/setup-node-pnpm",
+                "number": 25,
+                "startedAt": "2026-12-16T11:50:31Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:50:31Z",
+                "conclusion": "success",
+                "name": "Post Run actions/checkout@v6",
+                "number": 26,
+                "startedAt": "2026-12-16T11:50:31Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:50:31Z",
+                "conclusion": "success",
+                "name": "Complete job",
+                "number": 27,
+                "startedAt": "2026-12-16T11:50:31Z",
+                "status": "completed"
+              }
+            ],
+            "url": "https://github.com/vxture/vxture-design/actions/runs/49789215985/job/153392152859"
+          }
+        ],
+        "status": "completed",
+        "url": "https://github.com/vxture/vxture-design/actions/runs/49789215985"
+      },
+      "failedDryRun": {
+        "conclusion": "failure",
+        "databaseId": 49785405147,
+        "headSha": "dd0df489048a1ff73f5b7837ce05168dac5694b7",
+        "jobs": [
+          {
+            "completedAt": "2026-12-16T11:25:11Z",
+            "conclusion": "failure",
+            "databaseId": 153379039959,
+            "name": "prepare",
+            "startedAt": "2026-12-16T11:25:04Z",
+            "status": "completed",
+            "steps": [
+              {
+                "completedAt": "2026-12-16T11:25:06Z",
+                "conclusion": "success",
+                "name": "Set up job",
+                "number": 1,
+                "startedAt": "2026-12-16T11:25:05Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:07Z",
+                "conclusion": "success",
+                "name": "Run actions/checkout@v6",
+                "number": 2,
+                "startedAt": "2026-12-16T11:25:06Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:08Z",
+                "conclusion": "success",
+                "name": "Run actions/setup-node@v6",
+                "number": 3,
+                "startedAt": "2026-12-16T11:25:07Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:08Z",
+                "conclusion": "failure",
+                "name": "Verify reviewed main, current CI and human protections",
+                "number": 4,
+                "startedAt": "2026-12-16T11:25:08Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:08Z",
+                "conclusion": "skipped",
+                "name": "Run ./.github/actions/setup-node-pnpm",
+                "number": 5,
+                "startedAt": "2026-12-16T11:25:08Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:08Z",
+                "conclusion": "skipped",
+                "name": "Run pnpm build",
+                "number": 6,
+                "startedAt": "2026-12-16T11:25:08Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:08Z",
+                "conclusion": "skipped",
+                "name": "Run pnpm type-check",
+                "number": 7,
+                "startedAt": "2026-12-16T11:25:08Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:08Z",
+                "conclusion": "skipped",
+                "name": "Run pnpm lint",
+                "number": 8,
+                "startedAt": "2026-12-16T11:25:08Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:08Z",
+                "conclusion": "skipped",
+                "name": "Run pnpm guardrails",
+                "number": 9,
+                "startedAt": "2026-12-16T11:25:08Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:08Z",
+                "conclusion": "skipped",
+                "name": "Run pnpm lint:server-entry:strict",
+                "number": 10,
+                "startedAt": "2026-12-16T11:25:08Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:08Z",
+                "conclusion": "skipped",
+                "name": "Run pnpm test:guardrails:strict",
+                "number": 11,
+                "startedAt": "2026-12-16T11:25:08Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:08Z",
+                "conclusion": "skipped",
+                "name": "Run pnpm test",
+                "number": 12,
+                "startedAt": "2026-12-16T11:25:08Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:08Z",
+                "conclusion": "skipped",
+                "name": "Run pnpm test:release",
+                "number": 13,
+                "startedAt": "2026-12-16T11:25:08Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:08Z",
+                "conclusion": "skipped",
+                "name": "Run pnpm release:prepare",
+                "number": 14,
+                "startedAt": "2026-12-16T11:25:08Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:08Z",
+                "conclusion": "skipped",
+                "name": "Run actions/upload-artifact@v4",
+                "number": 15,
+                "startedAt": "2026-12-16T11:25:08Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:08Z",
+                "conclusion": "skipped",
+                "name": "Post Run actions/setup-node@v6",
+                "number": 29,
+                "startedAt": "2026-12-16T11:25:08Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:09Z",
+                "conclusion": "success",
+                "name": "Post Run actions/checkout@v6",
+                "number": 30,
+                "startedAt": "2026-12-16T11:25:08Z",
+                "status": "completed"
+              },
+              {
+                "completedAt": "2026-12-16T11:25:09Z",
+                "conclusion": "success",
+                "name": "Complete job",
+                "number": 31,
+                "startedAt": "2026-12-16T11:25:09Z",
+                "status": "completed"
+              }
+            ],
+            "url": "https://github.com/vxture/vxture-design/actions/runs/49785405147/job/153379039959"
+          },
+          {
+            "completedAt": "2026-12-16T11:25:02Z",
+            "conclusion": "skipped",
+            "databaseId": 153379043312,
+            "name": "publish",
+            "startedAt": "2026-12-16T11:25:02Z",
+            "status": "completed",
+            "steps": [],
+            "url": "https://github.com/vxture/vxture-design/actions/runs/49785405147/job/153379043312"
+          }
+        ],
+        "status": "completed",
+        "url": "https://github.com/vxture/vxture-design/actions/runs/49785405147"
+      },
+      "reason": "Default GITHUB_TOKEN could not read Administration-protected branch protection (HTTP 403)."
+    }
+  },
+  "artifactEvidence": {
+    "runId": 49793580883,
+    "sourceSha": "8356924274e58705d10f5e12e7d45433093d8422",
+    "artifactName": "ds-dry-run-rc-all-8356924274e58705d10f5e12e7d45433093d8422",
+    "artifactId": 16996952049,
+    "artifactDigest": "sha256:22c6657ef08dbaef69876f26c236b8153a1de2116077f79d416b7c8c0f77726d",
+    "manifestSha256": "20ef0d7b22cb56fb0d669df257f63ad99ef94584d805fff7dd73d285be46b366",
+    "packages": [
+      {
+        "name": "@vxture/design-tokens",
+        "version": "6.1.0-rc.0",
+        "file": "design-tokens.tgz",
+        "sha256": "30d025e1efd92b283bcf223c367206cdbc21c9a14b2234827d7688c05bb49ec0"
+      },
+      {
+        "name": "@vxture/design-ui",
+        "version": "15.0.0-rc.0",
+        "file": "design-ui.tgz",
+        "sha256": "0ab3acff078929a255695f07cde276069c41df417718d4c4334b2888051f338f"
+      },
+      {
+        "name": "@vxture/design-system",
+        "version": "18.0.0-rc.0",
+        "file": "design-system.tgz",
+        "sha256": "35aef8ffd3dc695c1670f9249987d1fd20abe4a248156f8ff12ab35eb2062bf4"
+      }
+    ]
+  },
+  "registryInstall": {
+    "runId": 49794236277,
+    "approver": "stonesmoker",
+    "registryPackages": [
+      {
+        "name": "@vxture/design-tokens",
+        "version": "6.1.0-rc.0",
+        "integrity": "sha512-mplu6SRaMWqqdPUDAUd03l48agSwo6VjyVt/GW48Ohy/ZxNpYm/tC5aVwdWS9EWGb8glWEoMPUzU2zhmN/F83A==",
+        "sha256": "30d025e1efd92b283bcf223c367206cdbc21c9a14b2234827d7688c05bb49ec0",
+        "tarball": "https://npm.pkg.github.com/download/@vxture/design-tokens/6.1.0-rc.0/e276fb179c4905dda302efe5ece9d9fed46fda61",
+        "rc": "6.1.0-rc.0",
+        "latest": "6.0.0",
+        "location": "node_modules\\.pnpm\\@vxture+design-tokens@6.1.0-rc.0_tailwindcss@4.3.3\\node_modules\\@vxture\\design-tokens"
+      },
+      {
+        "name": "@vxture/design-ui",
+        "version": "15.0.0-rc.0",
+        "integrity": "sha512-wB3YiW1wr/FH/t4TId6GNX50TFlTVIUlhs0OJT0eAYxpyBnSktOYVBp0/NsXB/8DhVoUokpEJtNvy9sQ0plZrw==",
+        "sha256": "0ab3acff078929a255695f07cde276069c41df417718d4c4334b2888051f338f",
+        "tarball": "https://npm.pkg.github.com/download/@vxture/design-ui/15.0.0-rc.0/b650d73931b6cb798e5b9c95cb03c992ca331a67",
+        "rc": "15.0.0-rc.0",
+        "latest": "14.1.0",
+        "location": "node_modules\\.pnpm\\@vxture+design-ui@15.0.0-rc_5eab573c6a89326f8ec3ba1e21a7f28f\\node_modules\\@vxture\\design-ui"
+      },
+      {
+        "name": "@vxture/design-system",
+        "version": "18.0.0-rc.0",
+        "integrity": "sha512-l0HvaBFLHyq2ei9jIAjMXQCcCzfsE/ZWCCjQ/9mHZvSzMqp5QSgiw9NMYa8hd2l4lsa+fvUKM0rPhQDUYq8qkw==",
+        "sha256": "35aef8ffd3dc695c1670f9249987d1fd20abe4a248156f8ff12ab35eb2062bf4",
+        "tarball": "https://npm.pkg.github.com/download/@vxture/design-system/18.0.0-rc.0/ccf505851512fbb075cb9772a68c014cda0c52b2",
+        "rc": "18.0.0-rc.0",
+        "latest": "17.1.0",
+        "location": "node_modules\\.pnpm\\@vxture+design-system@18.0._3ee4573d56a02b6cb5144e03b5a8bbf3\\node_modules\\@vxture\\design-system"
+      }
+    ],
+    "lockSha256": "5d316551a9e0cc4dbf5783723b48ca483c76a4ed6204fd88891d43f30abf0cfd",
+    "exportedEntries": [
+      "MetricSummary",
+      "ShellScopeButton",
+      "@vxture/design-system/server"
+    ],
+    "localFrameworkCandidates": [
+      "@vxturestudio/app-framework",
+      "@vxturestudio/app-framework-server"
+    ]
+  },
+  "installedAdapterEvidence": {
+    "passed": true,
+    "scope": "installed unpublished candidate only",
+    "inputs": [
+      {
+        "file": "scripts/framework-candidate/registered-planes.ts",
+        "sha256": "637e5f84b3fd9074a4b8b2edd5d0e616e6355ecf49e169ccd0315672e8bb6289"
+      },
+      {
+        "file": "scripts/framework-candidate/operations-policy.ts",
+        "sha256": "e641feb1dfa90b3db9cbfebd2d415124394d278e9c7a5610c0bfe7a2cab358e9"
+      },
+      {
+        "file": "scripts/framework-candidate/bootstrap.ts",
+        "sha256": "95618eac8921916e8c3f42d40a30771f24a9667cdd8fd83640b7d16d5c53669d"
+      },
+      {
+        "file": "portals/app/app/product-host/bootstrap.ts",
+        "sha256": "1d78eeb9554f63569998dd3e3fb6691299e32e92c47c6dce883a1255219f4a59"
+      },
+      {
+        "file": "portals/app/app/product-host/customer-identity.ts",
+        "sha256": "a454daf2d1df4c6ef4a2d7168993ac4a5d6fbe7c53f48ddb3530d1486290b148"
+      },
+      {
+        "file": "portals/app/app/auth/lib/claims.ts",
+        "sha256": "d91617621ace1923ea065f86904d358d2941afe862160b4bdbd74a8fdb7e83fc"
+      },
+      {
+        "file": "portals/app/app/product-host/registration.ts",
+        "sha256": "857ec3febd51c272e332d3db1aae3f308c32d81447c72847f15c34931fe7076d"
+      },
+      {
+        "file": "portals/app/app/product-host/registration.fixture.ts",
+        "sha256": "b77c99c5ad00e13774539d56203e60d5275c62ab6ef872f10da748a9e6e591f2"
+      },
+      {
+        "file": "portals/app/app/product-host/plane-host.ts",
+        "sha256": "a5cd6d3f95d9bf01dfa99628e3a396ca98ac075ca39473f571fcb34e43ecbebe"
+      },
+      {
+        "file": "portals/app/app/product-host/operations-directory.ts",
+        "sha256": "eb5b661357fd124ea666f2f9a78b2f67b74b41997df5cb0d18e231e779489347"
+      },
+      {
+        "file": "portals/app/app/auth/lib/client-auth.ts",
+        "sha256": "4f4166d929a269159d2f81639f434cd36d3acb687878369ed53819f76a516ade"
+      }
+    ],
+    "consumer": "D:/MyWebSite/vxture/vxture-design-controls/output/rp02c/registry-consumer-49794236277",
+    "installed": [
+      {
+        "name": "@vxturestudio/app-framework",
+        "version": "1.0.0-rc.0",
+        "private": false,
+        "files": [
+          {
+            "file": "package.json",
+            "sha256": "b378603aeff00cf21561b7b6f098360d20be52895e602ba58f02ed1f99c4dcaf"
+          },
+          {
+            "file": "dist/contracts/index.js",
+            "sha256": "f2893beecf6c4ac4c76b10e3abf71b0f68f3eb9ff6f8ccfc8a5fbb86e5b5a598"
+          },
+          {
+            "file": "dist/contracts/planes.js",
+            "sha256": "6ef330e5f847c3182acaf132139ed02fcb1feece205a086b2692df035a7ab7c3"
+          }
+        ]
+      },
+      {
+        "name": "@vxturestudio/app-framework-server",
+        "version": "1.0.0-rc.0",
+        "private": false,
+        "files": [
+          {
+            "file": "package.json",
+            "sha256": "667414dbb69d6c102cb671b3b57e3018532b3be3efa53f77e2321fcd29a72d4a"
+          },
+          {
+            "file": "dist/index.js",
+            "sha256": "1b4a8091357f7cdda7639b191e868ebf6b016aa295d9fc33eb916f414d591c2f"
+          },
+          {
+            "file": "dist/registered-app.js",
+            "sha256": "baad50c1b29a5b35dbaaea60cd5e9985b3b3601c7b19c6851d4db51016606244"
+          },
+          {
+            "file": "dist/customer-app.js",
+            "sha256": "8d6c9fffb8e633b2d82cb27d81cce7a8a42322d2d2696395f5ec6f13fada7ed4"
+          },
+          {
+            "file": "dist/oidc.js",
+            "sha256": "c166b01f3b208b188ee57b43d56cb9323eb887ad26e350d2b2967c46a1cbd9ce"
+          },
+          {
+            "file": "dist/rp-store.js",
+            "sha256": "cac33e5f0f54412466036fce7d06b634fc661ba490eaa372dff7ea0caefab050"
+          },
+          {
+            "file": "dist/workforce-authority.js",
+            "sha256": "3159b502b172054e8a049fbc63d22c9bff767f3ae39cdf6764391f87ceaf5949"
+          },
+          {
+            "file": "dist/operations/permissions.js",
+            "sha256": "954bf2b19dcacfbe89d7b0ea4105eb13a08cdc4a3c254ebc168eb1e9aa35c8a7"
+          }
+        ]
+      }
+    ],
+    "typecheck": {
+      "exit": 0,
+      "strict": true,
+      "skipLibCheck": false,
+      "sourceAliases": false
+    },
+    "productBundleInputs": [
+      {
+        "file": "portals/app/app/product-host/runtime.ts",
+        "sha256": "0a69f661b7120421790c553f9dc31ddba7f0984258cc759bd78b9b2af06c0a4e"
+      },
+      {
+        "file": "portals/packages/shared/src/brand.ts",
+        "sha256": "82498533d15e4ba042d37a9a4a17553fa3bec2a54c680e2492cc53b4de8913e7"
+      }
+    ],
+    "bundleResolution": {
+      "frameworkSourceAliases": false,
+      "productBrandMappedToOwnSource": true
+    },
+    "checks": [
+      {
+        "name": "actual product server host is shared across independently compiled route/startup bundles",
+        "passed": true
+      },
+      {
+        "name": "central owner alone grants no product action; explicit local actions and audit work",
+        "passed": true
+      },
+      {
+        "name": "operator qualification cannot be supplied by customer/foreign/stale product facts",
+        "passed": true
+      },
+      {
+        "name": "revocation while auditing prevents authorization and rotation invalidates policy",
+        "passed": true
+      },
+      {
+        "name": "resource actions require current relation and command grants; no global fallback",
+        "passed": true
+      },
+      {
+        "name": "local permission stamp changes during command check stop execution",
+        "passed": true
+      },
+      {
+        "name": "registered shared workforce runtime mounts actual product routes without borrowing customer session",
+        "passed": true
+      },
+      {
+        "name": "mount failure rolls back prior shared runtimes",
+        "passed": true
+      },
+      {
+        "name": "both registered planes coexist with separate anonymous DTOs and exact route ownership",
+        "passed": true
+      },
+      {
+        "name": "trusted startup installs the actual registered composition and releases both plane mounts",
+        "passed": true
+      },
+      {
+        "name": "signed OIDC login/callback/session, local permission revocation, central revocation and tenant rejection",
+        "passed": true
+      },
+      {
+        "name": "signed customer OIDC login, business context projection, backchannel revocation and workforce ticket rejection",
+        "passed": true
+      }
+    ],
+    "liveSso": false,
+    "productionMounted": false
+  },
+  "approvals": [
+    {
+      "environments": [
+        "package-release"
+      ],
+      "state": "approved",
+      "user": "stonesmoker"
+    }
+  ],
+  "validation": {
+    "ui": 745,
+    "system": 360,
+    "releaseTests": 13,
+    "guardMutations": 13,
+    "compositionMatrices": 54,
+    "presentationMatrices": 27,
+    "roleMatrices": 27,
+    "informationMatrices": 27,
+    "wcagPageSurfaceChecks": 14,
+    "registryInventoryComponentSections": 105,
+    "defaultRoutes": 6,
+    "fullFrameworkRerun": false
+  },
+  "localRehearsal": {
+    "passed": true,
+    "scope": "Local proposed RC review rehearsal; not registry adoption, publication or release approval",
+    "directory": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\rp03b\\cohort-f6RVgb",
+    "sourceSha": "775b0d789e5313c6110df37f649527416a4fef20",
+    "sourceDigest": "76ebd303ca4b39c8c9981a2ce215f6ee61831c30fc5dfddf8b38f69015e782a5",
+    "plan": {
+      "schemaVersion": 1,
+      "channel": "rc",
+      "selection": "app",
+      "status": "proposed-not-applied",
+      "packages": {
+        "@vxturestudio/app-framework": "1.0.0-rc.0",
+        "@vxturestudio/app-framework-server": "1.0.0-rc.0"
+      },
+      "designSystem": "18.0.0-rc.0",
+      "requires": [
+        "DS RC published and registry integrity verified",
+        "Reviewed App version and exact DS peer applied to source and lockfile",
+        "Exact-main CI and RC candidate evidence",
+        "Independent PR review and protected release approval"
+      ],
+      "published": false
+    },
+    "substitutions": [
+      {
+        "name": "@vxturestudio/app-framework",
+        "source": {
+          "version": "0.0.0",
+          "private": true,
+          "designSystem": "17.0.0"
+        },
+        "proposed": {
+          "version": "1.0.0-rc.0",
+          "private": false,
+          "peerDependencies": {
+            "react": "^19.0.0",
+            "@vxture/design-system": "18.0.0-rc.0"
+          },
+          "dependencies": null
+        },
+        "scope": "Isolated review rehearsal only; source manifests unchanged"
+      },
+      {
+        "name": "@vxturestudio/app-framework-server",
+        "source": {
+          "version": "0.0.0",
+          "private": true,
+          "designSystem": null
+        },
+        "proposed": {
+          "version": "1.0.0-rc.0",
+          "private": false,
+          "peerDependencies": null,
+          "dependencies": {
+            "@vxturestudio/app-framework": "1.0.0-rc.0",
+            "ajv": "8.20.0",
+            "jose": "5.10.0"
+          }
+        },
+        "scope": "Isolated review rehearsal only; source manifests unchanged"
+      }
+    ],
+    "artifacts": [
+      {
+        "name": "@vxture/design-tokens",
+        "version": "6.1.0-rc.0",
+        "file": "design-tokens-6.1.0-rc.0.tgz",
+        "sha256": "f7eb241a68909300bf2e8674ca0387da4eff25d9d63b2c810f00d9b1aaefde61"
+      },
+      {
+        "name": "@vxture/design-ui",
+        "version": "15.0.0-rc.0",
+        "file": "design-ui-15.0.0-rc.0.tgz",
+        "sha256": "c1bcffbae57b0d2ee993bb36d38333c1509296e009541d2ce6dfa9fb396a130e"
+      },
+      {
+        "name": "@vxture/design-system",
+        "version": "18.0.0-rc.0",
+        "file": "design-system-18.0.0-rc.0.tgz",
+        "sha256": "1e422a8c64d5a164f5259c0bd679afbac5bd24fe8948168b8c162534c85b58ed"
+      },
+      {
+        "name": "@vxturestudio/app-framework",
+        "version": "1.0.0-rc.0",
+        "file": "framework-1.0.0-rc.0.tgz",
+        "sha256": "72724ad4819f94193d1d476d1ee732507473f687cfb5dbc776fe8264a7c97e42"
+      },
+      {
+        "name": "@vxturestudio/app-framework-server",
+        "version": "1.0.0-rc.0",
+        "file": "framework-server-1.0.0-rc.0.tgz",
+        "sha256": "5c15c3dc3a78d611c40c0cfefcd081f6fe6ba60c29a1dd2e3549c5ca57cfe4bc"
+      }
+    ],
+    "consumerLock": {
+      "file": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\rp03b\\cohort-f6RVgb\\pnpm-lock.yaml",
+      "sha256": "a4f713c3f3252e54329a4cfb9ea14b0a018b74d180f5eb934748d6d10840e168"
+    },
+    "product": {
+      "passed": true,
+      "scope": "installed unpublished candidate only",
+      "inputs": [
+        {
+          "file": "scripts/framework-candidate/registered-planes.ts",
+          "sha256": "637e5f84b3fd9074a4b8b2edd5d0e616e6355ecf49e169ccd0315672e8bb6289"
+        },
+        {
+          "file": "scripts/framework-candidate/operations-policy.ts",
+          "sha256": "e641feb1dfa90b3db9cbfebd2d415124394d278e9c7a5610c0bfe7a2cab358e9"
+        },
+        {
+          "file": "scripts/framework-candidate/bootstrap.ts",
+          "sha256": "95618eac8921916e8c3f42d40a30771f24a9667cdd8fd83640b7d16d5c53669d"
+        },
+        {
+          "file": "portals/app/app/product-host/bootstrap.ts",
+          "sha256": "1d78eeb9554f63569998dd3e3fb6691299e32e92c47c6dce883a1255219f4a59"
+        },
+        {
+          "file": "portals/app/app/product-host/customer-identity.ts",
+          "sha256": "a454daf2d1df4c6ef4a2d7168993ac4a5d6fbe7c53f48ddb3530d1486290b148"
+        },
+        {
+          "file": "portals/app/app/auth/lib/claims.ts",
+          "sha256": "d91617621ace1923ea065f86904d358d2941afe862160b4bdbd74a8fdb7e83fc"
+        },
+        {
+          "file": "portals/app/app/product-host/registration.ts",
+          "sha256": "857ec3febd51c272e332d3db1aae3f308c32d81447c72847f15c34931fe7076d"
+        },
+        {
+          "file": "portals/app/app/product-host/registration.fixture.ts",
+          "sha256": "b77c99c5ad00e13774539d56203e60d5275c62ab6ef872f10da748a9e6e591f2"
+        },
+        {
+          "file": "portals/app/app/product-host/plane-host.ts",
+          "sha256": "a5cd6d3f95d9bf01dfa99628e3a396ca98ac075ca39473f571fcb34e43ecbebe"
+        },
+        {
+          "file": "portals/app/app/product-host/operations-directory.ts",
+          "sha256": "eb5b661357fd124ea666f2f9a78b2f67b74b41997df5cb0d18e231e779489347"
+        },
+        {
+          "file": "portals/app/app/auth/lib/client-auth.ts",
+          "sha256": "4f4166d929a269159d2f81639f434cd36d3acb687878369ed53819f76a516ade"
+        }
+      ],
+      "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\rp03b\\cohort-f6RVgb",
+      "installed": [
+        {
+          "name": "@vxturestudio/app-framework",
+          "version": "1.0.0-rc.0",
+          "private": false,
+          "files": [
+            {
+              "file": "package.json",
+              "sha256": "b378603aeff00cf21561b7b6f098360d20be52895e602ba58f02ed1f99c4dcaf"
+            },
+            {
+              "file": "dist/contracts/index.js",
+              "sha256": "f2893beecf6c4ac4c76b10e3abf71b0f68f3eb9ff6f8ccfc8a5fbb86e5b5a598"
+            },
+            {
+              "file": "dist/contracts/planes.js",
+              "sha256": "6ef330e5f847c3182acaf132139ed02fcb1feece205a086b2692df035a7ab7c3"
+            }
+          ]
+        },
+        {
+          "name": "@vxturestudio/app-framework-server",
+          "version": "1.0.0-rc.0",
+          "private": false,
+          "files": [
+            {
+              "file": "package.json",
+              "sha256": "667414dbb69d6c102cb671b3b57e3018532b3be3efa53f77e2321fcd29a72d4a"
+            },
+            {
+              "file": "dist/index.js",
+              "sha256": "1b4a8091357f7cdda7639b191e868ebf6b016aa295d9fc33eb916f414d591c2f"
+            },
+            {
+              "file": "dist/registered-app.js",
+              "sha256": "baad50c1b29a5b35dbaaea60cd5e9985b3b3601c7b19c6851d4db51016606244"
+            },
+            {
+              "file": "dist/customer-app.js",
+              "sha256": "8d6c9fffb8e633b2d82cb27d81cce7a8a42322d2d2696395f5ec6f13fada7ed4"
+            },
+            {
+              "file": "dist/oidc.js",
+              "sha256": "c166b01f3b208b188ee57b43d56cb9323eb887ad26e350d2b2967c46a1cbd9ce"
+            },
+            {
+              "file": "dist/rp-store.js",
+              "sha256": "cac33e5f0f54412466036fce7d06b634fc661ba490eaa372dff7ea0caefab050"
+            },
+            {
+              "file": "dist/workforce-authority.js",
+              "sha256": "3159b502b172054e8a049fbc63d22c9bff767f3ae39cdf6764391f87ceaf5949"
+            },
+            {
+              "file": "dist/operations/permissions.js",
+              "sha256": "954bf2b19dcacfbe89d7b0ea4105eb13a08cdc4a3c254ebc168eb1e9aa35c8a7"
+            }
+          ]
+        }
+      ],
+      "typecheck": {
+        "exit": 0,
+        "strict": true,
+        "skipLibCheck": false,
+        "sourceAliases": false
+      },
+      "productBundleInputs": [
+        {
+          "file": "portals/app/app/product-host/runtime.ts",
+          "sha256": "0a69f661b7120421790c553f9dc31ddba7f0984258cc759bd78b9b2af06c0a4e"
+        },
+        {
+          "file": "portals/packages/shared/src/brand.ts",
+          "sha256": "82498533d15e4ba042d37a9a4a17553fa3bec2a54c680e2492cc53b4de8913e7"
+        }
+      ],
+      "bundleResolution": {
+        "frameworkSourceAliases": false,
+        "productBrandMappedToOwnSource": true
+      },
+      "checks": [
+        {
+          "name": "actual product server host is shared across independently compiled route/startup bundles",
+          "passed": true
+        },
+        {
+          "name": "central owner alone grants no product action; explicit local actions and audit work",
+          "passed": true
+        },
+        {
+          "name": "operator qualification cannot be supplied by customer/foreign/stale product facts",
+          "passed": true
+        },
+        {
+          "name": "revocation while auditing prevents authorization and rotation invalidates policy",
+          "passed": true
+        },
+        {
+          "name": "resource actions require current relation and command grants; no global fallback",
+          "passed": true
+        },
+        {
+          "name": "local permission stamp changes during command check stop execution",
+          "passed": true
+        },
+        {
+          "name": "registered shared workforce runtime mounts actual product routes without borrowing customer session",
+          "passed": true
+        },
+        {
+          "name": "mount failure rolls back prior shared runtimes",
+          "passed": true
+        },
+        {
+          "name": "both registered planes coexist with separate anonymous DTOs and exact route ownership",
+          "passed": true
+        },
+        {
+          "name": "trusted startup installs the actual registered composition and releases both plane mounts",
+          "passed": true
+        },
+        {
+          "name": "signed OIDC login/callback/session, local permission revocation, central revocation and tenant rejection",
+          "passed": true
+        },
+        {
+          "name": "signed customer OIDC login, business context projection, backchannel revocation and workforce ticket rejection",
+          "passed": true
+        }
+      ],
+      "liveSso": false,
+      "productionMounted": false
+    },
+    "registryInstalled": false,
+    "published": false,
+    "releaseReady": false,
+    "sourceManifestChanged": false
+  },
+  "localPack": {
+    "schemaVersion": 1,
+    "sourceSha": "b847117ab050d530b950f8ce14d78fecc75b1621",
+    "channel": "rc",
+    "selection": "all",
+    "artifacts": [
+      {
+        "name": "@vxture/design-tokens",
+        "version": "6.1.0-rc.0",
+        "file": "design-tokens.tgz",
+        "sha256": "f7eb241a68909300bf2e8674ca0387da4eff25d9d63b2c810f00d9b1aaefde61"
+      },
+      {
+        "name": "@vxture/design-ui",
+        "version": "15.0.0-rc.0",
+        "file": "design-ui.tgz",
+        "sha256": "a41819120c9aff004df9b9d49d0026fab7e766ef1787139e6d93a6d087e6da60"
+      },
+      {
+        "name": "@vxture/design-system",
+        "version": "18.0.0-rc.0",
+        "file": "design-system.tgz",
+        "sha256": "4a4c794fabcf1b9a2e83acc736845bbc4b8ebf2a3690f162a777aed1012cda53"
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\build-final.log",
+      "sha256": "4a669ff861ce1b95f9622ec4f6a5d6141db66fa78a00a0c82a98b7e1665989e0"
+    },
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\types.log",
+      "sha256": "d49cef32b5b3c776f7747c9eab867e1212a3a43a973f76bcc885b8f31831f2d2"
+    },
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\lint.log",
+      "sha256": "653713b8b052e057731515adf521a83a882443e4279b7eff5d5ae129625893be"
+    },
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\guards.log",
+      "sha256": "52aebd88b841c5b6c1feb4d8bd7d24574755ad8491a251e10320def131167e56"
+    },
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\audit-final.log",
+      "sha256": "4e4757ff226a44b5c448b1c4624619419c22d5272463dc19510b4754871a72f9"
+    },
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\release-tests-final.log",
+      "sha256": "ff50dbf77077f5cb79746ef9f6e5ff879ace75925e33ba9c92a94c50e7dcb9b4"
+    },
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\mutations-final.log",
+      "sha256": "00b245baa5970c3372832d4fcf7ffa507eb51fe1c992fa5941fa86f0a3480073"
+    },
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\component-tests.log",
+      "sha256": "6312a82b1cea15aec521d0e5a4988071d27e6e601d15780b9847a5189da157be"
+    },
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\compositions-final.log",
+      "sha256": "e6085cac316eb4742bd793f09506c60a83f43a3090a9b1216914b3dcf1e4bd07"
+    },
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\presentation-role-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\systematic-final.log",
+      "sha256": "ac1f8ce66a5e9c464dab49dce9b48c46eabf174a3a2959a5b76cbb48642e4af3"
+    },
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\information-controls-local.log",
+      "sha256": "f06c3fe3163d7cbf2831d8a0c341df4ee4eb59a33921a78f7bb8e1982630ca63"
+    },
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\default-usage-retry.log",
+      "sha256": "2134f90655a492d09e1c43b75d688e15e8187d03abeba18fd88d3e7148f2f509"
+    },
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\finalization-color-final.log",
+      "sha256": "96ccca82725f21b5ac4a03e2db86735fdf935acf8dd7152e91ab29d5ecb9a14a"
+    },
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\cohort-current-retry.log",
+      "sha256": "0e07cdb0c76070b4e0218f73e6bfbb3ef84924cb53ce220960ca71bce18ae63e"
+    },
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\final-commits-secrets.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "file": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\rp02c\\pack-current-built.log",
+      "sha256": "2c338f3cddd9973812d98986b08574d844cb910e5040351491353f90d0fc1944"
+    }
+  ],
+  "remaining": {
+    "releaseBatches": [
+      "RP03",
+      "RP04"
+    ],
+    "productBatches": [
+      "VT02",
+      "VT03",
+      "VT04",
+      "VT05",
+      "VT06"
+    ],
+    "vt02": "3/5",
+    "frameworkStages": [
+      "S6"
+    ],
+    "frameworkTasks": 4,
+    "overlapping": [
+      "AF03",
+      "AF06",
+      "PF08",
+      "PF09"
+    ],
+    "additive": false
+  },
+  "boundaries": {
+    "sourceMerged": true,
+    "auditCredential": {
+      "repository": "vxture/vxture-design",
+      "permissions": [
+        "administration:read",
+        "actions:read",
+        "contents:read",
+        "pull_requests:read",
+        "metadata:read"
+      ],
+      "expires": "2027-01-15",
+      "state": "saved-and-verified-in-repository-actions-secrets",
+      "secretName": "DS_RELEASE_AUDIT_TOKEN",
+      "secretSaved": true
+    },
+    "packagePublished": true,
+    "releaseApprovedByAgent": false,
+    "productDependenciesChanged": false,
+    "deployed": false,
+    "ddl": false,
+    "realPlatformTraffic": false,
+    "fwPrivateProtection": "403 plan restriction"
+  }
+}

@@ -1,0 +1,1151 @@
+{
+  "id": "RP02-RP04-continuation",
+  "frameworkBatch": "FW80",
+  "date": "2026-12-16",
+  "status": "rc-version-and-single-maintainer-verified-formal-release-open",
+  "ownerDecision": {
+    "login": "stonesmoker",
+    "id": 163819449,
+    "approvalMode": "single-maintainer",
+    "userConfirmed": true,
+    "prReviewsRequired": 0,
+    "humanEnvironmentApprovalRequired": true,
+    "preventSelfReview": false,
+    "adminBypass": false,
+    "agentApprovedRelease": false
+  },
+  "milestones": [
+    {
+      "id": "RP02-version",
+      "status": "local-verified",
+      "designPackages": [
+        {
+          "name": "@vxture/design-tokens",
+          "version": "6.1.0-rc.0",
+          "published": false
+        },
+        {
+          "name": "@vxture/design-ui",
+          "version": "15.0.0-rc.0",
+          "published": false
+        },
+        {
+          "name": "@vxture/design-system",
+          "version": "18.0.0-rc.0",
+          "published": false
+        }
+      ]
+    },
+    {
+      "id": "RP02-protection",
+      "status": "remote-applied-and-readback-verified"
+    },
+    {
+      "id": "RP03-policy",
+      "status": "local-verified"
+    },
+    {
+      "id": "RP03-protection",
+      "status": "blocked-plan-capability",
+      "http": {
+        "main": 403,
+        "environment": 422
+      }
+    },
+    {
+      "id": "RP03-RP04-rehearsal",
+      "status": "local-installed-tarball-verified-not-registry"
+    },
+    {
+      "id": "RP04-cohort",
+      "status": "guardrails-verified-actual-product-unadopted"
+    }
+  ],
+  "batches": [
+    {
+      "id": "RP01",
+      "status": "local-complete-single-maintainer-addendum-approved"
+    },
+    {
+      "id": "RP02",
+      "status": "version-and-protection-complete-source-pr-ci-dryrun-publish-open"
+    },
+    {
+      "id": "RP03",
+      "status": "local-policy-and-cohort-complete-remote-protection-publish-open"
+    },
+    {
+      "id": "RP04",
+      "status": "installed-rehearsal-complete-actual-registry-and-platform-open"
+    }
+  ],
+  "sources": [
+    {
+      "root": "D:/MyWebSite/vxture/framework-app-ai-authority",
+      "baseSha": "643e2255cf4bbc77ebe5be4891e06a22554e03a3",
+      "uncommitted": true,
+      "inputs": [
+        {
+          "file": "docs/30-design/product_260_product-framework.md",
+          "sha256": "d02c53211a2fe7929103babca6cf2dd940a0f07a9a1cd4874837d8b12563f16c"
+        }
+      ]
+    },
+    {
+      "root": "D:/MyWebSite/vxture/vxture-design-controls",
+      "baseSha": "6e234b00ea9d22b31b60f44667500132edef9fff",
+      "uncommitted": true,
+      "inputs": [
+        {
+          "file": "packages/design-tokens/package.json",
+          "sha256": "071fce901e5c2e2e19669fe4d82636853db8e5f334b9954fb8950f204d95a864"
+        },
+        {
+          "file": "packages/design-tokens/CHANGELOG.md",
+          "sha256": "bdd17d090abe4dd0fcc46c3fea1af1e4531ed152d510fdde36232f140400509a"
+        },
+        {
+          "file": "packages/design-ui/package.json",
+          "sha256": "5de58f9053c98ce34e4f3c279d2eac22e6d10cb39629a1de1e055f18549ef147"
+        },
+        {
+          "file": "packages/design-ui/CHANGELOG.md",
+          "sha256": "a9094dfb690d714b866f8369a1a96db12a739e0b422ac0cb02039fcab88a03ec"
+        },
+        {
+          "file": "packages/design-system/package.json",
+          "sha256": "9f1a17c70e785fa989ab8208b38e4edd197861ba38931de2fe1586a326af0301"
+        },
+        {
+          "file": "packages/design-system/CHANGELOG.md",
+          "sha256": "10f6cf73bcce542a4e31ca74eae330a89d1c79bad8af53ef9c86d1e9acdcb036"
+        },
+        {
+          "file": "docs/000-doc-map.md",
+          "sha256": "6711084c55892cc78b49397e39e7afea2b48eb85a1a6e63c5be8c8320ab690a1"
+        },
+        {
+          "file": "docs/040-design-system-package-convergence.md",
+          "sha256": "48605f5914ce403fb71f71f730a97d641886e5fd4300272431ef27bb202cc803"
+        },
+        {
+          "file": "docs/050-design-system-release.md",
+          "sha256": "90e4e96f8de87c9daa7a2c456a0907d5159fbf33e64c3eae84c9fe3fb4129ff6"
+        },
+        {
+          "file": "docs/060-design-system.md",
+          "sha256": "edf6b123ca39eb1d4347c5190f1f03c2782f9488f99f4fccdd7117164e290d5d"
+        },
+        {
+          "file": "docs/065-design-token-pipeline.md",
+          "sha256": "c09e50bd8e7a58a81f95e8945cd84172af5a0ca0cdef5349259df3f668340eca"
+        },
+        {
+          "file": "docs/070-audit-playbook.md",
+          "sha256": "0f9b1e7192996132e5adc715aa20a08c65f0754a18002f843b7c15dad523f1f8"
+        },
+        {
+          "file": "docs/080-af03-controlled-shell.md",
+          "sha256": "8fa97931d8cab806baf03d0397cbc6e2312ce0ee319c9555eff1ee90c8fe2345"
+        },
+        {
+          "file": "docs/080-foundation-controls-optimization.md",
+          "sha256": "bbc217246bb120099e00117fb0aaf7e9dd3ea7fc94bd733b8260f02dec04badd"
+        },
+        {
+          "file": "docs/081-composite-typography-audit.md",
+          "sha256": "d8a983d7093e4bfcc10e140f61eb23ff5523eb374b90c28b0dba341cb6f6dd68"
+        },
+        {
+          "file": "docs/082-shadcn-composition-convergence.md",
+          "sha256": "7d4f489d9f03a77dd34100952e358132ea40fe15a7318001d1d5fbaeee82ec38"
+        },
+        {
+          "file": "docs/083-sc02-primitive-baseline.md",
+          "sha256": "a126fd4d6b35cdc0945246163ddb836d0dde269a125748b9094f7db3fb6cec52"
+        },
+        {
+          "file": "docs/084-component-provenance-audit.md",
+          "sha256": "99681a91548e8ec7a5589dd9d5a09bc65142ec5c9cbf3a449b8ff8ed4e42f678"
+        },
+        {
+          "file": "docs/085-base-ui-framework-migration.md",
+          "sha256": "7300f02f22e7db3bb4cbc2d9880298edecdb2ea00e76aa55e25b6d0a475f8b4a"
+        },
+        {
+          "file": "docs/086-presentation-consistency.md",
+          "sha256": "b2f3aa6751d6b2c94b702305175638f9be95d837835775241c31b99d8d72698f"
+        },
+        {
+          "file": "docs/087-systematic-ui-closeout.md",
+          "sha256": "96019c82d3198aed04b22cf4b2c05e4a181fd8a3ac8b3df6e71947b94f09222e"
+        },
+        {
+          "file": "docs/088-finalization-audit.md",
+          "sha256": "a71320ef41ee014940dcea5e335746645df2a9618c228c379a542df2fe69b156"
+        },
+        {
+          "file": "docs/089-default-usage-audit.md",
+          "sha256": "48beea5bfd6b121909ce368f69e03a438620ffa327aeb34653257ad89cd47f65"
+        },
+        {
+          "file": "docs/093-default-identity-assets.md",
+          "sha256": "d213f7f2e09ccf96b01df571800734f4724bea74dd77b6b9aaa28763dc15074c"
+        },
+        {
+          "file": "docs/094-static-asset-naming.md",
+          "sha256": "2cc24779e3efd2029f3a06e8520017243ef4b4baa3fb2cb195987cccb52249d1"
+        },
+        {
+          "file": "docs/097-home-summary-metrics.md",
+          "sha256": "50781c178d927ce35861b99f2e1cbc6bf2f1b89bf4b7da3cfc93cfa5d36f9c54"
+        },
+        {
+          "file": "docs/098-home-entry-and-safe-area.md",
+          "sha256": "c7bb97581512155dc8a875e04fb5b6b9ab3c3b3ab74a5dac7271552fadfbf41f"
+        },
+        {
+          "file": "docs/099-public-entry-accents.md",
+          "sha256": "8ffe6f92b17a5d48e99b67b480cc946e65d1614935e5f3f46b4aec812fa69cff"
+        },
+        {
+          "file": "docs/100-workspace-foundations-closeout.md",
+          "sha256": "5453e8ee6886bead182efb4a6fab47dfb8595c9a48a91c9aa03e4285fe353c45"
+        },
+        {
+          "file": "docs/101-inline-metric-summary.md",
+          "sha256": "debf07dfda09c5064bb047225e226d0c8c2830a49995a9ecb2223c06454d3a96"
+        },
+        {
+          "file": "docs/102-preview-and-sidebar-closure.md",
+          "sha256": "7eaa919fcef79a4b7b8a43119f2c52d8a67bc97f6ea72c8fa544e4cf64e64418"
+        },
+        {
+          "file": "docs/103-rp-package-release.md",
+          "sha256": "7a959e0b08b74154d1748bb34717d5fa9a080cddb88951066346a13317471e05"
+        },
+        {
+          "file": "packages/design-system/docs/01-usage.md",
+          "sha256": "a332b6fc05935b173cb5016e80324605213b6eab6f37aff96dbff174b946b152"
+        },
+        {
+          "file": "packages/design-system/docs/02-visual-spec.md",
+          "sha256": "a01002e47d3072318f9fc46b03d17a1759fadd266c4cd8c761b725911a5e6b5d"
+        },
+        {
+          "file": "packages/design-system/docs/03-patterns-guide.md",
+          "sha256": "774d618cfb66b8e97a0aa77c0523a77aa92af6e46dbaa1a3c699aca9ea1e773d"
+        },
+        {
+          "file": "packages/design-system/docs/04-tokens-contract.md",
+          "sha256": "cdbe1d51930511be3be4f9917d8339180a861a7f4def6654f7a95ec96b2d67b3"
+        },
+        {
+          "file": "packages/design-system/docs/05-content-standard.md",
+          "sha256": "1c7b0f33538611ea0450942ac43ee119cc31e3a435c9fea3d6b44bcd0e970768"
+        },
+        {
+          "file": "packages/design-system/docs/06-a11y-standard.md",
+          "sha256": "bdb985e529fb6ceb49f47054cce20055d211cfe5e9fbd221598db6ee1ffe4147"
+        },
+        {
+          "file": "packages/design-system/docs/07-consumption-pitfalls.md",
+          "sha256": "34491d5c7297af95635f70a986671f3db2a205312a46a0a445342294e8724586"
+        },
+        {
+          "file": "packages/design-system/docs/08-inline-metric-explanations.md",
+          "sha256": "d78881f3fc7a4e44d223b9067b8164b79f5f50d3de7966f527a5fd420b69c312"
+        },
+        {
+          "file": "packages/design-system/docs/README.md",
+          "sha256": "84a08f513e270b3488d23185d02dc3cefb113db3cd4a3a90b5422e064c4b2b51"
+        },
+        {
+          "file": "docs/artifacts/api.html",
+          "sha256": "517d830c89692c40ffa4112a3335681a05b3a19969c3b948cb2fe477c47b69c4"
+        },
+        {
+          "file": "docs/artifacts/architecture.html",
+          "sha256": "416877ee4a2f34aed8a07fcf551a3aa350eb5b8c20ed1f46632b6a209767375a"
+        },
+        {
+          "file": "docs/artifacts/audit.html",
+          "sha256": "8d1ba666d9355492410c6beee902f45c16578085076c52e93d10072facdd0af2"
+        },
+        {
+          "file": "docs/artifacts/capability-registry.html",
+          "sha256": "7e5e74e9f5d7f901e83860cecb38474699da1e44b378c1296558de0a98acc84c"
+        },
+        {
+          "file": "docs/artifacts/design-language.html",
+          "sha256": "052c2b31b4aab731e3364db085643c4f137977014a411f258adf759b7df727a5"
+        },
+        {
+          "file": "docs/artifacts/release-notes.html",
+          "sha256": "21669b1ffc1cc8d03b68f5288bfb2871f9b22e0276a9afbaffa4ae2dc93a1f11"
+        },
+        {
+          "file": "scripts/release/artifacts.mjs",
+          "sha256": "a62a73d757b050d8cd4eea45b59e3905f021b11f7bf3433f6db0189bed724465"
+        },
+        {
+          "file": "scripts/release/package.mjs",
+          "sha256": "bfdcc277c2cc3b9b37a5344432b07cbe97757f20ec49b6639c50518248ab6135"
+        },
+        {
+          "file": "scripts/release/policy.mjs",
+          "sha256": "61c67b1879fdd6ec795116dad49f16b926662b462a5c7b5b90da3719fba56256"
+        },
+        {
+          "file": "scripts/release/policy.test.mjs",
+          "sha256": "aa5d1cc3dae1ef9f8b2e3ef98153aa43d953b81c9a7830a68aff5b9f64d1f462"
+        },
+        {
+          "file": "scripts/release/preflight.mjs",
+          "sha256": "347c5d4628ee4cabf8a4e6d63b711a8d2df82cbc108395e616abbe06dd596a8f"
+        },
+        {
+          "file": "scripts/release/single-maintainer.test.mjs",
+          "sha256": "5bc1676db9cba4ffcb2015de3c6278cc6dd0301796d45de3f20c0b5da3bc4366"
+        },
+        {
+          "file": "release-policy.json",
+          "sha256": "cbe6435c127601552e628224536829f69c7fef8940c7bc27a4259e4d7380ef90"
+        }
+      ]
+    },
+    {
+      "root": "D:\\MyWebSite\\vxture\\vxture-framework",
+      "baseSha": "775b0d789e5313c6110df37f649527416a4fef20",
+      "uncommitted": true,
+      "inputs": [
+        {
+          "file": "scripts/release/artifacts.mjs",
+          "sha256": "b50dee914be9e071858c96dd45d912159cccaca1fd5ecc9478afc8458b309daa"
+        },
+        {
+          "file": "scripts/release/audit.mjs",
+          "sha256": "ea73707e73fcef1287794a30ed0731082b001d0a1eb0c99f35d4d40f8fb1a9f7"
+        },
+        {
+          "file": "scripts/release/candidate-plan.mjs",
+          "sha256": "eaf16a85c33e5951d997db0fb6d2ebc0ee66348290746cbb76c45e99341044f9"
+        },
+        {
+          "file": "scripts/release/channels.mjs",
+          "sha256": "8c249487ebd2a31a148eda2387f614154582e319d7c409d95d3faf04a65d8176"
+        },
+        {
+          "file": "scripts/release/check-evidence.mjs",
+          "sha256": "fccbff9fe801631cde788ddfbc7cafc2754649e1512093783808eef1a9a8d27d"
+        },
+        {
+          "file": "scripts/release/evidence.mjs",
+          "sha256": "6e445fbeaa78d1107699f0cc37ecb65b9f57b013de5b1184262e44fd21bac2e7"
+        },
+        {
+          "file": "scripts/release/matrix.mjs",
+          "sha256": "880f82d8e0218f7e2495e81d992aff5b497cd67f851dba19f466b42adaf74f8c"
+        },
+        {
+          "file": "scripts/release/policy.mjs",
+          "sha256": "a8f8e34adfb01aa33fd315d5f522a7c1de416d7f177c8f8462cb189fd771a6b2"
+        },
+        {
+          "file": "scripts/release/preflight.mjs",
+          "sha256": "ee9cc5bc28317dc1e0c83223d870293e67c5892c4cc45c57af55b037d4b23541"
+        },
+        {
+          "file": "scripts/release/prepare.mjs",
+          "sha256": "c0430508125b394f85f091830033a7023c4838d86317b4e08a8c81be75862d08"
+        },
+        {
+          "file": "scripts/release/publish.mjs",
+          "sha256": "8e5f189d336c6f910735203699294a22ad03916774d41c041fc9a7a13a4484e1"
+        },
+        {
+          "file": "scripts/release/registry.mjs",
+          "sha256": "782afe2a648b87ceea33451362ab254e0e29346829c32d52be67db69bf3bcbe2"
+        },
+        {
+          "file": "scripts/release/rehearse-app.mjs",
+          "sha256": "b514f1bd18be45b9ac08f70992b373fcffbe1a41510baf62e9e7f15fd5b02687"
+        },
+        {
+          "file": "scripts/release/runtime.mjs",
+          "sha256": "8fc42cbdc6d4a622bf409cda4e6ff410d8fd5d63336e5c1223f8254eaac541c2"
+        },
+        {
+          "file": "scripts/release/test-packing.mjs",
+          "sha256": "9f7b028e7ec41e76f1f4e3c00c2c0b81237a5da4f82856079d9be77f7a574098"
+        },
+        {
+          "file": "scripts/release/validate-rc.mjs",
+          "sha256": "92b0e564d1efdd2e5289f4ed22dc5de3bf513db50c9d0ebf46eca3198c4f35b5"
+        },
+        {
+          "file": "release-policy.json",
+          "sha256": "cfb890602c7c914e787f0e301329a5c874a45d1cef85f028f8022e3c0afc192e"
+        },
+        {
+          "file": "release-candidate.json",
+          "sha256": "b0ddfca8eff8c0275f377368d731ba370d8d72c10735878c97339e30ba044f33"
+        },
+        {
+          "file": "package.json",
+          "sha256": "71c6702782811771c69cf4e775c9e44240415313f05fe26405020fc33d9f15ab"
+        },
+        {
+          "file": "tests/release-single-maintainer.test.mjs",
+          "sha256": "29037791c30042a91da80e2d5e5955f019ab9ad9b733d02ff011972fcb1059d2"
+        },
+        {
+          "file": "tests/release-candidate-plan.test.mjs",
+          "sha256": "8265f627c9198ccffaedf04d7f5f631b859fde4073efb7552d23b849324de287"
+        },
+        {
+          "file": "tests/release-policy.test.mjs",
+          "sha256": "f06db5c8257a2cdb9fc4324e9d8053d7ea39e28c80af813764729bfaf393ad5a"
+        },
+        {
+          "file": "tests/release-evidence.test.mjs",
+          "sha256": "e207a42e3e69cb4fd8295800e87e4edd82315ce23988c413c9dbc492dd7d7acf"
+        }
+      ]
+    },
+    {
+      "root": "C:/Users/Stone Smoker/.codex/worktrees/vxtpl-af06-integration/vx-agent-vxtpl",
+      "baseSha": "edc96ba53d1c9e5fdd2ce347fde058f63e1f0c19",
+      "uncommitted": true,
+      "inputs": [
+        {
+          "file": "package.json",
+          "sha256": "5344e54672bf06e440afa6441e9adec502e61c17174c788347d3ac02fc4586e3"
+        },
+        {
+          "file": "scripts/framework-migration/package-cohort.mjs",
+          "sha256": "c019f8f6c5eeb7d2696d8ed082feae849560978e4c00440957395de2961fa842"
+        },
+        {
+          "file": "scripts/framework-migration/package-cohort.test.mjs",
+          "sha256": "a875111e46d5f84912806cf522375670bfd540c7f56b17f2bfe85cb6e6b50274"
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "framework": {
+      "fullSourceTests": 407,
+      "releaseTests": 71,
+      "repository": true,
+      "rehearsal": {
+        "passed": true,
+        "scope": "Local proposed RC review rehearsal; not registry adoption, publication or release approval",
+        "directory": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\rp03b\\cohort-odCmVK",
+        "sourceSha": "775b0d789e5313c6110df37f649527416a4fef20",
+        "sourceDigest": "c8bb09da0500dad505621d154b239784692c614e043ba2db876fd3eda999b121",
+        "plan": {
+          "schemaVersion": 1,
+          "channel": "rc",
+          "selection": "app",
+          "status": "proposed-not-applied",
+          "packages": {
+            "@vxturestudio/app-framework": "1.0.0-rc.0",
+            "@vxturestudio/app-framework-server": "1.0.0-rc.0"
+          },
+          "designSystem": "18.0.0-rc.0",
+          "requires": [
+            "DS RC published and registry integrity verified",
+            "Reviewed App version and exact DS peer applied to source and lockfile",
+            "Exact-main CI and RC candidate evidence",
+            "Independent PR review and protected release approval"
+          ],
+          "published": false
+        },
+        "substitutions": [
+          {
+            "name": "@vxturestudio/app-framework",
+            "source": {
+              "version": "0.0.0",
+              "private": true,
+              "designSystem": "17.0.0"
+            },
+            "proposed": {
+              "version": "1.0.0-rc.0",
+              "private": false,
+              "peerDependencies": {
+                "react": "^19.0.0",
+                "@vxture/design-system": "18.0.0-rc.0"
+              },
+              "dependencies": null
+            },
+            "scope": "Isolated review rehearsal only; source manifests unchanged"
+          },
+          {
+            "name": "@vxturestudio/app-framework-server",
+            "source": {
+              "version": "0.0.0",
+              "private": true,
+              "designSystem": null
+            },
+            "proposed": {
+              "version": "1.0.0-rc.0",
+              "private": false,
+              "peerDependencies": null,
+              "dependencies": {
+                "@vxturestudio/app-framework": "1.0.0-rc.0",
+                "ajv": "8.20.0",
+                "jose": "5.10.0"
+              }
+            },
+            "scope": "Isolated review rehearsal only; source manifests unchanged"
+          }
+        ],
+        "artifacts": [
+          {
+            "name": "@vxture/design-tokens",
+            "version": "6.1.0-rc.0",
+            "file": "design-tokens-6.1.0-rc.0.tgz",
+            "sha256": "f7eb241a68909300bf2e8674ca0387da4eff25d9d63b2c810f00d9b1aaefde61"
+          },
+          {
+            "name": "@vxture/design-ui",
+            "version": "15.0.0-rc.0",
+            "file": "design-ui-15.0.0-rc.0.tgz",
+            "sha256": "ea4cdc928c72281c90cf22580bc4b98b25afaea03eb5ea4a19780cbb9334b687"
+          },
+          {
+            "name": "@vxture/design-system",
+            "version": "18.0.0-rc.0",
+            "file": "design-system-18.0.0-rc.0.tgz",
+            "sha256": "078697b8bb863bd7dea38302865657d635a9d00a1d717216ac6ff3504a236729"
+          },
+          {
+            "name": "@vxturestudio/app-framework",
+            "version": "1.0.0-rc.0",
+            "file": "framework-1.0.0-rc.0.tgz",
+            "sha256": "87227da0698d9f37f64bc0d400bb4c30d09a9183db82a92fc80c4deffdb8daa0"
+          },
+          {
+            "name": "@vxturestudio/app-framework-server",
+            "version": "1.0.0-rc.0",
+            "file": "framework-server-1.0.0-rc.0.tgz",
+            "sha256": "5c15c3dc3a78d611c40c0cfefcd081f6fe6ba60c29a1dd2e3549c5ca57cfe4bc"
+          }
+        ],
+        "consumerLock": {
+          "file": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\rp03b\\cohort-odCmVK\\pnpm-lock.yaml",
+          "sha256": "9398364780d545f27e69938dd454e9beb439c233b21f49b63a64578732db9e4a"
+        },
+        "product": {
+          "passed": true,
+          "scope": "installed unpublished candidate only",
+          "inputs": [
+            {
+              "file": "scripts/framework-candidate/registered-planes.ts",
+              "sha256": "637e5f84b3fd9074a4b8b2edd5d0e616e6355ecf49e169ccd0315672e8bb6289"
+            },
+            {
+              "file": "scripts/framework-candidate/operations-policy.ts",
+              "sha256": "e641feb1dfa90b3db9cbfebd2d415124394d278e9c7a5610c0bfe7a2cab358e9"
+            },
+            {
+              "file": "scripts/framework-candidate/bootstrap.ts",
+              "sha256": "95618eac8921916e8c3f42d40a30771f24a9667cdd8fd83640b7d16d5c53669d"
+            },
+            {
+              "file": "portals/app/app/product-host/bootstrap.ts",
+              "sha256": "1d78eeb9554f63569998dd3e3fb6691299e32e92c47c6dce883a1255219f4a59"
+            },
+            {
+              "file": "portals/app/app/product-host/customer-identity.ts",
+              "sha256": "a454daf2d1df4c6ef4a2d7168993ac4a5d6fbe7c53f48ddb3530d1486290b148"
+            },
+            {
+              "file": "portals/app/app/auth/lib/claims.ts",
+              "sha256": "d91617621ace1923ea065f86904d358d2941afe862160b4bdbd74a8fdb7e83fc"
+            },
+            {
+              "file": "portals/app/app/product-host/registration.ts",
+              "sha256": "857ec3febd51c272e332d3db1aae3f308c32d81447c72847f15c34931fe7076d"
+            },
+            {
+              "file": "portals/app/app/product-host/registration.fixture.ts",
+              "sha256": "b77c99c5ad00e13774539d56203e60d5275c62ab6ef872f10da748a9e6e591f2"
+            },
+            {
+              "file": "portals/app/app/product-host/plane-host.ts",
+              "sha256": "a5cd6d3f95d9bf01dfa99628e3a396ca98ac075ca39473f571fcb34e43ecbebe"
+            },
+            {
+              "file": "portals/app/app/product-host/operations-directory.ts",
+              "sha256": "eb5b661357fd124ea666f2f9a78b2f67b74b41997df5cb0d18e231e779489347"
+            },
+            {
+              "file": "portals/app/app/auth/lib/client-auth.ts",
+              "sha256": "4f4166d929a269159d2f81639f434cd36d3acb687878369ed53819f76a516ade"
+            }
+          ],
+          "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\rp03b\\cohort-odCmVK",
+          "installed": [
+            {
+              "name": "@vxturestudio/app-framework",
+              "version": "1.0.0-rc.0",
+              "private": false,
+              "files": [
+                {
+                  "file": "package.json",
+                  "sha256": "b378603aeff00cf21561b7b6f098360d20be52895e602ba58f02ed1f99c4dcaf"
+                },
+                {
+                  "file": "dist/contracts/index.js",
+                  "sha256": "f2893beecf6c4ac4c76b10e3abf71b0f68f3eb9ff6f8ccfc8a5fbb86e5b5a598"
+                },
+                {
+                  "file": "dist/contracts/planes.js",
+                  "sha256": "6ef330e5f847c3182acaf132139ed02fcb1feece205a086b2692df035a7ab7c3"
+                }
+              ]
+            },
+            {
+              "name": "@vxturestudio/app-framework-server",
+              "version": "1.0.0-rc.0",
+              "private": false,
+              "files": [
+                {
+                  "file": "package.json",
+                  "sha256": "667414dbb69d6c102cb671b3b57e3018532b3be3efa53f77e2321fcd29a72d4a"
+                },
+                {
+                  "file": "dist/index.js",
+                  "sha256": "1b4a8091357f7cdda7639b191e868ebf6b016aa295d9fc33eb916f414d591c2f"
+                },
+                {
+                  "file": "dist/registered-app.js",
+                  "sha256": "baad50c1b29a5b35dbaaea60cd5e9985b3b3601c7b19c6851d4db51016606244"
+                },
+                {
+                  "file": "dist/customer-app.js",
+                  "sha256": "8d6c9fffb8e633b2d82cb27d81cce7a8a42322d2d2696395f5ec6f13fada7ed4"
+                },
+                {
+                  "file": "dist/oidc.js",
+                  "sha256": "c166b01f3b208b188ee57b43d56cb9323eb887ad26e350d2b2967c46a1cbd9ce"
+                },
+                {
+                  "file": "dist/rp-store.js",
+                  "sha256": "cac33e5f0f54412466036fce7d06b634fc661ba490eaa372dff7ea0caefab050"
+                },
+                {
+                  "file": "dist/workforce-authority.js",
+                  "sha256": "3159b502b172054e8a049fbc63d22c9bff767f3ae39cdf6764391f87ceaf5949"
+                },
+                {
+                  "file": "dist/operations/permissions.js",
+                  "sha256": "954bf2b19dcacfbe89d7b0ea4105eb13a08cdc4a3c254ebc168eb1e9aa35c8a7"
+                }
+              ]
+            }
+          ],
+          "typecheck": {
+            "exit": 0,
+            "strict": true,
+            "skipLibCheck": false,
+            "sourceAliases": false
+          },
+          "productBundleInputs": [
+            {
+              "file": "portals/app/app/product-host/runtime.ts",
+              "sha256": "0a69f661b7120421790c553f9dc31ddba7f0984258cc759bd78b9b2af06c0a4e"
+            },
+            {
+              "file": "portals/packages/shared/src/brand.ts",
+              "sha256": "82498533d15e4ba042d37a9a4a17553fa3bec2a54c680e2492cc53b4de8913e7"
+            }
+          ],
+          "bundleResolution": {
+            "frameworkSourceAliases": false,
+            "productBrandMappedToOwnSource": true
+          },
+          "checks": [
+            {
+              "name": "actual product server host is shared across independently compiled route/startup bundles",
+              "passed": true
+            },
+            {
+              "name": "central owner alone grants no product action; explicit local actions and audit work",
+              "passed": true
+            },
+            {
+              "name": "operator qualification cannot be supplied by customer/foreign/stale product facts",
+              "passed": true
+            },
+            {
+              "name": "revocation while auditing prevents authorization and rotation invalidates policy",
+              "passed": true
+            },
+            {
+              "name": "resource actions require current relation and command grants; no global fallback",
+              "passed": true
+            },
+            {
+              "name": "local permission stamp changes during command check stop execution",
+              "passed": true
+            },
+            {
+              "name": "registered shared workforce runtime mounts actual product routes without borrowing customer session",
+              "passed": true
+            },
+            {
+              "name": "mount failure rolls back prior shared runtimes",
+              "passed": true
+            },
+            {
+              "name": "both registered planes coexist with separate anonymous DTOs and exact route ownership",
+              "passed": true
+            },
+            {
+              "name": "trusted startup installs the actual registered composition and releases both plane mounts",
+              "passed": true
+            },
+            {
+              "name": "signed OIDC login/callback/session, local permission revocation, central revocation and tenant rejection",
+              "passed": true
+            },
+            {
+              "name": "signed customer OIDC login, business context projection, backchannel revocation and workforce ticket rejection",
+              "passed": true
+            }
+          ],
+          "liveSso": false,
+          "productionMounted": false
+        },
+        "registryInstalled": false,
+        "published": false,
+        "releaseReady": false,
+        "sourceManifestChanged": false
+      }
+    },
+    "design": {
+      "frozenInstall": true,
+      "build": true,
+      "guardrails": true,
+      "strictExports": true,
+      "releaseTests": 12,
+      "componentFullTestsRerun": false
+    },
+    "product": {
+      "migrationTests": 18,
+      "currentCohort": {
+        "schemaVersion": 1,
+        "channel": "rc",
+        "ready": false,
+        "checks": [
+          {
+            "id": "ai-pair",
+            "passed": true
+          },
+          {
+            "id": "@vxture/design-system:exact",
+            "passed": false
+          },
+          {
+            "id": "@vxture/design-system:channel",
+            "passed": false
+          },
+          {
+            "id": "@vxture/design-system:registry-lock",
+            "passed": false
+          },
+          {
+            "id": "@vxture/design-system:product-importer",
+            "passed": false
+          },
+          {
+            "id": "@vxture/design-system:installed",
+            "passed": false
+          },
+          {
+            "id": "@vxturestudio/app-framework:exact",
+            "passed": false
+          },
+          {
+            "id": "@vxturestudio/app-framework:channel",
+            "passed": false
+          },
+          {
+            "id": "@vxturestudio/app-framework:registry-lock",
+            "passed": false
+          },
+          {
+            "id": "@vxturestudio/app-framework:product-importer",
+            "passed": false
+          },
+          {
+            "id": "@vxturestudio/app-framework:installed",
+            "passed": false
+          },
+          {
+            "id": "@vxturestudio/app-framework-server:exact",
+            "passed": false
+          },
+          {
+            "id": "@vxturestudio/app-framework-server:channel",
+            "passed": false
+          },
+          {
+            "id": "@vxturestudio/app-framework-server:registry-lock",
+            "passed": false
+          },
+          {
+            "id": "@vxturestudio/app-framework-server:product-importer",
+            "passed": false
+          },
+          {
+            "id": "@vxturestudio/app-framework-server:installed",
+            "passed": false
+          }
+        ],
+        "cohort": [
+          {
+            "name": "@vxture/design-system",
+            "version": null,
+            "integrity": null
+          },
+          {
+            "name": "@vxturestudio/app-framework",
+            "version": null,
+            "integrity": null
+          },
+          {
+            "name": "@vxturestudio/app-framework-server",
+            "version": null,
+            "integrity": null
+          }
+        ],
+        "lockfileSha256": "a7b188a43a4b03fd56cf6a52d8c231e0986c40b293bc33a4d416a9dc8eca3d5b",
+        "productionAccepted": false
+      },
+      "businessFullTestsRerun": false,
+      "dockerRerun": false
+    },
+    "secretScans": {
+      "findings": 0,
+      "scope": "release/migration script directories only"
+    },
+    "newCi": false
+  },
+  "remote": {
+    "ds": {
+      "applied": true,
+      "repository": {
+        "default_branch": "main",
+        "full_name": "vxture/vxture-design"
+      },
+      "main": {
+        "allow_deletions": {
+          "enabled": false
+        },
+        "allow_force_pushes": {
+          "enabled": false
+        },
+        "enforce_admins": {
+          "enabled": true,
+          "url": "https://api.github.com/repos/vxture/vxture-design/branches/main/protection/enforce_admins"
+        },
+        "required_pull_request_reviews": {
+          "dismiss_stale_reviews": true,
+          "require_code_owner_reviews": false,
+          "require_last_push_approval": false,
+          "required_approving_review_count": 0,
+          "url": "https://api.github.com/repos/vxture/vxture-design/branches/main/protection/required_pull_request_reviews"
+        },
+        "required_status_checks": {
+          "checks": [
+            {
+              "app_id": null,
+              "context": "quality-gate"
+            },
+            {
+              "app_id": null,
+              "context": "preview-build"
+            }
+          ],
+          "contexts": [
+            "quality-gate",
+            "preview-build"
+          ],
+          "contexts_url": "https://api.github.com/repos/vxture/vxture-design/branches/main/protection/required_status_checks/contexts",
+          "strict": true,
+          "url": "https://api.github.com/repos/vxture/vxture-design/branches/main/protection/required_status_checks"
+        }
+      },
+      "environment": {
+        "can_admins_bypass": false,
+        "deployment_branch_policy": {
+          "custom_branch_policies": false,
+          "protected_branches": true
+        },
+        "name": "package-release",
+        "protection_rules": [
+          {
+            "id": 76861875,
+            "node_id": "GA_kwDOT_kdTM4ElNGz",
+            "prevent_self_review": false,
+            "reviewers": [
+              {
+                "reviewer": {
+                  "avatar_url": "https://avatars.githubusercontent.com/u/163819449?v=4",
+                  "events_url": "https://api.github.com/users/stonesmoker/events{/privacy}",
+                  "followers_url": "https://api.github.com/users/stonesmoker/followers",
+                  "following_url": "https://api.github.com/users/stonesmoker/following{/other_user}",
+                  "gists_url": "https://api.github.com/users/stonesmoker/gists{/gist_id}",
+                  "gravatar_id": "",
+                  "html_url": "https://github.com/stonesmoker",
+                  "id": 163819449,
+                  "login": "stonesmoker",
+                  "node_id": "U_kgDOCcOvuQ",
+                  "organizations_url": "https://api.github.com/users/stonesmoker/orgs",
+                  "received_events_url": "https://api.github.com/users/stonesmoker/received_events",
+                  "repos_url": "https://api.github.com/users/stonesmoker/repos",
+                  "site_admin": false,
+                  "starred_url": "https://api.github.com/users/stonesmoker/starred{/owner}{/repo}",
+                  "subscriptions_url": "https://api.github.com/users/stonesmoker/subscriptions",
+                  "type": "User",
+                  "url": "https://api.github.com/users/stonesmoker",
+                  "user_view_type": "public"
+                },
+                "type": "User"
+              }
+            ],
+            "type": "required_reviewers"
+          },
+          {
+            "id": 76861876,
+            "node_id": "GA_kwDOT_kdTM4ElNG0",
+            "type": "branch_policy"
+          }
+        ]
+      }
+    },
+    "fw": {
+      "applied": false,
+      "result": {
+        "mainExit": 1,
+        "environmentExit": 1
+      },
+      "environmentAfter": {
+        "can_admins_bypass": true,
+        "name": "package-release",
+        "protection_rules": []
+      },
+      "mainErrorLog": "output/rp03b/main-apply-result.log",
+      "environmentErrorLog": "output/rp03b/environment-apply-result.log"
+    }
+  },
+  "failedAttempts": [
+    {
+      "scope": "product importer first parser",
+      "reason": "Initial boundary handling missed the first line; positive/CRLF tests failed, fixed and all18 passed"
+    },
+    {
+      "scope": "DS version-specific registry view",
+      "reason": "npm returned ambiguous no-match formatting; read full package name/version metadata and verified exact target absence instead"
+    },
+    {
+      "scope": "first local rehearsal",
+      "reason": "Transitive App exact dependency queried unpublished registry; fixed explicit full-cohort file overrides, original task-owned process stopped"
+    },
+    {
+      "scope": "second local rehearsal",
+      "reason": "Owner-approved single-maintainer edits changed input digest during run; final digest guard correctly failed; full final rerun passed with unchanged inputs"
+    }
+  ],
+  "evidence": [
+    {
+      "root": "D:/MyWebSite/vxture/vxture-design-controls",
+      "files": [
+        {
+          "file": "output/rp02b/version-edits.json",
+          "sha256": "b30d83e56beeb1c2457c7ff54899752ac0d49272619145a16ef541a6732a6219"
+        },
+        {
+          "file": "output/rp02b/frozen-install.log",
+          "sha256": "750a98f859bae5df0388c79d43590273e69319ae184c207ba8754828d5243d0a"
+        },
+        {
+          "file": "output/rp02b/build.log",
+          "sha256": "98f854fc60ecfc210d76633cc29f3da158ff1c2ea5dfed6322026f523f005d98"
+        },
+        {
+          "file": "output/rp02b/guardrails.log",
+          "sha256": "6ab03ec93c9b9a090a5abcf639fe4c82f4d9cb70841871a6aa399ea20259603b"
+        },
+        {
+          "file": "output/rp02b/doc-version-current.log",
+          "sha256": "dd7d54599c3cbfc9598715c87ad7181dcde1333fd8de0c0dfa8ef944431b5f62"
+        },
+        {
+          "file": "output/rp02b/exports-strict.log",
+          "sha256": "b1241db262268298b4c21907d084ff5bf102bc9a06d33cf978d6246bb88921bd"
+        },
+        {
+          "file": "output/rp02b/tests-single-final.log",
+          "sha256": "8537563891aaf4591e46ca48d2c34adcf744576238fe1293a93d4455fa8f0963"
+        },
+        {
+          "file": "output/rp02b/design-tokens-registry.json",
+          "sha256": "7fe99fd27bc0608902f077ca3011aa237305de1302bf07f74bf7391b7a3c3324"
+        },
+        {
+          "file": "output/rp02b/design-ui-registry.json",
+          "sha256": "9e89dba578312da0e265d092d4d2066a902b4c4e559a5715c73001a988d60f0c"
+        },
+        {
+          "file": "output/rp02b/design-system-registry.json",
+          "sha256": "63492639b47edab1e96f3b73e763f5dd1fa231c24a7ec0965b58cab4ccb3b400"
+        },
+        {
+          "file": "output/rp02b/main-request.json",
+          "sha256": "131f414ffd03a6a5ee090a1ab98f4ce08a68d9c9047a810fa6d7f434d1842e8b"
+        },
+        {
+          "file": "output/rp02b/main-verified.json",
+          "sha256": "20d1867638ed7ccad09bdb04391c8224fcb61ebf6f6ec9f3781c1ca474270acc"
+        },
+        {
+          "file": "output/rp02b/environment-request.json",
+          "sha256": "0c475bb1b807984c7add9d83e9c0a208479f11e19d436a6c180f1a893d1bec6d"
+        },
+        {
+          "file": "output/rp02b/environment-verified.json",
+          "sha256": "882d0904fed924556260c8bbd2cc2bfc9f1e0e75820e69c9d593e618ad90f91a"
+        },
+        {
+          "file": "output/rp02b/remote-check.log",
+          "sha256": "17b57c723933b5ad890350d4920256a77c5e2fb5932333ed01002534392a5b29"
+        },
+        {
+          "file": "output/rp02b/gitleaks.json",
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ]
+    },
+    {
+      "root": "D:\\MyWebSite\\vxture\\vxture-framework",
+      "files": [
+        {
+          "file": "output/rp03b/release-tests-single.log",
+          "sha256": "98d93fe195f35a2e1ea9deb68494512844528bbae6331cb82d8a81b72371fddc"
+        },
+        {
+          "file": "output/rp03b/framework-tests.log",
+          "sha256": "213293438cdc3bce4545092c1c8645c223be07e6ee62b724f1ea25c8d993a49d"
+        },
+        {
+          "file": "output/rp03b/rehearsal-retry.log",
+          "sha256": "558427701f85e691865042f5d46192cd9bf579b94d47ba03fce1c80c05752431"
+        },
+        {
+          "file": "output/rp03b/rehearsal-final.log",
+          "sha256": "ed552176f1021c63cd85cf92b2d848d9fbb194a625d50a95b917d51dfa0f5751"
+        },
+        {
+          "file": "output/rp03b/rehearsal.json",
+          "sha256": "a8034f443d93f3bfdf328db1d91ba8744eba752fe0eef584ea69bc000a6e42af"
+        },
+        {
+          "file": "output/rp03b/check-final.log",
+          "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+        },
+        {
+          "file": "output/rp03b/protection-result.json",
+          "sha256": "aa48b829ce4e8fd44d39ebc00ddf2c13b7d673e6e975f6ab314742d41a1b4280"
+        },
+        {
+          "file": "output/rp03b/main-apply-result.log",
+          "sha256": "82c29520b6cb1877033c947671d8b37ca68389e90e58f80bd301782732f26a5d"
+        },
+        {
+          "file": "output/rp03b/environment-apply-result.log",
+          "sha256": "c917065629a6176d58d32ab89d65d0b54a246f0b9b511c73ed91c7a1045bacaf"
+        },
+        {
+          "file": "output/rp03b/environment-after.json",
+          "sha256": "6d7c73ceea67e48fdcb0c452b3374704ce9111e50ffcd1f027a389a9042bb61a"
+        },
+        {
+          "file": "output/rp03b/audit.json",
+          "sha256": "6f31b7fd93b12324c43a6a209da4a0731b2f2e57eed83d370812967c43022891"
+        },
+        {
+          "file": "output/rp03b/gitleaks.json",
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ]
+    },
+    {
+      "root": "C:/Users/Stone Smoker/.codex/worktrees/vxtpl-af06-integration/vx-agent-vxtpl",
+      "files": [
+        {
+          "file": "output/rp04b/tests.log",
+          "sha256": "3b6f8d462f841708a8cfc1cd8402ed3f90251875fc7d760388c602ca4e1a645f"
+        },
+        {
+          "file": "output/rp04b/tests-final.log",
+          "sha256": "7659143fe4595c6bf433fbf5bc95fc1e6f76fac4ac283028819d7cced14f4269"
+        },
+        {
+          "file": "output/rp04b/cohort.json",
+          "sha256": "4ce3e5c87cc95186e00e35313b3cbc21dc72991f0483f73583f4c3cfc1538f9b"
+        },
+        {
+          "file": "output/rp04b/gitleaks.json",
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ]
+    }
+  ],
+  "remaining": {
+    "actualReleaseBatches": 3,
+    "releaseIds": [
+      "RP02",
+      "RP03",
+      "RP04"
+    ],
+    "productBatches": 5,
+    "productIds": [
+      "VT02",
+      "VT03",
+      "VT04",
+      "VT05",
+      "VT06"
+    ],
+    "vt02Tasks": 2,
+    "frameworkStages": 1,
+    "frameworkTasks": 4,
+    "original": [
+      "AF03",
+      "AF06",
+      "PF08",
+      "PF09"
+    ],
+    "additive": false
+  },
+  "boundaries": {
+    "remoteDsProtectionModified": true,
+    "remoteFwProtectionModified": false,
+    "dsCandidateSourceVersionsChanged": true,
+    "frameworkSourceVersionsChanged": false,
+    "productDependenciesChanged": false,
+    "registryPublished": false,
+    "productionAdopted": false,
+    "releaseApprovedByAgent": false,
+    "visibilityChanged": false,
+    "committed": false,
+    "merged": false,
+    "deployed": false,
+    "databaseChanged": false,
+    "realPlatformTraffic": false
+  }
+}

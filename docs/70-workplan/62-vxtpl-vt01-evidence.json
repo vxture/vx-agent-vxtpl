@@ -1,0 +1,207 @@
+{
+  "id": "VT01",
+  "frameworkBatch": "FW76",
+  "date": "2026-12-16",
+  "status": "local-verified",
+  "tasksCompleted": 3,
+  "tasksRemaining": 0,
+  "baseSha": "edc96ba53d1c9e5fdd2ce347fde058f63e1f0c19",
+  "branch": "codex/vxtpl-af06-integration",
+  "uncommitted": true,
+  "sourceInputs": [
+    {
+      "file": "package.json",
+      "sha256": "47858ac775d87d80bf3113909ac9c2618d2e053919a321fc24008730beb8a372"
+    },
+    {
+      "file": ".node-version",
+      "sha256": "68ca3fba3b7e864770cb61aeb306d4bd4354b68ab4dd38450860c5d823e42a53"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "sha256": "8d5517fb2a84474d86f9bc6d80bf8e06d0957afb60714a708787d71043b5a021"
+    },
+    {
+      "file": "portals/app/Dockerfile",
+      "sha256": "ae5faad615929dbf5cd232476c00613e3c12f08c7f72b33194e382c41ab82799"
+    },
+    {
+      "file": ".dockerignore",
+      "sha256": "ff39c730cec836c69e9743974ae98f38c320b1449acf60b21ed43e05dc74dd1e"
+    },
+    {
+      "file": ".gitignore",
+      "sha256": "b94241e72462ab9dfd72c91421b1a8684f78b33f1a8883e321cdaef95398c32d"
+    },
+    {
+      "file": "scripts/framework-migration/runtime-contract.mjs",
+      "sha256": "3461e629fdbcc9132cbc424e8a301186b6be0a4953e9d96b72306b3b257f3378"
+    },
+    {
+      "file": "scripts/framework-migration/check-runtime.mjs",
+      "sha256": "8b4a0fd66ee64cff7aa8c6bac145bbe048847f36480524cbac14f65ce8588667"
+    },
+    {
+      "file": "scripts/framework-migration/runtime.test.mjs",
+      "sha256": "244176bfc03adf8a333428f6748d12ae9990054313f5ffeba86f6d87ca0e39d9"
+    },
+    {
+      "file": "scripts/framework-migration/audit.mjs",
+      "sha256": "b70939c3277baa19eab63309a5a95ea5dfb57d0ab539738cbfad813c496f81db"
+    },
+    {
+      "file": "scripts/framework-migration/smoke-container.mjs",
+      "sha256": "1f393ab334092946b14f8b8ac3b4d87a36f88da94affdac3bd87f1f74e1a5cbf"
+    }
+  ],
+  "lockfile": {
+    "sha256": "a7b188a43a4b03fd56cf6a52d8c231e0986c40b293bc33a4d416a9dc8eca3d5b",
+    "unchangedFromHead": true
+  },
+  "sourceInventory": {
+    "file": "62-vxtpl-source-baseline.json",
+    "sha256": "4319286a2b4bb8d35ac780f4a6774d5f1b360e4b8b498dce77f735259ff1f08b",
+    "source": {
+      "files": 157,
+      "pages": 16,
+      "routeHandlers": 22,
+      "frameworkImportingFiles": 0,
+      "filesWithFrameworkImports": []
+    },
+    "dependencies": {
+      "designSystem": "^5.0.0",
+      "framework": {
+        "@vxturestudio/app-framework": null,
+        "@vxturestudio/app-framework-server": null,
+        "@vxturestudio/ai-framework": null,
+        "@vxturestudio/ai-framework-server": null
+      }
+    }
+  },
+  "validation": {
+    "localNode": "24.14.0",
+    "frozenInstall": true,
+    "productTypes": true,
+    "productTests": 240,
+    "runtimeTests": 4,
+    "coverage": {
+      "lines": 89.1,
+      "branches": 85.17,
+      "functions": 85.61
+    },
+    "linuxDockerBuild": true,
+    "container": {
+      "passed": true,
+      "image": "sha256:a68c2102ec1a6be941445ecbac7ac1452d2f74dac2fcbdb3deac8f8019ac3cca",
+      "os": "linux",
+      "network": "none",
+      "mounts": [],
+      "publishedPorts": [],
+      "observed": {
+        "node": "24.24.0",
+        "uid": 100,
+        "health": {
+          "status": 200,
+          "body": {
+            "status": "ok",
+            "service": "vxtpl-app",
+            "product": "vxtpl",
+            "version": "dev",
+            "gitSha": "unknown",
+            "stage": "dev",
+            "buildTime": "unknown",
+            "time": "2026-12-16T06:14:04.022Z"
+          }
+        },
+        "entry": {
+          "status": 200,
+          "location": null
+        }
+      },
+      "productionAcceptance": false
+    },
+    "windowsStandalone": {
+      "passed": false,
+      "reason": "EPERM creating a filesystem symlink; compilation and 11 static pages completed"
+    },
+    "staticChecks": {
+      "docs": true,
+      "placeholders": true,
+      "ports": true,
+      "ruleset": true,
+      "scaConfigurationConsistency": true,
+      "ddlPrisma": true
+    },
+    "liveScaScan": false,
+    "newCi": false
+  },
+  "evidence": [
+    {
+      "file": "output/vt01/frozen-install.log",
+      "sha256": "5d9a5483ec019068cb225addc47d22901e3e48b8f559af1e0490b2a414af2cfb"
+    },
+    {
+      "file": "output/vt01/runtime.log",
+      "sha256": "5041bcc8b300a1665588724fe6c97b554d667b2e4787f8c1c53cbc3135f9dd92"
+    },
+    {
+      "file": "output/vt01/migration-tests.log",
+      "sha256": "b0e10e87f4330efb0d797722ec07e7a126fb0e9011f00d425b398c119cf84cef"
+    },
+    {
+      "file": "output/vt01/types.log",
+      "sha256": "fbdf21334da5658fd44a9bf3103cc399474f4fa9143b63d72d2cd2b6976646d7"
+    },
+    {
+      "file": "output/vt01/product-tests.log",
+      "sha256": "93c78c44e1dd30680772e013be52e607fdb50bc050122b09edfb4e411e0fecfe"
+    },
+    {
+      "file": "output/vt01/build.log",
+      "sha256": "16005824a027a4b687a5eed05d07af79b9fd7c96594badf13a4c84b2de7d4f32"
+    },
+    {
+      "file": "output/vt01/docker-build.log",
+      "sha256": "e8d03d9dfd747cf92958d7f5b5f5a799de10051f5e3f00ecb9b26d0867a96999"
+    },
+    {
+      "file": "output/vt01/docker-build-final.log",
+      "sha256": "2cdc3813923e8821848d1b89dcf79334176a5735cb03e9e3140d93c499174c7e"
+    },
+    {
+      "file": "output/vt01/container-smoke.log",
+      "sha256": "2eab55dfebcdb4ba6a46537bb0232b1c721677a74ebaac023d299023a6f361f5"
+    },
+    {
+      "file": "output/vt01/container-smoke.json",
+      "sha256": "49108efbf6d66ab9dcb1ab86727dbe718013d2e0f5d01bed155715dc8d2a738a"
+    }
+  ],
+  "remaining": {
+    "productBatches": 5,
+    "productBatchIds": [
+      "VT02",
+      "VT03",
+      "VT04",
+      "VT05",
+      "VT06"
+    ],
+    "frameworkSystemTasks": 4,
+    "original": [
+      "AF03",
+      "AF06",
+      "PF08",
+      "PF09"
+    ],
+    "additive": false
+  },
+  "boundaries": {
+    "frameworkPackagesInstalled": false,
+    "frameworkRuntimeAdopted": false,
+    "published": false,
+    "deployed": false,
+    "databaseChanged": false,
+    "platformTraffic": false,
+    "committed": false
+  }
+}

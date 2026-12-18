@@ -52,6 +52,8 @@ updates:
       # bump it deliberately, not via an automated PR. This governs what gets
       # PROPOSED; the registry above is what makes resolution possible at all.
       - dependency-name: '@vxture/*'
+      # FW cohorts advance deliberately together with the DS compatibility pin.
+      - dependency-name: '@vxturestudio/*'
 
   # Keep the pinned Action versions current - they live outside npm and would
   # otherwise drift silently. Deliberately names no version here: a comment that

@@ -5,7 +5,7 @@
   "description": "vxtpl - a deployed Vxture product and the reference build new product repos are copied from.",
   "packageManager": "pnpm@10.30.3",
   "engines": {
-    "node": ">=22"
+    "node": ">=24 <25"
   },
   "pnpm": {
     "overrides": {
@@ -30,6 +30,12 @@
     "build": "pnpm --filter @vxtpl/app build",
     "start": "pnpm --filter @vxtpl/app start",
     "doctor": "node scripts/doctor/check-product.mjs",
+    "check:runtime": "node scripts/framework-migration/check-runtime.mjs",
+    "test:migration": "node --test scripts/framework-migration/*.test.mjs",
+    "audit:cohort": "node scripts/framework-migration/audit-cohort.mjs",
+    "verify:vt02": "node scripts/framework-migration/verify-vt02.mjs",
+    "audit:identity": "pnpm --filter @vxtpl/app exec tsx ../../scripts/framework-migration/identity-preflight.ts",
+    "audit:framework": "node scripts/framework-migration/audit.mjs",
     "test": "pnpm --recursive --if-present test",
     "type-check:all": "pnpm --recursive --if-present type-check",
     "lint": "pnpm --recursive --if-present lint",

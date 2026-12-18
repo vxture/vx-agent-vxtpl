@@ -1,0 +1,1116 @@
+{
+  "schemaVersion": 1,
+  "product": "vxtpl",
+  "baseSha": "edc96ba53d1c9e5fdd2ce347fde058f63e1f0c19",
+  "scope": "Current product source and unmounted candidate only; not production acceptance",
+  "source": {
+    "files": 165,
+    "pages": 16,
+    "routeHandlers": 25,
+    "frameworkImportingFiles": 0,
+    "filesWithFrameworkImports": []
+  },
+  "dependencies": {
+    "designSystem": "^5.0.0",
+    "framework": {
+      "@vxturestudio/app-framework": null,
+      "@vxturestudio/app-framework-server": null,
+      "@vxturestudio/ai-framework": null,
+      "@vxturestudio/ai-framework-server": null
+    }
+  },
+  "candidate": {
+    "files": 5,
+    "frameworkImportingFiles": 5,
+    "runtimeMounted": false,
+    "inputs": [
+      {
+        "file": "scripts/framework-candidate/ai-binding.ts",
+        "sha256": "9ff6bc335c10909a990744d92d979c20825292c7bb76ca744e945d20933d4def",
+        "frameworkImports": [
+          "@vxturestudio/ai-framework-server",
+          "@vxturestudio/ai-framework/contracts"
+        ]
+      },
+      {
+        "file": "scripts/framework-candidate/ai-store.ts",
+        "sha256": "b3557071dc78fbd86ab4ff46d04979f604a5886b01033ec518a9ecfab03036d9",
+        "frameworkImports": [
+          "@vxturestudio/ai-framework-server"
+        ]
+      },
+      {
+        "file": "scripts/framework-candidate/operations-policy.ts",
+        "sha256": "e641feb1dfa90b3db9cbfebd2d415124394d278e9c7a5610c0bfe7a2cab358e9",
+        "frameworkImports": [
+          "@vxturestudio/app-framework-server",
+          "@vxturestudio/app-framework-server/operations"
+        ]
+      },
+      {
+        "file": "scripts/framework-candidate/planes.ts",
+        "sha256": "ff9bfeee3dfee2163144afe695782217ad1b92c3566f0ba1344aec3159eed62d",
+        "frameworkImports": [
+          "@vxturestudio/app-framework-server"
+        ]
+      },
+      {
+        "file": "scripts/framework-candidate/registered-planes.ts",
+        "sha256": "1903bc5134c313af0e7c359100b819b4ef2fcf9cf887c60165c47c91ab3f772b",
+        "frameworkImports": [
+          "@vxturestudio/app-framework-server",
+          "@vxturestudio/app-framework/contracts"
+        ]
+      }
+    ]
+  },
+  "inputFiles": [
+    {
+      "file": "portals/app/app/(product)/challenge/page.tsx",
+      "sha256": "e99f79f7347ca42eee220ee8188e5857374802441d704ec12fccf8aa19c9d3f5",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/(product)/entitlement-matrix/page.tsx",
+      "sha256": "6d14bc3fcfaac852881f657fa466b70e0eeca1d141cd348296c72f4728f430e1",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/(product)/home/page.tsx",
+      "sha256": "6d9600ae99b3988950105e50f71eb3f77508b2de1bee192673c597bc48892953",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/(product)/home/work/[id]/page.tsx",
+      "sha256": "b3b07f08173aa9fb9b8ffe1bbf87ffa0e26661feaafbe3b5cd925e84de348039",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/(product)/home/work/page.tsx",
+      "sha256": "2623450d086bca443e698aa95ad3210698166f969dc97c3e5a8592454318446c",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/(product)/layout.tsx",
+      "sha256": "da50cbf1ff52f3876894d0f9dc0bc24cf1c8cfc69841b40de6516985b19e1ca2",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/(product)/platform-check/page.tsx",
+      "sha256": "d4e61c81aeb518804e5b574afb28c8d64d67b34c56ab076b7fedf5163de14f6c",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/(product)/platform-check/platform-check.css",
+      "sha256": "4cdf17da3bb28a5e3f8d4edf2e3f8bf8887dd89758e99b17f8d653ef0eb156ae",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/(product)/status/page.tsx",
+      "sha256": "49c80f3c45ef2ed1172cc76ead74cd6ba78bc3fb9bef17b6b2083bd50cc49c0f",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/access/destination.test.ts",
+      "sha256": "613f60839a2a517aed66d96b2389de20e663db699400e9d9c0f58c7231fce1cc",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/access/destination.ts",
+      "sha256": "460be51ce23a9c102da2ce794fa645750bb9d8f489c2cecd7af6c4e8f766e957",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/access/entry-card.tsx",
+      "sha256": "e6a42305da31ff84b0c201490f21b4a71417debf7d8f7367134cc61490be16ec",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/access/entry-copy.ts",
+      "sha256": "522835293f8ce5b088646c1bb0c5617d79f9d36015fa6e1d615d92976a842feb",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/access/entry-shell.tsx",
+      "sha256": "c36455ae3def000dd0037b63e026d8e21af41cd2791d6eb4637276d111c9fdc0",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/access/gate.css",
+      "sha256": "be59acbe3bb02443db90fe1f0937bfc44897345e9e847c45696ffeb488327bf8",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/access/gate.test.ts",
+      "sha256": "3aaf6ebb834f480ed4472844a1985835bf559c5528d9dc189359a30e5cb122b4",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/access/product-gate.tsx",
+      "sha256": "41aef77e51405376ac6b0d708a3401c5211f6c23d4f9c7e3556e521e73bcf46e",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/access/recovery-dialog.tsx",
+      "sha256": "952112c40f5c9dc5bf27d9745b4126e64adb829c9c0ea1a1430a7be53b1a3c45",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/access/session-exit.tsx",
+      "sha256": "4aa2c61f0daf92753f662d9b33e12452842fdbacb82700d47cd137955a2aa827",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/access/types.test.ts",
+      "sha256": "3dc647f899284a7055c874b0839942861c5c50865df4d24acc7ca63051386b5a",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/access/types.ts",
+      "sha256": "3080d976036aaf6f4708424bac595d8515f77cdc847059de5084b69d9eab6d18",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/access/route.ts",
+      "sha256": "5aa811bbf0b27634456d47ec79516a00ed8167e71decd30c0e25b83422874bb3",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/chat/route.test.ts",
+      "sha256": "a1e198a478b64b79a368243b8d17feb10d8ee70a0b95becefe64c36d5af25e98",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/chat/route.ts",
+      "sha256": "252f1593df7986d2805016b6f51463289a15740f9d9d4af57b8bc37bd7b1261a",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/entitlement/route.ts",
+      "sha256": "c77fdef337ef2ced2f096a6c2807e6b887412f9ac634f030a7c0583e0bf9af65",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/game/dev-seed/route.ts",
+      "sha256": "22ace708f09556e311ee6c88d73f779dbef7fe1296d8464bb874536ed9ba4c49",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/game/leaderboard/route.ts",
+      "sha256": "ce5624d49cf4ba54a85cbb11a5778d9591063d25cac84524410c847055d7a410",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/game/records/route.ts",
+      "sha256": "75b70cabe9459bfc48aae5e3d438aecc4c7ace2b35ce9e4348e818d614be24d0",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/game/route.ts",
+      "sha256": "ce9882aaf6d97adf4c9123e3d15dfcd164b1da1401e46aecb6be169ff8b713af",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/game/run/finish/route.ts",
+      "sha256": "d2a6b288a723924ab84d63ce3d1c4aba4f64a10f8ecb136bd2b2255ea6d222c8",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/game/run/route.ts",
+      "sha256": "04de2d8cb8f16876871799f821736d37a84bab8d6cbff1092e75ce2762b414d9",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/health/route.test.ts",
+      "sha256": "e13172c76d0e478ac296f8624c577dee6383420e99a92beee5c30ae9deb86630",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/health/route.ts",
+      "sha256": "6bccb84cfb7b6e2c0686682ba6faa88b26f63d9442a0f41e86a4886b0f775780",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/operations/[...action]/route.ts",
+      "sha256": "6c74bbb97516e3f6eb5f804798ff88da7f644272b75c6a2b127d391e28d66699",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/operations/access/route.ts",
+      "sha256": "5d08b23e371e6a4854b085f0faae87efce3ec1c79dd4edfe2476686945d1140f",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/platform-check/route.ts",
+      "sha256": "c9ccefa441a68433e9da27dfbef97ba3674c8d0af7e43239c5e941b64e26c8d7",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/provisioning/reconcile/route.ts",
+      "sha256": "b37b0865baf32fdc5179389974c9a66a3140e75bd6619ac2896bcdbed92e8a46",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/status/route.ts",
+      "sha256": "219a2728a60b57c97d326ee9fbbf66f3ec73e94dfb9f79cb2c1319dfbb006d3e",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/usage/flush/route.ts",
+      "sha256": "9df96c43617653b0755ae11736d1ef250c590d29af4b7730100db0c4c7ff564e",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/webhooks/vxture/route.test.ts",
+      "sha256": "6f9866a1e67da6a2d6cd540b583058c53c66ddbb581390ca2ae57493fba640f2",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/api/webhooks/vxture/route.ts",
+      "sha256": "aea2f2bcbe98fda3859c65fc197d31b20f5bde75fe09852ba08c6425c908927a",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/backchannel-logout/route.ts",
+      "sha256": "6de3279ac56c5291b438be8264186ba15ca9703b3e8edc189b595ac3cb5bfacb",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/callback/route.ts",
+      "sha256": "f4542defe591b3bda7a9f0b29a3b694b4e77117ed29a64c24c94031a630fd82d",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/events/route.ts",
+      "sha256": "5b06269cc3b7d092a53a837b79a4c034dea5345209751df54e9e7810d15a4ace",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/claims.test.ts",
+      "sha256": "6e9e1ed7aea0a4316c4d8bde221e70c2bdf43ac2df0ca66e997c29b027f90583",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/claims.ts",
+      "sha256": "d91617621ace1923ea065f86904d358d2941afe862160b4bdbd74a8fdb7e83fc",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/client-auth.ts",
+      "sha256": "4f4166d929a269159d2f81639f434cd36d3acb687878369ed53819f76a516ade",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/config.ts",
+      "sha256": "0fa898b2441139e1852b33fa878bfac788e7e81e0b39e9fc6a5ef6261fe31092",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/cookie.ts",
+      "sha256": "ba765d1eb9229267ced61150f82b4319646ccfbdb1cb436c0391c14572775999",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/display.test.ts",
+      "sha256": "eb3a53ba2b0a959912a13fdc155aaa44fa062f9c3e41e0512da49d57f4b15ff7",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/display.ts",
+      "sha256": "e7515ad972ef53d08cf1679a43291d3323c6128903b26e2b7887a55202cec286",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/oidc.test.ts",
+      "sha256": "ca9b87834ab859951c38802bf883944ebc22fb8fd9035ea88954460bb7225b5a",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/oidc.ts",
+      "sha256": "855204765f1606a107d0b5e51e45f201840bbd5523dc377ab3a53ddeb1e02d55",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/pkce.test.ts",
+      "sha256": "383b95d97705ffc363d0f599c15ad34fde5138337e4703a3c348cc0f7228dedb",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/pkce.ts",
+      "sha256": "a98ac3ee088c8b0bb94799ce53cf98aa734bc58482e94dab56f342c41de3c970",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/request-origin.ts",
+      "sha256": "b3610b69f7d4c6e284f48f39d1b494ebb2a1d0f7afa049a1a8ca7eaf7e881165",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/return-to.test.ts",
+      "sha256": "68717a07c311a4eb2887e0ceb5b5398295f044ed019e4a03a2077f0b709ca7b0",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/return-to.ts",
+      "sha256": "0d08c24631f98c1e44ec10b249d5e47321a1b3bf512c559ff37ec7aefc8f96e2",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/session-events.ts",
+      "sha256": "f2479c57a2b5e287468d4966f732d02fc3c1cbc632f382474a48d7661e199f09",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/session-store.ts",
+      "sha256": "6ba39bd689d6d47220dbc223b4a31c3f7364df651a1967c056b3dfd85da11c00",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/session.test.ts",
+      "sha256": "dbaff2d562ab7f1f7ac91c098111a9e79160926d4958bbb2df7d607e5a1cd6fc",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/session.ts",
+      "sha256": "4181a6e7f88411be8aec29710bdd6aa93404c280063ee3b7cda1c563bbc91f84",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/sso.test.ts",
+      "sha256": "b3b03d8ad3fefccd3bf9e26b568144719020d0475970988f783518993e4d35b6",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/sso.ts",
+      "sha256": "dae83a51486eb0e7c23883c9599ccb2f3868089d35441a5582aaaf83002f3da5",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/workspace-scope.ts",
+      "sha256": "2cc1582de50c4799cc80bc2f054b122103c0336559ad126c43ca860a11695bda",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/lib/workspace-session.ts",
+      "sha256": "b27131bb35c0227985061925316bb97fc714489810f0a2fa7a33bab66cd0425f",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/login/route.ts",
+      "sha256": "abc9a38f135e8860cd0405041660ce918f6a4cb5786ac47bd68c236d44a0d605",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/logout/route.ts",
+      "sha256": "a0d95b55eee8c51e2b266b859a663387f05df241211d0151a771d428018f1f0b",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/session/route.ts",
+      "sha256": "bf01d1da5d2e5bd57e038a73f7a37ece54debf860769e8e8098d6b07d4713481",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/auth/session-events-client.ts",
+      "sha256": "e1705b161084ba0fb6aea11792ff2399a30a6d38a4ee885d484fef0758bc3ecf",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/assistant-conversations.ts",
+      "sha256": "fa6b5b51fee5c6da7f07e104320d48ca0367c62c5c976b43a64e7ac6b545b3f1",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/assistant-panel.css",
+      "sha256": "a1c8ca04c1b4dadaec58d440ca81eedfd5dfbebbf4c130f14221ca3fdc2a727f",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/assistant-panel.tsx",
+      "sha256": "47d85d813a2043a7c686e9c2c601fcb925dc05d5fb3569fe412c8dafefeb1b66",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/atlas-client.test.ts",
+      "sha256": "e943911d9e007b1ee5a60312266a3ee3c7b4da5d155934319d8a6082c0ea0c96",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/atlas-client.ts",
+      "sha256": "11521b5fc0c5abbbd8b0638ba8c180eba6fcbe2688e66a532b1d3f30436e892c",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/catalog.test.ts",
+      "sha256": "f279b0f6ade43e7738acde0dddb48fdc68f190521b1b829aa54073aab9f39519",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/catalog.ts",
+      "sha256": "8d5383a2fad7f53b3a3a805fe9d26ceb5dbd9f8d46feda639b452e17a691c618",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/chat-history.ts",
+      "sha256": "d9acb42991c16683da7cf5cd3465a08b35402d85e345abfe7746a69344a5c5bd",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/chat-keyboard.test.ts",
+      "sha256": "9142a161318cf9fd5bf8528537ee52c71dfb63a931c210b27622b2db450f8497",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/chat-keyboard.ts",
+      "sha256": "915d84a6f48027d01430ee174346506994960f6f603893f49389cab66cc8e7cb",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/chat-verification.tsx",
+      "sha256": "46f693dd97af33be3d5e4348e3749612b27691573d7285f5d2b9ab9b0b6ebc20",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/chat-workspace.css",
+      "sha256": "fe9ba6730df4636dbffa5804fc749370cf76074e5ad09e09bbd0a914b369fca7",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/client.ts",
+      "sha256": "8276b7031cd8f4a470d552cfd6b5b76beb67c6bf360856545a6d5604c2783ff7",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/page.tsx",
+      "sha256": "957f37d836dcd8b00f43847e2ccfce539243e71aece50baee3cce5ddac5a1bc8",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/rate-limit.test.ts",
+      "sha256": "26811611fbf73befea0639a1ff6358033efd4abbeee9fc594a8b5075cd039238",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/rate-limit.ts",
+      "sha256": "72ba525070b8a733c5530d74d835e1a7462eb4cf6cc0b98e3b2b3f7694ad77cb",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/resolver.test.ts",
+      "sha256": "4c0236765a96ea6f4fc3ffc53e8ee28a45701f9c62505faece177df4224df1b1",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/resolver.ts",
+      "sha256": "df8cdc31af8a43129f664fee61273fc718f33bdde53c9323e80bba339449ae1f",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/skill-runner.test.ts",
+      "sha256": "a39794147df7ed3c71e1474452a165c854d360ff7e535c7dc01790be54cacb8c",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/skill-runner.ts",
+      "sha256": "e8d9c02d3856304bdb8e312a9823c71dcd450da905df4e38ade0d7b5bc8924fb",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/types.ts",
+      "sha256": "9a287183f77403de75e04b59c6d4016e39b700cf4831a27531504fc74c52ea26",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/chat/workspace-access.tsx",
+      "sha256": "03263ed1c56db49346448fd0097ee37fc07b7efe53b3928722d61cb696c50da5",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/data-architecture.test.ts",
+      "sha256": "99035676a411fc1dd8e3e4944da2f215b4b1d112175336774c3c3ac7ecb1462d",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/design-system.test.ts",
+      "sha256": "ef66a431a579fecbf0638f04887eba10260bca630029c491f01d68ac509ee87d",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/ds.tsx",
+      "sha256": "e7b10cf046030af601c15deb5cfc1ff215c3691338e9483de4068f43def0f857",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/entitlement/capability.test.ts",
+      "sha256": "45d8040798bad5b34b5422dc151fe13de50b7256d710a0a15885c3199afb1093",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/entitlement/capability.ts",
+      "sha256": "5af068ced31883f5f84e02aa72f275f11ef88f972dd78eab01ed77bb54b59554",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/entitlement/deeplink.test.ts",
+      "sha256": "890014e4dc5e4b70dd461ef40505de105214d6d2c1eda6825e938bfeaefc3951",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/entitlement/deeplink.ts",
+      "sha256": "ed84131ab172e0c8e2a5c611660b210173ac76b6d3612ca4d0ff29e9afb4635c",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/entitlement/example-capabilities.ts",
+      "sha256": "865d9b0b5195a37067ce72226106c60d325e813af5b73c4ddc969df0bccebf28",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/entitlement/platform-client.test.ts",
+      "sha256": "bf86625239a4c667b1564fb121ad2b385a86c9aeda4e71b4be2dfc0a11cee8d6",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/entitlement/platform-client.ts",
+      "sha256": "c677649c872d575dd30c9d280a8abc83a31acd34a243da0fb241356cfc2675d9",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/entitlement/platform-resolver.ts",
+      "sha256": "bba88a3a9ba1a49d450e30369aac81e358a8b109947b05072d6fc424eea2e1cb",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/entitlement/product-authority.test.ts",
+      "sha256": "19aadc428981d9954e27e3bcbaac365e5b4f0eaa2ae79f0aa96bd61d1a9b442f",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/entitlement/product-authority.ts",
+      "sha256": "feb8428885f209283e59b5103fe62623a126055eb9e3cb6632c8625c57e384d3",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/entitlement/quota.test.ts",
+      "sha256": "4f4a393f583713bb5270b54f2aa7fe4d5206b37f9a696b0d194f9e96319fba07",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/entitlement/quota.ts",
+      "sha256": "fe6b4837f323d9215a4bc9d4f214eb074b9f28d5cb75205b231bf3d69c497af5",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/entitlement/resolver.ts",
+      "sha256": "36541abd30ee9167f0d69657547117cdb70608307156fad17714cf971a2e7b0a",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/entitlement/types.test.ts",
+      "sha256": "90c4f4c515c6597c9cb452fbee69596fdf3a2ead272ccbfde6f712197dfac381",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/entitlement/types.ts",
+      "sha256": "66dfbab7b90f014f0f428d7bade59c24c11efa3bd55295a9cc6e6c8719500f1b",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/entitlement/workspace-authority.ts",
+      "sha256": "4404822a209c1ffb73560d9b06c54503bfea0f8af8c57046346a554b5c3b8828",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/error.tsx",
+      "sha256": "5ad311f4462331a96ea21fcad9743e317d0895cbed96aad761692c3e4ac62ddb",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/canvas-workspace.css",
+      "sha256": "8df70860490ba28128e50b10f6df5ab406ea728a491c4900ac0aef8f38562375",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/canvas-workspace.tsx",
+      "sha256": "81d4d179e7c2870d0a92978988d1b0a4ee33bb1aa501996cebef219348a51ee6",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/empty-work.server.ts",
+      "sha256": "9f6db86fba8a76fbe9579568d8ab549870bcda58f29fb0cda3bd7c3209f7abb5",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/headline-rotation.test.ts",
+      "sha256": "078e994abaf06b6c92acd8fd40de0d06ad5b1050bf1f30ee12745e6650a5407d",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/headline-rotation.ts",
+      "sha256": "bd496f479949b78759e0bfe78f8650f6ed09cf188d3bf9a985f3991739a66943",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/inline-person.tsx",
+      "sha256": "bbd37c1b1d6da79d4e996b0becf87ec3666cf896d410562a5437643fd646115f",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/management-table.css",
+      "sha256": "de80feb33057b33b61b9686cf7035edfaeb63ff8fef7bf3c8edcd18d20134cbb",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/management-table.tsx",
+      "sha256": "f8abbdcbb1a2165089c6912b857d7bce192931c858defaf009d01a74cdee6eb2",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/product-chrome.tsx",
+      "sha256": "e2e2c6998c51df93d9bcde6d0d3697758ac927282bf7d4f61fbcb977ad204013",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/product-content.tsx",
+      "sha256": "01e6175f8d7c214a1796905c9a0bd2011fbe9df00ec9e39e3dc1241b638bf31a",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/product-experience.ts",
+      "sha256": "ebfeea1f1bf4764c249156fcc4d6fe0d3e30c2350d8b208aabc361e915eb41e4",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/product-framework.css",
+      "sha256": "ccefdec4a9dd8ba69fd3aec59dcc858d7607989c07494ea99d569cd23433f28d",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/product-header-search.tsx",
+      "sha256": "a42b71cb9a7f8ccd99b60090d180eed4c49ed85719e635861e99c9dd1714d4d0",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/product-navigation.tsx",
+      "sha256": "0323121e735ec01c93f72e5c5767e86aefcde38019e0634c77327712f9d69c87",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/recent-work-card.tsx",
+      "sha256": "3a545d03e87aa286cf611fa1709bad38225fa498434418d939cde8dd222d5a73",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/recent-work.server.ts",
+      "sha256": "f46aef7d3a7d05e0124ed0adc8d4298540541047cdb3e9a984fd4f6aa21f16a3",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/recent-work.ts",
+      "sha256": "6026266f16f778f46bd2b936e609670d91ee589bad7c13c556eecfb136df831f",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/theme-control.tsx",
+      "sha256": "9589e55e16adfbc8fc07463238a61511953470a59de12b1cde4a42b5fe915978",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/work-time.tsx",
+      "sha256": "a2c42421a6e1920f1eeffe6f2b73df9727abf376de349235b5a22ec0a384dd69",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/workspace-headline.tsx",
+      "sha256": "ccbf921ea861b01a3a2160b65584d7510b19f7629c9934197787dfa082ab5d21",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/workspace-home.css",
+      "sha256": "0fdacc241eaea8fd2c137f4ab1eaa3b79099b0330ff3ca8fcc056541f395b37e",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/workspace-regions.css",
+      "sha256": "4f03511f1cb514d94ad4980775976d37af5f1b9663114837b114560bda1f34c6",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/framework/workspace-regions.tsx",
+      "sha256": "6eade48f177f6c2b39610ed96b8d032dbd0484f076e9d2eadd6624bd6fec644c",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/game/api-caller.ts",
+      "sha256": "42952c9c59cf7aa34f10b20db8947944b1873d3d41be5784d54a0b37f1a37571",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/game/capabilities.ts",
+      "sha256": "c6acb969219446da0f2f744beb4f3787798f030bd18eb28ef890ea5288435f88",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/game/engine.test.ts",
+      "sha256": "e2864e29e6d8c8ae44d4056e66c165c30f267e736247ad2c425e553f219fffa2",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/game/engine.ts",
+      "sha256": "d6996086bada86ff69ea68f5f560c337743cdd7a1131e4c5f3db6b6a48b120ca",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/game/prisma-store.ts",
+      "sha256": "64094d07cbd40b8eaeefc80fd3de056644252bd4074274c647c5a054500f9056",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/game/recent-work.server.ts",
+      "sha256": "517aaaa2d0869a7a1d45ccd79cbd131978b828ff3daaf4acf40e1e806f5cf7a2",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/game/rules.test.ts",
+      "sha256": "ef4b8fcb4098ab32a26ad4010aabd13307ce246f95301469ba793c014e1be599",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/game/rules.ts",
+      "sha256": "17db43239f9c0b4944de431b0807871d7cfb9c3d19b78c0695714276b3b6592b",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/game/store.test.ts",
+      "sha256": "c0b4d686d08ae37d81547e64aab18f9c3bae496831bd77af9721a74d30bbe292",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/game/store.ts",
+      "sha256": "149b91e6de397c7baf740f87a1a88a3d3b2b973ce31246617d953b31cbb44ee5",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/gate/page.tsx",
+      "sha256": "cb99ec725996c4c8bd8605ace91fc27c8f0d0166e873f26187b48615de0ece2e",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/globals.css",
+      "sha256": "5e02d2218a416202f5b358262e2e4b17332b9157b569efc3c00f8762844cc22e",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/layout.tsx",
+      "sha256": "7b01ec4a430f066e42d4c18aac4ff01609c6ff80813d13dd07186325e44cfafb",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/lib/db.ts",
+      "sha256": "e6ebcb1057fb1334aa4fc28c232acf582687e948f483ae78c11e84ad0e9c52ce",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/lib/deploy-stage.test.ts",
+      "sha256": "71fd7f86b7e3180feb13e1733347932e0278df3ffb208a9c05dda66cc7e2d51d",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/lib/deploy-stage.ts",
+      "sha256": "72a39d6b5147c480fbccc24eae1b7ebc4cfa1d88dc0865827e0827a52cb922a8",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/lib/internal-job.ts",
+      "sha256": "1e7ebae97a8065a1215247d0a867e535ed487a2e62b31cd8bbc562dbbd37bc6f",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/lib/internal-target.test.ts",
+      "sha256": "d14610f4b0ffb69a1427a971cdd5c9de8678977ddd593cbcf027cf87f4ed0d89",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/lib/internal-target.ts",
+      "sha256": "b27f595a8182e5b64e8c3e6f502986d6b48d4a8ae49308ced0e461be44f5f71b",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/lib/platform-error.ts",
+      "sha256": "85acac093233e7dbc7680b6104663069bb565976d4d5e10ad64a0da9977775fc",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/lib/s2s-token.test.ts",
+      "sha256": "89c3d3d0f2110d58a925c7e95afcd009b5da529d6b6213908920b105d345b306",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/lib/s2s-token.ts",
+      "sha256": "cef311d4383690f4345ff7112a1a927ddf8c13505c86c89ad54b018262c4b2f4",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/lib/status.test.ts",
+      "sha256": "4b84d910c08362a207f37ee972db96731871a5c060dde95fc21508b1ed1acc19",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/lib/status.ts",
+      "sha256": "65c93fb350bd425fc2c7bc7d9463e3a8af91e964e969f7b3195e64e26e33925c",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/not-found.tsx",
+      "sha256": "0a0382091738881e2dba55345fb5d2374cf99ac24ded956808ae80d35017455e",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/operations/auth/[...action]/route.ts",
+      "sha256": "6c74bbb97516e3f6eb5f804798ff88da7f644272b75c6a2b127d391e28d66699",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/page.tsx",
+      "sha256": "d0d114cd588fca58c18f1c74d5a20173a80cc83f1b450eaf4649d3887c8361ed",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/platform-demo/runos-sample.ts",
+      "sha256": "e870a24fc47aca5fcfffc621c0a26b31874e164b2128729399c40d4a543d3f95",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/platform-demo/types.ts",
+      "sha256": "4178baefab325e02da30f1c1b0dbbb49dd747cb8c743a901bdd55b25bdd80147",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/platform-demo/verification.test.ts",
+      "sha256": "b0e233b16f7360832280a5156c1bceeebeae2817a68041fa0ad13d1aa63d31be",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/platform-demo/verification.ts",
+      "sha256": "3592a004cad4652729aa2cb052db49652045038ef36694ab205858f1d40f5ab4",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/play/deck/deck.css",
+      "sha256": "823945552d8bf18f156d4f852f289a6709c916e82d1113d5dde8989755ae9011",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/play/deck/game-view.tsx",
+      "sha256": "a68d2e8f59d79af499c34fb1698447c81803c47d6799449eb90b4672275d573c",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/play/deck/panels.tsx",
+      "sha256": "0b41422ab3b20c5731909a3c52e4fc3a5ea28675f2213bd0899c738c35cf9793",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/play/deck/trend-chart.tsx",
+      "sha256": "87810b8db85861070d6a94fe0f46600233dac6c5b20270a54f9218ae72231329",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/play/page.tsx",
+      "sha256": "b7daf64497289eb4c26a5326ad5dc037d198eed821b8a04d2da50f067f5c015d",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/product-host/operations-directory.ts",
+      "sha256": "eb5b661357fd124ea666f2f9a78b2f67b74b41997df5cb0d18e231e779489347",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/product-host/plane-host.test.ts",
+      "sha256": "5668f46ccb81199e0a8932609ad710748c1499a43ee03b27099450870d4dcc0c",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/product-host/plane-host.ts",
+      "sha256": "3297bf757cf6ff03b0a68138a9d8cae216f4e116e4df8ac5984dd88ed89cceb8",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/product-host/registration.fixture.ts",
+      "sha256": "b77c99c5ad00e13774539d56203e60d5275c62ab6ef872f10da748a9e6e591f2",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/product-host/registration.test.ts",
+      "sha256": "dfb53ffa753f64b154f4c289df1fce317b759d2759821d11daa9d4af1d69c08c",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/product-host/registration.ts",
+      "sha256": "857ec3febd51c272e332d3db1aae3f308c32d81447c72847f15c34931fe7076d",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/product-host/routes.test.ts",
+      "sha256": "2155fd8493e575a5e09d29255a525cd11daad6e1e83b74cab7b0a8664c6ba33c",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/product-host/runtime.ts",
+      "sha256": "afd63238617ede557f1aabeb32bba4375033b80e9f64bdbb19595e91f80f304a",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/provisioning/lib/handler.test.ts",
+      "sha256": "1ed2b6266371da3fc4a31ad068d98438ae795829a378939cda04531323374684",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/provisioning/lib/handler.ts",
+      "sha256": "b2d26b935031f30bcf298cefc93df9c99bc3e8372e1352e29d0b81513f028261",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/provisioning/lib/platform-client.ts",
+      "sha256": "2805f24c4579f19e12c21810364652de10a7e1863a0236f4cf1b48483fa5d9e9",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/provisioning/lib/prisma-store.ts",
+      "sha256": "003ff2242b1dba966673a954416c4a934b554f767317ea9996b978548cc30e5d",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/provisioning/lib/reconcile.ts",
+      "sha256": "01b36db6f8d7c70b487d9c78ecabfc53f8e3101ced01afd1595027de8db992c9",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/provisioning/lib/store.ts",
+      "sha256": "ffe839766b7f7c81c0cbc46bb6fa2b2906753caf7cf18c354a7218dc8df25718",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/provisioning/lib/verify.test.ts",
+      "sha256": "d24479df0878c6e2f5031c05ed84bebe73f9efd320bd566c258992be90be684b",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/provisioning/lib/verify.ts",
+      "sha256": "696849bee9101d81dc5460b08908c970177354cb8c2249139e9b76a0ed9273e8",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/provisioning/webhook/route.ts",
+      "sha256": "d96e34142fd52fdad959c62fc9da10e2933ed176129cf61b4ee07cdbc61ac23a",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/runos/client.test.ts",
+      "sha256": "243fa39b8c048f15eef5a81b7b360bd00956c2393bd85760834e15223f80548f",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/runos/client.ts",
+      "sha256": "f367bde75932375f04991cc148f31c1b19c42bf19906c0d85a727479e4c76f59",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/runos/document-conversion.ts",
+      "sha256": "ed9350fc09569bbba184ec54bdef14f416a9e9818f5ff1aa309c6f04ee5fc227",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/runos/web-search.ts",
+      "sha256": "8f43861d5657eb9cc72e1d52448b8617643ce14afadaecbca49d358ff598f7ce",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/session-control.tsx",
+      "sha256": "51470e870035309dc4c6986576f308795f7eada745fd51b77088dfc8df98b06a",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/system/frameworks/business/page.tsx",
+      "sha256": "6dffcf910318189bcaca666931bf9f9b932f9317baf5750c534ee0b6b17ca732",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/system/frameworks/canvas/page.tsx",
+      "sha256": "29c173a85e25eb5eddde45fe5a7a85e705dce9bda70a3ee425f1ef70bc8bc3d5",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/system/frameworks/catalog.ts",
+      "sha256": "783be1269953adeae0da53cbb1a288df2de0b1c29fcfa4682da11fec79b40b8f",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/system/frameworks/layout.tsx",
+      "sha256": "facfd8dea3ba2aed448b9ec9761285dc233cda7e1d47e01177de41552531ea54",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/system/frameworks/management/[mode]/page.tsx",
+      "sha256": "c4053fec3823660c228108ad6f70428406a75a167150764ea905ab58a0016b03",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/system/frameworks/management/layout.tsx",
+      "sha256": "67435787e247239a67d205285050ab78859072881c2e6eb7e5ef95beacd91e77",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/system/frameworks/management/management-sample.tsx",
+      "sha256": "2921372261c01bb1c12ba6b6e6c6a754555b73cd4127e9798ecfdbf32d35393d",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/system/frameworks/management/page.tsx",
+      "sha256": "4acd662b018b6a5f83a95655899f9b0cad734141b605bc44b662879b473094a0",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/system/frameworks/page.tsx",
+      "sha256": "7e6fbec8ef5487e500e3f84e0b0ae2774620008c99ba3bd2e6b6511749276c1f",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/usage/lib/buffer.test.ts",
+      "sha256": "4d4ed655fe074f7e651318a0e0ec6ad9fbb407ac04996c8a844bb526d6f121fd",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/usage/lib/buffer.ts",
+      "sha256": "1938247e435dd04c711a9446692b6cadbd77e5c4185764ceb22f3fe143bb253a",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/usage/lib/flush.test.ts",
+      "sha256": "2e9a704b2c144b024fb6827adc0485c42756753696de6b0567b8d680ac583406",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/usage/lib/flush.ts",
+      "sha256": "03805798a58af06a5a4f718be3b97520bc017f682eb3ee5f10bded5902751a88",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/usage/lib/job.ts",
+      "sha256": "4a1a00fd69f0d3b94e00c9cbc218e3d7ed6bcee1c118901e4144f0b88ab3f1dc",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/usage/lib/prisma-store.ts",
+      "sha256": "52b0ae1aea582464a3a49a59309e7b3395c1cc7c8bb4b891e3778b061a42d843",
+      "frameworkImports": []
+    },
+    {
+      "file": "portals/app/app/usage/lib/store.ts",
+      "sha256": "f5896c6e3e2e6723c87e2d9fc10857969dc3970c7ad84d253045c0cb93156533",
+      "frameworkImports": []
+    }
+  ],
+  "formalDependencyAdopted": false,
+  "productionAccepted": false
+}
