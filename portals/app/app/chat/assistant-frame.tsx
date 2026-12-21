@@ -4,9 +4,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AuxiliaryHost } from "@vxturestudio/app-framework/auxiliary/react";
 import "@vxturestudio/app-framework/styles/auxiliary.css";
-import { Banner, Button, EmptyState, SectionHeader, ShellAgentButton, ShellIconButton, ShellPanelToolbar, Stack, StatusBadge } from "../ds";
-import { ProductHeader } from "../framework/product-chrome";
+import { Banner, Button, EmptyState, SectionHeader, ShellIconButton, ShellPanelToolbar, Stack, StatusBadge } from "../ds";
+import { ProductApplicationShell, shellSession } from "../framework/product-shell";
 import { productRoutes } from "../framework/product-experience";
+import { ProductSession, useProductSession } from "../session-control";
 import { useAssistantConversations } from "./assistant-conversations";
 import { AssistantPanel } from "./assistant-panel";
 import { DurableAssistantCanvas, DurableAssistantPanel, useDurableAssistant } from "./durable-assistant";
@@ -14,11 +15,11 @@ import { ChatWorkspaceAccess, type WorkspaceAccess } from "./workspace-access";
 
 type AssistantAccess = Pick<WorkspaceAccess, "context" | "blocked" | "onAccessFailure">;
 
-export function AssistantFrame({ children, access, renderHeader, className }: {
+export function AssistantFrame({ children, access, renderOverlay, sessionRevision }: {
   children: ReactNode | ((open: boolean) => ReactNode);
   access?: AssistantAccess;
-  renderHeader?: (control: ReactNode, open: boolean) => ReactNode;
-  className?: string;
+  renderOverlay?: (open: boolean) => ReactNode;
+  sessionRevision?: number;
 }) {
   const [open, setOpen] = useState(false);
   const [started, setStarted] = useState(false);
@@ -38,11 +39,13 @@ export function AssistantFrame({ children, access, renderHeader, className }: {
 
   const show = standalone || open;
   const render = (workspace?: AssistantAccess) => (
-    <AssistantSurface access={workspace} standalone={standalone}
-      returnTo={returnTo} open={show} renderHeader={renderHeader} className={className}
-      onOpenChange={next => { setOpen(next); if (next) setStarted(true); }}>
-      {typeof children === "function" ? children(show) : children}
-    </AssistantSurface>
+    <ProductSession revision={sessionRevision}>
+      <AssistantSurface access={workspace} standalone={standalone}
+        returnTo={returnTo} open={show} overlay={renderOverlay?.(show)}
+        onOpenChange={next => { setOpen(next); if (next) setStarted(true); }}>
+        {typeof children === "function" ? children(show) : children}
+      </AssistantSurface>
+    </ProductSession>
   );
   // Keep the frame mounted on first open, including its primary content.
   if (access) return render(access);
@@ -50,30 +53,24 @@ export function AssistantFrame({ children, access, renderHeader, className }: {
     onRecoveryDismiss={standalone ? undefined : () => setOpen(false)}>{render}</ChatWorkspaceAccess>;
 }
 
-function AssistantSurface({ access, children, standalone, returnTo, open, onOpenChange, renderHeader, className }: {
+function AssistantSurface({ access, children, standalone, returnTo, open, onOpenChange, overlay }: {
   access?: AssistantAccess;
   children: ReactNode;
   standalone: boolean;
   returnTo: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  renderHeader?: (control: ReactNode, open: boolean) => ReactNode;
-  className?: string;
+  overlay?: ReactNode;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const [wide, setWide] = useState(false);
-  const trigger = useRef<HTMLSpanElement>(null);
+  const session = useProductSession();
   const chat = useAssistantConversations(access?.context?.scopeKey, access?.onAccessFailure ?? (() => false));
   const blocked = access?.blocked ?? true;
   const durable = useDurableAssistant(access?.context, blocked, open, access?.onAccessFailure);
   const latest = blocked ? undefined : chat.active?.turns.at(-1);
-  const control = <span ref={trigger}>
-    <ShellAgentButton active={open} label={open ? "\u6536\u8d77\u5c0f\u5f71" : "\u6253\u5f00\u5c0f\u5f71"} onClick={() => {
-      if (standalone) router.push(returnTo);
-      else onOpenChange(!open);
-    }} />
-  </span>;
+  const snapshot = session?.shellSnapshot ?? shellSession("customer", session ? "anonymous" : "loading");
 
   const actions = <>
     <ShellIconButton icon="arrow-left-right" label={wide ? "\u5207\u6362\u7a84\u5e45" : "\u5207\u6362\u5bbd\u5e45"}
@@ -85,11 +82,15 @@ function AssistantSurface({ access, children, standalone, returnTo, open, onOpen
   </>;
 
   return (
-    <div className={`product-framework assistant-frame ${className ?? ""}`} data-assistant-workspace={standalone || undefined}>
-      {renderHeader ? renderHeader(control, open) : <ProductHeader assistant={control} />}
+    <ProductApplicationShell snapshot={snapshot} avatarSrc={session?.user?.picture || undefined}
+      assistant={{ open, onOpenChange: next => {
+        if (standalone) router.push(returnTo);
+        else onOpenChange(next);
+      } }}>
+      {overlay}
       <AuxiliaryHost open={open} presentation={standalone ? "page" : "dock"} width={wide ? "wide" : "narrow"}
         title="小影" description="当前工作空间的助手对话" closeLabel="收起小影" showHeading={false}
-        onOpenChange={onOpenChange} returnFocus={() => trigger.current?.querySelector("button") ?? null}
+        onOpenChange={onOpenChange}
         content={access?.context?.durableAssistant ? (
           durable.loaded ? <DurableAssistantPanel session={durable.loaded.session} transport={durable.loaded.transport}
             context={access.context} actions={actions} /> :
@@ -124,6 +125,6 @@ function AssistantSurface({ access, children, standalone, returnTo, open, onOpen
         } : undefined}>
         {children}
       </AuxiliaryHost>
-    </div>
+    </ProductApplicationShell>
   );
 }

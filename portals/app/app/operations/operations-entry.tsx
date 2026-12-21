@@ -3,12 +3,11 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { createWorkforceSessionClient } from "@vxturestudio/app-framework/client";
+import type { SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import type { WorkforceGateState } from "@vxturestudio/app-framework/gates";
 import { GatePage } from "@vxturestudio/app-framework/gates/react";
 import { usePublicEntryChrome } from "../access/public-entry-chrome";
-import { ProductAccountMenu } from "../framework/product-account-menu";
-import { ProductHeader } from "../framework/product-chrome";
-import { ProductContent } from "../framework/product-content";
+import { ProductApplicationShell, shellSession } from "../framework/product-shell";
 
 export function OperationsEntry({ gate, destination = "/operations", children }: {
   gate: WorkforceGateState | null;
@@ -27,34 +26,26 @@ export function OperationsEntry({ gate, destination = "/operations", children }:
       }} />;
   }
 
-  return (
-    <div className="product-framework" data-plane="workforce">
-      <ProductHeader plane="workforce" account={<OperationsAccount />} />
-      <ProductContent>
-        {children}
-      </ProductContent>
-    </div>
-  );
+  return <OperationsShell>{children}</OperationsShell>;
 }
 
-function OperationsAccount() {
+function OperationsShell({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [name, setName] = useState("运营账号");
+  const [snapshot, setSnapshot] = useState<SessionSnapshot>(() => shellSession("workforce", "loading"));
 
   useEffect(() => {
     const session = createWorkforceSessionClient();
     let mounted = true;
-    const unsubscribe = session.subscribe(() => {
-      if (session.current()?.status === "anonymous") {
-        setName("运营账号");
-        router.refresh();
-      }
+    const update = () => {
+      const next = session.current();
+      if (!mounted || !next || next.plane !== "workforce") return;
+      setSnapshot(next);
+      if (next.status === "anonymous") router.refresh();
+    };
+    const unsubscribe = session.subscribe(update);
+    void session.read().then(update).catch(() => {
+      if (mounted) setSnapshot(shellSession("workforce", "unavailable"));
     });
-    void session.read().then((snapshot) => {
-      if (!mounted) return;
-      if (snapshot.status === "authenticated" && snapshot.person) setName(snapshot.person.displayName);
-      if (snapshot.status === "anonymous") router.refresh();
-    }).catch(() => { /* The server still checks operations authorization. */ });
     return () => {
       mounted = false;
       unsubscribe();
@@ -62,5 +53,5 @@ function OperationsAccount() {
     };
   }, [router]);
 
-  return <ProductAccountMenu user={{ displayName: name }} signOut="/operations/auth/logout" />;
+  return <ProductApplicationShell snapshot={snapshot}>{children}</ProductApplicationShell>;
 }

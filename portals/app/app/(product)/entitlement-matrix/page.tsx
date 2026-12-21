@@ -2,7 +2,6 @@ import { Stack, StatusBadge, ViewHeader } from "../../ds";
 import { TIERS, SUBSCRIPTION_STATUSES, hasProductAccess, hasDataAccess, ctaFor } from "../../entitlement/types";
 import type { Tier, SubscriptionStatus } from "../../entitlement/types";
 import { makeEntitlement } from "../../entitlement/resolver";
-import { ProductContent } from "../../framework/product-content";
 
 // Subscription-tier verification (product_240 section 7): the five tiers x six
 // statuses (plus the null / bundled-only edge cases) with their gate + CTA
@@ -64,7 +63,7 @@ export default function EntitlementMatrixPage() {
     }),
   }));
   return (
-    <ProductContent>
+    <>
       <Stack gap="xs">
         <div className="eyebrow">Verification surface</div>
         <ViewHeader
@@ -116,6 +115,6 @@ export default function EntitlementMatrixPage() {
         <a href="/status">-&gt; integration status</a>
         <a href="/chat">-&gt; chat capability verification</a>
       </nav>
-    </ProductContent>
+    </>
   );
 }

@@ -1,0 +1,60 @@
+import type { Plane } from "@vxturestudio/app-framework/contracts";
+import { createProductCatalog, type ProductCatalogDefinition, type ProductPageDefinition } from "@vxturestudio/app-framework/shell";
+import type { IconName, ShellNavSection } from "@vxture/design-system";
+import { productExperience, productRoutes } from "./product-experience";
+
+type Page = ProductPageDefinition & { readonly icon: IconName };
+const workRecord = {
+  id: "work-record", kind: "detail", shell: "workspace",
+} as const;
+
+const baseCustomerPages: Page[] = [
+  { id: "home", label: "工作总览", icon: "home", description: "工作概况与最近的挑战", href: productRoutes.home, kind: "home", shell: "home" },
+  { id: "work", label: "全部工作", icon: "clock-counter-clockwise", description: "查看当前工作空间的挑战记录", href: productRoutes.work, kind: "collection", shell: "workspace" },
+  { id: "chat", label: "对话工作台", icon: "chat-circle", description: "通过 Atlas 路由或指定模型发起对话", href: productRoutes.chat, kind: "workspace", shell: "full" },
+  { id: "assistant", label: "协作空间", icon: "workspace", description: "与小影协作并查看成果", href: productRoutes.assistant, kind: "workspace", shell: "focus" },
+];
+if (productExperience.example?.href === productRoutes.play) {
+  baseCustomerPages.push({ id: "play", label: productExperience.example.label, icon: "play", description: "开始 Emberstorm 挑战", href: productRoutes.play, kind: "execution", shell: "full" });
+}
+
+function project(definition: ProductCatalogDefinition) {
+  const catalog = createProductCatalog(definition).project({ permissions: [] });
+  const sections: ShellNavSection[] = catalog.groups.map(group => ({
+    id: group.id,
+    title: group.label,
+    items: group.pages.map(page => ({ label: page.label, href: page.href, icon: page.icon as IconName })),
+  }));
+  return { catalog, sections, destinations: catalog.navigation };
+}
+
+const layouts = {
+  customer: project({
+    plane: "customer", homePageId: "home", modules: [
+      { id: "workbench", label: "工作空间", pages: baseCustomerPages },
+      { id: "product", label: "产品能力", pages: [
+        { id: "platform-check", label: "平台接入演示", icon: "plugs", description: "核验客户侧平台能力", href: productRoutes.platformCheck, kind: "overview", shell: "page" },
+        { id: "entitlement", label: "权益规则", icon: "chart-bar", description: "查看套餐权益规则", href: productRoutes.entitlementMatrix, kind: "overview", shell: "page" },
+        { id: "status", label: "运行状态", icon: "pulse", description: "查看产品运行诊断", href: "/status", kind: "monitor", shell: "page", navigation: false },
+      ] },
+    ],
+  }),
+  workforce: project({
+    plane: "workforce", homePageId: "operations", modules: [{
+      id: "operations", label: "产品运营", pages: [
+        { id: "operations", label: "运营概览", icon: "home", description: "查看产品运营能力", href: "/operations", kind: "overview", shell: "workspace" },
+        { id: "integration", label: "平台接入", icon: "plugs", description: "查看平台接入验证和回执", href: "/operations/integration", kind: "workspace", shell: "workspace" },
+      ],
+    }],
+  }),
+};
+
+export function productShellRoute(plane: Plane, pathname: string) {
+  const { catalog, destinations, sections } = layouts[plane];
+  const home = catalog.home!.href;
+  if (plane === "customer" && pathname.startsWith(`${productRoutes.work}/`)) {
+    return { home, destinations, sections, activePath: productRoutes.work, page: workRecord };
+  }
+  const page = catalog.resolve(pathname) ?? { id: "product-page", kind: "overview", shell: "page" } as const;
+  return { home, destinations, sections, activePath: pathname, page };
+}

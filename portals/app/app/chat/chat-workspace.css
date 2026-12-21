@@ -9,8 +9,9 @@
 
 /* Workspace regions */
 
-.chat-shell > .vx-auxiliary-host {
+.vx-product-shell[data-page="chat"] .vx-auxiliary-host {
   --vxtpl-region-right: var(--container-panel-sm);
+  --vxtpl-page-inset: clamp(20px, calc(6vw - 16px), 48px);
   container-type: size;
 }
 
@@ -268,8 +269,8 @@
 
 .chat-receipt-edge {
   --vxtpl-receipt-trigger-size: var(--space-control-md);
-  position: fixed;
-  inset-block-start: calc(var(--vxtpl-header-height) + (var(--space-control-3xl) - var(--vxtpl-receipt-trigger-size)) / 2);
+  position: absolute;
+  inset-block-start: calc((var(--space-control-3xl) - var(--vxtpl-receipt-trigger-size)) / 2);
   inset-inline-end: 0;
   z-index: 2;
   inline-size: var(--vxtpl-receipt-trigger-size);

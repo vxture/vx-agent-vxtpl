@@ -1,0 +1,92 @@
+# vxtpl 前端页面与 Framework、DS 使用审计
+
+## 口径与结论
+
+审计以正式站 `/api/health` 返回的 `v0.4.15` 为基线，生产标签和主干指向同一提交 `e866db0`。开发候选另按草稿 PR #123 的 `b955091` 核对。组件匹配以 FW `aa9f5c5` 的公开导出和已发布 DS `18.0.0` 的包声明为准，逐页跟踪页面、父布局及本地包装组件。生产 HTTP 抽查确认公开入口可访问、匿名请求进入门禁。页面装配审计取自固定提交的源码，登录后样式和交互仍需在实际切换时复验。
+
+| 范围 | `page.tsx` | 生产部署范围内的渲染页面 | 兼容跳转 | 开发样例 |
+| --- | ---: | ---: | ---: | ---: |
+| 现网 `v0.4.15` | 16 | 10 | 1 | 5 个页面文件、6 个有效样例地址 |
+| 候选 PR #123 | 19 | 13 个拟上线页面 | 1 | 5 个页面文件、6 个有效样例地址 |
+
+一条动态详情算一种页面。样例 `/system/frameworks/management/[mode]` 只有 `select` 和 `bulk` 两个有效值。另核对 `error.tsx`、`not-found.tsx` 两个系统状态，以及四个 `layout.tsx`，它们不计入页面数量。路由处理器也不计入页面，包括生产已有的 `/operations/auth/*` 和 `/api/operations/*`。
+
+**现网 0 页挂载 FW 包。** 生产锁文件是 `@vxture/design-system` `5.0.0`，应用运行源码及启动入口没有 FW 包导入。`app/framework/` 是 vxtpl 自己的代码。DS 已用于标题、按钮、卡片、菜单、表格等，普通页面的 Header、内容宽度、导航，以及对话宽度和停靠面板则仍主要由产品编排。
+
+候选安装了四个 FW App／AI 包，均为 `1.0.0-rc.0`，DS 为 `18.0.0-rc.0`。它直接复用入口、门禁、工作首页、运营诊断和助手容器，并在持久助手路径使用 `AiPanel`。候选全应用也没有 `ProductShellPage` 或 `ProductShell` 的实际挂载，应用 Header 仍从本地 `ProductHeaderFrame` 渲染。接入 FW 子组件与采用完整壳层是两个独立的检查项。
+
+[生产健康](https://vxtpl.ruyin.work/api/health) · [生产锁文件](https://github.com/vxture/vx-agent-vxtpl/blob/e866db0d4f24dca2afb671c2bd65f2e6db8d4be7/pnpm-lock.yaml) · [开发候选 PR #123](https://github.com/vxture/vx-agent-vxtpl/pull/123) · [FW 页面导出](https://github.com/VXTURESTUDIO/vxture-framework/blob/aa9f5c56606fc5154f75061ccfd494191888e2c7/packages/framework/src/pages/react.ts) · [FW 外壳](https://github.com/VXTURESTUDIO/vxture-framework/blob/aa9f5c56606fc5154f75061ccfd494191888e2c7/packages/framework/src/shell/react.tsx)
+
+## 现网产品页面逐项审计
+
+下表的 FW、DS 组件是可核对的替换入口。接入时还需匹配产品数据、会话与交互，并执行实际路由验收。
+
+| 页面 | 现网装配 | 处理意见与可保留的产品代码 |
+| --- | --- | --- |
+| `/` 公开入口 | 本地 `EntryShell`、`ProductGate`、入口 CSS，搭配 DS 品牌、语言和页脚组件 | 用 FW `PublicEntryPage`，候选已接。品牌素材、首页模式、目的地保留为产品配置。 |
+| `/gate` 客户门禁 | 本地 `ProductGate`、门禁状态版式与 `EntryShell`，搭配部分 DS 控件 | 用 FW `GatePage`，候选已接。Accounts 回跳、错误映射和服务端准入由产品适配，页面版式交给 FW。 |
+| `/home` 工作首页 | 本地 `ProductHeader`、`ProductContent`、Hero、最近工作网格和卡片，使用 DS `Button`、`SectionHeader` | 用 FW `WorkspaceHomePage`。候选已切换正文，Header 仍用本地壳。首页无侧导航，统计、最近工作及快捷入口按现有 FW 区块组装。保留挑战摘要数据和深链。 |
+| `/home/work` 全部工作 | DS `ViewHeader`、`Button`，本地卡片、网格、分页 | 用 FW `ListPageTemplate` 的内容槽，配 DS `WorkCard`、`Pagination`、`EmptyState`。保留工作范围、游标规则、挑战阶段数据。候选仍使用原本地卡片。 |
+| `/home/work/[id]` 工作详情 | DS `ViewHeader`、`Button`，本地详情容器及 `RecentWorkCard` | 用 FW `DetailPageTemplate` 配 DS 信息展示与状态。保留访问复核、记录 ID、成绩和游戏专用结果。候选仍用本地详情主体。 |
+| `/play` Emberstorm | 本地全屏 Deck、游戏画布、趋势图、记录、排行榜、账号菜单和两侧面板 | Canvas 引擎、键控、计时和竞技 HUD 有明确业务理由，可以保留。账号菜单、显示控制和侧栏的键盘与收展交互应优先复用 FW／DS。先验证 `full`／`focus` 布局能承载游戏的焦点、占屏和安全区域，再决定是否保留特殊壳。 |
+| `/chat` 对话工作台 | DS 输入和标题等控件，本地 `WorkspaceRegions`、`AssistantPanel`、`ChatVerification`、对话主体与 CSS | FW `AuxiliaryHost` 和 `AiPanel` 已覆盖通用停靠与助手。候选已挂载它们，但主对话、技能样例和回执展示仍有产品实现，另保留旧侧栏分支。优先收敛重复的面板、历史、组合输入及焦点逻辑。产品保留聊天请求、模型和技能映射、回执业务字段。 |
+| `/platform-check` 客户接入演示 | DS `ViewHeader`、`SectionHeader`、`Card`、`StatusBadge`、`NativeSelect`，分组、行动状态和收据布局由本地实现 | 此页已有较高 DS 覆盖。FW 有诊断和 `CapabilityVerificationWorkspace`，现有运营诊断与客户演示的授权边界不同。先试配既有验证组件的内容槽，再决定保留哪些卡片布局。客户授权、样本、幂等和 C3 回执均保留。候选仍是本地实现。 |
+| `/status` 运行诊断 | DS `Banner`、`Grid`、`Card`、`StatusBadge`，本地字段行、九通道探测和宽度控制 | 优先试配 FW `DashboardTemplate`，字段布局使用 DS `DetailList`。`ProductRuntimePage` 需要运行快照适配，复用整页前核对权限和契约。探测目标与证据语义由产品提供。 |
+| `/entitlement-matrix` 权益规则矩阵 | DS `Section`、`Stack`、`StatusBadge`，手写 `<table>`、分组表头和 CSS | 用 DS `DataTable` 配套餐分组区块。若必须使用跨列分组表头且现有表组件无法保留语义，保留最小原生表格，复用 DS 的间距、状态和排版。套餐规则仍由产品提供。 |
+| `/challenge` 兼容入口 | Next `redirect` 到 `/play`，保留查询参数 | 保留路由跳转。无页面视图需要迁移。 |
+
+[生产 App 路由源码](https://github.com/vxture/vx-agent-vxtpl/tree/e866db0d4f24dca2afb671c2bd65f2e6db8d4be7/portals/app/app) · [生产本地外壳源码](https://github.com/vxture/vx-agent-vxtpl/tree/e866db0d4f24dca2afb671c2bd65f2e6db8d4be7/portals/app/app/framework)
+
+## 开发样例与系统状态
+
+五个样例文件均位于 `/system/frameworks` 下。父 `layout.tsx` 在部署环境执行 `notFound()`，匿名访问可能先被中间件带到门禁。开发样例应示范项目实际消费的标准，不能用目录命名推断它已采用 FW。
+
+| 页面 | 现网提交内的实现 | 应用顺序 |
+| --- | --- | --- |
+| `/system/frameworks` | 本地 Header 和手写目录列表 | 使用 FW 产品目录及壳层，沿用样例定义数据。 |
+| `/system/frameworks/business` | `WorkspaceRegions` 自管两侧面板、断点和抽屉。生产提交的样例另有页内宽度切换，候选已移除该控件 | 使用 FW 三栏壳与检查侧栏，窄屏交互复用既有停靠或 DS `Dialog`，宽度由用户面板提供。只保留示例正文和草稿。 |
+| `/system/frameworks/canvas` | `CanvasWorkspace` 自行管理暗色 Header、全宽舞台、聚焦和恢复，使用 DS 的品牌与按钮 | 用 FW `full`／`focus` 壳承接通用控制，保留地图示意和实际需要的舞台内容。 |
+| `/system/frameworks/management` | DS `ShellSidebarFrame`、`ShellSidebarNav`、`DataTable`，本地 Header、侧栏编排、面包屑和详情 | 保留 DS 表格，使用 FW 带导航壳及列表模板，按 DS `Breadcrumb`、`DetailList` 或适合的详情组件整理。 |
+| `/system/frameworks/management/[mode]` | 共享 `ManagementSample`。`select`、`bulk` 都使用 DS `DataTable`，额外手写表头和行内勾选列 | 先用稳定 DS `DataTable` 的 `selectedKeys`、`onSelectionChange` 复现单选和批选。只有明确的序号合并或选择语义无法表达时，保留相应列适配。 |
+| 系统错误和 404 | `error.tsx`、`not-found.tsx` 用本地正文加 DS `Button` | 保留 Next 的路由挂载点、重试和返回处理，状态内容用 FW `ResultPageTemplate` 或 DS `EmptyState`。 |
+
+[开发样例入口与布局](https://github.com/vxture/vx-agent-vxtpl/tree/e866db0d4f24dca2afb671c2bd65f2e6db8d4be7/portals/app/app/system/frameworks)
+
+## 候选独有的三个页面
+
+| 页面 | 候选现状 | 剩余检查 |
+| --- | --- | --- |
+| `/assistant` | 路由文件返回空内容，由客户父布局和 `AssistantFrame` 提供协作空间。挂载 FW `AuxiliaryHost`，持久模式用 FW `AiPanel` | 正文成果由产品提供；Header 及旧侧栏分支仍需收敛。验证开启关闭、宽窄、确认模式、附件、状态和返回业务。 |
+| `/operations` | FW `GatePage` 的员工门禁，登录后用本地 Header、内容包装和 DS 运营卡片 | 登录后改用 `ProductShellPage` 运营配方、共享 Chrome 和 `OperationsOverviewPage` 的适用部分。保留员工授权、ADMIN 标识与运营数据。 |
+| `/operations/integration` | FW `OperationsDiagnosticsPage`，可见页面通过产品适配器读取运营接入，外层仍为本地运营壳 | 保留诊断组件，迁移外壳，逐项确认平台证据、失败态、计划中状态和客户侧验收跳转。 |
+
+[候选运营页](https://github.com/vxture/vx-agent-vxtpl/tree/b95509163a125ebe6bd995a06af9cc349e9f184f/portals/app/app/operations) · [候选助手装配](https://github.com/vxture/vx-agent-vxtpl/blob/b95509163a125ebe6bd995a06af9cc349e9f184f/portals/app/app/chat/assistant-frame.tsx)
+
+## 实施顺序
+
+1. 先迁移共享壳层。统一公开入口、客户和运营 Header、用户面板及四项全局偏好。内容宽度统一走 FW 的 DS `ContentWidthProvider`／`ContentWidthContainer`，检查三档、页面留白、移动端和侧栏展开后的宽度。产品仍提供路由目录、品牌、身份与动作。
+2. 再迁移已经可用的工作链路。使用 FW 首页和列表／详情模板、DS `WorkCard`，逐条对照生产登录、挑战、最近工作、记录详情。游戏主体作为业务插槽，通用外壳替换前验证键盘、全屏和记录行为。
+3. 集中迁移助手与诊断。对话主区、侧栏及协作页共用通用助手结构，维持真实任务、历史、上传和回执。按客户／运营权限分别接入诊断组件，再改开发样例。以真实稳定依赖和各路由的浏览器结果作为验收证据。
+
+保留自定义前要有具体依据，包括试过的公开组件及其缺少的插槽或行为。多个页面的通用需求优先补入对应 FW 或 DS。只在特定业务场景出现、公共组件无法承载且不值得下沉的部分，保留最小产品实现。本次只记录审计，页面代码与生产部署均未修改。
+
+## R1、R2 候选实施
+
+| 批次 | 已落地 | 后续验收 |
+| --- | --- | --- |
+| R1 外壳与门禁 | 产品公共入口和门禁使用 FW。客户应用与获准的运营应用共用 `ProductShellPage`、DS 用户面板和内容容器。两侧的导航目录、会话、登录及 POST 退出按平面接线。普通页面跟随个人偏好，首页无业务侧栏，全部工作和记录详情带侧栏，协作空间和对话工作台使用全宽画布。 | 使用正式 FW 包重新验证。使用真实 Accounts 与 Workforce 会话复验回跳、账号动作和运营准入。 |
+| R2 工作链路 | 首页使用 FW `WorkspaceHomePage`，全部工作和详情使用 FW 列表、详情模板与 DS `WorkCard`。三个页面共用记录映射，保留服务端范围与记录复核，列表使用 DS 原生链接分页。 | 正式候选登录后重跑挑战、列表、详情刷新及跨工作空间隔离。 |
+| R3 助手 | R1 已接入共享 Header 与 FW 停靠容器。 | 继续整理对话主区与侧栏重复逻辑，验收确认模式、技能、附件、历史和回执。 |
+| R4 诊断与配置 | 运营接入已使用 FW 诊断页面，客户演示与诊断已共用应用外壳。 | 核对客户接入、状态、权益及运营配置适用的 FW／DS 正文模板，继续验证真实平台链路。 |
+| R5 样例与发布验收 | 保留开发样例作为迁移对照。 | 收敛开发样例及系统状态。核对稳定依赖、CI 和生产链路。 |
+
+### 本地验收
+
+- 已发布 RC 包按锁文件安装通过，类型检查和 260 项应用测试通过。Windows 原生 standalone 打包在创建符号链接时返回 EPERM，按仓库 Dockerfile 在 Linux 容器构建并运行成功。
+- 默认首页外框 1536px、正文 1440px、两侧各 48px，底部安全区 80px。个人面板实测窄档 1200px、宽档 1920px，宽档切换到带侧栏的列表后保留。协作空间外壳铺满 2400px 测试视口，左右区域使用 FW 画布。
+- 手机宽度 320px、390px 和 768px 下账号入口处于 Header 可见区域。390px 下实测范围、搜索、用户面板可打开，助手抽屉可通过 Escape 关闭。账号和范围外观由本地显示会话样本验证。
+- 以本地 Pro 开发配置在浏览器实际运行 Emberstorm 5.38 秒。首页、列表和刷新后的详情对应同一记录 ID。已验证第二页、向前翻页入口和无授权时的运营门禁。正式登录和已授权运营页面仍待上线前复验。
+
+保留 Emberstorm 的全屏 HUD、画布、键控与计时。FW 全宽配方已在业务路由验证，但竞技页的控件、焦点、边缘折叠和得分流程需要一次单独的等价迁移验证。当前 FW 固定了徽章色并缺少范围、搜索的紧凑入口配置，vxtpl 用 DS 现有告警颜色保留 ADMIN 橙色，并在窄屏收紧 FW 原组件。产品样式只调整这些组件的呈现，后续在 FW 提供相应配置时可删除。
+
+当前产品候选依赖 FW `1.0.0-rc.0` 与 DS `18.0.0-rc.0`。FW 的稳定包发布、vxtpl 全组稳定依赖校验和生产环境原生审批仍是正式切换前的外部条件。

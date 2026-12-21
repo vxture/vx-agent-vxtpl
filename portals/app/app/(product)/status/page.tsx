@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Banner, Card, CardContent, CardHeader, CardTitle, Grid, Section, StatusBadge, ViewHeader } from "../../ds";
 import type { IntegrationStatus } from "../../lib/status";
-import { ProductContent } from "../../framework/product-content";
 
 // Integration-status dashboard (product_240 verification surface): at-a-glance
 // view of all platform-integration config + live channel probes. Data comes from
@@ -74,7 +73,7 @@ export default function StatusPage() {
   }, []);
 
   return (
-    <ProductContent>
+    <>
       <div className="eyebrow">Verification surface</div>
       <ViewHeader
         title="Integration status"
@@ -253,6 +252,6 @@ export default function StatusPage() {
         <a href="/chat">-&gt; chat capability verification</a>
         <a href="/platform-check">-&gt; Atlas/Runos platform check</a>
       </nav>
-    </ProductContent>
+    </>
   );
 }

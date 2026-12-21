@@ -8,6 +8,8 @@ Batch rows below are dated records of what was built and accepted. They are
 vxtpl's history: a repo copied from vxtpl deletes this tracker and starts its own
 rather than inheriting one.
 
+[vxtpl 前端页面与 FW／DS 审计及整改进度](69-vxtpl-frontend-framework-audit.md)记录现网、候选和各批次验收。
+
 ## App template foundation
 
 [Template foundation batches](10-template-foundation-batches.md) tracks the

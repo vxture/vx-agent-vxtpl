@@ -1,12 +1,3 @@
-.product-framework.assistant-frame {
-  block-size: 100dvh;
-  overflow: hidden;
-}
-
-.assistant-frame .vx-auxiliary-primary > .workspace-overview {
-  min-block-size: 100%;
-}
-
 .assistant-panel {
   display: flex;
   flex-direction: column;

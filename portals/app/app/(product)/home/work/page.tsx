@@ -8,11 +8,10 @@
  */
 
 import { redirect } from "next/navigation";
-import { ButtonLink, ViewHeader } from "../../../ds";
-import { ProductContent } from "../../../framework/product-content";
+import { ButtonLink, EmptyState, Pagination, PaginationContent, PaginationItem, PaginationNext, PaginationPrevious, ViewHeader } from "../../../ds";
+import { ListPageTemplate, RecentWorkGrid } from "../../../framework/home-sections";
 import { productGateHref, productRoutes } from "../../../framework/product-experience";
-import { ALL_WORK_PAGE_SIZE } from "../../../framework/recent-work";
-import { RecentWorkCard } from "../../../framework/recent-work-card";
+import { ALL_WORK_PAGE_SIZE, toFrameworkWorkItem } from "../../../framework/recent-work";
 import { readRecentWork } from "../../../framework/recent-work.server";
 
 export const dynamic = "force-dynamic";
@@ -24,27 +23,25 @@ export default async function AllWorkPage({ searchParams }: { searchParams: Prom
   if (work.status === "anonymous") redirect(productGateHref(productRoutes.work));
 
   return (
-    <ProductContent>
-      <div lang="zh-CN">
-        <ViewHeader title={"\u5168\u90e8\u5de5\u4f5c"} action={<ButtonLink variant="ghost" href={productRoutes.home}>{"\u8fd4\u56de\u5de5\u4f5c\u9996\u9875"}</ButtonLink>} />
-        {work.status === "ready" && work.items.length > 0 ? (
-          <section className="workspace-work-section" aria-label={"\u5de5\u4f5c\u8bb0\u5f55"}>
-            <div className="workspace-work-grid">
-              {work.items.map((item) => <RecentWorkCard key={item.id} item={item} />)}
-            </div>
+    <ListPageTemplate
+      header={<ViewHeader key="header" title="全部工作" action={<ButtonLink variant="ghost" href={productRoutes.home}>返回工作首页</ButtonLink>} />}
+      table={work.status === "ready" && work.items.length > 0
+        ? (
+          <section key="results" className="@container" aria-label="工作记录">
+            <RecentWorkGrid items={work.items.map(toFrameworkWorkItem)} />
           </section>
-        ) : (
-          <p className="workspace-work-state">
-            {work.status === "unavailable" ? "\u6682\u65f6\u65e0\u6cd5\u8bfb\u53d6\u5de5\u4f5c\u8bb0\u5f55" : work.status === "locked" ? "\u5f53\u524d\u5de5\u4f5c\u7a7a\u95f4\u6ca1\u6709\u53ef\u67e5\u770b\u7684\u5de5\u4f5c\u8bb0\u5f55" : "\u8fd9\u4e00\u9875\u6ca1\u6709\u5de5\u4f5c\u8bb0\u5f55"}
-          </p>
-        )}
-        {work.status === "ready" && (page > 1 || work.more) && (
-          <nav className="workspace-work-paging" aria-label={"\u5de5\u4f5c\u5206\u9875"}>
-            {page > 1 && <a href={`${productRoutes.work}?page=${page - 1}`}>{"\u4e0a\u4e00\u9875"}</a>}
-            {work.more && <a href={`${productRoutes.work}?page=${page + 1}`}>{"\u4e0b\u4e00\u9875"}</a>}
-          </nav>
-        )}
-      </div>
-    </ProductContent>
+        ) : <EmptyState key="results" variant="inline" icon="clipboard" title={
+          work.status === "unavailable" ? "暂时无法读取工作记录"
+            : work.status === "locked" ? "当前工作空间没有可查看的工作记录" : "这一页没有工作记录"
+        } />}
+      footer={work.status === "ready" && (page > 1 || work.more) ? (
+        <Pagination key="pagination" aria-label="工作分页">
+          <PaginationContent>
+            {page > 1 && <PaginationItem><PaginationPrevious aria-label="上一页" href={`${productRoutes.work}?page=${page - 1}`}>上一页</PaginationPrevious></PaginationItem>}
+            {work.more && <PaginationItem><PaginationNext aria-label="下一页" href={`${productRoutes.work}?page=${page + 1}`}>下一页</PaginationNext></PaginationItem>}
+          </PaginationContent>
+        </Pagination>
+      ) : undefined}
+    />
   );
 }

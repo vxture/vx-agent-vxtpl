@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import type { SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import { useSessionRevocation } from "./auth/session-events-client";
 import { gateLoginHref } from "./access/destination";
 import { ProductAccountMenu } from "./framework/product-account-menu";
@@ -17,10 +18,14 @@ import { Popover, PopoverTrigger, ShellPanelContent, ShellScopeButton } from "./
 // Sign-out is a POST form, not a link, so it cannot be triggered by a prefetch
 // or a crawler following hrefs.
 
-type ProductSessionState = { authenticated: boolean; user?: DisplayIdentity };
+type ProductSessionState = { authenticated: boolean; user?: DisplayIdentity; shellSnapshot?: SessionSnapshot };
 const SessionContext = createContext<ProductSessionState | null>(null);
 
-export function ProductSession({ children }: { children: ReactNode }) {
+export function useProductSession() {
+  return useContext(SessionContext);
+}
+
+export function ProductSession({ children, revision }: { children: ReactNode; revision?: number }) {
   const [state, setState] = useState<ProductSessionState | null>(null);
   useSessionRevocation(state?.authenticated === true, () => setState({ authenticated: false }));
   useEffect(() => {
@@ -32,7 +37,7 @@ export function ProductSession({ children }: { children: ReactNode }) {
         if (!controller.signal.aborted) setState(null);
       });
     return () => controller.abort();
-  }, []);
+  }, [revision]);
   return <SessionContext.Provider value={state}>{children}</SessionContext.Provider>;
 }
 

@@ -1,9 +1,8 @@
 import { BRAND } from "@vxtpl/shared/brand";
 import { gateLoginHref } from "../../access/destination";
 import { WorkspaceHomePage } from "../../framework/home-sections";
-import { ProductContent } from "../../framework/product-content";
 import { productExperience, productRoutes } from "../../framework/product-experience";
-import { HOME_WORK_LIMIT } from "../../framework/recent-work";
+import { HOME_WORK_LIMIT, toFrameworkWorkItem } from "../../framework/recent-work";
 import { readRecentWork } from "../../framework/recent-work.server";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +22,6 @@ export default async function WorkspaceHome() {
   const example = productExperience.example;
 
   return (
-    <ProductContent className="workspace-overview">
       <WorkspaceHomePage
         hero={{
           eyebrow: "工作总览",
@@ -46,11 +44,7 @@ export default async function WorkspaceHome() {
         } : undefined}
         recentWork={work.status === "ready" ? {
           ...work,
-          items: records.map(({ progress, ...record }) => ({
-            ...record,
-            href: `${productRoutes.work}/${record.id}`,
-            ...(progress ? { progress: { ...progress, stages: progress.stages.map(stage => ({ ...stage, id: stage.label })) } } : {}),
-          })),
+          items: records.map(toFrameworkWorkItem),
         } : work}
         allWorkHref={work.status === "ready" ? productRoutes.work : undefined}
         locale="zh-CN"
@@ -73,6 +67,5 @@ export default async function WorkspaceHome() {
           items: [{ id: "assistant", name: "小影", description: "梳理思路、查找资料和拆解任务。", href: assistant }],
         }}
       />
-    </ProductContent>
   );
 }

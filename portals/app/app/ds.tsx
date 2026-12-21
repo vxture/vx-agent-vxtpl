@@ -26,6 +26,8 @@ import { Button, CONTENT_WIDTH_LIMITS, ContentWidthProvider, ControlledThemeProv
 // only bites when the server graph reaches it.
 
 export {
+  agentAnimatedSrc,
+  agentStaticSrc,
   AgentAvatar,
   ShellAgentButton,
   ShellBrand,
@@ -109,6 +111,11 @@ export {
   InputGroupButton,
   InputGroupTextarea,
   NativeSelect,
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
   Select,
   SelectContent,
   SelectItem,
@@ -125,6 +132,7 @@ export {
   ShellPanelSection,
   ShellPanelToolbar,
   Textarea,
+  WorkCard,
 } from "@vxture/design-system";
 
 // Apply the shared title separator to every product ViewHeader.

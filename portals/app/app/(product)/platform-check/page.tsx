@@ -11,7 +11,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Card, Icon, NativeSelect, SectionHeader, StatusBadge, ViewHeader } from "../../ds";
-import { ProductContent } from "../../framework/product-content";
 import { productGateHref } from "../../framework/product-experience";
 import { PROBES, type Check, type PlatformReport, type Probe, type ProbeReceipt } from "../../platform-demo/types";
 import "./platform-check.css";
@@ -182,7 +181,6 @@ export default function PlatformCheckPage() {
   }
 
   return (
-    <ProductContent>
       <div className="platform-demo" lang="zh-CN">
         <ViewHeader
           title="平台接入演示"
@@ -313,6 +311,5 @@ export default function PlatformCheckPage() {
           </ul>
         </section>
       </div>
-    </ProductContent>
   );
 }

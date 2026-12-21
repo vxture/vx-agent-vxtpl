@@ -1,3 +1,3 @@
 "use client";
 
-export { WorkspaceHomePage } from "@vxturestudio/app-framework/pages/react";
+export { DetailPageTemplate, ListPageTemplate, RecentWorkGrid, WorkspaceHomePage } from "@vxturestudio/app-framework/pages/react";

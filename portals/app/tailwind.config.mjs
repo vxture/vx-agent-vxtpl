@@ -42,7 +42,7 @@ function toGlob(dir) {
 }
 
 const designSystem = entryDir("@vxture/design-system");
-const frameworkUi = ["@vxturestudio/app-framework/gates/react", "@vxturestudio/app-framework/pages/react", "@vxturestudio/app-framework/auxiliary/react"]
+const frameworkUi = ["@vxturestudio/app-framework/gates/react", "@vxturestudio/app-framework/pages/react", "@vxturestudio/app-framework/auxiliary/react", "@vxturestudio/app-framework/shell/react"]
   .map((specifier) => dirname(fileURLToPath(import.meta.resolve(specifier))));
 const designUi = designSystem ? entryDir("@vxture/design-ui", require.resolve("@vxture/design-system")) : null;
 

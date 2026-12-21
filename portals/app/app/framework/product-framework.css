@@ -179,15 +179,6 @@
   min-inline-size: 0;
 }
 
-.product-framework:is(:has(.workspace-overview), [data-assistant-workspace]) {
-  background: radial-gradient(ellipse at 85% 0%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 56%), var(--background);
-}
-
-.product-framework:is(:has(.workspace-overview), [data-assistant-workspace]) > .product-framework-header {
-  background: transparent;
-  box-shadow: inset 0 -1px color-mix(in srgb, var(--border) 78%, transparent);
-}
-
 /* Workspace and chat */
 
 .product-workspace-intro { padding-block: 24px 32px; border-block-end: 1px solid var(--border); }

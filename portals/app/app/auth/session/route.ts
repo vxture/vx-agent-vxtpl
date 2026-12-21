@@ -1,6 +1,9 @@
+import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import type { SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import { getOidcConfig } from "../lib/config";
+import { displayNameFor, workspaceLabelFor } from "../lib/display";
 import { getAuthContext } from "../lib/session";
 import { customerIdentity } from "../../product-host/runtime";
 
@@ -10,6 +13,10 @@ import { customerIdentity } from "../../product-host/runtime";
 // Display fields come from the verified access token.
 export const dynamic = "force-dynamic";
 const noStore = { headers: { "cache-control": "no-store" } };
+
+function snapshotLabel(value: string | null | undefined): string | null {
+  return value?.replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, 256).trim() || null;
+}
 
 export async function GET(): Promise<Response> {
   const cfg = getOidcConfig();
@@ -35,5 +42,20 @@ export async function GET(): Promise<Response> {
   if (ctx.user.accountStatus && ctx.user.accountStatus !== "active") {
     return NextResponse.json({ authenticated: false, reason: "account_inactive" }, noStore);
   }
-  return NextResponse.json({ authenticated: true, user: { ...ctx.user, ...ctx.profile } }, noStore);
+  const user = { ...ctx.user, ...ctx.profile };
+  const shellSnapshot = {
+    schemaVersion: 1,
+    plane: "customer",
+    status: "authenticated",
+    // A signed-in account can have no active workspace. Keep its display
+    // scope opaque without treating it as a workspace membership.
+    scopeKey: ctx.scopeKey ?? createHash("sha256").update(`shell-session:${rpsid}`).digest("base64url"),
+    person: { displayName: snapshotLabel(displayNameFor(user)) ?? "已登录" },
+    workspace: user.activeWorkspace ? {
+      organizationName: snapshotLabel(user.activeOrgName),
+      organizationShortName: null,
+      workspaceName: snapshotLabel(workspaceLabelFor(user)),
+    } : null,
+  } satisfies SessionSnapshot;
+  return NextResponse.json({ authenticated: true, user, shellSnapshot }, noStore);
 }

@@ -11,8 +11,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, ButtonLink, Checkbox, Icon, NativeSelect, SectionHeader, SegmentedControl, ShellIconButton, StatusBadge, Textarea, ViewHeader } from "../ds";
-import { ProductHeader } from "../framework/product-chrome";
-import { ProductContent } from "../framework/product-content";
 import { AssistantFrame } from "./assistant-frame";
 import { ChatVerification } from "./chat-verification";
 import { readChatHistory, saveChatTurn, type SavedTurn } from "./chat-history";
@@ -223,22 +221,17 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
 
   return (
     <AssistantFrame
-      className="chat-shell"
       access={{ context: ctx, blocked, onAccessFailure }}
-      renderHeader={(control, assistantOpen) => (
-        <>
-          <ProductHeader assistant={control} sessionRevision={revision} />
-          {!receiptOpen && !assistantOpen && (
-            <div className="chat-receipt-edge">
-              <ShellIconButton ref={receiptLauncherRef} className="chat-receipt-edge-button"
-                icon="sidebar" label={"\u5c55\u5f00\u8c03\u7528\u56de\u6267"} aria-controls="chat-call-receipts"
-                aria-expanded={false} onClick={openReceipt} />
-            </div>
-          )}
-        </>
+      sessionRevision={revision}
+      renderOverlay={assistantOpen => !receiptOpen && !assistantOpen && (
+        <div className="chat-receipt-edge">
+          <ShellIconButton ref={receiptLauncherRef} className="chat-receipt-edge-button"
+            icon="sidebar" label={"\u5c55\u5f00\u8c03\u7528\u56de\u6267"} aria-controls="chat-call-receipts"
+            aria-expanded={false} onClick={openReceipt} />
+        </div>
       )}
     >
-      {assistantOpen => <ProductContent full className="chat-workspace">
+      {assistantOpen => <div className="chat-workspace">
         <div className="chat-workspace-grid" data-assistant-open={assistantOpen || undefined}
           data-receipt-closed={!receiptOpen || undefined}>
           <div className="chat-main">
@@ -426,7 +419,7 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
             onReturnFocus={blocked ? undefined : returnFromReceipt}
           />
         </div>
-      </ProductContent>}
+      </div>}
     </AssistantFrame>
   );
 }
