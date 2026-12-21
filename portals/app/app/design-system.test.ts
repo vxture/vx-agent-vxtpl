@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve as resolvePath } from "node:path";
 import { execSync } from "node:child_process";
+import { parse } from "postcss";
 
 // The design-system consumption contract, enforced rather than described.
 //
@@ -88,6 +89,17 @@ function ourStylesheets(): string[] {
     .filter((f) => f.endsWith(".css"))
     .map((f) => resolvePath(repoRoot, f));
 }
+
+test("the root stylesheet only loads the DS baseline and brand", () => {
+  const file = resolvePath(import.meta.dirname, "globals.css");
+  const entries = parse(readFileSync(file, "utf8"), { from: file }).nodes
+    .filter(node => node.type !== "comment");
+  assert.deepEqual(entries.map(node => node.toString()), [
+    '@config "../tailwind.config.mjs"',
+    '@import "@vxture/design-system/styles/globals.css"',
+    '@import "@vxture/design-system/styles/brands/vxture.css"',
+  ]);
+});
 
 test("vxtpl defines no token that the design system also defines", () => {
   const ds = dsTokens();

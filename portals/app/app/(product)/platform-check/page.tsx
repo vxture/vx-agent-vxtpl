@@ -197,7 +197,7 @@ export default function PlatformCheckPage() {
           />
           {report && <p className="platform-demo__detail" role="status">{`${stages[report.stage]}环境 · ${count}/${rows.length} 项已核验 · ${new Date(report.checkedAt).toLocaleTimeString()}`}</p>}
           {error && <p className="platform-demo__notice" role="alert">{error}</p>}
-          {report && !report.scopeKey && <p><a href={productGateHref("/platform-check")}>登录以核验工作空间</a></p>}
+          {report && !report.scopeKey && <p><a className="font-medium text-primary-text" href={productGateHref("/platform-check")}>登录以核验工作空间</a></p>}
           <div className="platform-demo__checks">
             {checkGroups.map(({ code, title, icon }) => {
               const checks = rows.filter(({ group }) => group === code);

@@ -11,8 +11,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ViewHeader } from "../../../ds";
-import { InlinePerson } from "../../../framework/inline-person";
+import { UserIdentityInline, ViewHeader } from "../../../ds";
 import { ProductHeader } from "../../../framework/product-chrome";
 import { productRoutes } from "../../../framework/product-experience";
 import { WorkspaceRegions } from "../../../framework/workspace-regions";
@@ -61,7 +60,7 @@ export default function BusinessSample() {
       </div>
       <section className="workspace-draft" aria-labelledby="draft-title">
         <h2 id="draft-title">Draft</h2>
-        <p className="workspace-draft-byline">Sample author <InlinePerson name="Vxtpl Design Team" picture="/logo.svg" /></p>
+        <p className="workspace-draft-byline">Sample author <UserIdentityInline name="Vxtpl Design Team" avatarSrc="/logo.svg" /></p>
         <label className="sr-only" htmlFor="framework-draft">Draft text</label>
         <textarea id="framework-draft" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Enter a draft" />
       </section>

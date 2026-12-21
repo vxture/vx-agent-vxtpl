@@ -1,10 +1,10 @@
 "use client";
 
-import { forwardRef, useEffect, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { useEffect, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { ThemeProvider as PersistentThemeProvider, useTheme as usePersistentTheme } from "next-themes";
 import { BRAND } from "@vxtpl/shared/brand";
 import { Button, CONTENT_WIDTH_LIMITS, ContentWidthProvider, ControlledThemeProvider, DENSITY_STORAGE_KEY, FullscreenProvider, PREFERENCE_CONSTANTS,
-  THEME_CONSTANTS, ViewHeader as DesignViewHeader, type ContentWidth, type ThemeContextValue } from "@vxture/design-system";
+  THEME_CONSTANTS, type ContentWidth, type ThemeContextValue } from "@vxture/design-system";
 
 // The single client boundary through which server components reach the design
 // system.
@@ -46,6 +46,7 @@ export {
   ShellSidebarNav,
   ShellThemeToggle,
   ShellUserMenu,
+  UserIdentityInline,
   type ShellNavSection,
   useTheme,
 } from "@vxture/design-system";
@@ -133,16 +134,16 @@ export {
   ShellPanelRow,
   ShellPanelSection,
   ShellPanelToolbar,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
   Textarea,
+  ViewHeader,
   WorkCard,
 } from "@vxture/design-system";
-
-// Apply the shared title separator to every product ViewHeader.
-export const ViewHeader = forwardRef<HTMLElement, ComponentPropsWithoutRef<typeof DesignViewHeader>>(
-  function ViewHeader({ className, ...props }, ref) {
-    return <DesignViewHeader ref={ref} className={className ? "vxtpl-view-header " + className : "vxtpl-view-header"} {...props} />;
-  },
-);
 
 /** Link destinations use the same DS button treatment and keep native navigation. */
 export function ButtonLink({ href, children, variant, size }: {

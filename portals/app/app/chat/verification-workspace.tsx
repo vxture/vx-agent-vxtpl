@@ -237,6 +237,7 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
           data-receipt-closed={!receiptOpen || undefined}>
           <div className="chat-main">
             <ViewHeader
+              className="mb-md"
               icon="chat-circle"
               title="对话调用验收"
               description={"\u901a\u8fc7 Atlas \u8def\u7531\u6216\u6307\u5b9a\u6a21\u578b\u53d1\u8d77\u5bf9\u8bdd\u3002"}

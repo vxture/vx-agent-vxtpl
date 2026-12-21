@@ -7,20 +7,16 @@
  * @date 2026-11-25
  */
 
-import { ButtonLink } from "./ds";
+import { ButtonLink, ViewHeader } from "./ds";
 import { ProductContent } from "./framework/product-content";
 import { productRoutes } from "./framework/product-experience";
 
 export default function NotFound() {
   return (
     <ProductContent>
-      <div className="product-workspace-intro">
-        <h1>Page unavailable</h1>
-        <p>This page may have moved or may be unavailable in the current workspace.</p>
-        <div className="product-workspace-actions">
-          <ButtonLink href={productRoutes.home}>Back to workspace</ButtonLink>
-        </div>
-      </div>
+      <ViewHeader title="Page unavailable"
+        description="This page may have moved or may be unavailable in the current workspace."
+        action={<ButtonLink href={productRoutes.home}>Back to workspace</ButtonLink>} />
     </ProductContent>
   );
 }

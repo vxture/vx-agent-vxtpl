@@ -1,26 +1,10 @@
 /* Emberstorm styles scoped to its dedicated route. */
 
-/* --- challenge game --------------------------------------------------------
- * The trend series color is validated with the dataviz palette validator per
- * surface it draws on: light pages #3457d5 on #ffffff, dark pages #6d84ec on
- * #14171f, and the deck overrides it with #c97f15 validated on its own panel
- * surface (#14100a) - see the .deck token block.
- */
-
-:root {
-  --vxtpl-chart-series: #3457d5;
-}
-.dark {
-  --vxtpl-chart-series: #6d84ec;
-}
-
 /* --- the command deck (fullscreen challenge surface) ----------------------
  * Amber-on-charcoal, from the owner's reference design (Figma data-viz
  * dashboard): warm near-black ground with a faint grid and star specks, thin
  * gold panel chrome with chamfered corners, one glowing orb as the
- * centerpiece. The deck is a screen-within-a-screen: its palette is FIXED in
- * both themes, exactly like the code block, so none of these are vxtpl-*
- * tokens.
+ * centerpiece. The deck uses the same palette in both product themes.
  */
 
 .deck {
@@ -32,8 +16,7 @@
   --vxtpl-deck-gold-bright: #ffc85e;
   --vxtpl-deck-ink: #fff4d6;
   --vxtpl-deck-dim: #9a8f76;
-  /* trend series ON the deck surface: #c97f15 passes the palette validator
-   * against #14100a (the page-mode colors above sit above the dark band) */
+  /* Trend series contrast is validated against the deck panel (#14100a). */
   --vxtpl-chart-series: #c97f15;
 
   position: fixed;
@@ -44,6 +27,11 @@
   background: var(--vxtpl-deck-bg);
   color: var(--vxtpl-deck-ink);
   overflow: hidden;
+}
+
+.deck :focus-visible {
+  outline: var(--border-width-medium) solid var(--vxtpl-deck-gold-bright);
+  outline-offset: var(--space-2xs);
 }
 
 /* ground: grid + star specks + vignette, all decorative */
@@ -381,7 +369,7 @@
 }
 .deck-mod__toggle {
   margin-left: auto;
-  font-family: var(--vxtpl-mono);
+  font-family: var(--font-mono);
   color: var(--vxtpl-deck-gold);
 }
 .deck-mod__body {
@@ -417,7 +405,7 @@
 }
 .deck-mod__loading {
   padding: 10px 12px;
-  font-family: var(--vxtpl-mono);
+  font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.24em;
   color: var(--vxtpl-deck-dim);
@@ -456,12 +444,12 @@
   color: var(--vxtpl-deck-dim);
 }
 .deck-row__sign {
-  font-family: var(--vxtpl-mono);
+  font-family: var(--font-mono);
   font-weight: 600;
   color: var(--vxtpl-deck-ink);
 }
 .deck-row__value {
-  font-family: var(--vxtpl-mono);
+  font-family: var(--font-mono);
   font-weight: 700;
   color: var(--vxtpl-deck-ink);
 }
@@ -577,7 +565,7 @@
 /* shared value type for chips and modules */
 .deck-panel__value {
   margin-top: 3px;
-  font-family: var(--vxtpl-mono);
+  font-family: var(--font-mono);
   font-size: 1rem;
   font-weight: 700;
   color: var(--vxtpl-deck-ink);
@@ -636,7 +624,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font-family: var(--vxtpl-mono);
+  font-family: var(--font-mono);
   font-size: clamp(4rem, 12vmin, 7rem);
   font-weight: 800;
   color: var(--vxtpl-deck-gold-bright);
@@ -695,7 +683,7 @@ button.deck-orb:hover {
   color: rgba(58, 31, 0, 0.72);
 }
 .deck-orb__big {
-  font-family: var(--vxtpl-mono);
+  font-family: var(--font-mono);
   font-size: clamp(2rem, 6.4vmin, 2.9rem);
   font-weight: 800;
   line-height: 1.05;
@@ -790,7 +778,7 @@ button.deck-orb:hover {
 }
 
 .deck-status {
-  font-family: var(--vxtpl-mono);
+  font-family: var(--font-mono);
   letter-spacing: 0.34em;
   color: var(--vxtpl-deck-gold);
 }
@@ -861,98 +849,65 @@ button.deck-orb:hover {
 
 /* --- trend chart (pro) --- */
 
-.trend-wrap {
+.deck .trend-wrap {
   position: relative;
 }
-.trend-svg {
+.deck .trend-svg {
   display: block;
   width: 100%;
   height: auto;
 }
-.trend-grid {
-  stroke: var(--border);
+.deck .trend-grid {
+  stroke: rgba(245, 166, 35, 0.12);
   stroke-width: 1;
 }
-.trend-goal {
-  stroke: var(--vxtpl-success);
+.deck .trend-goal {
+  stroke: #6fdc8f;
   stroke-width: 1;
   stroke-dasharray: 4 4;
   opacity: 0.7;
 }
-.trend-goal-label {
-  fill: var(--vxtpl-success);
+.deck .trend-goal-label {
+  fill: #6fdc8f;
   font-size: 10px;
   font-weight: 600;
 }
-.trend-tick {
-  fill: var(--vxtpl-slate-faint);
+.deck .trend-tick {
+  fill: var(--vxtpl-deck-dim);
   font-size: 10px;
 }
-.trend-crosshair {
-  stroke: var(--vxtpl-border-strong);
+.deck .trend-crosshair {
+  stroke: rgba(245, 166, 35, 0.35);
   stroke-width: 1;
 }
-.trend-line {
+.deck .trend-line {
   fill: none;
   stroke: var(--vxtpl-chart-series);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-.trend-dot {
+.deck .trend-dot {
   fill: var(--vxtpl-chart-series);
-  stroke: var(--vxtpl-surface); /* 2px surface ring: dots stay separable when close */
+  stroke: #16120a; /* Surface ring keeps nearby dots separable. */
   stroke-width: 2;
 }
-.trend-tooltip {
+.deck .trend-tooltip {
   position: absolute;
   transform: translate(-50%, calc(-100% - 10px));
-  background: var(--vxtpl-surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm, 6px);
-  box-shadow: var(--vxtpl-shadow);
+  background: #171208;
+  border: 1px solid rgba(245, 166, 35, 0.3);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-overlay);
   padding: 0.4rem 0.6rem;
   font-size: 0.75rem;
   line-height: 1.5;
-  color: var(--vxtpl-ink-soft);
+  color: #d8cdb4;
   pointer-events: none;
   white-space: nowrap;
 }
-.trend-tooltip__day {
-  font-weight: 700;
-  color: var(--vxtpl-ink);
-}
-.trend-empty {
-  color: var(--vxtpl-slate-faint);
-  font-size: 0.88rem;
-}
-
-/* the chart re-grounded on the deck: same marks, deck ink and lines (the
- * base trend classes are themed for the light/dark product pages) */
-.deck .trend-grid {
-  stroke: rgba(245, 166, 35, 0.12);
-}
-.deck .trend-goal {
-  stroke: #6fdc8f;
-}
-.deck .trend-goal-label {
-  fill: #6fdc8f;
-}
-.deck .trend-tick {
-  fill: var(--vxtpl-deck-dim);
-}
-.deck .trend-crosshair {
-  stroke: rgba(245, 166, 35, 0.35);
-}
-.deck .trend-dot {
-  stroke: #16120a;
-}
-.deck .trend-tooltip {
-  background: #171208;
-  border-color: rgba(245, 166, 35, 0.3);
-  color: #d8cdb4;
-}
 .deck .trend-tooltip__day {
+  font-weight: 700;
   color: var(--vxtpl-deck-ink);
 }
 .deck .trend-empty {

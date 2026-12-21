@@ -8,9 +8,8 @@
  */
 
 import { notFound } from "next/navigation";
-import { ButtonLink, EmptyState, Stack, ViewHeader, WorkCard } from "../../../../ds";
+import { ButtonLink, EmptyState, Stack, UserIdentityInline, ViewHeader, WorkCard } from "../../../../ds";
 import { DetailPageTemplate } from "../../../../framework/home-sections";
-import { InlinePerson } from "../../../../framework/inline-person";
 import { productExperience, productRoutes } from "../../../../framework/product-experience";
 import { toFrameworkWorkItem } from "../../../../framework/recent-work";
 import { readWorkRecord } from "../../../../framework/recent-work.server";
@@ -31,7 +30,7 @@ export default async function WorkRecordPage({ params }: { params: Promise<{ id:
           <WorkCard title={item.title} category={item.kind} description={item.description} openLabel="打开工作记录"
             status={item.status} progress={item.progress} updatedAt={item.updatedAt}
             updatedLabel={new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(item.updatedAt))}
-            participants={item.owner ? <InlinePerson name={item.owner.name} picture={item.owner.picture} /> : undefined} />
+            participants={item.owner ? <UserIdentityInline name={item.owner.name} avatarSrc={item.owner.picture} /> : undefined} />
           {productExperience.example && <div><ButtonLink href={productExperience.example.href}>{productExperience.example.label}</ButtonLink></div>}
         </Stack>
       ) : <EmptyState key="record" variant="inline" icon="clipboard" title="暂时无法读取工作记录" />}

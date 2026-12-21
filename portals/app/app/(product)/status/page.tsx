@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Banner, Card, CardContent, CardHeader, CardTitle, Grid, Section, StatusBadge, ViewHeader } from "../../ds";
+import { Banner, ButtonLink, Card, CardContent, CardHeader, CardTitle, DetailList, DetailRow, Grid, Stack, StatusBadge, ViewHeader } from "../../ds";
 import type { IntegrationStatus } from "../../lib/status";
 
 // Integration-status dashboard (product_240 verification surface): at-a-glance
@@ -34,12 +34,11 @@ function boolBadge(b: boolean | null | undefined) {
 }
 
 function Field({ k, v }: { k: string; v: React.ReactNode }) {
-  return (
-    <div className="field-row">
-      <span className="k">{k}</span>
-      <span className="v">{v}</span>
-    </div>
-  );
+  return <DetailRow label={k}>{v}</DetailRow>;
+}
+
+function StatusDetails({ children }: { children: React.ReactNode }) {
+  return <CardContent><DetailList labelWidth="compact">{children}</DetailList></CardContent>;
 }
 
 export default function StatusPage() {
@@ -73,14 +72,13 @@ export default function StatusPage() {
   }, []);
 
   return (
-    <>
-      <div className="eyebrow">Verification surface</div>
+    <Stack gap="md">
       <ViewHeader
         title="Integration status"
         description={<span className="block max-w-[62ch]">Non-secret config presence + live channel probes across every platform-integration surface.</span>}
       />
-      <Section>
-        {gate && <p style={{ color: "var(--vxtpl-slate)" }}>{gate}</p>}
+      <Stack gap="md">
+        {gate && <p className="text-muted-foreground">{gate}</p>}
 
         {status?.integrationConfigIncomplete && (
           <Banner
@@ -102,11 +100,11 @@ export default function StatusPage() {
               <CardHeader>
                 <CardTitle>Identity</CardTitle>
               </CardHeader>
-              <CardContent>
+              <StatusDetails>
                 <Field k="product" v={status.identity.productCode} />
                 <Field k="build" v={status.identity.gitSha} />
                 <Field k="env" v={status.identity.appEnv} />
-              </CardContent>
+              </StatusDetails>
             </Card>
 
             <Card>
@@ -118,14 +116,14 @@ export default function StatusPage() {
                   C1 - OIDC RP
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <StatusDetails>
                 <Field k="issuer" v={status.c1.issuer ?? "-"} />
                 <Field k="client_id" v={status.c1.clientId ?? "-"} />
                 <Field k="redirect_uri" v={status.c1.redirectUri ?? "-"} />
                 <Field k="scopes" v={status.c1.scopes ?? "-"} />
                 <Field k="cookie" v={status.c1.cookieName ?? "-"} />
                 <Field k="client secret" v={boolBadge(status.c1.clientSecretConfigured)} />
-              </CardContent>
+              </StatusDetails>
             </Card>
 
             <Card>
@@ -137,23 +135,23 @@ export default function StatusPage() {
                   C2 - entitlement
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <StatusDetails>
                 <Field k="platform API" v={boolBadge(status.c2.platformApiConfigured)} />
                 <Field k="product ticket" v={boolBadge(status.c2.productTicketConfigured)} />
                 <Field k="console URL" v={status.c2.consoleUrl ?? "-"} />
                 <Field k="cache TTL (ms)" v={status.c2.cacheTtlMs} />
-              </CardContent>
+              </StatusDetails>
             </Card>
 
             <Card>
               <CardHeader>
                 <CardTitle>C3 - provisioning + usage</CardTitle>
               </CardHeader>
-              <CardContent>
+              <StatusDetails>
                 <Field k="webhook secret" v={boolBadge(status.c3.webhookSecretConfigured)} />
                 <Field k="webhook rotation (_NEXT)" v={boolBadge(status.c3.webhookRotationConfigured)} />
                 <Field k="internal job token" v={boolBadge(status.c3.internalJobTokenConfigured)} />
-              </CardContent>
+              </StatusDetails>
             </Card>
 
             <Card>
@@ -165,10 +163,10 @@ export default function StatusPage() {
                   S2S token minting
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <StatusDetails>
                 <Field k="issuer" v={status.s2s.issuer ?? "-"} />
                 <Field k="credential" v="the C1 OIDC client (no separate S2S secret)" />
-              </CardContent>
+              </StatusDetails>
             </Card>
 
             <Card>
@@ -180,9 +178,9 @@ export default function StatusPage() {
                   Chat - Atlas
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <StatusDetails>
                 <Field k="atlas API" v={boolBadge(status.chat.atlasApiConfigured)} />
-              </CardContent>
+              </StatusDetails>
             </Card>
 
             <Card>
@@ -194,17 +192,17 @@ export default function StatusPage() {
                   Capability - Runos
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <StatusDetails>
                 <Field k="runos API" v={boolBadge(status.capability.runosApiConfigured)} />
                 <Field k="mode" v="on-behalf-of only (its guard requires a user subject)" />
-              </CardContent>
+              </StatusDetails>
             </Card>
 
             <Card>
               <CardHeader>
                 <CardTitle>Data plane</CardTitle>
               </CardHeader>
-              <CardContent>
+              <StatusDetails>
                 <Field
                   k="database"
                   v={
@@ -230,7 +228,7 @@ export default function StatusPage() {
                   }
                 />
                 {status.showInfra && status.data.redis.host && <Field k="host" v={status.data.redis.host} />}
-              </CardContent>
+              </StatusDetails>
             </Card>
           </Grid>
         )}
@@ -239,19 +237,19 @@ export default function StatusPage() {
           <CardHeader>
             <CardTitle>Live channel probes</CardTitle>
           </CardHeader>
-          <CardContent>
+          <StatusDetails>
             {probes.map((p) => (
               <Field key={p.endpoint} k={`${p.name} (${p.endpoint})`} v={p.status} />
             ))}
-          </CardContent>
+          </StatusDetails>
         </Card>
-      </Section>
+      </Stack>
 
-      <nav className="page-links" aria-label="Related diagnostics">
-        <a href="/entitlement-matrix">-&gt; tier x status gating matrix</a>
-        <a href="/chat/verification">-&gt; chat capability verification</a>
-        <a href="/platform-check">-&gt; Atlas/Runos platform check</a>
+      <nav className="flex flex-wrap gap-xs" aria-label="Related diagnostics">
+        <ButtonLink href="/entitlement-matrix" variant="ghost" size="sm">Tier and status matrix</ButtonLink>
+        <ButtonLink href="/chat/verification" variant="ghost" size="sm">Chat capability verification</ButtonLink>
+        <ButtonLink href="/platform-check" variant="ghost" size="sm">Atlas/Runos platform check</ButtonLink>
       </nav>
-    </>
+    </Stack>
   );
 }

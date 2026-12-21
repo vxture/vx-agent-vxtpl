@@ -126,7 +126,7 @@ export function ChatVerification({
           <span id="chat-receipt-history-label">{"\u5386\u53f2\u56de\u6267"}</span>
           <Select open={historyOpen} onOpenChange={setHistoryOpen} value={selectedReceiptId ?? latest}
             onValueChange={(value) => onSelectReceipt(value === latest ? null : value)}>
-            <SelectTrigger ref={historySelect} className="chat-receipt-history-trigger"
+            <SelectTrigger ref={historySelect}
               aria-labelledby="chat-receipt-history-label chat-receipt-history-value">
               <SelectValue id="chat-receipt-history-value" />
             </SelectTrigger>

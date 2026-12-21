@@ -9,20 +9,19 @@
 
 "use client";
 
-import { Button, ButtonLink } from "./ds";
+import { Button, ButtonLink, ViewHeader } from "./ds";
 import { ProductContent } from "./framework/product-content";
 import { productRoutes } from "./framework/product-experience";
 
 export default function RouteError({ reset }: { reset: () => void }) {
   return (
     <ProductContent>
-      <div className="product-workspace-intro">
-        <h1>Could not load this page</h1>
-        <div className="product-workspace-actions">
+      <ViewHeader title="Could not load this page" action={(
+        <div className="flex flex-wrap gap-xs">
           <Button onClick={reset}>Try again</Button>
           <ButtonLink variant="ghost" href={productRoutes.home}>Back to workspace</ButtonLink>
         </div>
-      </div>
+      )} />
     </ProductContent>
   );
 }

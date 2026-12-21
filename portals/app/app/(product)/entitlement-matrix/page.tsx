@@ -1,4 +1,4 @@
-import { Stack, StatusBadge, ViewHeader } from "../../ds";
+import { ButtonLink, Card, Stack, StatusBadge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, ViewHeader } from "../../ds";
 import { TIERS, SUBSCRIPTION_STATUSES, hasProductAccess, hasDataAccess, ctaFor } from "../../entitlement/types";
 import type { Tier, SubscriptionStatus } from "../../entitlement/types";
 import { makeEntitlement } from "../../entitlement/resolver";
@@ -63,58 +63,46 @@ export default function EntitlementMatrixPage() {
     }),
   }));
   return (
-    <>
-      <Stack gap="xs">
-        <div className="eyebrow">Verification surface</div>
-        <ViewHeader
-          title="Entitlement gating matrix"
-          description={
-            <span className="block max-w-[62ch]">
-              Offline demonstration of the C2 gating and CTA rules (product_220 section 3). UI gate ={" "}
-              <code>tier != null</code>; data gate = <code>tier != null || bundled</code>.
-            </span>
-          }
-        />
-          <div className="table-wrap">
-            <table className="ref">
-              <thead>
-                <tr>
-                  <th>status (bundled)</th>
-                  <th>UI access</th>
-                  <th>data access</th>
-                  <th>CTA</th>
-                </tr>
-              </thead>
-              {data.map((g) => (
-                <tbody key={g.heading}>
-                  <tr>
-                    <th colSpan={4} scope="colgroup" className="tier-heading">
-                      {g.heading}
-                    </th>
-                  </tr>
-                  {g.rows.map((r) => (
-                    <tr key={r.label}>
-                      <td>
-                        {r.label}
-                        {r.bundled ? " [bundled]" : ""}
-                      </td>
-                      <td>{yesNo(r.productAccess)}</td>
-                      <td>{yesNo(r.dataAccess)}</td>
-                      <td>
-                        <span className="mono">{r.cta}</span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
+    <Stack gap="md">
+      <ViewHeader title="Entitlement gating matrix"
+        description={(
+          <span className="block max-w-[62ch]">
+            Offline demonstration of the C2 gating and CTA rules (product_220 section 3). UI gate ={" "}
+            <code>tier != null</code>; data gate = <code>tier != null || bundled</code>.
+          </span>
+        )}
+      />
+      <Card className="gap-0 p-0">
+        <Table aria-label="Subscription tiers and access rules">
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">Status (bundled)</TableHead>
+              <TableHead scope="col">UI access</TableHead>
+              <TableHead scope="col">Data access</TableHead>
+              <TableHead scope="col">CTA</TableHead>
+            </TableRow>
+          </TableHeader>
+          {data.map(group => (
+            <TableBody key={group.heading}>
+              <TableRow>
+                <TableHead colSpan={4} scope="rowgroup" className="bg-muted text-foreground">{group.heading}</TableHead>
+              </TableRow>
+              {group.rows.map(row => (
+                <TableRow key={row.label}>
+                  <TableCell>{row.label}{row.bundled ? " [bundled]" : ""}</TableCell>
+                  <TableCell>{yesNo(row.productAccess)}</TableCell>
+                  <TableCell>{yesNo(row.dataAccess)}</TableCell>
+                  <TableCell><code>{row.cta}</code></TableCell>
+                </TableRow>
               ))}
-            </table>
-          </div>
-      </Stack>
-
-      <nav className="page-links" aria-label="Related diagnostics">
-        <a href="/status">-&gt; integration status</a>
-        <a href="/chat/verification">-&gt; chat capability verification</a>
+            </TableBody>
+          ))}
+        </Table>
+      </Card>
+      <nav className="flex flex-wrap gap-xs" aria-label="Related diagnostics">
+        <ButtonLink href="/status" variant="ghost" size="sm">Integration status</ButtonLink>
+        <ButtonLink href="/chat/verification" variant="ghost" size="sm">Chat capability verification</ButtonLink>
       </nav>
-    </>
+    </Stack>
   );
 }
