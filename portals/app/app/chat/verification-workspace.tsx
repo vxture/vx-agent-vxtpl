@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, ButtonLink, Checkbox, Icon, NativeSelect, SectionHeader, SegmentedControl, ShellIconButton, StatusBadge, Textarea, ViewHeader } from "../ds";
 import { AssistantFrame } from "./assistant-frame";
 import { ChatVerification } from "./chat-verification";
+import { LegacyAssistantHistory } from "./legacy-assistant-history";
 import { readChatHistory, saveChatTurn, type SavedTurn } from "./chat-history";
 import { handleChatComposerKey, isChatEscapeKey, useChatInputHistory } from "./chat-keyboard";
 import { ChatRequestError, requestChatTurn, type ChatContext } from "./client";
@@ -48,7 +49,7 @@ interface WorkspaceProps {
   onAccessFailure: (error: unknown, scopeKey: string) => boolean;
 }
 
-export default function ChatPage() {
+export function VerificationWorkspace() {
   return (
     <ChatWorkspaceAccess>
       {({ context, blocked, revision, scopeVersion, onAccessFailure }) => (
@@ -237,15 +238,14 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
           <div className="chat-main">
             <ViewHeader
               icon="chat-circle"
-              title={"\u5bf9\u8bdd\u5de5\u4f5c\u53f0"}
+              title="对话调用验收"
               description={"\u901a\u8fc7 Atlas \u8def\u7531\u6216\u6307\u5b9a\u6a21\u578b\u53d1\u8d77\u5bf9\u8bdd\u3002"}
               secondary={ctx?.atlasSource === "mock" ? <StatusBadge tone="warning">{"\u79bb\u7ebf\u6837\u4f8b"}</StatusBadge> : undefined}
               action={(
-                <ButtonLink size="sm" variant="ghost" href="/platform-check#platform-actions">
-                    {"\u63a5\u53e3\u9a8c\u6536"} <Icon name="arrow-right" size="sm" aria-hidden="true" />
-                  </ButtonLink>
+                <ButtonLink size="sm" variant="ghost" href="/chat">返回对话工作台</ButtonLink>
               )}
             />
+            {!blocked && scopeKey === "development" && <LegacyAssistantHistory />}
             <section className="chat-conversation" aria-label={"\u5bf9\u8bdd"}>
               <div className="chat-configuration">
                 <SectionHeader title={"Atlas \u8c03\u7528"} level={2} divider={false} className="chat-configuration-heading" />

@@ -1,5 +1,5 @@
 import { BRAND } from "@vxtpl/shared/brand";
-import { MAX_HISTORY_MESSAGES, MAX_MESSAGE_LENGTH, type ChatMessage, type ChatReply } from "./types";
+import type { ChatReply } from "./types";
 
 type TurnResult =
   | { state: "pending" | "unknown" }
@@ -18,8 +18,6 @@ export interface AssistantJournal {
   activeId: string;
   conversations: AssistantConversation[];
 }
-
-export const ASSISTANT_CONVERSATION_LIMIT = 12;
 
 export function journalKey(scope: string) {
   return `${BRAND.productCode}:assistant:${scope}`;
@@ -49,12 +47,4 @@ export function restoreJournal(raw: string | null): AssistantJournal {
   }
   const first = newConversation();
   return { activeId: first.id, conversations: [first] };
-}
-
-export function assistantHistory(turns: readonly AssistantTurn[], prompt: string): ChatMessage[] {
-  const previous = turns.filter(turn => turn.state === "received").slice(-Math.floor((MAX_HISTORY_MESSAGES - 1) / 2));
-  return [...previous.flatMap(({ prompt, reply }): ChatMessage[] => [
-    { role: "user", content: prompt },
-    { role: "assistant", content: reply.message.content.slice(0, MAX_MESSAGE_LENGTH) },
-  ]), { role: "user", content: prompt }];
 }

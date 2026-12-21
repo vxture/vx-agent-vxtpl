@@ -31,8 +31,9 @@ board, identity, and conversion. Records and the board stay in collapsible rails
 | `/home` | Workspace home with the day's greeting, chat and Emberstorm entry points, and recent challenge records when history is available. |
 | `/home/work`, `/home/work/:id` | Personal challenge history for the active workspace and current season, with the same history limits as the deck. Record details check access again. |
 | `/play` | Emberstorm fullscreen deck. Old `/challenge` links redirect here and retain their query parameters. |
-| `/chat` | Tier-gated integration chat and assistant. Session recovery retains the draft in this tab after the same workspace and account are confirmed. Limits: 500 chars/message, 20-message history, and 6 turns/minute per (workspace, sub). |
+| `/chat` | Tier-gated workspace conversation. It shares tasks, drafts and history with the assistant dock and canvas. Limits: 500 chars/message, 20 messages of model context, and 6 turns/minute per (workspace, sub). |
 | `/assistant` | Workspace assistant canvas. The conversation panel also opens from the product header. The canvas shows the current response, progress and available provider receipts. |
+| `/chat/verification` | Atlas route and direct-model verification, Runos examples and per-turn call receipts. |
 | `/status` | Debug/reference: live configuration state of every integration channel, presence booleans only |
 | `/platform-check` | Customer acceptance: automatic read-only preflight, explicit probes and scoped daily receipts for the registered acceptance workspace. |
 | `/operations`, `/operations/integration` | Independent workforce entry and platform integration report. Reporting requires a local `integration.read` grant. |
@@ -40,7 +41,7 @@ board, identity, and conversion. Records and the board stay in collapsible rails
 
 The integration checks remain available from the deck's avatar menu. Two surfaces
 exercise full integration flows.
-`/chat` exercises the whole S2S chain in a single user action: session ->
+`/chat/verification` exercises the whole S2S chain in a single user action: session ->
 workspace -> entitlement -> capability gate -> S2S token mint -> Atlas call ->
 optional Runos capability -> usage record. The deck exercises the whole
 commercial chain: entitlement -> capability gate -> locally-counted quota

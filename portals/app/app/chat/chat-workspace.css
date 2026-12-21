@@ -9,7 +9,7 @@
 
 /* Workspace regions */
 
-.vx-product-shell[data-page="chat"] .vx-auxiliary-host {
+.vx-product-shell[data-page="chat-verification"] .vx-auxiliary-host {
   --vxtpl-region-right: var(--container-panel-sm);
   --vxtpl-page-inset: clamp(20px, calc(6vw - 16px), 48px);
   container-type: size;

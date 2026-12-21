@@ -123,7 +123,7 @@ export async function getChatContext(): Promise<Response> {
   }
   return NextResponse.json({
     scopeKey: caller.scopeKey,
-    durableAssistant: prismaEnabled() || isDeployedStage(),
+    durableAssistant: prismaEnabled() || isDeployedStage() || caller.session.status === "development",
     tier: entitlement.tier,
     productAccess,
     models: routes ?? [],

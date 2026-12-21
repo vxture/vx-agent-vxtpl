@@ -249,7 +249,7 @@ export default function StatusPage() {
 
       <nav className="page-links" aria-label="Related diagnostics">
         <a href="/entitlement-matrix">-&gt; tier x status gating matrix</a>
-        <a href="/chat">-&gt; chat capability verification</a>
+        <a href="/chat/verification">-&gt; chat capability verification</a>
         <a href="/platform-check">-&gt; Atlas/Runos platform check</a>
       </nav>
     </>

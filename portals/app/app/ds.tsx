@@ -97,6 +97,8 @@ export {
   CollapsibleContent,
   CollapsibleTrigger,
   DataTable,
+  DetailList,
+  DetailRow,
   Dialog,
   DialogContent,
   DialogDescription,

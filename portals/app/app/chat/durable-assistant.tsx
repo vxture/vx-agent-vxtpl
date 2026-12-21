@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AiPanel, EN_AI_LABELS, type AiPanelLabels } from "@vxturestudio/ai-framework/react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { AiPanel, AiWorkspace, EN_AI_LABELS, type AiPanelLabels, type AiWorkspaceLabels } from "@vxturestudio/ai-framework/react";
 import "@vxturestudio/ai-framework/styles/panel.css";
 import { terminal, type AiExecutionOptions } from "@vxturestudio/ai-framework/contracts";
 import type { AiSession } from "@vxturestudio/ai-framework/controller";
-import { Banner, Button, EmptyState, SectionHeader, Stack, StatusBadge } from "../ds";
+import { Banner, Button, DetailList, DetailRow, Stack, StatusBadge } from "../ds";
 import { ASSISTANT_ATTACHMENT_BYTES, ASSISTANT_ATTACHMENT_COUNT } from "./assistant-attachment-policy";
 import { createDurableAssistantTransport, type DurableAssistantTransport } from "./durable-assistant-client";
 import type { ChatContext } from "./client";
+import { DOCUMENT_CONVERSION_SKILL, MAX_MESSAGE_LENGTH, WEB_SEARCH_SKILL } from "./types";
 
 const labels: AiPanelLabels = {
   ...EN_AI_LABELS, title: "小影对话", history: "对话历史", historySearch: "搜索对话", historyEmpty: "暂无对话",
@@ -29,6 +30,20 @@ const labels: AiPanelLabels = {
   },
 };
 
+const workspaceLabels: AiWorkspaceLabels = {
+  emptyTitle: "等待协作任务", emptyDescription: "从对话开始，在这里查看进展与成果。",
+  progress: "执行进展", task: "任务目标", focus: "对话范围", noTask: "尚未创建任务",
+  artifacts: "成果与回执", noArtifacts: "本轮成果将在执行后显示。",
+};
+
+const skillLabels: Record<string, string> = {
+  [DOCUMENT_CONVERSION_SKILL]: "文档转换",
+  [WEB_SEARCH_SKILL]: "网页搜索",
+  summarize: "摘要",
+  "code-exec": "代码执行",
+  "data-analysis": "数据分析",
+};
+
 export function useDurableAssistant(
   context: ChatContext | null | undefined, blocked: boolean, enabled: boolean,
   onAccessFailure?: (error: unknown, scopeKey: string) => boolean,
@@ -39,7 +54,7 @@ export function useDurableAssistant(
   const onFailure = useRef(onAccessFailure);
   onFailure.current = onAccessFailure;
   const scopeKey = context?.scopeKey;
-  const active = Boolean(scopeKey && context?.durableAssistant && !blocked && enabled);
+  const active = Boolean(scopeKey && !blocked && enabled);
   useEffect(() => {
     if (!active || !scopeKey) return;
     setFailed(false);
@@ -64,11 +79,16 @@ export function useDurableAssistant(
   };
 }
 
-export function DurableAssistantPanel({ session, transport, context, actions }: {
-  session: AiSession; transport: DurableAssistantTransport; context: ChatContext; actions: ReactNode;
+export function DurableAssistantPanel({ session, transport, context, contextLabel, actions, onRetry }: {
+  session: AiSession; transport: DurableAssistantTransport; context: ChatContext; contextLabel: string;
+  actions: ReactNode; onRetry: () => void;
 }) {
   const data = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
   const view = useSyncExternalStore(session.controller.subscribe, session.controller.getSnapshot, session.controller.getSnapshot);
+  const controller = useMemo(() => ({
+    ...session.controller,
+    edit: (text: string) => session.controller.edit(text.slice(0, MAX_MESSAGE_LENGTH)),
+  }), [session]);
   const [options, setOptions] = useState<AiExecutionOptions>({ confirmationMode: "ask_always", skillIds: [] });
   const [now, setNow] = useState(Date.now);
   const [resuming, setResuming] = useState(false);
@@ -99,7 +119,10 @@ export function DurableAssistantPanel({ session, transport, context, actions }: 
     }
   };
   if (data.status === "loading") return <div className="p-lg"><Banner title="正在读取协作记录" /></div>;
-  if (data.status === "unavailable") return <div className="p-lg"><Banner tone="warning" title="暂时无法恢复本次协作" /></div>;
+  if (data.status === "unavailable") return <Stack gap="md" className="p-lg">
+    <Banner tone="warning" title="暂时无法恢复本次协作" />
+    <Button variant="outline" onClick={onRetry}>重新检查</Button>
+  </Stack>;
 
   const offered = context.skills.filter(skill => skill.allowed);
   const skillIds = options.skillIds.filter(id => offered.some(skill => skill.code === id));
@@ -107,7 +130,7 @@ export function DurableAssistantPanel({ session, transport, context, actions }: 
   const canResume = run?.status === "queued" || run?.status === "cancelling" ||
     run?.status === "running" && Boolean(run.confirmation && run.confirmation.state !== "pending");
   const cancel = run?.status === "queued" || run?.status === "awaiting-confirmation" ? session.cancel : undefined;
-  return <AiPanel controller={session.controller} labels={labels} agentName="小影" contextLabel="当前工作空间"
+  return <AiPanel controller={controller} labels={labels} agentName="小影" contextLabel={contextLabel}
     headerActions={actions} sample={context.atlasSource === "mock"} now={now} busy={data.busy || resuming}
     preserveDrafts createIntent={() => crypto.randomUUID()}
     headerStatus={data.error === "storage" ? <StatusBadge tone="danger">草稿无法保存</StatusBadge> : undefined}
@@ -117,7 +140,7 @@ export function DurableAssistantPanel({ session, transport, context, actions }: 
         { value: "ask_always", label: "逐项确认", description: "执行前确认每次请求。" },
         { value: "ask_high_risk", label: "对话直发", description: "普通对话直发，运行技能仍需确认。" },
       ],
-      skills: offered.map(skill => ({ id: skill.code, label: skill.label, description: "", disabled: attachmentSelected })),
+      skills: offered.map(skill => ({ id: skill.code, label: skillLabels[skill.code] ?? skill.label, description: "", disabled: attachmentSelected })),
       labels: { mode: "确认模式", skills: "技能", search: "搜索技能", empty: "暂无可用技能", clear: "清除选择" },
       onChange: next => setOptions({ ...next, skillIds: next.skillIds.slice(-1) }),
     }}
@@ -136,24 +159,22 @@ export function DurableAssistantPanel({ session, transport, context, actions }: 
     onNewConversation={() => void session.select(null)} />;
 }
 
-export function DurableAssistantCanvas({ session }: { session: AiSession }) {
+export function DurableAssistantCanvas({ session, contextLabel }: { session: AiSession; contextLabel: string }) {
   const view = useSyncExternalStore(session.controller.subscribe, session.controller.getSnapshot, session.controller.getSnapshot);
   const run = view.run?.snapshot;
-  if (!run) return <EmptyState variant="inline" icon="clipboard" title="等待协作任务" description="从对话开始，在这里查看进展与成果。" />;
-  const question = run.messages.findLast(message => message.role === "user");
-  const answer = run.messages.findLast(message => message.role === "assistant");
-  const records = run.messages.filter(message => message.role === "system");
-  return <Stack gap="lg">
-    <SectionHeader title="当前协作" icon="list-checks" divider={false}
-      action={<StatusBadge tone={run.status === "succeeded" ? "success" : run.status === "failed" ? "danger" : "neutral"}>
-        {labels.statuses[run.status]}
-      </StatusBadge>} />
-    {question?.text && <p className="whitespace-pre-wrap break-words text-body">{question.text}</p>}
-    {question?.attachments?.map(file => <p key={file.id} className="break-all text-body-small text-muted-foreground">{file.name}</p>)}
-    {run.status === "succeeded" && answer && <>
-      <SectionHeader title="协作成果" icon="clipboard" divider={false} />
-      <p className="whitespace-pre-wrap break-words text-body">{answer.text}</p>
-    </>}
-    {records.map(record => <p key={record.id} className="whitespace-pre-wrap break-all text-body-small text-muted-foreground">{record.text}</p>)}
-  </Stack>;
+  const messages = run?.messages ?? [];
+  const current = messages.slice(messages.findLastIndex(message => message.role === "user"));
+  const answer = current.findLast(message => message.role === "assistant");
+  const records = current.filter(message => message.role === "system");
+  const receiptFields = records.flatMap(record => record.text.split("\n").map((line, index) => {
+    const match = /^(原执行任务号|Atlas 回执|Runos 回执) (.+)$/.exec(line);
+    return match ? <DetailRow key={`${record.id}-${index}`} label={match[1]}><span className="break-all">{match[2]}</span></DetailRow>
+      : <DetailRow key={`${record.id}-${index}`} label="执行说明">{line}</DetailRow>;
+  }));
+  return <AiWorkspace controller={session.controller} labels={workspaceLabels} panelLabels={labels}
+    contextLabel={contextLabel}
+    artifactContent={answer || receiptFields.length ? <Stack gap="md">
+      {answer && <p className="whitespace-pre-wrap break-words text-body">{answer.text}</p>}
+      {receiptFields.length > 0 && <DetailList>{receiptFields}</DetailList>}
+    </Stack> : undefined} />;
 }

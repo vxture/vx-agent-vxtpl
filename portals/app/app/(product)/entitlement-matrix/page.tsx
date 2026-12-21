@@ -113,7 +113,7 @@ export default function EntitlementMatrixPage() {
 
       <nav className="page-links" aria-label="Related diagnostics">
         <a href="/status">-&gt; integration status</a>
-        <a href="/chat">-&gt; chat capability verification</a>
+        <a href="/chat/verification">-&gt; chat capability verification</a>
       </nav>
     </>
   );

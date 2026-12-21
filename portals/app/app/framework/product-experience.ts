@@ -27,6 +27,7 @@ export const productRoutes = {
   work: "/home/work",
   play: "/play",
   chat: "/chat",
+  chatVerification: "/chat/verification",
   assistant: "/assistant",
   gate: "/gate",
   platformCheck: "/platform-check",

@@ -104,28 +104,25 @@ Ordinary work pages and Emberstorm return to the gate.
 
 ## Assistant workspace
 
-`/assistant` uses the published Framework AuxiliaryHost and DS panel controls.
-The same conversation surface docks beside workspace pages and the Atlas
-verification chat. The standalone workspace pairs the conversation with a
-canvas that shows the latest result and available Atlas or Runos receipts.
-Opening a panel reads the existing `/api/chat` workspace catalogue. Sending
-uses the same workspace, tier and capability checks as the verification chat.
+`/chat`, `/assistant` and the header assistant use the same Framework AI
+panel, task session and workspace-scoped history. The full-page presentations
+pair the conversation with the Framework canvas for progress, results and
+available Atlas or Runos receipts. Switching presentation or closing a dock
+keeps the task and draft in the current product scope.
 
-The assistant starts in confirm-each-turn mode. Users can choose direct text
-chat, and selecting a Runos skill still opens the confirmation. The browser
-keeps drafts and available replies in session storage keyed by the verified
-workspace and account scope. A refresh with a request still pending marks its
-outcome unknown and keeps the original draft. This tab can show up to twelve
-recent conversations with twenty turns each. Voice input is a visual control.
-File upload and server-side task recovery are pending adoption of the
-published AI client and server packages.
+The assistant starts in confirm-each-turn mode. Direct text chat is available,
+and Runos skills still require approval. The composer supports UTF-8 text and
+Markdown attachments for plain conversation. Voice input is a visual control.
+Drafts and pending intents are journaled in session storage. Completed results
+and recovered task status come from the assistant service. A no-database local
+development workspace runs the same task flow with process-local storage that
+resets on restart. Past offline tab records can be read from the verification
+page.
 
-The product has a PostgreSQL compare-and-exchange adapter for the AI server
-scope document. Increment `0005_ai_scope_state.sql` is applied through db-init.
-The service role can insert documents and update their values and versions.
-The scope key is immutable, and only the database owner can manage the schema
-or delete state. The current assistant still uses the chat route until the AI
-server, product authorization, and executor are mounted together.
+`/chat/verification` keeps the Atlas route and direct-model selectors, Runos
+test samples and per-turn diagnostic receipts. The page uses its existing
+workspace-scoped IndexedDB history. Both surfaces enforce the same product
+access, model grants, skill authorization and metering in `/api/chat`.
 
 ## Product access and provisioning
 
@@ -241,8 +238,8 @@ or usage recording. A recovery check for the same scope restores the mounted
 conversation. A different scope starts clean. Recovery only reads the catalogue,
 and the user chooses whether to send the previous draft.
 
-`/chat` is the surface worth reading first, because one user action exercises the
-whole integration chain:
+`/chat/verification` shows how one user action exercises the whole integration
+chain:
 
 1. **Session** - `api/chat/route.ts` resolves the RP session cookie to an
    `AuthUser` plus the raw access token (`auth/lib/session.ts`). No session, no
@@ -354,7 +351,7 @@ and upstream responses.
 ## Assistant tasks and text attachments
 
 The development RC branch pins Framework AI and AI Server to the same published
-version. With `DATABASE_URL` configured the product assistant dock and
+version. With `DATABASE_URL` configured the product assistant dock, `/chat` and
 `/assistant` use the same Framework session and PostgreSQL task endpoints.
 The existing `/api/chat` turn path continues handling the Atlas model grant,
 Runos skill authorization and usage record for both entry points.

@@ -6,12 +6,28 @@ import {
   ASSISTANT_ATTACHMENT_BYTES, ASSISTANT_ATTACHMENT_COUNT, ASSISTANT_ATTACHMENT_SCOPE_CAPACITY,
 } from "../chat/assistant-attachment-policy";
 
-function ownerKey(actor: AiActor) {
+export function assistantAttachmentOwner(actor: AiActor) {
   const { productId, deploymentId, plane, key, generation } = actor.scope;
   return createHash("sha256").update(JSON.stringify([actor.principal, productId, deploymentId, plane, key, generation])).digest("hex");
 }
 
 export class AiAttachmentCapacity extends Error {}
+
+type AttachmentRow = AiAttachment & { content: string };
+
+export function attachmentReferences(files: readonly AttachmentRow[]): AiAttachment[] {
+  return files.map(({ id, name, mediaType, bytes }) => ({ id, name, mediaType, bytes }));
+}
+
+export function matchAttachmentDocuments(files: readonly AiAttachment[], rows: readonly AttachmentRow[]) {
+  const documents: { name: string; text: string }[] = [];
+  for (const file of files) {
+    const row = rows.find(item => item.id === file.id);
+    if (!row || row.name !== file.name || row.mediaType !== file.mediaType || row.bytes !== file.bytes) return null;
+    documents.push({ name: row.name, text: row.content });
+  }
+  return documents;
+}
 
 export async function parseAssistantFiles(raw: unknown) {
   const { parseAiAttachment } = await import("@vxturestudio/ai-framework/contracts");
@@ -33,7 +49,7 @@ export async function parseAssistantFiles(raw: unknown) {
 export async function saveAiAttachments(
   db: PrismaClient, actor: AiActor, files: Awaited<ReturnType<typeof parseAssistantFiles>>,
 ): Promise<readonly AiAttachment[]> {
-  const key = ownerKey(actor);
+  const key = assistantAttachmentOwner(actor);
   await db.$transaction(async transaction => {
     // Serialize the per-scope quota and insert without exposing a cross-scope count.
     await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
@@ -41,18 +57,12 @@ export async function saveAiAttachments(
     if (count + files.length > ASSISTANT_ATTACHMENT_SCOPE_CAPACITY) throw new AiAttachmentCapacity();
     await transaction.aiAttachment.createMany({ data: files.map(file => ({ ...file, ownerKey: key })) });
   });
-  return files.map(({ id, name, mediaType, bytes }) => ({ id, name, mediaType, bytes }));
+  return attachmentReferences(files);
 }
 
 export async function loadAiAttachments(db: PrismaClient, actor: AiActor, files: readonly AiAttachment[]) {
   if (files.length > ASSISTANT_ATTACHMENT_COUNT || files.some(file => file.bytes > ASSISTANT_ATTACHMENT_BYTES ||
     !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(file.id))) return null;
-  const rows = await db.aiAttachment.findMany({ where: { ownerKey: ownerKey(actor), id: { in: files.map(file => file.id) } } });
-  const documents: { name: string; text: string }[] = [];
-  for (const file of files) {
-    const row = rows.find(item => item.id === file.id);
-    if (!row || row.name !== file.name || row.mediaType !== file.mediaType || row.bytes !== file.bytes) return null;
-    documents.push({ name: row.name, text: row.content });
-  }
-  return documents;
+  const rows = await db.aiAttachment.findMany({ where: { ownerKey: assistantAttachmentOwner(actor), id: { in: files.map(file => file.id) } } });
+  return matchAttachmentDocuments(files, rows);
 }

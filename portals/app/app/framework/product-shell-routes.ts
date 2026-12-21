@@ -11,7 +11,8 @@ const workRecord = {
 const baseCustomerPages: Page[] = [
   { id: "home", label: "工作总览", icon: "home", description: "工作概况与最近的挑战", href: productRoutes.home, kind: "home", shell: "home" },
   { id: "work", label: "全部工作", icon: "clock-counter-clockwise", description: "查看当前工作空间的挑战记录", href: productRoutes.work, kind: "collection", shell: "workspace" },
-  { id: "chat", label: "对话工作台", icon: "chat-circle", description: "通过 Atlas 路由或指定模型发起对话", href: productRoutes.chat, kind: "workspace", shell: "full" },
+  { id: "chat", label: "对话工作台", icon: "chat-circle", description: "和小影对话并查看任务结果", href: productRoutes.chat, kind: "workspace", shell: "full" },
+  { id: "chat-verification", label: "对话调用验收", icon: "plugs-connected", description: "验证 Atlas 路由、模型直调和 Runos 能力", href: productRoutes.chatVerification, kind: "workspace", shell: "full", parentId: "chat", navigation: false },
   { id: "assistant", label: "协作空间", icon: "workspace", description: "与小影协作并查看成果", href: productRoutes.assistant, kind: "workspace", shell: "focus" },
 ];
 if (productExperience.example?.href === productRoutes.play) {
@@ -67,5 +68,5 @@ export function productShellRoute(plane: Plane, pathname: string) {
     return { home, ...navigation, activePath: productRoutes.work, page: workRecord };
   }
   const page = catalog.resolve(pathname) ?? { id: "product-page", kind: "overview", shell: "page" } as const;
-  return { home, ...navigation, activePath: pathname, page };
+  return { home, ...navigation, activePath: catalog.active(pathname)?.href ?? pathname, page };
 }
