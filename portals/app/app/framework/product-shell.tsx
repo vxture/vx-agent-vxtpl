@@ -31,7 +31,8 @@ export function ProductApplicationShell({ snapshot, avatarSrc, assistant, childr
   const [collapsed, setCollapsed] = useState(false);
   const { plane } = snapshot;
   const customer = plane === "customer";
-  const { home, destinations, sections, activePath, page } = productShellRoute(plane, pathname);
+  const { home, destinations, sections, launcherGroups, activePath, page } = productShellRoute(plane, pathname);
+  const activeDestination = destinations.find(destination => destination.href === activePath);
   const workspace = snapshot.plane === "customer" ? snapshot.workspace : null;
   const organization = workspace?.organizationName ?? "";
   const workspaceName = workspace?.workspaceName ?? "";
@@ -55,6 +56,10 @@ export function ProductApplicationShell({ snapshot, avatarSrc, assistant, childr
       rows: organization && workspaceName ? [{ id: "workspace", label: "工作空间", value: workspaceName }] : [],
     },
     catalog: destinations,
+    launcherGroups: launcherGroups.map(group => ({
+      ...group,
+      items: group.items.map(item => ({ ...item, active: item.key === activeDestination?.id })),
+    })),
     onNavigate: href => router.push(href),
     buttons: {},
     locales: ["zh-CN"],

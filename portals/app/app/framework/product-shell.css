@@ -34,6 +34,21 @@
   .vx-product-shell .vx-product-header [data-group="G8"] {
     display: none;
   }
+
+  /* DS Launcher uses inline column tracks based on the number of groups. */
+  [data-slot="popover-content"]:has(> [data-slot="launcher-groups"]) > :is([data-slot="launcher-shortcuts"], [data-slot="launcher-groups"]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  [data-slot="launcher-groups"] > section {
+    border-inline-width: 0;
+  }
+
+  [data-slot="launcher-groups"] > section + section {
+    margin-block-start: var(--space-md);
+    padding-block-start: var(--space-md);
+    border-block-start: 1px dashed var(--stroke-subtle);
+  }
 }
 
 @media (max-width: 359px) {
