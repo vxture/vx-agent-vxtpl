@@ -19,7 +19,7 @@ import { handleChatComposerKey, isChatEscapeKey, useChatInputHistory } from "./c
 import { ChatRequestError, requestChatTurn, type ChatContext } from "./client";
 import { DOCUMENT_CONVERSION_SKILL, MAX_HISTORY_MESSAGES, MAX_MESSAGE_LENGTH, WEB_SEARCH_SKILL, type ChatMessage, type ChatTarget, type TurnVerification } from "./types";
 import { ChatWorkspaceAccess } from "./workspace-access";
-import "./chat-workspace.css";
+import "../styles/verification.css";
 
 // Conversation presets
 

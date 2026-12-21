@@ -2,6 +2,7 @@ import { ButtonLink, Card, Stack, StatusBadge, Table, TableBody, TableCell, Tabl
 import { TIERS, SUBSCRIPTION_STATUSES, hasProductAccess, hasDataAccess, ctaFor } from "../../entitlement/types";
 import type { Tier, SubscriptionStatus } from "../../entitlement/types";
 import { makeEntitlement } from "../../entitlement/resolver";
+import "../../styles/verification.css";
 
 // Subscription-tier verification (product_240 section 7): the five tiers x six
 // statuses (plus the null / bundled-only edge cases) with their gate + CTA
@@ -66,7 +67,7 @@ export default function EntitlementMatrixPage() {
     <Stack gap="md">
       <ViewHeader title="Entitlement gating matrix"
         description={(
-          <span className="block max-w-[62ch]">
+          <span className="verification-description">
             Offline demonstration of the C2 gating and CTA rules (product_220 section 3). UI gate ={" "}
             <code>tier != null</code>; data gate = <code>tier != null || bundled</code>.
           </span>

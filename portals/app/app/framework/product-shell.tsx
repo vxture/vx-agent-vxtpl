@@ -10,7 +10,7 @@ import "@vxturestudio/app-framework/styles/shell.css";
 import { gateLoginHref } from "../access/destination";
 import { agentAnimatedSrc, agentStaticSrc } from "../ds";
 import { productShellRoute } from "./product-shell-routes";
-import "./product-shell.css";
+import "../styles/shell.css";
 
 type Assistant = Pick<ProductShellConfiguration["assistant"], "open" | "onOpenChange">;
 

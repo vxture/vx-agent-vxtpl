@@ -15,7 +15,6 @@ import { ShellBrand, ShellIconButton, ShellIconGroup } from "../ds";
 import { ProductSession, SessionControl } from "../session-control";
 import { ProductHeaderFrame } from "./product-chrome";
 import { productRoutes } from "./product-experience";
-import "./canvas-workspace.css";
 
 interface CanvasWorkspaceProps {
   readonly title: string;

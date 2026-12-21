@@ -5,7 +5,6 @@ import { ProductSession, SessionControl, SessionScope } from "../session-control
 import { ProductHeaderSearch } from "./product-header-search";
 import { ProductNavigation } from "./product-navigation";
 import { productRoutes } from "./product-experience";
-import "./product-framework.css";
 
 export function ProductHeaderFrame({ leading, navigation, tools, variant = "workspace" }: {
   leading: ReactNode;

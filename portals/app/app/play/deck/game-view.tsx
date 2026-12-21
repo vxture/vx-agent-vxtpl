@@ -148,8 +148,8 @@ export function GameView({ seed, onFinish }: { seed: string; onFinish: (f: GameF
       const cssWidth = Math.min(wrap.clientWidth, (wrap.clientHeight / ARENA_H) * ARENA_W || Infinity);
       const cssHeight = (cssWidth / ARENA_W) * ARENA_H;
       const dpr = window.devicePixelRatio || 1;
-      canvas.style.width = `${cssWidth}px`;
-      canvas.style.height = `${cssHeight}px`;
+      canvas.style.setProperty("--vxtpl-arena-width", `${cssWidth}px`);
+      canvas.style.setProperty("--vxtpl-arena-height", `${cssHeight}px`);
       canvas.width = Math.round(cssWidth * dpr);
       canvas.height = Math.round(cssHeight * dpr);
       scale = (cssWidth * dpr) / ARENA_W;

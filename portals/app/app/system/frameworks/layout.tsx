@@ -10,6 +10,7 @@
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { isDeployedStage } from "../../lib/deploy-stage";
+import "../../styles/framework-examples.css";
 
 export const dynamic = "force-dynamic";
 

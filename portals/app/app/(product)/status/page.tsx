@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Banner, ButtonLink, Card, CardContent, CardHeader, CardTitle, DetailList, DetailRow, Grid, Stack, StatusBadge, ViewHeader } from "../../ds";
 import type { IntegrationStatus } from "../../lib/status";
+import "../../styles/verification.css";
 
 // Integration-status dashboard (product_240 verification surface): at-a-glance
 // view of all platform-integration config + live channel probes. Data comes from
@@ -75,7 +76,7 @@ export default function StatusPage() {
     <Stack gap="md">
       <ViewHeader
         title="Integration status"
-        description={<span className="block max-w-[62ch]">Non-secret config presence + live channel probes across every platform-integration surface.</span>}
+        description={<span className="verification-description">Non-secret config presence + live channel probes across every platform-integration surface.</span>}
       />
       <Stack gap="md">
         {gate && <p className="text-muted-foreground">{gate}</p>}
@@ -85,7 +86,7 @@ export default function StatusPage() {
             tone="danger"
             title="Integration configuration incomplete"
             description={
-              <span className="block max-w-[62ch]">
+              <span className="verification-description">
                 Check the product OIDC client, platform API and Atlas URL before running live probes.
               </span>
             }
@@ -93,9 +94,7 @@ export default function StatusPage() {
         )}
 
         {status && (
-          // Grid's `columns` is a fixed count; these cards claim a width and let
-          // the viewport decide how many fit, which only the track list says.
-          <Grid gap="md" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
+          <Grid gap="md" className="verification-status-grid">
             <Card>
               <CardHeader>
                 <CardTitle>Identity</CardTitle>

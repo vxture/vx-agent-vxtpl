@@ -13,7 +13,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Card, Icon, NativeSelect, SectionHeader, StatusBadge, ViewHeader } from "../../ds";
 import { productGateHref } from "../../framework/product-experience";
 import { PROBES, type Check, type PlatformReport, type Probe, type ProbeReceipt } from "../../platform-demo/types";
-import "./platform-check.css";
+import "../../styles/verification.css";
 
 const checkGroups = [
   { code: "C1", title: "身份与会话", icon: "shield-check" },

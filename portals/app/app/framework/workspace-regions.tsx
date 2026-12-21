@@ -13,7 +13,6 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { ShellIconButton } from "../ds";
 import { ProductContent } from "./product-content";
-import "./workspace-regions.css";
 
 export interface WorkspaceRegion {
   readonly title: string;

@@ -12,7 +12,6 @@
 import type { ReactNode } from "react";
 import { Checkbox, DataTable } from "../ds";
 import type { DataTableColumn } from "@vxture/design-system";
-import "./management-table.css";
 
 interface TableSelection {
   readonly keys: ReadonlySet<string>;

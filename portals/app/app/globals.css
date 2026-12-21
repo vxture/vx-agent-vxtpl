@@ -1,4 +1,5 @@
 /* Shared baseline first, then the product's single brand. */
 @config "../tailwind.config.mjs";
+@layer theme, base, components, utilities, vxtpl;
 @import "@vxture/design-system/styles/globals.css";
 @import "@vxture/design-system/styles/brands/vxture.css";
