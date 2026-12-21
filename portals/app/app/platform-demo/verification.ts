@@ -150,6 +150,10 @@ async function applyDailyProbeState(
     PROBES.forEach((probe, index) => {
       const receipt = parseReceipt(values[2 * index + 1]);
       if (receipt) receipts[probe] = receipt;
+      if (probe === "c3-replay") {
+        if (receipt) details[probe] = "已恢复本 UTC 日的验收回执";
+        return;
+      }
       if (values[2 * index] !== null || receipt) {
         actions[probe] = false;
         details[probe] = receipt ? "已恢复本 UTC 日的验收回执" : DAILY_ATTEMPT_USED;
@@ -165,12 +169,12 @@ async function applyDailyProbeState(
   return receipts;
 }
 
-async function storeSuccessfulReceipt(key: string, result: ProbeReceipt) {
-  if (!result.ok || !result.receipt) return;
+async function saveProbeReceipt(key: string, probe: Probe, result: ProbeReceipt): Promise<void> {
+  if (!result.ok) return;
   try {
-    await rpRedis().set(key, JSON.stringify(result), "EX", DAILY_TTL_SECONDS);
-  } catch {
-    console.error("[platform-check] unable to store acceptance receipt");
+    await rpRedis().set(key, JSON.stringify(result), "EX", DAILY_TTL_SECONDS, "NX");
+  } catch (error) {
+    console.error("[platform-check] unable to store acceptance receipt", { probe, error });
     result.detail = `${result.detail}，当前回执暂时无法从新会话恢复`;
   }
 }
@@ -278,9 +282,9 @@ export async function runPlatformProbe(session: SignedWorkspace, command: ProbeC
     const day = utcDay();
     const keys = dailyProbeKeys(session, probe, day);
     if (probe === "c3-replay") {
-      const replay = await checkUsageReplay(session, day, baseUrl);
-      await storeSuccessfulReceipt(keys.receipt, replay.result);
-      return replay;
+      const response = await checkUsageReplay(session, day, baseUrl);
+      await saveProbeReceipt(keys.receipt, probe, response.result);
+      return response;
     }
     const identity = { subjectToken: session.accessToken };
     const taskId = `${BRAND.productCode}-acceptance-${randomUUID()}`;
@@ -318,7 +322,7 @@ export async function runPlatformProbe(session: SignedWorkspace, command: ProbeC
       return { status: 409, result: { ok: false, detail: DAILY_ATTEMPT_USED } };
     }
     const result = await invoke();
-    await storeSuccessfulReceipt(keys.receipt, result);
+    await saveProbeReceipt(keys.receipt, probe, result);
     return { status: result.ok ? 200 : 502, result };
   } catch (error) {
     if (error instanceof AtlasError && error.envelope.code === "NOT_ENTITLED") {
