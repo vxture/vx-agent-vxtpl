@@ -97,9 +97,6 @@ body {
   margin: 0;
   background: var(--vxtpl-paper);
   color: var(--vxtpl-ink);
-  font-family: var(--vxtpl-sans);
-  font-size: 15px;
-  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -134,13 +131,6 @@ code,
 table {
   border-collapse: collapse;
   width: 100%;
-}
-
-button,
-input,
-select {
-  font-family: inherit;
-  font-size: inherit;
 }
 
 ::selection {
