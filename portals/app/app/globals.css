@@ -118,25 +118,11 @@ p {
   margin: 0;
 }
 
-a {
-  color: var(--vxtpl-accent);
-  text-decoration: none;
-}
-a:hover {
-  text-decoration: underline;
-}
-
-/* A DS `Button render` renders an <a> carrying the button's own utility
- * classes - but those live in Tailwind's cascade layer, and the unlayered
- * bare-element rule above beats ANY layered rule regardless of specificity.
- * The observable failure is accent-on-accent: a primary button whose label is
- * link-blue on button-blue. `revert-layer` hands color back to the layered
- * button variant, whichever variant it is. */
-a[data-slot="button"] {
-  color: revert-layer;
-}
-a[data-slot="button"]:hover {
-  text-decoration: none;
+@layer base {
+  /* Plain links get a fallback color. DS components own their link styles. */
+  a {
+    color: var(--vxtpl-accent);
+  }
 }
 
 code,
