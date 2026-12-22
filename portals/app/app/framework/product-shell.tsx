@@ -8,6 +8,7 @@ import { STANDARD_HEADER_MODE } from "@vxturestudio/app-framework/shell";
 import { ProductShellConfigurationProvider, ProductShellPage, type ProductShellConfiguration } from "@vxturestudio/app-framework/shell/react";
 import "@vxturestudio/app-framework/styles/shell.css";
 import { gateLoginHref } from "../access/destination";
+import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
 import { agentAnimatedSrc, agentStaticSrc } from "../ds";
 import { productShellRoute } from "./product-shell-routes";
 import "../styles/shell.css";
@@ -19,9 +20,9 @@ export function shellSession(plane: Plane, status: "anonymous" | "loading" | "un
   return plane === "customer" ? { ...display, plane, workspace: null } : { ...display, plane };
 }
 
-export function ProductApplicationShell({ snapshot, avatarSrc, assistant, developerPreview, children }: {
+export function ProductApplicationShell({ snapshot, accountUser, assistant, developerPreview, children }: {
   snapshot: SessionSnapshot;
-  avatarSrc?: string;
+  accountUser?: DisplayIdentity;
   assistant?: Assistant;
   developerPreview?: boolean;
   children: ReactNode;
@@ -37,11 +38,13 @@ export function ProductApplicationShell({ snapshot, avatarSrc, assistant, develo
   const workspace = snapshot.plane === "customer" ? snapshot.workspace : null;
   const organization = workspace?.organizationName ?? "";
   const workspaceName = workspace?.workspaceName ?? "";
-  const signIn = () => {
+  const email = accountUser?.email?.trim();
+  const uniqueLine = email && !leaksIdentifier(email, accountUser?.sub) ? email : undefined;
+  const signIn = (switchUser = false) => {
     const destination = window.location.pathname + window.location.search + window.location.hash;
     window.location.assign(customer
-      ? gateLoginHref(destination)
-      : `/operations/auth/login?returnTo=${encodeURIComponent(destination)}`);
+      ? gateLoginHref(destination, switchUser)
+      : `/operations/auth/login?returnTo=${encodeURIComponent(destination)}${switchUser ? "&switch=1" : ""}`);
   };
   const signOut = () => logout.current?.requestSubmit();
   const configuration: ProductShellConfiguration = {
@@ -66,10 +69,20 @@ export function ProductApplicationShell({ snapshot, avatarSrc, assistant, develo
     locales: ["zh-CN"],
     assistant: { staticSrc: agentStaticSrc, animatedSrc: agentAnimatedSrc, ...assistant },
     account: {
-      ...(avatarSrc && snapshot.person ? { user: { displayName: snapshot.person.displayName, avatarSrc } } : {}),
-      onSignIn: signIn,
+      user: snapshot.person ? {
+        displayName: snapshot.person.displayName,
+        avatarSrc: accountUser?.picture || undefined,
+        uniqueLine,
+      } : undefined,
+      links: [{
+        key: "account-center",
+        label: "账号中心",
+        href: customer ? "https://accounts.vxture.com/account" : "https://accounts.vxture.com/workforce/account",
+        icon: "user-circle",
+      }],
+      onSignIn: () => signIn(),
       onSignOut: signOut,
-      onSwitchUser: signOut,
+      onSwitchUser: () => signIn(true),
     },
   };
 
