@@ -191,3 +191,11 @@ CSS 收敛实现见 `b022f24`。PR 的静态检查、审计和密钥扫描已通
 新镜像的浏览器复验确认 1536px／1440px、品牌链接悬停无下划线、确认模式 12px、四个匿名执行按钮禁用，以及从首页打开实跑挑战详情、刷新仍保留同一记录。临时副本保存四包摘要及消费者报告。仍需真实平台验收材料、FW 受保护发布和产品 registry 冻结安装。vxtpl 在下载 DS 包时返回 401。仓库级包读取凭证已保存，随后以新提交启动 CI，验证 GitHub Packages 冻结安装。
 
 [FW 主干运行](https://github.com/VXTURESTUDIO/vxture-framework/actions/runs/50268794686) · [最新产品 CI](https://github.com/vxture/vx-agent-vxtpl/actions/runs/50988072357)
+
+### 包读取恢复与稳定版验收状态
+
+仓库级 `NODE_AUTH_TOKEN` 更新后，新运行确认账户认证和锁文件中八个包的读取授权有效。产品提交 `311d870` 的 RC 分支 CI 全部通过，PR 的构建、静态检查、审计、密钥扫描及 CodeQL 通过。PR 的 `test-coverage` 已通过冻结安装，在严格稳定包检查处拒绝当前五个 RC 依赖。剩余依赖工作是等待 FW 正式四包，随后将 vxtpl 锁定到 DS 18.0.0 与 FW 1.0.0 并重新跑 PR 检查。
+
+复核 Figma 的首页统计原型为 1440px，标题列 354px。候选首页在 1920px 视口中实测统计区与标题列分别为 1440px 和 354px。Figma 的 Launcher 业务示例有三组，面板宽 768px。vxtpl 候选显示两组产品入口，桌面实测 456px，390px 视口中实测 342px，两组同列。此处记录页面结构对照。完整设计与视觉验收、候选的真实 Accounts／Workforce 会话及平台回执仍待验证。现网 Workforce 入口继续返回 `registration-unavailable`。
+
+[仓库包读取诊断](https://github.com/vxture/vx-agent-vxtpl/actions/runs/50992907952) · [RC 分支 CI](https://github.com/vxture/vx-agent-vxtpl/actions/runs/50992908253) · [PR 稳定包门槛](https://github.com/vxture/vx-agent-vxtpl/actions/runs/50992915914) · [Figma 首页](https://www.figma.com/design/2dlR42seWXdkTOrbqOJqNj?node-id=15-137) · [Figma Launcher](https://www.figma.com/design/2dlR42seWXdkTOrbqOJqNj?node-id=42-3308)
