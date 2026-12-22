@@ -320,14 +320,10 @@ export default function DeckPage() {
           </div>
         </div>
 
-        {/* Fullscreen first, then the person - the strip reads outward from
-            the stage it belongs to (owner review 2026-09-02).
-            There is no EXIT button. It did nothing on the screen where it was
-            usually seen: at idle there is no run to leave, so the click reset
-            state that was already reset. Mid-run it did work, but mid-run the
-            rails are folded and the pointer is on the arena - Escape is the
-            control that hand is already near, and it stays. */}
         <div className="deck-id">
+          {signedIn && !playing && (
+            <a className="deck-id__btn" href={productRoutes.home}>HOME</a>
+          )}
           <button
             className="deck-id__btn"
             onClick={toggleFullscreen}

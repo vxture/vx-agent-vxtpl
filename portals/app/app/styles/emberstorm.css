@@ -267,6 +267,7 @@
     font-weight: 700;
     letter-spacing: 0.2em;
     color: var(--vxtpl-deck-dim);
+    text-decoration: none;
   }
   .deck-id__btn:hover {
     color: var(--vxtpl-deck-gold-bright);
@@ -828,8 +829,26 @@
     color: var(--vxtpl-deck-dim);
   }
 
-  /* narrow screens: rails become overlay drawers over the stage */
+  /* Narrow decks keep controls visible above the live numbers. */
   @media (max-width: 940px) {
+    .deck-topbar {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+    }
+    .deck-title {
+      justify-self: start;
+      padding-inline: 8px;
+    }
+    .deck-title__sub {
+      letter-spacing: 0.12em;
+    }
+    .deck-id__name {
+      display: none;
+    }
+    .deck-chips {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
     .deck-rail {
       position: absolute;
       top: 0;
