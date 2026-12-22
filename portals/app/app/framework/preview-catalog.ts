@@ -16,6 +16,7 @@ export const frameworkSamples = [
   { key: "home", title: "Home", href: productRoutes.home, summary: "Product workspace overview", icon: "home" },
   { key: "business", title: "Business", href: `${base}/business`, summary: "Workspace with navigation, a draft and properties", icon: "workspace" },
   { key: "canvas", title: "Map canvas", href: `${base}/canvas`, summary: "Full-width stage with focus and fullscreen controls", icon: "map-pin" },
+  { key: "settings", title: "产品设置", href: `${base}/settings`, summary: "查看产品标识与显示偏好入口", icon: "settings" },
   { key: "gate", title: "Gate", href: productRoutes.gate, summary: "Workspace access and entitlement checkpoint", icon: "shield-check" },
   { key: "management", title: "Management", href: `${base}/management`, summary: "Read-only, row selection and bulk selection tables", icon: "table" },
 ] as const;
@@ -34,7 +35,8 @@ export const previewModule: ProductModuleDefinition = {
       description: "Browse the development samples", href: base, kind: "overview", shell: "page" },
     ...frameworkSamples.filter(item => item.key !== "home" && item.key !== "gate").map(item => ({
       id: `framework-${item.key}`, label: item.title, icon: item.icon, description: item.summary, href: item.href,
-      kind: "workspace" as const, shell: item.key === "canvas" ? "full" as const : "workspace" as const,
+      kind: "workspace" as const,
+      shell: item.key === "canvas" ? "full" as const : item.key === "settings" ? "page" as const : "workspace" as const,
     })),
     ...managementPages.filter(item => item.key !== "catalog").map(item => ({
       id: `framework-management-${item.key}`, label: item.title, icon: item.icon,

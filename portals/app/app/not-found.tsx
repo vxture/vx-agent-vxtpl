@@ -7,16 +7,17 @@
  * @date 2026-11-25
  */
 
-import { ButtonLink, ViewHeader } from "./ds";
+import { ButtonLink } from "./ds";
 import { ProductContent } from "./framework/product-content";
 import { productRoutes } from "./framework/product-experience";
+import { ResultPageTemplate } from "./framework/page-templates";
 
 export default function NotFound() {
   return (
     <ProductContent>
-      <ViewHeader title="Page unavailable"
-        description="This page may have moved or may be unavailable in the current workspace."
-        action={<ButtonLink href={productRoutes.home}>Back to workspace</ButtonLink>} />
+      <ResultPageTemplate title="页面不可用"
+        description="页面可能已移动，或当前工作空间无法访问。"
+        actions={<ButtonLink href={productRoutes.home}>返回工作首页</ButtonLink>} />
     </ProductContent>
   );
 }

@@ -10,10 +10,13 @@
 import type { ReactNode } from "react";
 import { AssistantFrame } from "../chat/assistant-frame";
 import { SessionExit } from "../access/session-exit";
+import { readWorkspaceSession } from "../auth/lib/workspace-session";
+import { isDeployedStage } from "../lib/deploy-stage";
 
-export default function ProductLayout({ children }: { children: ReactNode }) {
+export default async function ProductLayout({ children }: { children: ReactNode }) {
+  const localWorkspace = !isDeployedStage() && (await readWorkspaceSession()).status === "development";
   return (
-    <AssistantFrame>
+    <AssistantFrame localWorkspace={localWorkspace}>
       <SessionExit />
       {children}
     </AssistantFrame>

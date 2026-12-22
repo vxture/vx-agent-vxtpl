@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import type { SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import { AuxiliaryHost } from "@vxturestudio/app-framework/auxiliary/react";
 import "@vxturestudio/app-framework/styles/auxiliary.css";
 import { Banner, Button, ButtonLink, EmptyState, ShellIconButton, ShellPanelToolbar, Stack } from "../ds";
@@ -13,12 +14,22 @@ import { ChatWorkspaceAccess, type WorkspaceAccess } from "./workspace-access";
 
 type AssistantAccess = Pick<WorkspaceAccess, "context" | "blocked" | "onAccessFailure">;
 
-export function AssistantFrame({ children, access, renderOverlay, sessionRevision, developerPreview }: {
+const localShellSnapshot = {
+  schemaVersion: 1,
+  plane: "customer",
+  status: "authenticated",
+  scopeKey: "development",
+  person: { displayName: "本地体验账号" },
+  workspace: { organizationName: null, organizationShortName: null, workspaceName: "本地工作空间" },
+} satisfies SessionSnapshot;
+
+export function AssistantFrame({ children, access, renderOverlay, sessionRevision, developerPreview, localWorkspace }: {
   children: ReactNode | ((open: boolean) => ReactNode);
   access?: AssistantAccess;
   renderOverlay?: (open: boolean) => ReactNode;
   sessionRevision?: number;
   developerPreview?: boolean;
+  localWorkspace?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [started, setStarted] = useState(false);
@@ -42,6 +53,7 @@ export function AssistantFrame({ children, access, renderOverlay, sessionRevisio
   const render = (workspace?: AssistantAccess) => (
     <ProductSession revision={sessionRevision}>
       <AssistantSurface access={workspace} standalone={standalone} enabled={started || show} developerPreview={developerPreview}
+        localWorkspace={localWorkspace}
         returnTo={returnTo} open={show} overlay={renderOverlay?.(show)}
         onOpenChange={next => { setOpen(next); if (next) setStarted(true); }}>
         {typeof children === "function" ? children(show) : children}
@@ -54,7 +66,7 @@ export function AssistantFrame({ children, access, renderOverlay, sessionRevisio
     onRecoveryDismiss={standalone ? undefined : () => setOpen(false)}>{render}</ChatWorkspaceAccess>;
 }
 
-function AssistantSurface({ access, children, standalone, enabled, returnTo, open, onOpenChange, overlay, developerPreview }: {
+function AssistantSurface({ access, children, standalone, enabled, returnTo, open, onOpenChange, overlay, developerPreview, localWorkspace }: {
   access?: AssistantAccess;
   children: ReactNode;
   standalone: boolean;
@@ -64,6 +76,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
   onOpenChange: (open: boolean) => void;
   overlay?: ReactNode;
   developerPreview?: boolean;
+  localWorkspace?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -72,7 +85,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
   const blocked = access?.blocked ?? true;
   const context = access?.context;
   const durable = useDurableAssistant(context, blocked, enabled, access?.onAccessFailure);
-  const snapshot = session?.shellSnapshot ?? shellSession("customer", session ? "anonymous" : "loading");
+  const snapshot = session?.shellSnapshot ?? (localWorkspace ? localShellSnapshot : shellSession("customer", session ? "anonymous" : "loading"));
   const workspaceName = snapshot.plane === "customer" ? snapshot.workspace?.workspaceName : null;
   const contextLabel = workspaceName || "当前工作空间";
   const workbench = pathname === productRoutes.chat;

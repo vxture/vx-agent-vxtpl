@@ -32,6 +32,7 @@ export const productRoutes = {
   gate: "/gate",
   platformCheck: "/platform-check",
   entitlementMatrix: "/entitlement-matrix",
+  help: "/help",
   frameworks: "/system/frameworks",
 } as const;
 

@@ -47,6 +47,7 @@ const customerCatalog: ProductCatalogDefinition = {
     { id: "product", label: "产品能力", pages: [
       { id: "platform-check", label: "平台接入演示", icon: "plugs-connected", description: "核验客户侧平台能力", href: productRoutes.platformCheck, kind: "overview", shell: "page" },
       { id: "entitlement", label: "权益规则", icon: "chart-bar", description: "查看套餐权益规则", href: productRoutes.entitlementMatrix, kind: "overview", shell: "page" },
+      { id: "help", label: "使用帮助", icon: "help", description: "查看挑战、工作记录和平台接入的使用方法", href: productRoutes.help, kind: "overview", shell: "page" },
       { id: "status", label: "运行状态", icon: "pulse", description: "查看产品运行诊断", href: "/status", kind: "monitor", shell: "page", navigation: false },
     ] },
   ],

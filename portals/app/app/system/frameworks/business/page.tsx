@@ -8,6 +8,7 @@ import {
   ShellPanelToolbar, Stack, Textarea, UserIdentityInline, ViewHeader,
 } from "../../../ds";
 import { productRoutes } from "../../../framework/product-experience";
+import { FormPageTemplate } from "../../../framework/page-templates";
 
 export default function BusinessSample() {
   const [draft, setDraft] = useState("");
@@ -21,20 +22,21 @@ export default function BusinessSample() {
   );
 
   return (
-    <Stack gap="lg">
-      <ViewHeader title="Business workspace" action={<>
+    <>
+      <FormPageTemplate header={<ViewHeader title="Business workspace" action={<>
         <ButtonLink href={productRoutes.frameworks} variant="ghost" size="sm">Framework catalogue</ButtonLink>
         {target === undefined && <Button ref={trigger} variant="outline" size="sm"
           aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>Show properties</Button>}
-      </>} />
-      <Stack gap="sm" role="region" aria-labelledby="draft-title">
-        <SectionHeader title={<span id="draft-title">Draft</span>} divider={false} />
-        <p className="text-body-small text-muted-foreground">
-          Sample author <UserIdentityInline name="Vxtpl Design Team" avatarSrc="/logo.svg" />
-        </p>
-        <Textarea id="framework-draft" aria-label="Draft text" rows={8} value={draft}
-          onChange={event => setDraft(event.target.value)} placeholder="Enter a draft" />
-      </Stack>
+      </>} />} footer={<Button type="button" variant="outline" disabled={!draft} onClick={() => setDraft("")}>Clear draft</Button>}>
+        <Stack gap="sm" role="region" aria-labelledby="draft-title">
+          <SectionHeader title={<span id="draft-title">Draft</span>} divider={false} />
+          <p className="text-body-small text-muted-foreground">
+            Sample author <UserIdentityInline name="Vxtpl Design Team" avatarSrc="/logo.svg" />
+          </p>
+          <Textarea id="framework-draft" aria-label="Draft text" rows={8} value={draft}
+            onChange={event => setDraft(event.target.value)} placeholder="Enter a draft" />
+        </Stack>
+      </FormPageTemplate>
       {target ? createPortal(
         <ShellPanelDock open width="full" aria-label="Properties">
           <ShellPanelToolbar title="Properties" />
@@ -48,6 +50,6 @@ export default function BusinessSample() {
         }}>
         {properties}
       </Drawer>}
-    </Stack>
+    </>
   );
 }
