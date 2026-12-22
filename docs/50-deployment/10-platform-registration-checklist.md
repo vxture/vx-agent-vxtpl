@@ -33,9 +33,14 @@ no hint about which of these steps is missing.
       `/auth/callback` and `/` after sign-out.
 - [ ] Verify the production customer back-channel at `/auth/backchannel-logout`
       with a real central logout.
-- [ ] Register the production workforce client on the same origin with
+- [x] Opera shows the enabled production `vxtpl-operations` client in the
+      `workforce` realm. The registration uses the product origin for
       `/operations/auth/callback`, `/operations`, and
-      `/operations/auth/backchannel-logout`, and verify the effective settings.
+      `/operations/auth/backchannel-logout`.
+- [ ] Apply the workforce settings on worker02 and verify the actual login,
+      product authorization, and logout. Opera shows no workforce login
+      observation yet. Product operations access also requires an enabled
+      operations entry and an effective owner.
 - [x] Allowed scopes `openid profile email phone`. Nothing needs adding for S2S:
       the exchange grant never reads `allowed_scopes` and derives the minted
       scope from the audience alone.
@@ -54,9 +59,18 @@ the two OIDC registrations, the selected customer mode and Redis URL syntax.
 It emits statuses and uses exit 1 for pending prerequisites, including the
 production bootstrap. Exit 2 indicates the preflight itself failed.
 
+For the existing production stack, update the protected
+`/srv/md0/vxtpl/etc/.env` through the deployment operator. Use the Opera
+workforce template for the product ID, issuer, client ID and URLs, and supply
+the issued `WORKFORCE_OIDC_CLIENT_SECRET` through the deployment secret
+channel. The product also requires `VXTPL_DEPLOYMENT_ID` and a positive
+`WORKFORCE_CONFIG_GENERATION`. `ENV_FILE_BASE64` only initializes an absent
+host file. The running v0.4.15 image does not mount the workforce runtime;
+its replacement requires a build containing the registered startup.
+
 Keep the customer RP in `legacy` until the Framework bootstrap and the
-registered customer and workforce paths have been verified. Obtain a separate
-workforce registration, then verify each plane's login, authenticated access
+registered customer and workforce paths have been verified. Use the separate
+workforce registration to verify each plane's login, authenticated access
 and revocation on the intended deployed environment.
 
 ## Workspace coverage for service tickets
