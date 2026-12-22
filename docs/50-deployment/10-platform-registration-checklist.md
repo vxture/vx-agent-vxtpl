@@ -40,11 +40,14 @@ no hint about which of these steps is missing.
 - [x] Stage the workforce registration in the protected host environment on
       worker02. Docker Compose configuration validates and the running app is
       healthy.
-- [ ] Deploy an image with the workforce startup and verify actual login,
-      product authorization, and logout. Opera shows one effective owner and
-      the operations entry is pending activation. The production database has
-      applied `0004_workforce_permission`; the `vxtpl-production` scope has no
-      product-local action grants yet.
+- [x] Enable the vxtpl operations entry in Opera with Super Admin as the
+      effective owner. The production database has applied
+      `0004_workforce_permission`. The operator has `integration.read` and
+      `members.read` in the stable `vxtpl-production` deployment scope for
+      diagnostics and member-directory acceptance.
+- [ ] Deploy an image with the workforce startup and verify the employee login,
+      authorization, and logout. Check the diagnostics page with the operator,
+      and verify that a customer session cannot access the workforce plane.
 - [x] Allowed scopes `openid profile email phone`. Nothing needs adding for S2S:
       the exchange grant never reads `allowed_scopes` and derives the minted
       scope from the audience alone.
