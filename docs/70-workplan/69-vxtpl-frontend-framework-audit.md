@@ -183,3 +183,11 @@ CSS 收敛实现见 `b022f24`。PR 的静态检查、审计和密钥扫描已通
 当前生产健康接口返回 `v0.4.15`（`e866db0d`）。公开首页可访问，匿名业务请求按现网门禁处理。生产 doctor 读取到 PostgreSQL、Redis 及 Atlas／Runos 配置，服务回执仍需登录后核验。现网 `/api/operations/access` 返回 503 与 `registration-unavailable`，真实运营验收需要平台 Workforce 注册及生产配置。生产仍运行旧版本。
 
 [产品 PR #123](https://github.com/vxture/vx-agent-vxtpl/pull/123) · [产品 CI](https://github.com/vxture/vx-agent-vxtpl/actions/runs/50986136242) · [FW 工程验收](https://github.com/VXTURESTUDIO/vxture-framework/actions/runs/50268794686) · [FW 稳定版发布流程](https://github.com/vxture/framework-release-control/actions/workflows/publish-stable.yml)
+
+### FW 主干 CI 原件复验
+
+从 FW 运行 50268794686 下载工程产物 17213339113，逐份验证四个 1.0.0 归档摘要和 manifest。原件与前一轮本地打包摘要不同。本轮使用 CI 原件和 registry DS 18.0.0，在隔离副本验证 vxtpl 提交 f56e56e。严格 peer 冻结安装、类型检查、264 项应用测试、4 项身份预检测试、14 项合成双平面验收和 Linux 镜像构建通过。
+
+新镜像的浏览器复验确认 1536px／1440px、品牌链接悬停无下划线、确认模式 12px、四个匿名执行按钮禁用，以及从首页打开实跑挑战详情、刷新仍保留同一记录。临时副本保存四包摘要及消费者报告。仍需真实平台验收材料、FW 受保护发布和产品 registry 冻结安装。最新 vxtpl CI 在下载 DS 包时仍返回 401，仓库 Actions 尚无专用包读取凭证。
+
+[FW 主干运行](https://github.com/VXTURESTUDIO/vxture-framework/actions/runs/50268794686) · [最新产品 CI](https://github.com/vxture/vx-agent-vxtpl/actions/runs/50988072357)
