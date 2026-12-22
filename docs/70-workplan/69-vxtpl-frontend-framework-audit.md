@@ -209,3 +209,19 @@ CSS 收敛实现见 `b022f24`。PR 的静态检查、审计和密钥扫描已通
 上述记录对应现网客户基线。FW 稳定候选还需复跑真实客户与员工会话，并核验 C3 额度覆盖、生产回调与登出。控制仓 `publish-stable` 尚无运行，审批项会在正式发布运行进入受保护环境时出现。
 
 [生产接入演示](https://vxtpl.ruyin.work/platform-check) · [FW 正式发布](https://github.com/vxture/framework-release-control/actions/workflows/publish-stable.yml)
+
+### 正式候选视觉对照
+
+使用 FW 主干 CI 原件构建的 vxtpl 候选，以 1920×889 核对首页、三栏、全宽画布、管理表格、客户门禁、运营门禁、平台接入和助手。另以 390×844 核对首页、运营门禁、平台接入与助手，四页均无文档级横向溢出。当前 PR 在该镜像构建之后的变更集中于文档。
+
+| Figma 参考 | 浏览器结果 |
+| --- | --- |
+| 首页 `23:2` 和统计条 `15:137` | 主内容 1440px、外框 1536px、共用 Header 48px。统计区沿用 354px 标题列。业务内容为 vxtpl 挑战数据。 |
+| 三栏 `23:646`、画布 `23:984`、管理 `23:1432` | 三栏样例具有导航、正文和属性面板。管理外框／正文为 1536／1440px。全宽画布为 1920px，Header 48px。 |
+| 客户门禁 `23:1051`、运营门禁 `128:1529` | 客户门禁检查不可用状态，Header 64px、有底部法务区。运营不可用原型 Header 为 48px，候选使用 64px 公共入口 Header，保留橙色 ADMIN 和卡片边框。 |
+| Launcher `42:3308` | Figma 业务示例三组、宽 768px。候选 vxtpl 两组，桌面 456px，390px 视口下 342px 单列。 |
+| 平台接入 `112:867` | 候选保留预检、真实调用、人工联调三段。Figma 示例宽 1440px、内宽 1344px，候选在 1920px 视口中正文为 1440px。已登录真实数据展示仍需候选环境复验。 |
+
+完成的是上述结构与尺寸核对，运营 Header、Launcher 和接入画板差异已记入评审。助手画布和对话区已浏览，缺少本轮可绑定到同版本的 Figma 节点，完整视觉签核仍开放。
+
+[首页设计](https://www.figma.com/design/2dlR42seWXdkTOrbqOJqNj?node-id=23-2) · [运营门禁设计](https://www.figma.com/design/2dlR42seWXdkTOrbqOJqNj?node-id=128-1529) · [平台接入设计](https://www.figma.com/design/2dlR42seWXdkTOrbqOJqNj?node-id=112-867)
