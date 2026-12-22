@@ -9,7 +9,7 @@
 
 import { notFound } from "next/navigation";
 import { ButtonLink, EmptyState, Stack, UserIdentityInline, ViewHeader, WorkCard } from "../../../../ds";
-import { DetailPageTemplate } from "../../../../framework/home-sections";
+import { DetailPageTemplate } from "../../../../framework/page-templates";
 import { productExperience, productRoutes } from "../../../../framework/product-experience";
 import { toFrameworkWorkItem } from "../../../../framework/recent-work";
 import { readWorkRecord } from "../../../../framework/recent-work.server";

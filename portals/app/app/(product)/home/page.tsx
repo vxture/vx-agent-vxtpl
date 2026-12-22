@@ -1,6 +1,6 @@
 import { BRAND } from "@vxtpl/shared/brand";
 import { gateLoginHref } from "../../access/destination";
-import { WorkspaceHomePage } from "../../framework/home-sections";
+import { WorkspaceHomePage } from "../../framework/page-templates";
 import { productExperience, productRoutes } from "../../framework/product-experience";
 import { HOME_WORK_LIMIT, toFrameworkWorkItem } from "../../framework/recent-work";
 import { readRecentWork } from "../../framework/recent-work.server";

@@ -12,6 +12,7 @@ import { test } from "node:test";
 import Redis from "ioredis";
 import type { SignedWorkspace } from "../entitlement/product-authority";
 import { resetS2STokenCache } from "../lib/s2s-token";
+import { InMemoryProvisioningStore, setProvisioningStore } from "../provisioning/lib/store";
 import { readPlatformReport, runPlatformProbe } from "./verification";
 
 // Prerequisites
@@ -65,7 +66,7 @@ test("Acceptance probes restore scoped C3 and Atlas receipts", async (t) => {
     OIDC_ISSUER: "http://accounts.internal", OIDC_CLIENT_ID: "vxtpl", OIDC_CLIENT_SECRET: "fixture-only",
     ATLAS_API_URL: "http://atlas.internal", PLATFORM_API_URL: "http://platform.internal",
     PLATFORM_DEMO_WORKSPACE_ID: session.workspaceId, PLATFORM_DEMO_SUBJECT: session.sub,
-    RUNOS_API_URL: "", DATABASE_URL: "",
+    RUNOS_API_URL: "", DATABASE_URL: "fixture-only", PROVISION_WEBHOOK_SECRET: "fixture-only",
   };
   const original = Object.entries(environment).map(([key]) => [key, process.env[key]] as const);
   Object.assign(process.env, environment);
@@ -75,8 +76,16 @@ test("Acceptance probes restore scoped C3 and Atlas receipts", async (t) => {
       else process.env[key] = value;
     }
     resetS2STokenCache();
+    setProvisioningStore(null);
   });
 
+  const provisioning = new InMemoryProvisioningStore();
+  const change = { workspaceId: session.workspaceId, product: scope.product,
+    seq: 1, type: "tenant.provisioned", status: "provisioned" } as const;
+  await provisioning.apply(change);
+  await provisioning.recordAcknowledgement(change);
+  setProvisioningStore(provisioning);
+  const provisioningReads = t.mock.method(provisioning, "instanceEvidence");
   // Redis reserves the daily attempt only after live target selection succeeds.
   t.mock.method(Redis.prototype, "connect", async () => {});
   const keys = new Map<string, string>();
@@ -87,6 +96,7 @@ test("Acceptance probes restore scoped C3 and Atlas receipts", async (t) => {
   });
   const read = t.mock.method(Redis.prototype, "mget", async (...names: string[]) => names.map((key) => keys.get(key) ?? null));
   let granted = true;
+  let seatAllowed = true;
   let modelActive = true;
   let typedCatalog = true;
   let modelAllowed = true;
@@ -120,7 +130,7 @@ test("Acceptance probes restore scoped C3 and Atlas receipts", async (t) => {
         return Response.json({ access_token: `fixture.${payload}.signature`, expires_in: 300 });
       }
       case "/platform/product-access":
-        return Response.json({ ...scope, subject, allowed: true });
+        return Response.json({ ...scope, subject, allowed: seatAllowed });
       case "/platform/product-roster":
         return Response.json({ ...scope, authorization_mode: "assigned_seats", version: "1", nextCursor: null, items: [] });
       case "/platform/entitlements":
@@ -160,18 +170,28 @@ test("Acceptance probes restore scoped C3 and Atlas receipts", async (t) => {
   });
 
   const report = await readPlatformReport(session);
+  assert.equal(report.checks.provisioningAck.state, "verified");
   assert.deepEqual(report.checks.atlas, { state: "verified", detail: `${route} \u53ef\u7528` });
   assert.equal(report.actions["atlas-inference"], true);
   assert.equal(report.actions["atlas-model-inference"], true);
   assert.deepEqual(report.atlasModelChoices, [{ code: model.modelCode, name: model.modelName, provider: model.provider }]);
   assert.deepEqual(report.receipts, {});
 
+  seatAllowed = false;
+  const readsBeforeDenial = provisioningReads.mock.callCount();
+  const deniedReport = await readPlatformReport(session);
+  assert.equal(deniedReport.checks.access.state, "blocked");
+  assert.notEqual(deniedReport.checks.provisioningAck.state, "verified");
+  assert.equal(provisioningReads.mock.callCount(), readsBeforeDenial);
+  seatAllowed = true;
+
   process.env.PLATFORM_DEMO_SUBJECT = "another-operator";
   const ordinaryReport = await readPlatformReport(session);
+  assert.equal(ordinaryReport.checks.atlasModels.state, "verified");
   assert.equal(ordinaryReport.actions["atlas-model-inference"], false);
   assert.deepEqual(ordinaryReport.atlasModelChoices, []);
   assert.equal((await runPlatformProbe(session, direct)).status, 403);
-  assert.equal(catalogReads, 1);
+  assert.equal(catalogReads, 2);
   assert.equal(read.mock.callCount(), 1);
   process.env.PLATFORM_DEMO_SUBJECT = session.sub;
 

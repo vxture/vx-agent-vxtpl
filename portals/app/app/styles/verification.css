@@ -455,7 +455,6 @@
   .platform-demo__card { min-inline-size: 0; }
   .platform-demo__check-card { gap: 0; padding-block: 0; }
   .platform-demo__detail { color: var(--muted-foreground); }
-  .platform-demo__notice { color: var(--destructive); }
 
   /* Preflight results */
 

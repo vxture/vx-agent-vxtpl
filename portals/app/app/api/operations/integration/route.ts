@@ -1,14 +1,9 @@
 import type { DiagnosticObservation, OperationsDiagnosticsSnapshot } from "@vxturestudio/app-framework/contracts";
 import { issuerMetadataMatches } from "../../../auth/lib/issuer-health";
+import { isWorkforceIntegrationCheck, offlineIntegrationCheck } from "../../../operations/integration/check-bindings";
 import { productPlanes, productRegistrations } from "../../../product-host/runtime";
 
 export const dynamic = "force-dynamic";
-
-const executable = ["c1.registration", "workforce.access", "workforce.members"];
-const customerChecks = new Set([
-  "c1.session", "c1.exchange", "c2.entitlements", "c3.provisioning", "c3.report",
-  "atlas.catalog", "atlas.chat", "atlas.model", "runos.manifest", "runos.execution",
-]);
 
 function reply(body: object, status = 200) {
   return Response.json(body, { status, headers: { "cache-control": "private, no-store" } });
@@ -37,7 +32,7 @@ export async function GET(incoming: Request) {
 
     const params = new URL(incoming.url).searchParams;
     const check = params.get("check");
-    if ([...params.keys()].length > 1 || (params.size && (!check || !executable.includes(check)))) {
+    if (params.size !== (check === null ? 0 : 1) || (check !== null && !isWorkforceIntegrationCheck(check))) {
       return reply({ error: "invalid_check" }, 400);
     }
     const { PLATFORM_INTEGRATION_CHECKS } = await import("@vxturestudio/app-framework/contracts");
@@ -55,12 +50,7 @@ export async function GET(incoming: Request) {
         const detail = result === "passed" ? "directory_verified" : result === "denied" ? "policy_denied" : "observation_unavailable";
         return { id, state: result === "passed" ? "passed" : "failed", detail, observedAt };
       }
-      if (customerChecks.has(id)) {
-        const explicit = id === "c3.report" || id === "atlas.chat" || id === "atlas.model" || id === "runos.execution";
-        return { id, state: explicit ? "not_checked" : "not_configured", observedAt: null, detail: explicit
-          ? "explicit_verification_required" : id === "c1.exchange" ? "customer_exchange_binding_required" : "customer_identity_binding_required" };
-      }
-      return { id, state: "not_checked", detail: "verification_planned", observedAt: null };
+      return { id, ...offlineIntegrationCheck(id), observedAt: null };
     }));
 
     const current = await productPlanes.workforceIntegrationScope(request, registration);

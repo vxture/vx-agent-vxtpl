@@ -9,7 +9,7 @@
 
 import { redirect } from "next/navigation";
 import { ButtonLink, EmptyState, Pagination, PaginationContent, PaginationItem, PaginationNext, PaginationPrevious, ViewHeader } from "../../../ds";
-import { ListPageTemplate, RecentWorkGrid } from "../../../framework/home-sections";
+import { ListPageTemplate, RecentWorkGrid } from "../../../framework/page-templates";
 import { productGateHref, productRoutes } from "../../../framework/product-experience";
 import { ALL_WORK_PAGE_SIZE, toFrameworkWorkItem } from "../../../framework/recent-work";
 import { readRecentWork } from "../../../framework/recent-work.server";

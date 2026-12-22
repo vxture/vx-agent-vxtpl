@@ -10,8 +10,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Card, Icon, NativeSelect, SectionHeader, StatusBadge, ViewHeader } from "../../ds";
-import { productGateHref } from "../../framework/product-experience";
+import { Banner, Button, ButtonLink, Card, Collapsible, CollapsibleContent, CollapsibleTrigger, Icon, NativeSelect, SectionHeader, StatusBadge, ViewHeader } from "../../ds";
+import { productGateHref, productRoutes } from "../../framework/product-experience";
 import { PROBES, type Check, type PlatformReport, type Probe, type ProbeReceipt } from "../../platform-demo/types";
 import "../../styles/verification.css";
 
@@ -31,6 +31,7 @@ const rows: { id: keyof PlatformReport["checks"]; name: string; group: string }[
   { id: "roster", name: "授权成员名单", group: "C2" },
   { id: "entitlements", name: "订阅权益", group: "C2" },
   { id: "provisioning", name: "开通事件落库", group: "C3" },
+  { id: "provisioningAck", name: "当前开通版本的 ACK 记录", group: "C3" },
   { id: "atlas", name: "Atlas 模型端点授权", group: "Atlas" },
   { id: "atlasModels", name: "Atlas 模型目录", group: "Atlas" },
   { id: "runos", name: "Runos 只读能力可见性", group: "Runos" },
@@ -186,7 +187,11 @@ export default function PlatformCheckPage() {
           title="平台接入演示"
           icon="plugs-connected"
           description="用当前工作空间验证身份、准入、开通、计量和能力调用。"
-          action={<Button onClick={refresh} disabled={busy !== null}>{busy === "report" ? "正在核验…" : "核验接入状态"}</Button>}
+          action={<>
+            <ButtonLink href={productRoutes.entitlementMatrix} variant="ghost" size="sm">权益规则</ButtonLink>
+            <ButtonLink href="/status" variant="ghost" size="sm">运行状态</ButtonLink>
+            <Button variant="outline" onClick={refresh} disabled={busy !== null}>{busy === "report" ? "正在核验…" : "重新核验"}</Button>
+          </>}
         />
 
         <section className="platform-demo__section" aria-labelledby="platform-checks">
@@ -196,8 +201,10 @@ export default function PlatformCheckPage() {
             description={report ? undefined : "核验后显示当前工作空间的逐项结果。"}
           />
           {report && <p className="platform-demo__detail" role="status">{`${stages[report.stage]}环境 · ${count}/${rows.length} 项已核验 · ${new Date(report.checkedAt).toLocaleTimeString()}`}</p>}
-          {error && <p className="platform-demo__notice" role="alert">{error}</p>}
-          {report && !report.scopeKey && <p><a className="font-medium text-primary-text" href={productGateHref("/platform-check")}>登录以核验工作空间</a></p>}
+          {error && <Banner tone="danger" title="接入预检暂不可用" description={error} />}
+          {report && !report.scopeKey && <div>
+            <ButtonLink href={productGateHref(productRoutes.platformCheck)} variant="outline" size="sm">登录以核验工作空间</ButtonLink>
+          </div>}
           <div className="platform-demo__checks">
             {checkGroups.map(({ code, title, icon }) => {
               const checks = rows.filter(({ group }) => group === code);
@@ -231,7 +238,7 @@ export default function PlatformCheckPage() {
           <SectionHeader
             icon="terminal"
             title={<span id="platform-actions-title">真实调用</span>}
-            description="使用登记的验收账号与工作空间。两种 Atlas 调用各可在同一 UTC 日发起一次。"
+            description="使用登记的验收账号与工作空间。Atlas 两种调用与 Runos 各有独立的 UTC 日限。"
           />
           <ul className="platform-demo__actions">
             {actions.map(({ probe, name, detail }) => {
@@ -248,7 +255,7 @@ export default function PlatformCheckPage() {
                     <div className="platform-demo__action-content">
                       <p className="platform-demo__detail">{detail}</p>
                       <p className="platform-demo__detail">
-                        {report?.actionDetails?.[probe] ?? "先运行接入预检"}
+                        {report?.actionDetails?.[probe] ?? "等待读取预检结果"}
                       </p>
                       {directModel && !!report?.atlasModelChoices?.length && (
                         <NativeSelect
@@ -299,17 +306,21 @@ export default function PlatformCheckPage() {
           </ul>
         </section>
 
-        <section className="platform-demo__section" aria-labelledby="platform-logout">
-          <SectionHeader icon="clipboard" title={<span id="platform-logout">人工联调</span>} />
-          <ul className="platform-demo__manual">
-            {manualChecks.map(({ group, title, detail }) => (
-              <li key={title}>
-                <span className="platform-demo__manual-code">{group}</span>
-                <div><h3>{title}</h3><p>{detail}</p></div>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Collapsible>
+          <CollapsibleTrigger render={<Button type="button" size="sm" variant="outline" />}>
+            查看跨系统联调清单
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <ul className="platform-demo__manual">
+              {manualChecks.map(({ group, title, detail }) => (
+                <li key={title}>
+                  <span className="platform-demo__manual-code">{group}</span>
+                  <div><h3>{title}</h3><p>{detail}</p></div>
+                </li>
+              ))}
+            </ul>
+          </CollapsibleContent>
+        </Collapsible>
       </div>
   );
 }

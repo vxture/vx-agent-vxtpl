@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Banner, ButtonLink, Card, CardContent, CardHeader, CardTitle, DetailList, DetailRow, Grid, Stack, StatusBadge, ViewHeader } from "../../ds";
+import { Banner, Button, ButtonLink, Card, CardContent, CardHeader, CardTitle, DetailList, DetailRow, Grid, Stack, StatusBadge, ViewHeader } from "../../ds";
 import type { IntegrationStatus } from "../../lib/status";
 import "../../styles/verification.css";
 
@@ -10,16 +10,31 @@ import "../../styles/verification.css";
 // /api/status (non-secret only); channel probes are client-side. Gating (off/
 // authed/public) is enforced by /api/status.
 
-interface Probe {
-  name: string;
-  endpoint: string;
-  status: string;
-}
-const CHANNELS: Omit<Probe, "status">[] = [
+const CHANNELS = [
   { name: "health", endpoint: "/api/health" },
   { name: "C1 auth (session)", endpoint: "/auth/session" },
   { name: "C2 entitlement", endpoint: "/api/entitlement" },
-];
+] as const;
+type Channel = (typeof CHANNELS)[number];
+
+async function readChannel(channel: Channel, signal: AbortSignal): Promise<string> {
+  const response = await fetch(channel.endpoint, { cache: "no-store", signal });
+  if (response.status === 401) return "Sign-in required";
+  if (response.status === 403) return "Access denied";
+  if (!response.ok) return `Unavailable (HTTP ${response.status})`;
+  if (channel.endpoint === "/auth/session") {
+    const body = await response.json();
+    return body.authenticated === true ? "Signed in" : "No active session";
+  }
+  if (channel.endpoint === "/api/entitlement") {
+    const body = await response.json();
+    if (typeof body.gates?.productAccess !== "boolean") return "Entitlement response unavailable";
+    return body.gates.productAccess ? "Product access granted"
+      : body.gates.seatRequired ? "Workspace assignment required"
+      : body.gates.dataAccess ? "Data access only" : "No product access";
+  }
+  return "Reachable";
+}
 
 // `.card h3` laid the status pill out beside the heading text; CardTitle is a
 // bare heading, so the row those two form has to be stated at each use.
@@ -34,6 +49,12 @@ function boolBadge(b: boolean | null | undefined) {
   );
 }
 
+function Reachability({ configured, reachable }: { configured: boolean; reachable?: boolean | null }) {
+  const tone = reachable === true ? "success" : reachable === false ? "danger" : "neutral";
+  const label = reachable === true ? "Reachable" : reachable === false ? "Unreachable" : configured ? "Not checked" : "Not configured";
+  return <StatusBadge tone={tone} dot>{label}</StatusBadge>;
+}
+
 function Field({ k, v }: { k: string; v: React.ReactNode }) {
   return <DetailRow label={k}>{v}</DetailRow>;
 }
@@ -45,41 +66,49 @@ function StatusDetails({ children }: { children: React.ReactNode }) {
 export default function StatusPage() {
   const [status, setStatus] = useState<IntegrationStatus | null>(null);
   const [gate, setGate] = useState<string | null>(null);
-  const [probes, setProbes] = useState<Probe[]>(CHANNELS.map((c) => ({ ...c, status: "..." })));
+  const [probes, setProbes] = useState<string[]>([]);
+  const [busy, setBusy] = useState(true);
+  const [revision, retry] = useState(0);
 
   useEffect(() => {
-    fetch("/api/status", { cache: "no-store" })
-      .then(async (r) => {
-        if (r.status === 404) return setGate("Status page is disabled (STATUS_PAGE=off).");
-        if (r.status === 401) return setGate("Sign in to view the status page (STATUS_PAGE=authed).");
-        setStatus((await r.json()) as IntegrationStatus);
-      })
-      .catch(() => setGate("status unavailable"));
-
-    let cancelled = false;
-    Promise.all(
-      CHANNELS.map(async (c) => {
-        try {
-          const r = await fetch(c.endpoint, { cache: "no-store" });
-          return { ...c, status: `HTTP ${r.status}` };
-        } catch {
-          return { ...c, status: "unreachable" };
-        }
-      }),
-    ).then((res) => !cancelled && setProbes(res));
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    const controller = new AbortController();
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(20_000)]);
+    setStatus(null);
+    setGate(null);
+    setProbes([]);
+    setBusy(true);
+    async function read() {
+      try {
+        const response = await fetch("/api/status", { cache: "no-store", signal });
+        if (controller.signal.aborted) return;
+        if (response.status === 404) return setGate("The status page is disabled.");
+        if (response.status === 401) return setGate("Sign in to view the status page.");
+        if (!response.ok) throw Error("Status unavailable");
+        const snapshot: IntegrationStatus = await response.json();
+        if (!snapshot?.identity || !snapshot.data) throw Error("Status unavailable");
+        signal.throwIfAborted();
+        setStatus(snapshot);
+        const results = await Promise.all(CHANNELS.map(channel => readChannel(channel, signal).catch(() => "Unreachable")));
+        if (!controller.signal.aborted) setProbes(results);
+      } catch {
+        if (!controller.signal.aborted) setGate("The status service is temporarily unavailable.");
+      } finally {
+        if (!controller.signal.aborted) setBusy(false);
+      }
+    }
+    void read();
+    return () => controller.abort();
+  }, [revision]);
 
   return (
     <Stack gap="md">
       <ViewHeader
         title="Integration status"
         description={<span className="verification-description">Non-secret config presence + live channel probes across every platform-integration surface.</span>}
+        action={<Button variant="outline" onClick={() => retry(value => value + 1)} disabled={busy}>{busy ? "Reading status…" : "Refresh status"}</Button>}
       />
       <Stack gap="md">
-        {gate && <p className="text-muted-foreground">{gate}</p>}
+        {gate && <Banner tone="warning" title={gate} />}
 
         {status?.integrationConfigIncomplete && (
           <Banner
@@ -206,8 +235,7 @@ export default function StatusPage() {
                   k="database"
                   v={
                     <>
-                      {boolBadge(status.data.database.reachable)}{" "}
-                      {status.data.database.configured ? "configured" : "not configured"}
+                      <Reachability {...status.data.database} />
                     </>
                   }
                 />
@@ -221,8 +249,7 @@ export default function StatusPage() {
                   k="redis"
                   v={
                     <>
-                      {boolBadge(status.data.redis.reachable)}{" "}
-                      {status.data.redis.configured ? "configured" : "not configured"}
+                      <Reachability {...status.data.redis} />
                     </>
                   }
                 />
@@ -232,16 +259,16 @@ export default function StatusPage() {
           </Grid>
         )}
 
-        <Card>
+        {status && <Card>
           <CardHeader>
             <CardTitle>Live channel probes</CardTitle>
           </CardHeader>
           <StatusDetails>
-            {probes.map((p) => (
-              <Field key={p.endpoint} k={`${p.name} (${p.endpoint})`} v={p.status} />
+            {CHANNELS.map((channel, index) => (
+              <Field key={channel.endpoint} k={`${channel.name} (${channel.endpoint})`} v={probes[index] ?? "Reading…"} />
             ))}
           </StatusDetails>
-        </Card>
+        </Card>}
       </Stack>
 
       <nav className="flex flex-wrap gap-xs" aria-label="Related diagnostics">

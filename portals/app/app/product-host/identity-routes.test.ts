@@ -15,6 +15,7 @@ import { POST as customerLogout } from "../auth/logout/route";
 import { GET as customerSession } from "../auth/session/route";
 import { GET as workforceAuth, POST as workforceAuthPost } from "../operations/auth/[...action]/route";
 import { readWorkforceEntryGate } from "../operations/entry-access";
+import { customerVerificationHref } from "../operations/integration/check-bindings";
 import { registrationEnvironment } from "./registration.fixture";
 import { productPlanes, productRegistrations } from "./runtime";
 
@@ -127,6 +128,7 @@ test("integration reports require a current workforce grant and return only obse
     headers: { cookie: "customer_session=opaque" },
   }))).status, 403);
   assert.equal((await workforceIntegration(request(path + "?check=atlas.chat"))).status, 400);
+  assert.equal((await workforceIntegration(request(path + "?check=workforce.members&check=workforce.access"))).status, 400);
   assert.equal(directoryReads, 0);
 
   const response = await workforceIntegration(request(path));
@@ -137,14 +139,33 @@ test("integration reports require a current workforce grant and return only obse
   const { observations } = JSON.parse(payload);
   assert.equal(observations.find((item: { id: string }) => item.id === "workforce.access").state, "passed");
   assert.equal(observations.find((item: { id: string }) => item.id === "c3.reserve").detail, "verification_planned");
+  assert.equal(observations.find((item: { id: string }) => item.id === "c3.ack").detail, "verification_planned");
   assert.equal(observations.find((item: { id: string }) => item.id === "atlas.chat").state, "not_checked");
+  assert.equal(observations.find((item: { id: string }) => item.id === "atlas.catalog").detail, "customer_identity_binding_required");
   assert.equal(directoryReads, 1);
 
+  const singleCheck = await workforceIntegration(request(path + "?check=workforce.members"));
+  assert.equal(singleCheck.status, 200);
+  assert.deepEqual((await singleCheck.json()).observations.map((item: { id: string }) => item.id), ["workforce.members"]);
   duringDirectory = () => { granted = false; };
   assert.equal((await workforceIntegration(request(path + "?check=workforce.members"))).status, 403);
   granted = true;
   duringDirectory = () => { process.env.WORKFORCE_CONFIG_GENERATION = "2"; };
   assert.equal((await workforceIntegration(request(path + "?check=workforce.members"))).status, 503);
+});
+
+test("supported diagnostics land on the matching customer check after the customer gate", () => {
+  for (const [check, probe] of [
+    ["c3.report", "c3-replay"], ["atlas.chat", "atlas-inference"],
+    ["atlas.model", "atlas-model-inference"], ["runos.execution", "runos-invoke"],
+  ]) {
+    const target = new URL(customerVerificationHref(check)!, origin);
+    assert.equal(target.pathname, "/gate");
+    assert.equal(target.searchParams.get("from"), `/platform-check#probe-${probe}`);
+  }
+  for (const id of ["c3.ack", "c3.reserve", "c3.gauge", "atlas.data"]) {
+    assert.equal(customerVerificationHref(id), undefined);
+  }
 });
 
 test("the unspecified mode retains the customer runtime default", async t => {

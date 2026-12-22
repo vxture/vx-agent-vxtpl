@@ -1,4 +1,4 @@
-import { acknowledgementKey, type ApplyResult, type ProvisioningChange, type ProvisioningStore } from "./store";
+import { acknowledgementKey, acknowledgementPrefix, type ApplyResult, type ProvisioningChange, type ProvisioningStore } from "./store";
 import { getPrismaClient } from "../../lib/db";
 
 export class PrismaProvisioningStore implements ProvisioningStore {
@@ -42,6 +42,21 @@ export class PrismaProvisioningStore implements ProvisioningStore {
       select: { status: true },
     });
     return instance?.status ?? null;
+  }
+
+  async instanceEvidence(workspaceId: string, product: string) {
+    const db = await getPrismaClient();
+    const [row] = await db.$queryRaw<{ status: string; acknowledged: boolean }[]>`
+      SELECT instance.status, instance.status = 'provisioned' AND EXISTS (
+        SELECT 1 FROM vx_provision.webhook_delivery delivery
+        WHERE delivery.delivery_id = concat(${acknowledgementPrefix(workspaceId, product)}::text, seq.last_seq)
+          AND delivery.type = 'provisioning.ack' AND delivery.result = 'processed'
+      ) AS acknowledged
+      FROM vx_provision.app_instance instance
+      JOIN vx_provision.provision_seq seq USING (workspace_id, product_code)
+      WHERE instance.workspace_id = ${workspaceId}::uuid AND instance.product_code = ${product}
+    `;
+    return row ?? { status: null, acknowledged: false };
   }
 
   async isCurrentProvisioned(change: ProvisioningChange): Promise<boolean> {

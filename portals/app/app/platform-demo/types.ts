@@ -33,6 +33,7 @@ export type PlatformReport = {
     roster: Check;
     entitlements: Check;
     provisioning: Check;
+    provisioningAck: Check;
     atlas: Check;
     atlasModels: Check;
     runos: Check;

@@ -78,12 +78,26 @@ async function readEntitlements(authority: ProductAuthority, session: SignedWork
   return parseEntitlementEnvelope(session.workspaceId, BRAND.productCode, data);
 }
 
-async function checkProvisioning(session: SignedWorkspace): Promise<Check> {
-  if (!prismaEnabled() || !webhookSecrets().length) return waiting("等待开通接收端与持久存储");
-  const status = await getProvisioningStore().instanceStatus(session.workspaceId, BRAND.productCode);
-  if (status === "provisioned") return verified("当前工作空间的开通状态已落库");
-  if (status === "deprovisioned") return verified("当前工作空间的停用状态已落库");
-  return waiting("等待当前工作空间的开通投递");
+async function checkProvisioning(session: SignedWorkspace): Promise<{ provisioning: Check; provisioningAck: Check }> {
+  if (!prismaEnabled() || !webhookSecrets().length) {
+    const pending = waiting("等待开通接收端与持久存储");
+    return { provisioning: pending, provisioningAck: pending };
+  }
+  const { status, acknowledged } = await getProvisioningStore().instanceEvidence(session.workspaceId, BRAND.productCode);
+  if (status === "provisioned") {
+    return {
+      provisioning: verified("当前工作空间的开通状态已落库"),
+      provisioningAck: acknowledged
+        ? verified("已找到当前开通版本的本地 ACK 成功记录")
+        : waiting("当前开通版本尚无本地 ACK 成功记录"),
+    };
+  }
+  if (status === "deprovisioned") return {
+    provisioning: verified("当前工作空间的停用状态已落库"),
+    provisioningAck: waiting("工作空间当前为停用状态"),
+  };
+  const pending = waiting("等待当前工作空间的开通投递");
+  return { provisioning: pending, provisioningAck: pending };
 }
 
 async function checkAtlas(session: SignedWorkspace, entitlement: Entitlement | null): Promise<Check> {
@@ -100,10 +114,9 @@ async function checkAtlas(session: SignedWorkspace, entitlement: Entitlement | n
 async function checkAtlasModels(
   session: SignedWorkspace,
   entitlement: Entitlement | null,
-  prerequisite: Check,
 ): Promise<{ check: Check; choices: AtlasModelChoice[] }> {
   const cfg = getAtlasClientConfig();
-  if (prerequisite.state !== "verified" || !cfg) return { check: prerequisite, choices: [] };
+  if (!cfg) return { check: waiting("等待配置 ATLAS_API_URL"), choices: [] };
   if (!entitlement) return { check: unavailable("无法核验当前工作空间的产品权益"), choices: [] };
   if (!hasProductAccess(entitlement)) {
     return { check: { state: "blocked", detail: "当前工作空间没有产品套餐权益" }, choices: [] };
@@ -188,9 +201,9 @@ export async function readPlatformReport(session: SignedWorkspace | null): Promi
   let atlasModelChoices: AtlasModelChoice[] = [];
   const checks: PlatformReport["checks"] = {
     issuer: missing, session: missing, exchange: missing, access: missing, roster: missing,
-    entitlements: missing, provisioning: missing,
+    entitlements: missing, provisioning: missing, provisioningAck: missing,
     atlas: getAtlasClientConfig() ? missing : waiting("等待配置 ATLAS_API_URL"),
-    atlasModels: prerequisites["atlas-model-inference"],
+    atlasModels: getAtlasClientConfig() ? missing : waiting("等待配置 ATLAS_API_URL"),
     runos: getRunosClientConfig() ? missing : waiting("等待配置 RUNOS_API_URL"),
   };
   if (session) {
@@ -202,37 +215,43 @@ export async function readPlatformReport(session: SignedWorkspace | null): Promi
     checks.access = checks.exchange;
     checks.roster = waiting("等待当前主体准入");
     if (getAtlasClientConfig()) checks.atlas = checks.roster;
-    if (checks.atlasModels.state === "verified") checks.atlasModels = checks.roster;
+    if (getAtlasClientConfig()) checks.atlasModels = checks.roster;
     if (getRunosClientConfig()) checks.runos = checks.roster;
+    checks.provisioning = checks.roster;
+    checks.provisioningAck = checks.roster;
     const allowedRequest = authority ? authority.allowed().catch(() => null) : Promise.resolve(null);
-    const [allowed, entitlement, provisioning] = await Promise.all([
+    const [allowed, entitlement] = await Promise.all([
       allowedRequest,
       authority ? readEntitlements(authority, session).catch(() => null) : null,
-      checkProvisioning(session).catch(() => unavailable()),
     ]);
     checks.entitlements = entitlement
       ? verified(`订阅状态 ${entitlement.status ?? "无订阅"}，档位 ${entitlement.tier ?? "未分配"}`)
       : authority ? unavailable("工作空间权益读取失败") : checks.exchange;
-    checks.provisioning = provisioning;
     if (authority && allowed === null) checks.access = unavailable("平台准入决定暂不可用");
     if (allowed === false) checks.access = { state: "blocked", detail: "当前主体没有该产品使用权" };
     if (authority && allowed === true) {
       checks.access = verified("平台实时准入通过");
-      const [roster, atlas, runos, modelCatalog] = await Promise.all([
+      const [roster, atlas, runos, modelCatalog, provisioning] = await Promise.all([
         authority.rosterSummary()
           .then(({ count, hasMore }) => verified(`首屏 ${count} 位已授权成员${hasMore ? "，还有后续分页" : ""}`))
           .catch(() => unavailable("授权名单读取失败")),
         checkAtlas(session, entitlement).catch(() => unavailable("Atlas 授权路由读取失败")),
         checkRunosSample({ identity: { subjectToken: session.accessToken }, taskId: randomUUID() })
           .catch(() => unavailable("Runos 能力目录读取失败")),
-        checkAtlasModels(session, entitlement, prerequisites["atlas-model-inference"])
+        checkAtlasModels(session, entitlement)
           .catch(() => ({ check: unavailable("Atlas 模型目录读取失败"), choices: [] })),
+        checkProvisioning(session).catch(() => {
+          const failure = unavailable("当前工作空间的开通记录读取失败");
+          return { provisioning: failure, provisioningAck: failure };
+        }),
       ]);
       checks.roster = roster;
       checks.atlas = atlas;
       checks.runos = runos;
       checks.atlasModels = modelCatalog.check;
-      atlasModelChoices = modelCatalog.choices;
+      if (designatedOperator(session)) atlasModelChoices = modelCatalog.choices;
+      checks.provisioning = provisioning.provisioning;
+      checks.provisioningAck = provisioning.provisioningAck;
     }
   }
   const probeChecks = {
