@@ -170,3 +170,16 @@ CSS 收敛实现见 `b022f24`。PR 的静态检查、审计和密钥扫描已通
 264 项应用测试及类型检查通过。浏览器实测草稿字数同步、左栏收展、390px 属性抽屉与焦点返回、2400px 画布与 Escape 恢复、三种表格、筛选后批选、行详情和移动端切换。使用显示会话样本操作账号面板，默认／窄／宽正文为 1440／1200／1920px，外框为 1536／1296／2016px，左右各 48px。宽档刷新保留，320px 下账号入口可见，Launcher 三组单列。
 
 桌面原生全屏可进入及退出，普通产品首页 Launcher 保持原有分组，运营门禁实测保留橙色 ADMIN。真实员工会话下的运营应用外壳随生产验收复查。
+
+## 正式候选依赖、CI 与生产验收
+
+| 批次 | 已验证 | 放行条件 |
+| --- | --- | --- |
+| 依赖与 CI 修复 | `6b7a6ca` 将 `mysql2` 锁为 `3.25.0`。RC 冻结安装、类型检查和 264 项应用测试本地通过。远端 `audit`、`quality-gate`、`gitleaks` 和 CodeQL 通过。 | `build` 和 `test-coverage` 在包下载阶段均返回 401。为本仓提供能读取 `@vxture` 和 `@vxturestudio` 的 `NODE_AUTH_TOKEN`，随后重跑。DS `18.0.0` 已发布，四个 FW 包仍只有 `1.0.0-rc.0`。待 FW `1.0.0` 发布后，精确锁定五包并通过 registry 冻结安装、严格稳定依赖检查和 PR 必需检查。 |
+| 生产验收及发布 | 将 FW 主干 `aa9f5c56606fc5154f75061ccfd494191888e2c7` 的四份 `1.0.0` 工程包与已发布 DS `18.0.0` 装入隔离副本。严格 peer 校验、类型检查、264 项应用测试、14 项合成双平面测试及 Linux 镜像构建通过。 | FW 稳定版需要同源码的八类正式材料及受保护的包发布。真实 vxtpl、Figma 对照、平台回执和用户视觉验收需齐备。产品 PR 通过后按既有生产流程发布，并复验真实 Accounts、Workforce、工作记录、助手及平台回执。 |
+
+在本地生产形态镜像中，首页、工作列表、游戏、助手、运行状态、客户接入与运营门禁返回 200，未配置的运营诊断返回 503。浏览器确认默认外框 1536px、正文 1440px、品牌悬停无下划线、确认模式 12px、游戏记录刷新后可读取，匿名接入的四个执行入口禁用。该轮用本地会话样本及隔离 tarball，仍需真实平台和 registry 安装证据。
+
+当前生产健康接口返回 `v0.4.15`（`e866db0d`）。公开首页可访问，匿名业务请求按现网门禁处理。生产 doctor 读取到 PostgreSQL、Redis 及 Atlas／Runos 配置，服务回执仍需登录后核验。现网 `/api/operations/access` 返回 503 与 `registration-unavailable`，真实运营验收需要平台 Workforce 注册及生产配置。生产仍运行旧版本。
+
+[产品 PR #123](https://github.com/vxture/vx-agent-vxtpl/pull/123) · [产品 CI](https://github.com/vxture/vx-agent-vxtpl/actions/runs/50986136242) · [FW 工程验收](https://github.com/VXTURESTUDIO/vxture-framework/actions/runs/50268794686) · [FW 稳定版发布流程](https://github.com/vxture/framework-release-control/actions/workflows/publish-stable.yml)
