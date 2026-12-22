@@ -2,43 +2,36 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { type IntegrationDomain, type OperationsDiagnosticsSnapshot } from "@vxturestudio/app-framework/contracts";
+import { DIAGNOSTIC_WORKBENCH, type DiagnosticWorkbench, type IntegrationDomain, type OperationsDiagnosticsSnapshot } from "@vxturestudio/app-framework/contracts";
 import { DiagnosticsClientError } from "@vxturestudio/app-framework/client";
 import { OperationsDiagnosticsPage, type OperationsDiagnosticsAdapter } from "@vxturestudio/app-framework/pages/react";
 import { Banner, Button, ButtonLink, Stack, ViewHeader } from "../../ds";
 import { productGateHref, productRoutes } from "../../framework/product-experience";
 import { customerVerificationHref, isWorkforceIntegrationCheck } from "./check-bindings";
+import { OperationsObservationError, readOperationsObservations } from "../operations-observations";
 
-export function IntegrationDiagnostics({ domain }: { domain?: IntegrationDomain }) {
+export function IntegrationDiagnostics({ domain, view = "integration", workbench, checkId }: {
+  domain?: IntegrationDomain;
+  view?: "integration" | "verification";
+  workbench?: DiagnosticWorkbench;
+  checkId?: string;
+}) {
   const router = useRouter();
   const [failure, setFailure] = useState<string | null>(null);
   const adapter = useMemo<OperationsDiagnosticsAdapter>(() => {
     let scopeKey: string | undefined;
 
     async function read(signal: AbortSignal, check?: string): Promise<OperationsDiagnosticsSnapshot> {
-      const endpoint = check ? `/api/operations/integration?check=${encodeURIComponent(check)}` : "/api/operations/integration";
-      let response: Response;
-      let snapshot: OperationsDiagnosticsSnapshot | null = null;
+      let snapshot: OperationsDiagnosticsSnapshot;
       try {
-        response = await fetch(endpoint, { cache: "no-store", signal });
-        if (response.ok) snapshot = await response.json();
-        signal.throwIfAborted();
+        snapshot = await readOperationsObservations(signal, check);
       } catch (error) {
         if (signal.aborted && signal.reason?.name !== "TimeoutError") throw error;
         scopeKey = undefined;
-        setFailure("暂时无法读取运营接入状态，请重新预检。");
+        setFailure(error instanceof OperationsObservationError && !signal.aborted ? error.message : "暂时无法读取运营接入状态，请重新预检。");
         throw new DiagnosticsClientError("stale");
       }
-      if (!response.ok) {
-        scopeKey = undefined;
-        setFailure(response.status === 403 ? "当前账号没有平台接入读取权限，请核对产品运营授权。"
-          : response.status === 409 ? "运营会话或授权范围已变化，请重新预检。"
-          : "当前运营授权或接入范围暂不可核验，请重新读取。");
-        throw new DiagnosticsClientError("stale");
-      }
-      if (snapshot?.schemaVersion !== 1 || !snapshot.scopeKey || !Number.isSafeInteger(snapshot.generation) ||
-          !Array.isArray(snapshot.observations) ||
-          (scopeKey && scopeKey !== snapshot.scopeKey)) {
+      if (scopeKey && scopeKey !== snapshot.scopeKey) {
         scopeKey = undefined;
         setFailure("运营会话或授权范围已变化，请重新预检。");
         throw new DiagnosticsClientError("stale");
@@ -65,11 +58,14 @@ export function IntegrationDiagnostics({ domain }: { domain?: IntegrationDomain 
       return;
     }
     if (target.pathname !== "/integration/verification") return;
-    const href = customerVerificationHref(target.searchParams.get("check") ?? "");
-    if (href) router.push(href);
+    const check = target.searchParams.get("check");
+    const workbench = target.searchParams.get("workbench");
+    if (check && Object.hasOwn(DIAGNOSTIC_WORKBENCH, check) && DIAGNOSTIC_WORKBENCH[check] === workbench) {
+      router.push(`/operations/integration/verification?${new URLSearchParams({ check, workbench })}`);
+    }
   }
 
-  const preflight = customerVerificationHref(undefined, domain);
+  const preflight = view === "verification" ? customerVerificationHref(checkId) : customerVerificationHref(undefined, domain);
   return (
     <Stack gap="md" aria-label="平台接入">
       <Stack gap="sm" align="center" className="flex-row flex-wrap justify-between">
@@ -78,14 +74,18 @@ export function IntegrationDiagnostics({ domain }: { domain?: IntegrationDomain 
           {preflight ? "前往客户工作区预检" : "客户工作区验收"}
         </ButtonLink>
       </Stack>
-      {preflight && !failure && (
+      {view === "verification" && (
+        <Banner tone="info" title={preflight ? "请在客户工作区执行验证" : "运营侧执行规划中"}
+          description={preflight ? "切换至独立客户会话后，使用登记的工作空间执行并获取回执。" : "保留验证要求及当前状态，等待对应授权和执行接口接入。"} />
+      )}
+      {view === "integration" && preflight && !failure && (
         <Banner tone="info" title="客户工作区检查使用客户会话"
           description="运营侧只读取产品注册与运营授权。客户会话、权益、开通回执及服务调用在客户工作区核验。" />
       )}
       {failure
         ? <ViewHeader title="平台接入" icon="plugs-connected" description={<span role="alert">{failure}</span>}
           action={<Button onClick={() => setFailure(null)}>重新预检</Button>} />
-        : <OperationsDiagnosticsPage view="integration" domain={domain} adapter={adapter} navigate={navigate} />}
+        : <OperationsDiagnosticsPage view={view} domain={domain} workbench={workbench} checkId={checkId} adapter={adapter} navigate={navigate} />}
     </Stack>
   );
 }

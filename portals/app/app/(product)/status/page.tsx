@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Banner, Button, ButtonLink, Card, CardContent, CardHeader, CardTitle, DetailList, DetailRow, Grid, Stack, StatusBadge, ViewHeader } from "../../ds";
 import type { IntegrationStatus } from "../../lib/status";
+import { DashboardTemplate } from "../../framework/page-templates";
 import "../../styles/verification.css";
 
 // Integration-status dashboard (product_240 verification surface): at-a-glance
@@ -101,12 +102,11 @@ export default function StatusPage() {
   }, [revision]);
 
   return (
-    <Stack gap="md">
-      <ViewHeader
-        title="Integration status"
-        description={<span className="verification-description">Non-secret config presence + live channel probes across every platform-integration surface.</span>}
-        action={<Button variant="outline" onClick={() => retry(value => value + 1)} disabled={busy}>{busy ? "Reading status…" : "Refresh status"}</Button>}
-      />
+    <DashboardTemplate header={<ViewHeader
+      title="接入状态"
+      description="查看当前部署的配置状态和接口连通性。"
+      action={<Button variant="outline" onClick={() => retry(value => value + 1)} disabled={busy}>{busy ? "正在读取…" : "刷新状态"}</Button>}
+    />}>
       <Stack gap="md">
         {gate && <Banner tone="warning" title={gate} />}
 
@@ -276,6 +276,6 @@ export default function StatusPage() {
         <ButtonLink href="/chat/verification" variant="ghost" size="sm">Chat capability verification</ButtonLink>
         <ButtonLink href="/platform-check" variant="ghost" size="sm">Atlas/Runos platform check</ButtonLink>
       </nav>
-    </Stack>
+    </DashboardTemplate>
   );
 }

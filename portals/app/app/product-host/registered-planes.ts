@@ -49,12 +49,12 @@ export function mountRegisteredProductPlanes(input: {
               const context = await app.requirePermission(request, "integration.read");
               return context && { sessionId: context.id, revision: context.association.revision };
             },
-            async checkWorkforceDirectory(request: Request) {
+            async readWorkforceDirectory(request: Request) {
               try {
-                await app.members(request);
-                return "passed" as const;
+                const directory = await app.members(request);
+                return { state: "ready" as const, members: directory.items };
               } catch (error) {
-                return error instanceof WorkforceError && error.code === "denied" ? "denied" as const : "unavailable" as const;
+                return { state: error instanceof WorkforceError && error.code === "denied" ? "denied" as const : "unavailable" as const };
               }
             },
           }),

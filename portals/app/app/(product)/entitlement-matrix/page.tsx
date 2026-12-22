@@ -1,4 +1,5 @@
-import { ButtonLink, Card, Stack, StatusBadge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, ViewHeader } from "../../ds";
+import { ButtonLink, Card, StatusBadge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, ViewHeader } from "../../ds";
+import { ListPageTemplate } from "../../framework/page-templates";
 import { TIERS, SUBSCRIPTION_STATUSES, hasProductAccess, hasDataAccess, ctaFor } from "../../entitlement/types";
 import type { Tier, SubscriptionStatus } from "../../entitlement/types";
 import { makeEntitlement } from "../../entitlement/resolver";
@@ -64,23 +65,16 @@ export default function EntitlementMatrixPage() {
     }),
   }));
   return (
-    <Stack gap="md">
-      <ViewHeader title="Entitlement gating matrix"
-        description={(
-          <span className="verification-description">
-            Offline demonstration of the C2 gating and CTA rules (product_220 section 3). UI gate ={" "}
-            <code>tier != null</code>; data gate = <code>tier != null || bundled</code>.
-          </span>
-        )}
-      />
-      <Card className="gap-0 p-0">
-        <Table aria-label="Subscription tiers and access rules">
+    <ListPageTemplate header={<ViewHeader title="权益规则"
+      description="查看不同套餐和订阅状态对应的产品准入、数据权限与恢复操作。" />}
+      table={<Card className="gap-0 p-0">
+        <Table aria-label="订阅档位和权限规则">
           <TableHeader>
             <TableRow>
-              <TableHead scope="col">Status (bundled)</TableHead>
-              <TableHead scope="col">UI access</TableHead>
-              <TableHead scope="col">Data access</TableHead>
-              <TableHead scope="col">CTA</TableHead>
+              <TableHead scope="col">订阅状态</TableHead>
+              <TableHead scope="col">产品准入</TableHead>
+              <TableHead scope="col">数据权限</TableHead>
+              <TableHead scope="col">恢复操作</TableHead>
             </TableRow>
           </TableHeader>
           {data.map(group => (
@@ -99,11 +93,11 @@ export default function EntitlementMatrixPage() {
             </TableBody>
           ))}
         </Table>
-      </Card>
-      <nav className="flex flex-wrap gap-xs" aria-label="Related diagnostics">
-        <ButtonLink href="/status" variant="ghost" size="sm">Integration status</ButtonLink>
-        <ButtonLink href="/chat/verification" variant="ghost" size="sm">Chat capability verification</ButtonLink>
-      </nav>
-    </Stack>
+      </Card>}
+      footer={<nav className="flex flex-wrap gap-xs" aria-label="相关诊断">
+        <ButtonLink href="/status" variant="ghost" size="sm">接入状态</ButtonLink>
+        <ButtonLink href="/chat/verification" variant="ghost" size="sm">对话能力验收</ButtonLink>
+      </nav>}
+    />
   );
 }

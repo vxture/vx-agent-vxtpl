@@ -38,7 +38,11 @@ const request = (path: string, method = "GET") => new Request(origin + path, {
 });
 
 test("workforce auth bypasses the customer page gate without widening the matcher to sibling routes", () => {
-  for (const url of ["/favicon-operations.ico", "/operations", "/operations/integration?domain=models", "/operations/auth/login", "/operations/auth/callback", "/api/operations/access"]) {
+  for (const url of ["/favicon-operations.ico", "/operations", "/operations/integration?domain=models",
+    "/operations/integration/verification?check=c3.report", "/operations/runtime", "/operations/capabilities",
+    "/operations/content", "/operations/permissions", "/operations/config-general", "/operations/config-capabilities",
+    "/operations/config-runtime", "/operations/config-versions", "/operations/audit",
+    "/operations/auth/login", "/operations/auth/callback", "/api/operations/access"]) {
     assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), false, url);
   }
   for (const url of ["/workspace", "/operations-extra", "/operations/configuration", "/operations/integration-extra", "/operations/authentication"]) {
@@ -114,10 +118,10 @@ test("integration reports require a current workforce grant and return only obse
       return granted && incoming.headers.get("cookie")?.includes("operator_session=")
         ? { sessionId: "private-session", revision: "2" } : null;
     },
-    async checkWorkforceDirectory() {
+    async readWorkforceDirectory() {
       directoryReads++;
       duringDirectory();
-      return "passed";
+      return { state: "ready", members: [] };
     },
     dispose() {},
   }));

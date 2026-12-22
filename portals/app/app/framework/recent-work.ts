@@ -36,7 +36,7 @@ export type WorkRecordResult =
 export const ALL_WORK_PAGE_SIZE = 12;
 export const HOME_WORK_LIMIT = 6;
 
-export function toFrameworkWorkItem({ progress, ...item }: RecentWorkItem): FrameworkWorkItem {
+export function toFrameworkWorkItem({ progress, ...item }: RecentWorkItem): FrameworkWorkItem & { href: string } {
   return {
     ...item,
     href: `${productRoutes.work}/${encodeURIComponent(item.id)}`,

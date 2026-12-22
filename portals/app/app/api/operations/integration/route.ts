@@ -46,9 +46,9 @@ export async function GET(incoming: Request) {
         return { id, state, detail, observedAt };
       }
       if (id === "workforce.members") {
-        const result = await productPlanes.checkWorkforceDirectory(request);
-        const detail = result === "passed" ? "directory_verified" : result === "denied" ? "policy_denied" : "observation_unavailable";
-        return { id, state: result === "passed" ? "passed" : "failed", detail, observedAt };
+        const { state } = await productPlanes.readWorkforceDirectory(request);
+        const detail = state === "ready" ? "directory_verified" : state === "denied" ? "policy_denied" : "observation_unavailable";
+        return { id, state: state === "ready" ? "passed" : "failed", detail, observedAt };
       }
       return { id, ...offlineIntegrationCheck(id), observedAt: null };
     }));

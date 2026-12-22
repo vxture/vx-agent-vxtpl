@@ -33,6 +33,8 @@ export const productRoutes = {
   platformCheck: "/platform-check",
   entitlementMatrix: "/entitlement-matrix",
   help: "/help",
+  activity: "/home/activity",
+  settings: "/settings",
   frameworks: "/system/frameworks",
 } as const;
 

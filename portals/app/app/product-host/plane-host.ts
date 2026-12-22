@@ -8,8 +8,11 @@ export interface ProductPlaneRuntime {
   dispose(): void;
   serverContext?(request: Request): Promise<ProductServerContext | null>;
   integrationAccess?(request: Request): Promise<{ readonly sessionId: string; readonly revision: string } | null>;
-  checkWorkforceDirectory?(request: Request): Promise<"passed" | "denied" | "unavailable">;
+  readWorkforceDirectory?(request: Request): Promise<WorkforceDirectory>;
 }
+export type WorkforceDirectory =
+  | { readonly state: "ready"; readonly members: readonly { readonly subject: string; readonly displayName: string | null; readonly role: "owner" | "member"; readonly effective: boolean }[] }
+  | { readonly state: "denied" | "unavailable" };
 /** Server-only projection of the verified shared App context. Never a browser DTO. */
 export interface ProductServerContext {
   readonly id: string;
@@ -65,13 +68,13 @@ export function createProductPlaneHost(source: ProductRegistrationSource) {
         generation: registration.generation,
       };
     },
-    async checkWorkforceDirectory(request: Request) {
+    async readWorkforceDirectory(request: Request): Promise<WorkforceDirectory> {
       const entry = mounted.get("workforce");
-      if (!entry?.runtime.checkWorkforceDirectory || !source.current(entry.registration) || !entry.runtime.owns(request)) {
-        return "unavailable";
+      if (!entry?.runtime.readWorkforceDirectory || !source.current(entry.registration) || !entry.runtime.owns(request)) {
+        return { state: "unavailable" };
       }
-      const result = await entry.runtime.checkWorkforceDirectory(request);
-      return source.current(entry.registration) && mounted.get("workforce") === entry ? result : "unavailable";
+      const result = await entry.runtime.readWorkforceDirectory(request);
+      return source.current(entry.registration) && mounted.get("workforce") === entry ? result : { state: "unavailable" };
     },
   });
 }
