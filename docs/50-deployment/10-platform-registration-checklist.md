@@ -37,10 +37,14 @@ no hint about which of these steps is missing.
       `workforce` realm. The registration uses the product origin for
       `/operations/auth/callback`, `/operations`, and
       `/operations/auth/backchannel-logout`.
-- [ ] Apply the workforce settings on worker02 and verify the actual login,
-      product authorization, and logout. Opera shows no workforce login
-      observation yet. Product operations access also requires an enabled
-      operations entry and an effective owner.
+- [x] Stage the workforce registration in the protected host environment on
+      worker02. Docker Compose configuration validates and the running app is
+      healthy.
+- [ ] Deploy an image with the workforce startup and verify actual login,
+      product authorization, and logout. Opera shows one effective owner and
+      the operations entry is pending activation. The production database has
+      applied `0004_workforce_permission`; the `vxtpl-production` scope has no
+      product-local action grants yet.
 - [x] Allowed scopes `openid profile email phone`. Nothing needs adding for S2S:
       the exchange grant never reads `allowed_scopes` and derives the minted
       scope from the audience alone.
