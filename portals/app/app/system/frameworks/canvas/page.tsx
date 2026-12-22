@@ -1,34 +1,38 @@
-/**
- * Map framework sample with an unconfigured product stage.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Page
- * @author AI-Generated
- * @date 2026-11-25
- */
+"use client";
 
-import Link from "next/link";
-import { Icon } from "../../../ds";
-import { CanvasWorkspace } from "../../../framework/canvas-workspace";
+import { useRef } from "react";
+import {
+  Banner, Button, ButtonLink, Collapsible, CollapsibleContent, CollapsibleTrigger,
+  EmptyState, FullscreenProvider, ShellFullscreenToggle, ShellPanelToolbar, useFullscreen,
+} from "../../../ds";
 import { productRoutes } from "../../../framework/product-experience";
 
 export default function CanvasSample() {
+  return <FullscreenProvider><CanvasStage /></FullscreenProvider>;
+}
+
+function CanvasStage() {
+  const stage = useRef<HTMLElement>(null);
+  const { isFullscreen, targetId } = useFullscreen();
+  const focused = isFullscreen && targetId === "framework-map-canvas";
+
   return (
-    <CanvasWorkspace
-      title={"\u5730\u56fe\u5de5\u4f5c\u53f0"}
-      view="Default view"
-      information={
-        <>
-          <h2>Default view</h2>
-          <p>This framework provides a stage and overlay tools for product content.</p>
-          <Link href={productRoutes.frameworks}>Framework catalogue</Link>
-        </>
-      }
-    >
-      <div className="canvas-sample-stage">
-        <Icon name="map-pin" size="lg" aria-hidden="true" />
-        <h1>No map configured</h1>
+    <section ref={stage} className={`flex h-full min-h-0 min-w-0 flex-col bg-background${focused ? " vx-fullscreen-active" : ""}`}
+      aria-label="Map canvas">
+      <Collapsible>
+        <ShellPanelToolbar variant="workspace" level={1} title="Map workspace" actions={<>
+          <CollapsibleTrigger render={<Button type="button" size="sm" variant="ghost" />}>View information</CollapsibleTrigger>
+          <ShellFullscreenToggle targetId="framework-map-canvas" mode="pseudo"
+            getTargetElement={() => stage.current} enterLabel="Focus mode" exitLabel="Restore canvas controls" />
+        </>} />
+        <CollapsibleContent>
+          <div className="p-md"><Banner title="Default view" description="The full-width stage hosts the product map and its tools."
+            action={<ButtonLink href={productRoutes.frameworks} size="sm" variant="ghost">Framework catalogue</ButtonLink>} /></div>
+        </CollapsibleContent>
+      </Collapsible>
+      <div className="grid min-h-0 flex-1 place-items-center overflow-auto bg-muted p-md">
+        <EmptyState variant="inline" icon="map-pin" title="No map configured" />
       </div>
-    </CanvasWorkspace>
+    </section>
   );
 }

@@ -13,11 +13,12 @@ import { ChatWorkspaceAccess, type WorkspaceAccess } from "./workspace-access";
 
 type AssistantAccess = Pick<WorkspaceAccess, "context" | "blocked" | "onAccessFailure">;
 
-export function AssistantFrame({ children, access, renderOverlay, sessionRevision }: {
+export function AssistantFrame({ children, access, renderOverlay, sessionRevision, developerPreview }: {
   children: ReactNode | ((open: boolean) => ReactNode);
   access?: AssistantAccess;
   renderOverlay?: (open: boolean) => ReactNode;
   sessionRevision?: number;
+  developerPreview?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [started, setStarted] = useState(false);
@@ -40,7 +41,7 @@ export function AssistantFrame({ children, access, renderOverlay, sessionRevisio
   const show = standalone || open;
   const render = (workspace?: AssistantAccess) => (
     <ProductSession revision={sessionRevision}>
-      <AssistantSurface access={workspace} standalone={standalone} enabled={started || show}
+      <AssistantSurface access={workspace} standalone={standalone} enabled={started || show} developerPreview={developerPreview}
         returnTo={returnTo} open={show} overlay={renderOverlay?.(show)}
         onOpenChange={next => { setOpen(next); if (next) setStarted(true); }}>
         {typeof children === "function" ? children(show) : children}
@@ -53,7 +54,7 @@ export function AssistantFrame({ children, access, renderOverlay, sessionRevisio
     onRecoveryDismiss={standalone ? undefined : () => setOpen(false)}>{render}</ChatWorkspaceAccess>;
 }
 
-function AssistantSurface({ access, children, standalone, enabled, returnTo, open, onOpenChange, overlay }: {
+function AssistantSurface({ access, children, standalone, enabled, returnTo, open, onOpenChange, overlay, developerPreview }: {
   access?: AssistantAccess;
   children: ReactNode;
   standalone: boolean;
@@ -62,6 +63,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
   open: boolean;
   onOpenChange: (open: boolean) => void;
   overlay?: ReactNode;
+  developerPreview?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -91,7 +93,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
   </>;
 
   return (
-    <ProductApplicationShell snapshot={snapshot} avatarSrc={session?.user?.picture || undefined}
+    <ProductApplicationShell snapshot={snapshot} avatarSrc={session?.user?.picture || undefined} developerPreview={developerPreview}
       assistant={{ open, onOpenChange: next => {
         if (standalone) goBack();
         else onOpenChange(next);

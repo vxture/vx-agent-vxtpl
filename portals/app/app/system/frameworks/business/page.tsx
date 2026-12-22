@@ -1,69 +1,53 @@
-/**
- * Business framework sample with a draft and optional region slots.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Page
- * @author AI-Generated
- * @date 2026-11-25
- */
-
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { UserIdentityInline, ViewHeader } from "../../../ds";
-import { ProductHeader } from "../../../framework/product-chrome";
+import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useShellInspectorTarget } from "@vxturestudio/app-framework/shell/react";
+import {
+  Button, ButtonLink, DetailList, DetailRow, Drawer, SectionHeader, ShellPanelDock,
+  ShellPanelToolbar, Stack, Textarea, UserIdentityInline, ViewHeader,
+} from "../../../ds";
 import { productRoutes } from "../../../framework/product-experience";
-import { WorkspaceRegions } from "../../../framework/workspace-regions";
-import { frameworkSamples } from "../catalog";
 
 export default function BusinessSample() {
-  const [leftOpen, setLeftOpen] = useState(true);
-  const [rightOpen, setRightOpen] = useState(true);
   const [draft, setDraft] = useState("");
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const target = useShellInspectorTarget();
+  const properties = (
+    <DetailList labelWidth="compact">
+      <DetailRow label="Draft characters"><output htmlFor="framework-draft">{draft.length}</output></DetailRow>
+    </DetailList>
+  );
 
   return (
-    <WorkspaceRegions
-      renderHeader={(actions) => <ProductHeader actions={actions} />}
-      left={{
-        title: "Resources",
-        open: leftOpen,
-        onOpenChange: setLeftOpen,
-        content: (
-          <div className="workspace-region-content">
-            <h2>Frameworks</h2>
-            <ul className="framework-resource-list">
-              {frameworkSamples.map((item) => (
-                <li key={item.key}><Link href={item.href} aria-current={item.key === "business" ? "page" : undefined}>{item.title}</Link></li>
-              ))}
-            </ul>
-          </div>
-        ),
-      }}
-      right={{
-        title: "Properties",
-        open: rightOpen,
-        onOpenChange: setRightOpen,
-        content: (
-          <div className="workspace-region-content">
-            <h2>Properties</h2>
-            <dl className="product-scope-details">
-              <div><dt>Draft characters</dt><dd>{draft.length}</dd></div>
-            </dl>
-          </div>
-        ),
-      }}
-    >
-      <div className="workspace-page-heading">
-        <Link href={productRoutes.frameworks}>Framework catalogue</Link>
-        <ViewHeader title="Business workspace" />
-      </div>
-      <section className="workspace-draft" aria-labelledby="draft-title">
-        <h2 id="draft-title">Draft</h2>
-        <p className="workspace-draft-byline">Sample author <UserIdentityInline name="Vxtpl Design Team" avatarSrc="/logo.svg" /></p>
-        <label className="sr-only" htmlFor="framework-draft">Draft text</label>
-        <textarea id="framework-draft" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Enter a draft" />
-      </section>
-    </WorkspaceRegions>
+    <Stack gap="lg">
+      <ViewHeader title="Business workspace" action={<>
+        <ButtonLink href={productRoutes.frameworks} variant="ghost" size="sm">Framework catalogue</ButtonLink>
+        {target === undefined && <Button ref={trigger} variant="outline" size="sm"
+          aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>Show properties</Button>}
+      </>} />
+      <Stack gap="sm" role="region" aria-labelledby="draft-title">
+        <SectionHeader title={<span id="draft-title">Draft</span>} divider={false} />
+        <p className="text-body-small text-muted-foreground">
+          Sample author <UserIdentityInline name="Vxtpl Design Team" avatarSrc="/logo.svg" />
+        </p>
+        <Textarea id="framework-draft" aria-label="Draft text" rows={8} value={draft}
+          onChange={event => setDraft(event.target.value)} placeholder="Enter a draft" />
+      </Stack>
+      {target ? createPortal(
+        <ShellPanelDock open width="full" aria-label="Properties">
+          <ShellPanelToolbar title="Properties" />
+          <div className="min-h-0 flex-1 overflow-auto p-md">{properties}</div>
+        </ShellPanelDock>,
+        target,
+      ) : target === undefined && <Drawer open={open} title="Properties" closeLabel="Close properties"
+        onClose={() => {
+          setOpen(false);
+          requestAnimationFrame(() => trigger.current?.focus());
+        }}>
+        {properties}
+      </Drawer>}
+    </Stack>
   );
 }

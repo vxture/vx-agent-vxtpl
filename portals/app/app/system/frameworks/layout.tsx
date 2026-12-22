@@ -9,12 +9,13 @@
 
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { SessionExit } from "../../access/session-exit";
+import { AssistantFrame } from "../../chat/assistant-frame";
 import { isDeployedStage } from "../../lib/deploy-stage";
-import "../../styles/framework-examples.css";
 
 export const dynamic = "force-dynamic";
 
 export default function FrameworksLayout({ children }: { children: ReactNode }) {
   if (isDeployedStage()) notFound();
-  return children;
+  return <AssistantFrame developerPreview><SessionExit />{children}</AssistantFrame>;
 }

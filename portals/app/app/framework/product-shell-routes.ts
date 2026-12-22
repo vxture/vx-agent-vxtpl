@@ -2,6 +2,7 @@ import type { Plane } from "@vxturestudio/app-framework/contracts";
 import { createProductCatalog, type ProductCatalogDefinition, type ProductPageDefinition } from "@vxturestudio/app-framework/shell";
 import type { IconName, ShellLauncherGroup, ShellNavSection } from "@vxture/design-system";
 import { productExperience, productRoutes } from "./product-experience";
+import { managementPages, previewModule } from "./preview-catalog";
 
 type Page = ProductPageDefinition & { readonly icon: IconName };
 const workRecord = {
@@ -40,17 +41,19 @@ function project(definition: ProductCatalogDefinition) {
   return { catalog, sections, launcherGroups, destinations: catalog.navigation };
 }
 
+const customerCatalog: ProductCatalogDefinition = {
+  plane: "customer", homePageId: "home", modules: [
+    { id: "workbench", label: "工作空间", pages: baseCustomerPages },
+    { id: "product", label: "产品能力", pages: [
+      { id: "platform-check", label: "平台接入演示", icon: "plugs-connected", description: "核验客户侧平台能力", href: productRoutes.platformCheck, kind: "overview", shell: "page" },
+      { id: "entitlement", label: "权益规则", icon: "chart-bar", description: "查看套餐权益规则", href: productRoutes.entitlementMatrix, kind: "overview", shell: "page" },
+      { id: "status", label: "运行状态", icon: "pulse", description: "查看产品运行诊断", href: "/status", kind: "monitor", shell: "page", navigation: false },
+    ] },
+  ],
+};
+
 const layouts = {
-  customer: project({
-    plane: "customer", homePageId: "home", modules: [
-      { id: "workbench", label: "工作空间", pages: baseCustomerPages },
-      { id: "product", label: "产品能力", pages: [
-        { id: "platform-check", label: "平台接入演示", icon: "plugs-connected", description: "核验客户侧平台能力", href: productRoutes.platformCheck, kind: "overview", shell: "page" },
-        { id: "entitlement", label: "权益规则", icon: "chart-bar", description: "查看套餐权益规则", href: productRoutes.entitlementMatrix, kind: "overview", shell: "page" },
-        { id: "status", label: "运行状态", icon: "pulse", description: "查看产品运行诊断", href: "/status", kind: "monitor", shell: "page", navigation: false },
-      ] },
-    ],
-  }),
+  customer: project(customerCatalog),
   workforce: project({
     plane: "workforce", homePageId: "operations", modules: [{
       id: "operations", label: "产品运营", pages: [
@@ -60,13 +63,24 @@ const layouts = {
     }],
   }),
 };
+const preview = project({ ...customerCatalog, modules: [...customerCatalog.modules, previewModule] });
 
-export function productShellRoute(plane: Plane, pathname: string) {
-  const { catalog, ...navigation } = layouts[plane];
+export function productShellRoute(plane: Plane, pathname: string, developerPreview = false) {
+  const isPreview = plane === "customer" && developerPreview;
+  const { catalog, ...navigation } = isPreview ? preview : layouts[plane];
   const home = catalog.home!.href;
   if (plane === "customer" && pathname.startsWith(`${productRoutes.work}/`)) {
-    return { home, ...navigation, activePath: productRoutes.work, page: workRecord };
+    return { home, ...navigation, activePath: productRoutes.work, activeDestinationPath: productRoutes.work, page: workRecord };
   }
   const page = catalog.resolve(pathname) ?? { id: "product-page", kind: "overview", shell: "page" } as const;
-  return { home, ...navigation, activePath: catalog.active(pathname)?.href ?? pathname, page };
+  const management = isPreview && managementPages.some(item => item.href === pathname);
+  const sections: ShellNavSection[] = management ? [
+    { id: "framework-tables", title: "Tables", items: managementPages.map(({ href, title, icon }) => ({ href, label: title, icon })) },
+    { id: "framework-examples", title: "Examples", items: [
+      { href: productRoutes.frameworks, label: "Framework catalogue", icon: "squares-four" },
+    ] },
+  ] : isPreview ? navigation.sections.filter(section => section.id === previewModule.id) : navigation.sections;
+  const activeDestinationPath = catalog.active(pathname)?.href ?? pathname;
+  const activePath = management ? pathname : activeDestinationPath;
+  return { home, ...navigation, sections, activePath, activeDestinationPath, page };
 }

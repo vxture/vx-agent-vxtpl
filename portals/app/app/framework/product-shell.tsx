@@ -19,10 +19,11 @@ export function shellSession(plane: Plane, status: "anonymous" | "loading" | "un
   return plane === "customer" ? { ...display, plane, workspace: null } : { ...display, plane };
 }
 
-export function ProductApplicationShell({ snapshot, avatarSrc, assistant, children }: {
+export function ProductApplicationShell({ snapshot, avatarSrc, assistant, developerPreview, children }: {
   snapshot: SessionSnapshot;
   avatarSrc?: string;
   assistant?: Assistant;
+  developerPreview?: boolean;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -31,8 +32,8 @@ export function ProductApplicationShell({ snapshot, avatarSrc, assistant, childr
   const [collapsed, setCollapsed] = useState(false);
   const { plane } = snapshot;
   const customer = plane === "customer";
-  const { home, destinations, sections, launcherGroups, activePath, page } = productShellRoute(plane, pathname);
-  const activeDestination = destinations.find(destination => destination.href === activePath);
+  const { home, destinations, sections, launcherGroups, activePath, activeDestinationPath, page } = productShellRoute(plane, pathname, developerPreview);
+  const activeDestination = destinations.find(destination => destination.href === activeDestinationPath);
   const workspace = snapshot.plane === "customer" ? snapshot.workspace : null;
   const organization = workspace?.organizationName ?? "";
   const workspaceName = workspace?.workspaceName ?? "";

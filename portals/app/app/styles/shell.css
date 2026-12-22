@@ -32,8 +32,9 @@
   }
 
   @media (max-width: 479px) {
+    /* FW sets display on all header groups outside a CSS layer. */
     .vx-product-shell .vx-product-header [data-group="G8"] {
-      display: none;
+      display: none !important;
     }
 
     /* DS Launcher uses inline column tracks based on the number of groups. */
