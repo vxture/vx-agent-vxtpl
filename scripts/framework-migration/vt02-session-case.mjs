@@ -44,7 +44,7 @@ export async function registeredSessionCase(api, jose, plane = "workforce") {
     if (script === "return redis.call('DEL', KEYS[1])") return data.delete(keys[0]) ? 1 : 0;
     throw Error("Unexpected fixture Redis operation");
   } };
-  const apps = api.mountRegisteredVxtplPlanes({ source, host, ...(workforce ? { workforce: { redis, presentation: { workforceResources: () => { throw Error("Unused"); }, workforceHistory: () => { throw Error("Unused"); } },
+  const apps = api.mountRegisteredProductPlanes({ source, host, ...(workforce ? { workforce: { redis, presentation: { workforceResources: () => { throw Error("Unused"); }, workforceHistory: () => { throw Error("Unused"); } },
     permissions: () => ({ current: async () => ({ context: { plane: "workforce", partition: reg.namespace, scopeKey: reg.productId, generation: reg.generation, bindingRevision: String(reg.generation) }, subject, platformEligibility: assigned ? "allowed" : "denied", platformRevision: revision, roleRevision: localRevision, roles: ["owner"], actions, scopes: {} }), resourceAllowed: async () => false, audit: async event => { audits.push(event); } }), audit: async event => { audits.push(event); },
   } } : { customer: { redis, presentation: { customer: { resources: () => { throw Error("Unused"); } } }, customerAccess: { binding: async () => { throw Error("C2 not part of this identity fixture"); } } } }) });
   const request = (path, cookie, method = "GET", origin = reg.appOrigin) => new Request(reg.appOrigin + path, { method, headers: { ...(cookie ? { cookie } : {}), origin } });

@@ -1,25 +1,41 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Banner, Card, CardContent, CardHeader, CardTitle, Grid, Section, StatusBadge } from "../../ds";
+import { Banner, Button, ButtonLink, Card, CardContent, CardHeader, CardTitle, DetailList, DetailRow, Grid, Stack, StatusBadge, ViewHeader } from "../../ds";
 import type { IntegrationStatus } from "../../lib/status";
-import { ProductContent } from "../../framework/product-content";
+import { DashboardTemplate } from "../../framework/page-templates";
+import "../../styles/verification.css";
 
 // Integration-status dashboard (product_240 verification surface): at-a-glance
 // view of all platform-integration config + live channel probes. Data comes from
 // /api/status (non-secret only); channel probes are client-side. Gating (off/
 // authed/public) is enforced by /api/status.
 
-interface Probe {
-  name: string;
-  endpoint: string;
-  status: string;
-}
-const CHANNELS: Omit<Probe, "status">[] = [
+const CHANNELS = [
   { name: "health", endpoint: "/api/health" },
   { name: "C1 auth (session)", endpoint: "/auth/session" },
   { name: "C2 entitlement", endpoint: "/api/entitlement" },
-];
+] as const;
+type Channel = (typeof CHANNELS)[number];
+
+async function readChannel(channel: Channel, signal: AbortSignal): Promise<string> {
+  const response = await fetch(channel.endpoint, { cache: "no-store", signal });
+  if (response.status === 401) return "Sign-in required";
+  if (response.status === 403) return "Access denied";
+  if (!response.ok) return `Unavailable (HTTP ${response.status})`;
+  if (channel.endpoint === "/auth/session") {
+    const body = await response.json();
+    return body.authenticated === true ? "Signed in" : "No active session";
+  }
+  if (channel.endpoint === "/api/entitlement") {
+    const body = await response.json();
+    if (typeof body.gates?.productAccess !== "boolean") return "Entitlement response unavailable";
+    return body.gates.productAccess ? "Product access granted"
+      : body.gates.seatRequired ? "Workspace assignment required"
+      : body.gates.dataAccess ? "Data access only" : "No product access";
+  }
+  return "Reachable";
+}
 
 // `.card h3` laid the status pill out beside the heading text; CardTitle is a
 // bare heading, so the row those two form has to be stated at each use.
@@ -34,61 +50,72 @@ function boolBadge(b: boolean | null | undefined) {
   );
 }
 
+function Reachability({ configured, reachable }: { configured: boolean; reachable?: boolean | null }) {
+  const tone = reachable === true ? "success" : reachable === false ? "danger" : "neutral";
+  const label = reachable === true ? "Reachable" : reachable === false ? "Unreachable" : configured ? "Not checked" : "Not configured";
+  return <StatusBadge tone={tone} dot>{label}</StatusBadge>;
+}
+
 function Field({ k, v }: { k: string; v: React.ReactNode }) {
-  return (
-    <div className="field-row">
-      <span className="k">{k}</span>
-      <span className="v">{v}</span>
-    </div>
-  );
+  return <DetailRow label={k}>{v}</DetailRow>;
+}
+
+function StatusDetails({ children }: { children: React.ReactNode }) {
+  return <CardContent><DetailList labelWidth="compact">{children}</DetailList></CardContent>;
 }
 
 export default function StatusPage() {
   const [status, setStatus] = useState<IntegrationStatus | null>(null);
   const [gate, setGate] = useState<string | null>(null);
-  const [probes, setProbes] = useState<Probe[]>(CHANNELS.map((c) => ({ ...c, status: "..." })));
+  const [probes, setProbes] = useState<string[]>([]);
+  const [busy, setBusy] = useState(true);
+  const [revision, retry] = useState(0);
 
   useEffect(() => {
-    fetch("/api/status", { cache: "no-store" })
-      .then(async (r) => {
-        if (r.status === 404) return setGate("Status page is disabled (STATUS_PAGE=off).");
-        if (r.status === 401) return setGate("Sign in to view the status page (STATUS_PAGE=authed).");
-        setStatus((await r.json()) as IntegrationStatus);
-      })
-      .catch(() => setGate("status unavailable"));
-
-    let cancelled = false;
-    Promise.all(
-      CHANNELS.map(async (c) => {
-        try {
-          const r = await fetch(c.endpoint, { cache: "no-store" });
-          return { ...c, status: `HTTP ${r.status}` };
-        } catch {
-          return { ...c, status: "unreachable" };
-        }
-      }),
-    ).then((res) => !cancelled && setProbes(res));
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    const controller = new AbortController();
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(20_000)]);
+    setStatus(null);
+    setGate(null);
+    setProbes([]);
+    setBusy(true);
+    async function read() {
+      try {
+        const response = await fetch("/api/status", { cache: "no-store", signal });
+        if (controller.signal.aborted) return;
+        if (response.status === 404) return setGate("The status page is disabled.");
+        if (response.status === 401) return setGate("Sign in to view the status page.");
+        if (!response.ok) throw Error("Status unavailable");
+        const snapshot: IntegrationStatus = await response.json();
+        if (!snapshot?.identity || !snapshot.data) throw Error("Status unavailable");
+        signal.throwIfAborted();
+        setStatus(snapshot);
+        const results = await Promise.all(CHANNELS.map(channel => readChannel(channel, signal).catch(() => "Unreachable")));
+        if (!controller.signal.aborted) setProbes(results);
+      } catch {
+        if (!controller.signal.aborted) setGate("The status service is temporarily unavailable.");
+      } finally {
+        if (!controller.signal.aborted) setBusy(false);
+      }
+    }
+    void read();
+    return () => controller.abort();
+  }, [revision]);
 
   return (
-    <ProductContent width="narrow">
-      <div className="eyebrow">Verification surface</div>
-      <Section
-        level={1}
-        title="Integration status"
-        description={<span className="block max-w-[62ch]">Non-secret config presence + live channel probes across every platform-integration surface.</span>}
-      >
-        {gate && <p style={{ color: "var(--vxtpl-slate)" }}>{gate}</p>}
+    <DashboardTemplate header={<ViewHeader
+      title="接入状态"
+      description="查看当前部署的配置状态和接口连通性。"
+      action={<Button variant="outline" onClick={() => retry(value => value + 1)} disabled={busy}>{busy ? "正在读取…" : "刷新状态"}</Button>}
+    />}>
+      <Stack gap="md">
+        {gate && <Banner tone="warning" title={gate} />}
 
         {status?.integrationConfigIncomplete && (
           <Banner
             tone="danger"
             title="Integration configuration incomplete"
             description={
-              <span className="block max-w-[62ch]">
+              <span className="verification-description">
                 Check the product OIDC client, platform API and Atlas URL before running live probes.
               </span>
             }
@@ -96,18 +123,16 @@ export default function StatusPage() {
         )}
 
         {status && (
-          // Grid's `columns` is a fixed count; these cards claim a width and let
-          // the viewport decide how many fit, which only the track list says.
-          <Grid gap="md" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
+          <Grid gap="md" className="verification-status-grid">
             <Card>
               <CardHeader>
                 <CardTitle>Identity</CardTitle>
               </CardHeader>
-              <CardContent>
+              <StatusDetails>
                 <Field k="product" v={status.identity.productCode} />
                 <Field k="build" v={status.identity.gitSha} />
                 <Field k="env" v={status.identity.appEnv} />
-              </CardContent>
+              </StatusDetails>
             </Card>
 
             <Card>
@@ -119,14 +144,14 @@ export default function StatusPage() {
                   C1 - OIDC RP
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <StatusDetails>
                 <Field k="issuer" v={status.c1.issuer ?? "-"} />
                 <Field k="client_id" v={status.c1.clientId ?? "-"} />
                 <Field k="redirect_uri" v={status.c1.redirectUri ?? "-"} />
                 <Field k="scopes" v={status.c1.scopes ?? "-"} />
                 <Field k="cookie" v={status.c1.cookieName ?? "-"} />
                 <Field k="client secret" v={boolBadge(status.c1.clientSecretConfigured)} />
-              </CardContent>
+              </StatusDetails>
             </Card>
 
             <Card>
@@ -138,23 +163,23 @@ export default function StatusPage() {
                   C2 - entitlement
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <StatusDetails>
                 <Field k="platform API" v={boolBadge(status.c2.platformApiConfigured)} />
                 <Field k="product ticket" v={boolBadge(status.c2.productTicketConfigured)} />
                 <Field k="console URL" v={status.c2.consoleUrl ?? "-"} />
                 <Field k="cache TTL (ms)" v={status.c2.cacheTtlMs} />
-              </CardContent>
+              </StatusDetails>
             </Card>
 
             <Card>
               <CardHeader>
                 <CardTitle>C3 - provisioning + usage</CardTitle>
               </CardHeader>
-              <CardContent>
+              <StatusDetails>
                 <Field k="webhook secret" v={boolBadge(status.c3.webhookSecretConfigured)} />
                 <Field k="webhook rotation (_NEXT)" v={boolBadge(status.c3.webhookRotationConfigured)} />
                 <Field k="internal job token" v={boolBadge(status.c3.internalJobTokenConfigured)} />
-              </CardContent>
+              </StatusDetails>
             </Card>
 
             <Card>
@@ -166,10 +191,10 @@ export default function StatusPage() {
                   S2S token minting
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <StatusDetails>
                 <Field k="issuer" v={status.s2s.issuer ?? "-"} />
                 <Field k="credential" v="the C1 OIDC client (no separate S2S secret)" />
-              </CardContent>
+              </StatusDetails>
             </Card>
 
             <Card>
@@ -181,9 +206,9 @@ export default function StatusPage() {
                   Chat - Atlas
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <StatusDetails>
                 <Field k="atlas API" v={boolBadge(status.chat.atlasApiConfigured)} />
-              </CardContent>
+              </StatusDetails>
             </Card>
 
             <Card>
@@ -195,23 +220,22 @@ export default function StatusPage() {
                   Capability - Runos
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <StatusDetails>
                 <Field k="runos API" v={boolBadge(status.capability.runosApiConfigured)} />
                 <Field k="mode" v="on-behalf-of only (its guard requires a user subject)" />
-              </CardContent>
+              </StatusDetails>
             </Card>
 
             <Card>
               <CardHeader>
                 <CardTitle>Data plane</CardTitle>
               </CardHeader>
-              <CardContent>
+              <StatusDetails>
                 <Field
                   k="database"
                   v={
                     <>
-                      {boolBadge(status.data.database.reachable)}{" "}
-                      {status.data.database.configured ? "configured" : "not configured"}
+                      <Reachability {...status.data.database} />
                     </>
                   }
                 />
@@ -225,34 +249,33 @@ export default function StatusPage() {
                   k="redis"
                   v={
                     <>
-                      {boolBadge(status.data.redis.reachable)}{" "}
-                      {status.data.redis.configured ? "configured" : "not configured"}
+                      <Reachability {...status.data.redis} />
                     </>
                   }
                 />
                 {status.showInfra && status.data.redis.host && <Field k="host" v={status.data.redis.host} />}
-              </CardContent>
+              </StatusDetails>
             </Card>
           </Grid>
         )}
 
-        <Card>
+        {status && <Card>
           <CardHeader>
             <CardTitle>Live channel probes</CardTitle>
           </CardHeader>
-          <CardContent>
-            {probes.map((p) => (
-              <Field key={p.endpoint} k={`${p.name} (${p.endpoint})`} v={p.status} />
+          <StatusDetails>
+            {CHANNELS.map((channel, index) => (
+              <Field key={channel.endpoint} k={`${channel.name} (${channel.endpoint})`} v={probes[index] ?? "Reading…"} />
             ))}
-          </CardContent>
-        </Card>
-      </Section>
+          </StatusDetails>
+        </Card>}
+      </Stack>
 
-      <nav className="page-links" aria-label="Related diagnostics">
-        <a href="/entitlement-matrix">-&gt; tier x status gating matrix</a>
-        <a href="/chat">-&gt; chat capability verification</a>
-        <a href="/platform-check">-&gt; Atlas/Runos platform check</a>
+      <nav className="flex flex-wrap gap-xs" aria-label="Related diagnostics">
+        <ButtonLink href="/entitlement-matrix" variant="ghost" size="sm">Tier and status matrix</ButtonLink>
+        <ButtonLink href="/chat/verification" variant="ghost" size="sm">Chat capability verification</ButtonLink>
+        <ButtonLink href="/platform-check" variant="ghost" size="sm">Atlas/Runos platform check</ButtonLink>
       </nav>
-    </ProductContent>
+    </DashboardTemplate>
   );
 }

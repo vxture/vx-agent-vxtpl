@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { QUALIFY_MS, formatScoreMs, type TrendPoint } from "../../game/rules";
 
 // The pro trend: daily best survival over the CURRENT SEASON, one line.
@@ -8,8 +8,7 @@ import { QUALIFY_MS, formatScoreMs, type TrendPoint } from "../../game/rules";
 // One series on purpose - the spec asks for "a trend curve", and a single
 // series needs no legend (the title names it) and cannot collide with itself.
 // The mean and run count ride along in the tooltip where they belong. The
-// series color is --vxtpl-chart-series, validated per mode with the palette
-// validator (light #3457d5, dark #6d84ec) - see globals.css.
+// series color comes from the Emberstorm stylesheet.
 //
 // Days without a run are gaps, not zeros: the x axis is a real date scale over
 // the window, so an idle week reads as silence instead of a crash to 0.00s.
@@ -148,9 +147,9 @@ export function TrendChart({
         <div
           className="trend-tooltip"
           style={{
-            left: `${(hover.px / VB_W) * 100}%`,
-            top: `${(hover.py / VB_H) * 100}%`,
-          }}
+            "--vxtpl-trend-x": `${(hover.px / VB_W) * 100}%`,
+            "--vxtpl-trend-y": `${(hover.py / VB_H) * 100}%`,
+          } as CSSProperties}
         >
           <div className="trend-tooltip__day">{h.day}</div>
           <div>best {formatScoreMs(h.bestMs)}s</div>

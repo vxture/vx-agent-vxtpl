@@ -10,6 +10,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resetChatRate } from "../../chat/rate-limit";
+import { postChatTurn } from "../../chat/http";
 import { resetChatResolver } from "../../chat/resolver";
 import { CHAT_SCOPE_HEADER } from "../../chat/types";
 import { resetS2STokenCache } from "../../lib/s2s-token";
@@ -89,11 +90,12 @@ test("chat discovers a new Atlas route, rechecks it at send time, and fails clos
 
   // Catalog and turn assertions
 
-  const send = (modelCode?: string, target?: { modelCode?: string; endpointCode?: string }) => POST(new Request("http://localhost/api/chat", {
+  const turn = (modelCode?: string, target?: { modelCode?: string; endpointCode?: string }) => new Request("http://localhost/api/chat", {
     method: "POST",
     headers: { [CHAT_SCOPE_HEADER]: "development" },
-    body: JSON.stringify({ history: [{ role: "user", content: "Hello" }], modelCode, target }),
-  }));
+    body: JSON.stringify({ history: [{ role: "user", content: "Hello" }], modelCode, target, taskId: "untrusted-id" }),
+  });
+  const send = (...args: Parameters<typeof turn>) => POST(turn(...args));
 
   const catalog = await (await GET()).json();
   assert.deepEqual(catalog.models, [{ code: newRoute, label: newRoute, allowed: true, requiredTier: "pro" }]);
@@ -143,7 +145,14 @@ test("chat discovers a new Atlas route, rechecks it at send time, and fails clos
   assert.equal(failure.status, 502);
   const { evidence } = await failure.json();
   assert.ok(failedTaskId);
+  assert.notEqual(failedTaskId, "untrusted-id");
   assert.equal(evidence.taskId, failedTaskId);
   assert.equal(evidence.atlasRequestId, "failed-receipt");
   assert.equal(evidence.atlasErrorCode, "PROVIDER_UNAVAILABLE");
+
+  const taskId = "vxtpl-00000000-0000-4000-8000-000000000001";
+  const durableFailure = await postChatTurn(turn(undefined, { modelCode: directCode }), { taskId });
+  assert.equal(durableFailure.status, 502);
+  assert.equal(failedTaskId, taskId);
+  assert.equal((await durableFailure.json()).evidence.taskId, taskId);
 });

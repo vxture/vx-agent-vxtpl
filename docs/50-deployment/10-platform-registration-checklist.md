@@ -29,8 +29,25 @@ no hint about which of these steps is missing.
 - [x] `client_secret_hash` provisioned. **This same client_id/client_secret pair
       is also the S2S credential** (ADR-003) - there is no separate S2S secret to
       request, and asking for one is asking for something that does not exist.
-- [ ] `redirect_uri`, `post_logout_redirect_uri`, and `back_channel_logout_uri`
-      set on each client.
+- [x] The production customer client uses `https://vxtpl.ruyin.work` for
+      `/auth/callback` and `/` after sign-out.
+- [ ] Verify the production customer back-channel at `/auth/backchannel-logout`
+      with a real central logout.
+- [x] Opera shows the enabled production `vxtpl-operations` client in the
+      `workforce` realm. The registration uses the product origin for
+      `/operations/auth/callback`, `/operations`, and
+      `/operations/auth/backchannel-logout`.
+- [x] Stage the workforce registration in the protected host environment on
+      worker02. Docker Compose configuration validates and the running app is
+      healthy.
+- [x] Enable the vxtpl operations entry in Opera with Super Admin as the
+      effective owner. The production database has applied
+      `0004_workforce_permission`. The operator has `integration.read` and
+      `members.read` in the stable `vxtpl-production` deployment scope for
+      diagnostics and member-directory acceptance.
+- [ ] Deploy an image with the workforce startup and verify the employee login,
+      authorization, and logout. Check the diagnostics page with the operator,
+      and verify that a customer session cannot access the workforce plane.
 - [x] Allowed scopes `openid profile email phone`. Nothing needs adding for S2S:
       the exchange grant never reads `allowed_scopes` and derives the minted
       scope from the audience alone.
@@ -49,9 +66,18 @@ the two OIDC registrations, the selected customer mode and Redis URL syntax.
 It emits statuses and uses exit 1 for pending prerequisites, including the
 production bootstrap. Exit 2 indicates the preflight itself failed.
 
+For the existing production stack, update the protected
+`/srv/md0/vxtpl/etc/.env` through the deployment operator. Use the Opera
+workforce template for the product ID, issuer, client ID and URLs, and supply
+the issued `WORKFORCE_OIDC_CLIENT_SECRET` through the deployment secret
+channel. The product also requires `VXTPL_DEPLOYMENT_ID` and a positive
+`WORKFORCE_CONFIG_GENERATION`. `ENV_FILE_BASE64` only initializes an absent
+host file. The running v0.4.15 image does not mount the workforce runtime;
+its replacement requires a build containing the registered startup.
+
 Keep the customer RP in `legacy` until the Framework bootstrap and the
-registered customer and workforce paths have been verified. Obtain a separate
-workforce registration, then verify each plane's login, authenticated access
+registered customer and workforce paths have been verified. Use the separate
+workforce registration to verify each plane's login, authenticated access
 and revocation on the intended deployed environment.
 
 ## Workspace coverage for service tickets
@@ -106,8 +132,11 @@ and revocation on the intended deployed environment.
 
 ## Candidate acceptance
 
-Check the deployed version using `pnpm doctor --stage production --url
-https://vxtpl.ruyin.work --expect-version <version>`. Verify Atlas and Runos URL
+Check the deployed environment and version using `pnpm run doctor --stage production --url
+https://vxtpl.ruyin.work --expect-version <version> --expect-sha <commit>`.
+For beta acceptance, supply the beta origin and `--stage beta`. The doctor
+compares the Git SHA at the precision published by the build health endpoint.
+Verify Atlas and Runos URL
 presence, an active authorized Atlas chat route eligible at the product tier, and the approved read-only Runos
 capability in the designated workspace. The product needs
 `PLATFORM_DEMO_WORKSPACE_ID`, `PLATFORM_DEMO_SUBJECT`, and

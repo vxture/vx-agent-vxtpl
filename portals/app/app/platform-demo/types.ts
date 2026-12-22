@@ -14,7 +14,6 @@ export type Check = { state: "verified" | "waiting" | "blocked" | "unavailable";
 export const PROBES = ["c3-replay", "atlas-inference", "atlas-model-inference", "runos-invoke"] as const;
 export type Probe = (typeof PROBES)[number];
 export const DAILY_PROBES = ["atlas-inference", "atlas-model-inference", "runos-invoke"] as const satisfies readonly Probe[];
-export type DailyProbe = (typeof DAILY_PROBES)[number];
 export type ProbeCommand =
   | { probe: Exclude<Probe, "atlas-model-inference"> }
   | { probe: "atlas-model-inference"; modelCode: string };
@@ -34,6 +33,7 @@ export type PlatformReport = {
     roster: Check;
     entitlements: Check;
     provisioning: Check;
+    provisioningAck: Check;
     atlas: Check;
     atlasModels: Check;
     runos: Check;

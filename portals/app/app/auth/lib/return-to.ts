@@ -7,5 +7,11 @@ export function safeReturnTo(raw: string | null | undefined): string {
   if (!raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return "/";
   // Reject control chars / backslashes that some browsers normalize to //.
   if (/[\x00-\x1f\\]/.test(raw)) return "/";
+  try {
+    const pathname = decodeURIComponent(new URL(raw, "https://product.invalid").pathname);
+    if (/^\/(?:api\/)?operations(?:\/|$)/i.test(pathname) || pathname.startsWith("//") || pathname.includes("\\")) return "/";
+  } catch {
+    return "/";
+  }
   return raw;
 }

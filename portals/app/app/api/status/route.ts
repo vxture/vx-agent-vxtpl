@@ -12,6 +12,7 @@ import { customerIdentity } from "../../product-host/runtime";
 export const dynamic = "force-dynamic";
 
 const PROBE_TIMEOUT_MS = 1000;
+const noStore = { "cache-control": "no-store" };
 
 function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
   return Promise.race([p, new Promise<T>((r) => setTimeout(() => r(fallback), ms))]);
@@ -65,7 +66,7 @@ async function probeRedis(url?: string): Promise<boolean | null> {
 
 export async function GET(): Promise<Response> {
   const mode = statusMode(process.env);
-  if (mode === "off") return new NextResponse("not found", { status: 404 });
+  if (mode === "off") return new NextResponse("not found", { status: 404, headers: noStore });
 
   if (mode === "authed") {
     const cfg = getOidcConfig();
@@ -73,12 +74,15 @@ export async function GET(): Promise<Response> {
     try {
       cookieName = customerIdentity.cookieName() ?? cfg.cookieName;
     } catch {
-      return new NextResponse("unavailable", { status: 503, headers: { "cache-control": "no-store" } });
+      return new NextResponse("unavailable", { status: 503, headers: noStore });
     }
     const jar = await cookies();
     const rpsid = jar.get(cookieName)?.value;
-    const user = rpsid ? await getAuthUser(cfg, rpsid).catch(() => null) : null;
-    if (!user) return new NextResponse("unauthorized", { status: 401 });
+    const user = rpsid ? await getAuthUser(cfg, rpsid).catch(() => undefined) : null;
+    if (user === undefined) return new NextResponse("unavailable", { status: 503, headers: noStore });
+    if (!user || (user.accountStatus && user.accountStatus !== "active")) {
+      return new NextResponse("unauthorized", { status: 401, headers: noStore });
+    }
   }
 
   const status = buildStatus(process.env, new Date().toISOString());
@@ -89,5 +93,5 @@ export async function GET(): Promise<Response> {
   status.data.database.reachable = dbReachable;
   status.data.redis.reachable = redisReachable;
 
-  return NextResponse.json(status);
+  return NextResponse.json(status, { headers: noStore });
 }

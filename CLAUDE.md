@@ -6,7 +6,7 @@ governance base that every product repo copied from here inherits unchanged.
 
 ## What vxtpl is
 
-`vxtpl` is a real, deployed Vxture product (`https://vxtpl.vxture.com`, worker02)
+`vxtpl` is a real, deployed Vxture product (`https://vxtpl.ruyin.work`, worker02)
 AND the reference build every new Vxture product is copied from.
 Those are one thing, not two: the only way to keep a template honest is to run it
 in production, so vxtpl proves the platform integration surface by actually
@@ -47,7 +47,8 @@ downstream name in the repo. These are literals in the source, not substitutions
 | workspace package scope | `@vxtpl/*` |
 | platform-side secret names | `VXTPL_DB_SVC_PASSWORD`, `VXTPL_PROVISION_WEBHOOK_SECRET`, `VXTPL_WEBHOOK_BASE_URL` |
 | stack root on the deploy host | `/srv/md0/vxtpl` |
-| public vhost | `vxtpl.vxture.com` (beta `beta-vxtpl.vxture.com`, reserved) |
+| public origin | `https://vxtpl.ruyin.work` |
+| platform edge reference | `vxtpl.vxture.com` (beta `beta-vxtpl.vxture.com`, reserved) |
 
 **Ports are not in this table, and not anywhere else in the repo.** They are
 allocated by the org port registry, which is the only source permitted to assign

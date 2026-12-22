@@ -8,10 +8,10 @@
  */
 
 import { notFound } from "next/navigation";
-import { Button, ViewHeader } from "../../../../ds";
-import { ProductContent } from "../../../../framework/product-content";
+import { ButtonLink, EmptyState, Stack, UserIdentityInline, ViewHeader, WorkCard } from "../../../../ds";
+import { DetailPageTemplate } from "../../../../framework/page-templates";
 import { productExperience, productRoutes } from "../../../../framework/product-experience";
-import { RecentWorkCard } from "../../../../framework/recent-work-card";
+import { toFrameworkWorkItem } from "../../../../framework/recent-work";
 import { readWorkRecord } from "../../../../framework/recent-work.server";
 
 export const dynamic = "force-dynamic";
@@ -21,18 +21,19 @@ export default async function WorkRecordPage({ params }: { params: Promise<{ id:
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) notFound();
   const result = await readWorkRecord(id);
   if (result.status === "missing") notFound();
+  const item = result.status === "ready" ? toFrameworkWorkItem(result.item) : null;
 
   return (
-    <ProductContent>
-      <div lang="zh-CN">
-        <ViewHeader title={"\u5de5\u4f5c\u8bb0\u5f55"} action={<Button variant="ghost" asChild><a href={productRoutes.work}>{"\u5168\u90e8\u5de5\u4f5c"}</a></Button>} />
-        {result.status === "ready" ? (
-          <div className="workspace-work-detail">
-            <RecentWorkCard item={result.item} showLink={false} />
-            {productExperience.example && <div className="workspace-work-paging"><Button asChild><a href={productExperience.example.href}>{productExperience.example.label}</a></Button></div>}
-          </div>
-        ) : <p className="workspace-work-state">{"\u6682\u65f6\u65e0\u6cd5\u8bfb\u53d6\u5de5\u4f5c\u8bb0\u5f55"}</p>}
-      </div>
-    </ProductContent>
+    <DetailPageTemplate header={<ViewHeader key="header" title="工作记录" action={<ButtonLink variant="ghost" href={productRoutes.work}>全部工作</ButtonLink>} />}>
+      {item ? (
+        <Stack key="record" gap="lg" className="max-w-content-narrow-lg">
+          <WorkCard title={item.title} category={item.kind} description={item.description} openLabel="打开工作记录"
+            status={item.status} progress={item.progress} updatedAt={item.updatedAt}
+            updatedLabel={new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(item.updatedAt))}
+            participants={item.owner ? <UserIdentityInline name={item.owner.name} avatarSrc={item.owner.picture} /> : undefined} />
+          {productExperience.example && <div><ButtonLink href={productExperience.example.href}>{productExperience.example.label}</ButtonLink></div>}
+        </Stack>
+      ) : <EmptyState key="record" variant="inline" icon="clipboard" title="暂时无法读取工作记录" />}
+    </DetailPageTemplate>
   );
 }

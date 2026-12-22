@@ -15,10 +15,12 @@ COPY . .
 # a BuildKit secret, read via .npmrc's ${NODE_AUTH_TOKEN} - never a build-arg,
 # never baked into a layer. Required: the app depends on @vxture/shared.
 ARG VXTURE_NPM_REGISTRY
+ARG DEPLOY_STAGE=dev
 RUN --mount=type=secret,id=node_auth_token \
     --mount=type=cache,id=pnpm,target=/pnpm/store \
     NODE_AUTH_TOKEN="$(cat /run/secrets/node_auth_token 2>/dev/null || true)" \
     pnpm install --frozen-lockfile
+RUN if [ "$DEPLOY_STAGE" = production ]; then pnpm audit:cohort --strict --stable --if-framework; fi
 RUN pnpm --filter @vxtpl/app build
 
 # --- runner (Next standalone, non-root, never migrates) ---

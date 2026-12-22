@@ -9,20 +9,20 @@
 
 "use client";
 
-import { Button } from "./ds";
+import { Button, ButtonLink } from "./ds";
 import { ProductContent } from "./framework/product-content";
 import { productRoutes } from "./framework/product-experience";
+import { ResultPageTemplate } from "./framework/page-templates";
 
 export default function RouteError({ reset }: { reset: () => void }) {
   return (
     <ProductContent>
-      <div className="product-workspace-intro">
-        <h1>Could not load this page</h1>
-        <div className="product-workspace-actions">
-          <Button onClick={reset}>Try again</Button>
-          <Button asChild variant="ghost"><a href={productRoutes.home}>Back to workspace</a></Button>
-        </div>
-      </div>
+      <ResultPageTemplate tone="warning" title="暂时无法加载页面" actions={(
+        <>
+          <Button onClick={reset}>重试</Button>
+          <ButtonLink variant="ghost" href={productRoutes.home}>返回工作首页</ButtonLink>
+        </>
+      )} />
     </ProductContent>
   );
 }

@@ -24,14 +24,19 @@ export interface ProvisioningChange {
 export interface ProvisioningStore {
   apply(change: ProvisioningChange, initialize?: () => Promise<void> | void): Promise<ApplyResult>;
   instanceStatus(workspaceId: string, product: string): Promise<string | null>;
+  instanceEvidence(workspaceId: string, product: string): Promise<{ status: string | null; acknowledged: boolean }>;
   isCurrentProvisioned(change: ProvisioningChange): Promise<boolean>;
   hasAcknowledgement(change: ProvisioningChange): Promise<boolean>;
   recordAcknowledgement(change: ProvisioningChange): Promise<void>;
 }
 
+export function acknowledgementPrefix(workspaceId: string, product: string): string {
+  return `ack:bound:${product}:${workspaceId}:`;
+}
+
 export function acknowledgementKey(change: ProvisioningChange): string {
   // Historical ack: rows can represent legacy platform receipts without generation binding.
-  return `ack:bound:${change.product}:${change.workspaceId}:${change.seq}`;
+  return acknowledgementPrefix(change.workspaceId, change.product) + change.seq;
 }
 
 export class InMemoryProvisioningStore implements ProvisioningStore {
@@ -62,6 +67,14 @@ export class InMemoryProvisioningStore implements ProvisioningStore {
 
   async instanceStatus(workspaceId: string, product: string): Promise<string | null> {
     return this.current.get(JSON.stringify([workspaceId, product]))?.status ?? null;
+  }
+
+  async instanceEvidence(workspaceId: string, product: string) {
+    const row = this.current.get(JSON.stringify([workspaceId, product]));
+    return {
+      status: row?.status ?? null,
+      acknowledged: row?.status === "provisioned" && this.acknowledged.has(acknowledgementPrefix(workspaceId, product) + row.seq),
+    };
   }
 
   async isCurrentProvisioned(change: ProvisioningChange): Promise<boolean> {

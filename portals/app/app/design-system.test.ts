@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve as resolvePath } from "node:path";
 import { execSync } from "node:child_process";
+import { parse } from "postcss";
 
 // The design-system consumption contract, enforced rather than described.
 //
@@ -62,7 +63,7 @@ function safeResolve(spec: string, importer: string): string | null {
  * guard did, to a real class, on the commit that added one.
  */
 function definedIn(css: string): string[] {
-  return [...css.matchAll(/(?:^|[{;\s])(--[a-zA-Z0-9-]+)\s*:/g)].map((m) => m[1]);
+  return [...css.matchAll(/(?:^|[{;\s])(--[a-zA-Z0-9_-]+)\s*:/g)].map((m) => m[1]);
 }
 
 function dsTokens(): Set<string> {
@@ -88,6 +89,32 @@ function ourStylesheets(): string[] {
     .filter((f) => f.endsWith(".css"))
     .map((f) => resolvePath(repoRoot, f));
 }
+
+const appStylesRoot = resolvePath(import.meta.dirname, "styles");
+const rootStylesheet = resolvePath(import.meta.dirname, "globals.css");
+
+test("the root stylesheet only declares the cascade and loads the DS baseline and brand", () => {
+  const entries = parse(readFileSync(rootStylesheet, "utf8"), { from: rootStylesheet }).nodes
+    .filter(node => node.type !== "comment");
+  assert.deepEqual(entries.map(node => node.toString()), [
+    '@config "../tailwind.config.mjs"',
+    '@layer theme, base, components, utilities, vxtpl',
+    '@import "@vxture/design-system/styles/globals.css"',
+    '@import "@vxture/design-system/styles/brands/vxture.css"',
+  ]);
+});
+
+test("product styles stay in the app styles directory and the vxtpl layer", () => {
+  for (const file of ourStylesheets()) {
+    if (file === rootStylesheet) continue;
+    assert.equal(dirname(file), appStylesRoot, file);
+    const entries = parse(readFileSync(file, "utf8"), { from: file }).nodes
+      .filter(node => node.type !== "comment");
+    assert.equal(entries.length, 1, file);
+    const [layer] = entries;
+    assert.ok(layer.type === "atrule" && layer.name === "layer" && layer.params === "vxtpl" && layer.nodes?.length, file);
+  }
+});
 
 test("vxtpl defines no token that the design system also defines", () => {
   const ds = dsTokens();
@@ -183,6 +210,7 @@ test("a BEM modifier with a pseudo-class is not a token definition", () => {
   // ...while the real thing is still caught, in every position it can occupy.
   assert.deepEqual(definedIn(":root{--vxtpl-x:1;--vxtpl-y:2}"), ["--vxtpl-x", "--vxtpl-y"]);
   assert.deepEqual(definedIn("  --vxtpl-z : 3;"), ["--vxtpl-z"]);
+  assert.deepEqual(definedIn(":root { --example_app-spacing: 1rem; }"), ["--example_app-spacing"]);
   // A var() READ is not a definition.
   assert.deepEqual(definedIn("color: var(--vxtpl-deck-dim);"), []);
 });

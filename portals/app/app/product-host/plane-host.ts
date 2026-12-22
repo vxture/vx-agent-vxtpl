@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { ProductPlane, ProductRegistration, ProductRegistrationSource } from "./registration";
 
 /** Narrow product adapter; shared Framework runtime owns tokens, association and permissions. */
@@ -6,7 +7,12 @@ export interface ProductPlaneRuntime {
   handleMounted(request: Request): Promise<Response>;
   dispose(): void;
   serverContext?(request: Request): Promise<ProductServerContext | null>;
+  integrationAccess?(request: Request): Promise<{ readonly sessionId: string; readonly revision: string } | null>;
+  readWorkforceDirectory?(request: Request): Promise<WorkforceDirectory>;
 }
+export type WorkforceDirectory =
+  | { readonly state: "ready"; readonly members: readonly { readonly subject: string; readonly displayName: string | null; readonly role: "owner" | "member"; readonly effective: boolean }[] }
+  | { readonly state: "denied" | "unavailable" };
 /** Server-only projection of the verified shared App context. Never a browser DTO. */
 export interface ProductServerContext {
   readonly id: string;
@@ -46,6 +52,29 @@ export function createProductPlaneHost(source: ProductRegistrationSource) {
       const context = await entry.runtime.serverContext(request);
       if (!source.current(entry.registration) || mounted.get(plane) !== entry) throw Error("Product identity registration changed");
       return context;
+    },
+    async workforceIntegrationScope(request: Request, registration: ProductRegistration) {
+      const entry = mounted.get("workforce");
+      if (!entry?.runtime.integrationAccess || entry.registration.namespace !== registration.namespace ||
+          !source.current(entry.registration) || !entry.runtime.owns(request)) {
+        throw Error("Workforce integration runtime unavailable");
+      }
+      const access = await entry.runtime.integrationAccess(request);
+      if (!source.current(entry.registration) || mounted.get("workforce") !== entry) {
+        throw Error("Workforce registration changed");
+      }
+      return access && {
+        scopeKey: createHash("sha256").update(JSON.stringify([registration.namespace, access.sessionId, access.revision])).digest("hex"),
+        generation: registration.generation,
+      };
+    },
+    async readWorkforceDirectory(request: Request): Promise<WorkforceDirectory> {
+      const entry = mounted.get("workforce");
+      if (!entry?.runtime.readWorkforceDirectory || !source.current(entry.registration) || !entry.runtime.owns(request)) {
+        return { state: "unavailable" };
+      }
+      const result = await entry.runtime.readWorkforceDirectory(request);
+      return source.current(entry.registration) && mounted.get("workforce") === entry ? result : { state: "unavailable" };
     },
   });
 }

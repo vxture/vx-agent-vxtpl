@@ -71,10 +71,14 @@ jobs:
       - name: Resolve image tag
         id: sha
         shell: bash
+        env:
+          TARGET_ENVIRONMENT: ${{ inputs.environment }}
         run: |
           set -euo pipefail
           full_sha="$(git rev-parse HEAD)"
-          echo "image_tag=sha-${full_sha::7}" >> "$GITHUB_OUTPUT"
+          suffix=""
+          if [ "$TARGET_ENVIRONMENT" = beta ]; then suffix="-beta"; fi
+          echo "image_tag=sha-${full_sha::7}$suffix" >> "$GITHUB_OUTPUT"
 
       - name: Validate secrets
         shell: bash
@@ -140,8 +144,13 @@ jobs:
           deploy_dir="${STACK_ROOT}/deploy"
           ssh_opts=(-i ~/.ssh/deploy_key -p "$port" -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o ConnectTimeout=30)
 
-          cat > /tmp/rollback.sh <<'REMOTE_SCRIPT'
+          remote_script="$(mktemp)"
+          trap 'rm -f -- "$remote_script"' EXIT
+          cat > "$remote_script" <<'REMOTE_SCRIPT'
           set -euo pipefail
+          DOCKER_CONFIG="$(mktemp -d)"
+          export DOCKER_CONFIG
+          trap 'rm -rf -- "$DOCKER_CONFIG"' EXIT
           cd "$REPO_DIR"
           export IMAGE_REGISTRY="ghcr.io"
           export IMAGE_NAMESPACE="$GHCR_NAMESPACE"
@@ -157,8 +166,6 @@ jobs:
           bash deploy.sh start
           bash deploy.sh verify
           REMOTE_SCRIPT
-          scp -i ~/.ssh/deploy_key -P "$port" -o ConnectTimeout=30 /tmp/rollback.sh "$DEPLOY_USER@$DEPLOY_HOST:/tmp/rollback.sh"
-
           remote_env=(
             "PRODUCT_CODE=$PRODUCT_CODE" "PROJECT_NAME=$PROJECT_NAME" "REPO_DIR=$deploy_dir" "IMAGE_TAG=$IMAGE_TAG"
             "GHCR_NAMESPACE=$GHCR_NAMESPACE" "ACR_PULL_REGISTRY=$ACR_PULL_REGISTRY"
@@ -172,5 +179,5 @@ jobs:
             printf -v escaped '%q=%q ' "$key" "$value"
             remote_cmd+="$escaped"
           done
-          remote_cmd+="bash /tmp/rollback.sh"
-          printf '%s\n' "$remote_cmd" | ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" bash -s
+          { printf '%s\n' "export $remote_cmd"; cat "$remote_script"; } |
+            ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" bash -s

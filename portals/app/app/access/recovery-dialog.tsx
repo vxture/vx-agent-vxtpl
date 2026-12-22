@@ -1,39 +1,39 @@
-/**
- * Modal entry state which preserves only the verified workspace's mounted UI.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Component
- * @author AI-Generated
- * @date 2026-11-25
- */
-
 "use client";
 
-import { useEffect, useId, useRef } from "react";
-import { BRAND } from "@vxtpl/shared/brand";
-import { EntryCard, type EntryAction } from "./entry-card";
-import type { EntryStatus } from "./entry-copy";
+import { resolveGate, type CustomerGateState, type GateLocale } from "@vxturestudio/app-framework/gates";
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ds";
 
-export function RecoveryDialog({ status, actions }: {
-  status: EntryStatus;
-  actions: ReadonlyArray<EntryAction>;
+export type RecoveryAction = { label: string } & (
+  | { href: string; newTab?: boolean }
+  | { onClick: () => void }
+);
+
+export function RecoveryDialog({ status, actions, locale, onDismiss }: {
+  status: CustomerGateState;
+  actions: readonly RecoveryAction[];
+  locale: GateLocale;
+  onDismiss?: () => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const title = useId();
-  useEffect(() => {
-    const node = dialog.current;
-    node?.showModal();
-    return () => { node?.close(); };
-  }, []);
-
+  const copy = resolveGate({ plane: "customer", state: status }, locale);
   return (
-    <dialog
-      ref={dialog}
-      className="vx-entry-recovery"
-      aria-labelledby={title}
-      onCancel={(event) => event.preventDefault()}
-    >
-      <EntryCard productName={BRAND.displayName} locale="en-US" status={status} actions={actions} overlay titleId={title} />
-    </dialog>
+    <Dialog open onOpenChange={open => { if (!open) onDismiss?.(); }}>
+      <DialogContent showCloseButton={false}>
+        <DialogHeader aria-busy={copy.busy}>
+          <DialogTitle>{copy.title}</DialogTitle>
+          <DialogDescription>{copy.hint}</DialogDescription>
+        </DialogHeader>
+        {actions.length > 0 && <DialogFooter>
+          {actions.map((action, index) => {
+            const variant = index === 0 ? "default" : "outline";
+            return "href" in action ? (
+              <Button key={action.label} variant={variant} nativeButton={false}
+                render={<a href={action.href} target={action.newTab ? "_blank" : undefined} rel={action.newTab ? "noopener noreferrer" : undefined} />}>
+                {action.label}
+              </Button>
+            ) : <Button key={action.label} type="button" variant={variant} onClick={action.onClick}>{action.label}</Button>;
+          })}
+        </DialogFooter>}
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -9,7 +9,7 @@
 #   bash deploy.sh all       # directories -> start -> verify -> prune
 #   bash deploy.sh start     # pull image (GHCR primary, ACR fallback) + up -d
 #   bash deploy.sh verify    # health check
-#   bash deploy.sh prune     # drop release images except the running one
+#   bash deploy.sh prune     # drop old release images for the current environment
 #
 # The image tag + registries come from the environment CI sets:
 #   IMAGE_REGISTRY / IMAGE_NAMESPACE / IMAGE_TAG (primary = GHCR),
@@ -118,12 +118,18 @@ cmd_verify() {
 }
 
 cmd_prune() {
-  # Keep only the image the RUNNING app container uses (owner decision
+  # In this environment, keep only the image the running app container uses (owner decision
   # 2026-09-01: release images are ~330MB each and accumulate one per tag).
   # Runs after verify in `all`, so a deploy that failed verification never
   # prunes. Rollback is unaffected: rollback.yml re-pulls any historical tag
   # from the registry with CI credentials. Matches both the GHCR primary and
   # the ACR fallback alias (same trailing /<product>-app name).
+  local tag_pattern
+  case "$PROJECT_NAME" in
+    "$PRODUCT_CODE") tag_pattern='^sha-[0-9a-f]{7}$|^v[0-9]+\.[0-9]+\.[0-9]+$' ;;
+    "$PRODUCT_CODE-beta") tag_pattern='^sha-[0-9a-f]{7}-beta$|^beta-' ;;
+    *) log "prune skipped (unrecognized deployment project)"; return 0 ;;
+  esac
   local keep_id
   keep_id="$(docker inspect --format '{{.Image}}' "${PROJECT_NAME}-app" 2>/dev/null || true)"
   if [ -z "$keep_id" ]; then
@@ -132,7 +138,7 @@ cmd_prune() {
   fi
   local pruned=0 ref id
   while IFS= read -r ref; do
-    [ -n "$ref" ] || continue
+    [[ "${ref%:*}" == */"$IMAGE_NAME" && "${ref##*:}" =~ $tag_pattern ]] || continue
     id="$(docker image inspect --format '{{.Id}}' "$ref" 2>/dev/null || true)"
     if [ -n "$id" ] && [ "$id" != "$keep_id" ]; then
       if docker rmi "$ref" >/dev/null 2>&1; then
@@ -140,7 +146,7 @@ cmd_prune() {
         log "pruned ${ref}"
       fi
     fi
-  done < <(docker images --format '{{.Repository}}:{{.Tag}}' | grep -E "/${IMAGE_NAME}:" || true)
+  done < <(docker images --format '{{.Repository}}:{{.Tag}}')
   log "prune done (${pruned} old image(s) removed; kept the running one)"
 }
 

@@ -20,7 +20,7 @@ import { parseArgs } from "node:util";
 const root = resolve(import.meta.dirname, "../..");
 const managedRootFiles = new Set([
   ".dockerignore", ".editorconfig", ".env.example", ".gitattributes", ".gitignore",
-  ".gitleaks.toml", ".npmrc", ".osv-scanner.toml", "AGENTS.md", "CLAUDE.md", "README.md",
+  ".gitleaks.toml", ".node-version", ".npmrc", ".osv-scanner.toml", "AGENTS.md", "CLAUDE.md", "README.md",
   "docker-compose.yml", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml",
 ]);
 const managedPrefixes = [".github/", ".husky/", "configs/", "deploy/", "docs/", "portals/", "scripts/"];
@@ -54,6 +54,7 @@ function managedFiles(includeCandidate, includeExample) {
 // ============================================================================
 
 function replaceRequired(text, from, to, path) {
+  if (to && text?.includes(to) && !text.includes(from)) return text;
   if (!text?.includes(from)) throw new Error(`Template anchor is missing in ${path}`);
   return text.replace(from, to);
 }
@@ -111,7 +112,8 @@ function deriveFiles(paths, includeExample) {
   write(deployment, read(deployment).split("\n").filter((line) => !line.includes("30-l1-integration-plan.md")).join("\n"));
   const agreement = "CLAUDE.md";
   const sourceAgreement = read(agreement);
-  const introduction = sourceAgreement.indexOf("\n## What ");
+  const productIntroduction = sourceAgreement.indexOf("\n## What ");
+  const introduction = productIntroduction >= 0 ? productIntroduction : sourceAgreement.indexOf("\n## Product foundation\n");
   const nameCascade = sourceAgreement.indexOf("\n## Name cascade", introduction);
   if (introduction === -1 || nameCascade === -1) throw new Error("Product introduction is missing in CLAUDE.md");
   write(agreement, sourceAgreement.slice(0, introduction) +

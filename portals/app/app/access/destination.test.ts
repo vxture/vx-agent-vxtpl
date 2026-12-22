@@ -23,7 +23,7 @@ test("login returns through the gate before opening the original deep link", () 
 });
 
 test("gate destinations cannot point to another gate, authentication, APIs or another origin", () => {
-  for (const path of ["https://external.invalid", "//external.invalid", "/gate?from=/gate", "/a/../auth/login", "/%61pi", "/%2Fexternal.invalid", "/%5cexternal.invalid", "/%"]) {
+  for (const path of ["https://external.invalid", "//external.invalid", "/gate?from=/gate", "/a/../auth/login", "/operations", "/a/../%6fperations/auth/login", "/%61pi", "/%2Fexternal.invalid", "/%5cexternal.invalid", "/%"]) {
     assert.equal(gateDestination(path), "/home", path);
   }
 });

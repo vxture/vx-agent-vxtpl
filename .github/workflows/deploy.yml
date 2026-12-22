@@ -225,8 +225,13 @@ jobs:
           ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "printf '%s\n' '$PASSED_SHA' > '$deploy_dir/VERSION'"
 
           # Remote deploy script: GHCR primary (non-VPC host), ACR fallback.
-          cat > /tmp/deploy.sh <<'REMOTE_SCRIPT'
+          remote_script="$(mktemp)"
+          trap 'rm -f -- "$remote_script"' EXIT
+          cat > "$remote_script" <<'REMOTE_SCRIPT'
           set -euo pipefail
+          DOCKER_CONFIG="$(mktemp -d)"
+          export DOCKER_CONFIG
+          trap 'rm -rf -- "$DOCKER_CONFIG"' EXIT
           cd "$REPO_DIR"
           export IMAGE_REGISTRY="ghcr.io"
           export IMAGE_NAMESPACE="$GHCR_NAMESPACE"
@@ -245,8 +250,6 @@ jobs:
           bash deploy.sh all
           bash deploy.sh verify
           REMOTE_SCRIPT
-          scp -i ~/.ssh/deploy_key -P "$port" -o ConnectTimeout=30 /tmp/deploy.sh "$DEPLOY_USER@$DEPLOY_HOST:/tmp/deploy.sh"
-
           remote_env=(
             "PRODUCT_CODE=$PRODUCT_CODE" "PROJECT_NAME=$PROJECT_NAME" "REPO_DIR=$deploy_dir" "IMAGE_TAG=$image_tag"
             "GHCR_NAMESPACE=$GHCR_NAMESPACE" "ACR_PULL_REGISTRY=$ACR_PULL_REGISTRY"
@@ -260,9 +263,9 @@ jobs:
             printf -v escaped '%q=%q ' "$key" "$value"
             remote_cmd+="$escaped"
           done
-          remote_cmd+="bash /tmp/deploy.sh"
           # Pipe over stdin (not argv) so secrets never appear in the host's ps/proc.
-          printf '%s\n' "$remote_cmd" | ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" bash -s
+          { printf '%s\n' "export $remote_cmd"; cat "$remote_script"; } |
+            ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" bash -s
 
       - name: Notify on deploy failure (open/update issue)
         if: failure()

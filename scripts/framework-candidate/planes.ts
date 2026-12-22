@@ -1,11 +1,11 @@
 import {createCustomerApp,createWorkforceApp,type CustomerAppConfig,type CustomerAppPorts,type WorkforceAppConfig,type WorkforceAppPorts} from '@vxturestudio/app-framework-server';
 export type ProductApp=ReturnType<typeof createCustomerApp>;
-export interface VxtplPlaneBindings {
+export interface ProductPlaneBindings {
  readonly customer:{readonly config:CustomerAppConfig;readonly ports:CustomerAppPorts};
  readonly workforce?:{readonly config:WorkforceAppConfig;readonly ports:WorkforceAppPorts};
 }
 /** Product explicitly supplies each independent registration and secret accessor. No fallback credentials. */
-export function createVxtplPlanes(bindings:VxtplPlaneBindings){
+export function createProductPlanes(bindings:ProductPlaneBindings){
  const c=bindings.customer,w=bindings.workforce;
  if(c.config.productCode!=='vxtpl'||c.config.plane!=='customer')throw Error('Vxtpl customer binding required');
  if(w&&(w.config.productCode!=='vxtpl'||w.config.plane!=='workforce'||w.config.clientId===c.config.clientId||w.config.deploymentId!==c.config.deploymentId||w.config.environment!==c.config.environment||w.config.appOrigin!==c.config.appOrigin||w.ports.authorization===c.ports.authorization||w.config.cookieName&&w.config.cookieName===c.config.cookieName))throw Error('Independent workforce registration required');

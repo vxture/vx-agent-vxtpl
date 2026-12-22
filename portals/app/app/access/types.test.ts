@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isThrough, type AccessGates, type AccessState } from "./types";
+import { customerGateState } from "./customer-gate-state";
 import type { AuthUser } from "../auth/lib/claims";
 import { makeEntitlement } from "../entitlement/resolver";
 import type { Entitlement } from "../entitlement/types";
@@ -68,4 +69,26 @@ test("every state is either through or held - no state falls off the end", () =>
     "open",
   ];
   assert.equal(new Set(all).size, all.length);
+});
+
+test("the Framework customer gate preserves the operational next action for each access state", () => {
+  const owner = (gates: Partial<AccessGates>): AccessState => ({
+    status: "authenticated", user: { ...USER, isWorkspaceOwner: true }, entitlement: NO_PLAN,
+    gates: { productAccess: false, dataAccess: false, cta: "subscribe", ...gates },
+  });
+  const states = [
+    [{ status: "anonymous" }, "signin"],
+    [{ status: "inactive-account" }, "inactive"],
+    [{ status: "no-workspace", user: USER }, "workspace"],
+    [{ status: "unconfigured" }, "unconfigured"],
+    [{ status: "unavailable", reason: "entitlement" }, "unavailable"],
+    [authed({ seatRequired: true }), "seat-required"],
+    [authed({ cta: "pay" }), "renew-member"],
+    [authed({}), "subscription-member"],
+    [owner({ cta: "renew" }), "renew"],
+    [owner({}), "subscription"],
+    [owner({ productAccess: true }), null],
+    [{ status: "open", reason: "dev-no-oidc" }, null],
+  ] as const;
+  for (const [state, expected] of states) assert.equal(customerGateState(state), expected);
 });

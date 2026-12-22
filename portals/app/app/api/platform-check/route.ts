@@ -22,7 +22,10 @@ function reply(body: unknown, status = 200) {
 
 export async function GET(): Promise<Response> {
   const session = await readWorkspaceSession();
-  if (session.status === "unavailable") return reply({ detail: "会话暂不可核验" }, 503);
+  if (session.status === "unavailable" || session.status === "unconfigured") {
+    return reply({ detail: "工作空间会话暂不可核验" }, 503);
+  }
+  if (session.status === "inactive-account") return reply({ detail: "当前账号不可用" }, 403);
   return reply(await readPlatformReport(session.status === "ready" ? session : null));
 }
 

@@ -12,6 +12,8 @@ import type Redis from "ioredis";
 import { BRAND } from "@vxtpl/shared/brand";
 import { rpRedis } from "../auth/lib/session-store";
 import { deployStage } from "../lib/deploy-stage";
+import { customerEntitlementPartition } from "../product-host/customer-platform";
+import { productRegistrations } from "../product-host/runtime";
 import type { Entitlement } from "./types";
 
 // ============================================================================
@@ -90,5 +92,12 @@ export async function invalidateWorkspaceEntitlement(
   workspaceId: string,
   redis: Pick<Redis, "del"> | null = process.env.REDIS_URL ? rpRedis() : null,
 ): Promise<void> {
-  await redis?.del(cacheKey(workspaceId));
+  if (!redis) return;
+  const registration = productRegistrations.read("customer");
+  const keys = [cacheKey(workspaceId)];
+  if (registration.status === "ready") {
+    const { entitlementCacheKey } = await import("@vxturestudio/app-framework-server/platform");
+    keys.push(entitlementCacheKey(customerEntitlementPartition(registration.registration, workspaceId)));
+  }
+  await redis.del(...keys);
 }

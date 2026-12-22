@@ -66,7 +66,7 @@ async function readPublic(origin, path) {
   }
 }
 
-async function inspectRuntime(runtimeUrl, expectedVersion, product) {
+async function inspectRuntime(runtimeUrl, { product, expectedStage, expectedVersion, expectedSha }) {
   const origin = new URL(runtimeUrl);
   const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
   if (origin.username || origin.password || origin.search || origin.hash ||
@@ -84,6 +84,17 @@ async function inspectRuntime(runtimeUrl, expectedVersion, product) {
   if (!identity) add("Runtime identity", "failed", "The health reply does not identify the expected product");
   else if (expectedVersion && actualVersion !== expectedVersion) add("Runtime version", "failed", `Target serves ${actualVersion}`);
   else add("Runtime liveness", "observed", `Product health returned version ${actualVersion}`);
+  if (expectedStage) {
+    const stage = identity && ["dev", "beta", "production"].includes(build.stage) ? build.stage : "unknown";
+    add("Runtime stage", stage === expectedStage ? "observed" : "failed", `Target stage is ${stage} (expected ${expectedStage})`);
+  }
+  if (expectedSha) {
+    const actualSha = identity && typeof build.gitSha === "string" &&
+      /^(?:[a-f0-9]{8}|[a-f0-9]{40})$/.test(build.gitSha) ? build.gitSha : "";
+    const observed = Boolean(actualSha && (actualSha.startsWith(expectedSha) || expectedSha.startsWith(actualSha)));
+    add("Runtime source", observed ? "observed" : "failed",
+      actualSha ? `Target reports source ${actualSha}` : "Target did not report a valid source SHA");
+  }
 
   const telemetry = status.body?.data;
   if (telemetry) {
@@ -109,13 +120,21 @@ async function inspectRuntime(runtimeUrl, expectedVersion, product) {
 try {
   const { values } = parseArgs({ options: {
     env: { type: "string" },
-    stage: { type: "string", default: "dev" },
+    stage: { type: "string" },
     url: { type: "string" },
     "expect-version": { type: "string" },
+    "expect-sha": { type: "string" },
     json: { type: "boolean", default: false },
   } });
-  if (!["dev", "beta", "production"].includes(values.stage)) throw new Error("Stage must be dev, beta or production");
-  if (values["expect-version"] && !values.url) throw new Error("--expect-version requires --url");
+  const stage = values.stage ?? "dev";
+  if (!["dev", "beta", "production"].includes(stage)) throw new Error("Stage must be dev, beta or production");
+  const expectedVersion = values["expect-version"], expectedSha = values["expect-sha"];
+  if ((expectedVersion !== undefined || expectedSha !== undefined) && !values.url) {
+    throw new Error("--expect-version and --expect-sha require --url");
+  }
+  if (expectedSha !== undefined && !/^(?:[a-f0-9]{8}|[a-f0-9]{40})$/.test(expectedSha)) {
+    throw new Error("--expect-sha must be an 8- or 40-character lowercase Git SHA");
+  }
   const product = /productCode:\s*"([^"]+)"/.exec(readFileSync(join(root, "portals/packages/shared/src/brand.ts"), "utf8"))?.[1];
   if (!product) throw new Error("The template product code is missing");
   const envPath = values.env ? resolve(values.env) : join(root, ".env");
@@ -126,13 +145,13 @@ try {
     } catch {
       throw new Error("Could not read the selected environment file");
     }
-    inspectConfig(file, values.stage, product);
+    inspectConfig(file, stage, product);
   } else {
     add("Local configuration", "pending", "Supply an environment file to validate registered settings");
   }
-  if (values.url) await inspectRuntime(values.url, values["expect-version"], product);
+  if (values.url) await inspectRuntime(values.url, { product, expectedStage: values.stage, expectedVersion, expectedSha });
   add("Live acceptance", "pending", "Use the designated signed-in workspace to verify seats, provisioning, usage and provider receipts, and central logout");
-  if (values.json) console.log(JSON.stringify({ product, stage: values.stage, checks: sections }, null, 2));
+  if (values.json) console.log(JSON.stringify({ product, stage, checks: sections }, null, 2));
   else for (const check of sections) console.log(`[${check.state}] ${check.section} - ${check.detail}`);
   if (sections.some((check) => check.state === "failed")) process.exitCode = 1;
 } catch (error) {

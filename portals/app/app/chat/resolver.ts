@@ -39,7 +39,7 @@ export interface ChatResolver {
   reply(history: ChatMessage[], identity: ChatIdentity, options: ResolvedChatOptions): Promise<ChatReply>;
 }
 
-type ResolvedChatOptions = { skillCode?: string } & (
+type ResolvedChatOptions = { skillCode?: string; taskId?: string } & (
   | { target: ChatTarget; modelCode?: never }
   | { target?: never; modelCode: string }
 );
@@ -108,7 +108,7 @@ export class AtlasChatResolver implements ChatResolver {
     // it and both store it verbatim, so a turn that spent a capability call and
     // model tokens can be totalled back up as one unit of work. Two ids would
     // make that impossible, and neither side would complain.
-    const taskId = `${BRAND.productCode}-${randomUUID()}`;
+    const taskId = options.taskId ?? `${BRAND.productCode}-${randomUUID()}`;
 
     let skill: SkillOutcome | undefined;
     let messages = history;
