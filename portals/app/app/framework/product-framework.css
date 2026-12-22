@@ -104,6 +104,7 @@
 
 .product-framework-leading { gap: 12px; }
 .product-framework-leading > a { flex: none; }
+.product-framework-leading > a:hover { text-decoration: none; }
 .product-framework-leading > a img { inline-size: 24px; block-size: 24px; }
 .product-framework-nav { flex: 1; gap: 24px; overflow-x: auto; white-space: nowrap; }
 .product-framework-nav a { font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
