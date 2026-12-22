@@ -199,3 +199,13 @@ CSS 收敛实现见 `b022f24`。PR 的静态检查、审计和密钥扫描已通
 复核 Figma 的首页统计原型为 1440px，标题列 354px。候选首页在 1920px 视口中实测统计区与标题列分别为 1440px 和 354px。Figma 的 Launcher 业务示例有三组，面板宽 768px。vxtpl 候选显示两组产品入口，桌面实测 456px，390px 视口中实测 342px，两组同列。此处记录页面结构对照。完整设计与视觉验收、候选的真实 Accounts／Workforce 会话及平台回执仍待验证。现网 Workforce 入口继续返回 `registration-unavailable`。
 
 [仓库包读取诊断](https://github.com/vxture/vx-agent-vxtpl/actions/runs/50992907952) · [RC 分支 CI](https://github.com/vxture/vx-agent-vxtpl/actions/runs/50992908253) · [PR 稳定包门槛](https://github.com/vxture/vx-agent-vxtpl/actions/runs/50992915914) · [Figma 首页](https://www.figma.com/design/2dlR42seWXdkTOrbqOJqNj?node-id=15-137) · [Figma Launcher](https://www.figma.com/design/2dlR42seWXdkTOrbqOJqNj?node-id=42-3308)
+
+### 现网客户接入验收
+
+生产 `v0.4.15`（`e866db0d`）使用登记的客户账号与工作空间复验。10 项预检通过，涵盖 Accounts、OBO 换票、C2 准入与成员、active / pro 权益、当前开通状态、Atlas 授权及 Runos 发现。
+
+四项实际调用均返回回执。C3 对 `vxtpl.chat.messages` 入账，按原计量键重放返回同一事件，平台反馈额度未覆盖。Atlas 按 `chat/default` 路由及 `deepseek-v4-flash` 直调均返回推理结果。Runos `markitdown.document-to-markdown` 转换成功并确认结果回报。浏览器刷新并重跑预检后恢复四份原回执。
+
+上述记录对应现网客户基线。FW 稳定候选还需复跑真实客户与员工会话，并核验 C3 额度覆盖、生产回调与登出。控制仓 `publish-stable` 尚无运行，审批项会在正式发布运行进入受保护环境时出现。
+
+[生产接入演示](https://vxtpl.ruyin.work/platform-check) · [FW 正式发布](https://github.com/vxture/framework-release-control/actions/workflows/publish-stable.yml)
