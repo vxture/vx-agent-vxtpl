@@ -12,7 +12,7 @@ const actor: AiActor = { principal: "customer", scope: {
   productId: "vxtpl", deploymentId: "isolated", plane: "customer", key: "workspace", generation: 1,
 } };
 
-function fixture(background = false) {
+function fixture(background = false, allowedSkill?: string) {
   const scheduled: (() => Promise<void>)[] = [];
   const cells = new Map<string, CasValue>();
   const files = new Map<string, { owner: string; reference: AiAttachment; content: string }>();
@@ -21,7 +21,7 @@ function fixture(background = false) {
   const calls: ({ text: string } & ChatExecutionContext)[] = [];
   const ports: Parameters<typeof handleAssistant>[3] = {
     schedule: background ? work => { scheduled.push(work); } : undefined,
-    current: async () => assigned && ({ actor: assigned, skillAllowed: () => false }),
+    current: async () => assigned && ({ actor: assigned, skillAllowed: code => code === allowedSkill }),
     store: {
       async load(key) { return cells.get(key) ?? null; },
       async compareExchange(key, expected, value) {
@@ -108,6 +108,29 @@ test("assistant mount gates origin and scope, persists confirmation and receipts
   assert.equal((await f.fetch("snapshot?runId=" + queued.runId)).status, 404);
   f.actor(null);
   assert.equal((await f.fetch("history")).status, 401);
+});
+
+test("assistant enforces the shared confirmation modes at submit and before dispatch", async () => {
+  const f = fixture(false, "summarize");
+  const command = await submit();
+  const disabled = { ...command, options: { confirmationMode: "autonomous", skillIds: [] } };
+  assert.equal((await f.fetch("submit", disabled)).status, 403);
+  assert.equal(f.calls.length, 0);
+
+  const { snapshot: lowRisk } = await (await f.fetch("submit", command)).json();
+  assert.equal((await (await f.execute(lowRisk.runId)).json()).status, "succeeded");
+  assert.equal(f.calls.length, 1);
+
+  const skill = { ...await submit(actor, "intent-skill"), options: { confirmationMode: "ask_high_risk", skillIds: ["summarize"] } };
+  const { snapshot: highRisk } = await (await f.fetch("submit", skill)).json();
+  const waiting = await (await f.execute(highRisk.runId)).json();
+  assert.equal(waiting.status, "awaiting-confirmation");
+  assert.equal(f.calls.length, 1);
+  const { createRunProjection, createConfirmationCommand } = await import("@vxturestudio/ai-framework/contracts");
+  const approval = createConfirmationCommand(createRunProjection(waiting), "approve", Date.now());
+  assert.equal((await f.fetch("confirm", approval)).status, 200);
+  assert.equal((await (await f.execute(highRisk.runId)).json()).status, "succeeded");
+  assert.equal(f.calls.length, 2);
 });
 
 test("assistant mount preserves unknown results and can cancel a queued run without dispatch", async () => {

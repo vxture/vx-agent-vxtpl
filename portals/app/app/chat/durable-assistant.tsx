@@ -6,6 +6,7 @@ import "@vxturestudio/ai-framework/styles/panel.css";
 import { terminal, type AiExecutionOptions } from "@vxturestudio/ai-framework/contracts";
 import type { AiSession } from "@vxturestudio/ai-framework/controller";
 import { Banner, Button, DetailList, DetailRow, Stack, StatusBadge } from "../ds";
+import { DISABLED_ASSISTANT_CONFIRMATION_MODES } from "./assistant-confirmation-policy";
 import { ASSISTANT_ATTACHMENT_BYTES, ASSISTANT_ATTACHMENT_COUNT } from "./assistant-attachment-policy";
 import { createDurableAssistantTransport, type DurableAssistantTransport } from "./durable-assistant-client";
 import type { ChatContext } from "./client";
@@ -136,12 +137,10 @@ export function DurableAssistantPanel({ session, transport, context, contextLabe
     headerStatus={data.error === "storage" ? <StatusBadge tone="danger">草稿无法保存</StatusBadge> : undefined}
     execution={{
       value: { confirmationMode: options.confirmationMode, skillIds },
-      modes: [
-        { value: "ask_always", label: "逐项确认", description: "执行前确认每次请求。" },
-        { value: "ask_high_risk", label: "对话直发", description: "普通对话直发，运行技能仍需确认。" },
-      ],
+      modeLocale: "zh-CN",
+      disabledModes: DISABLED_ASSISTANT_CONFIRMATION_MODES,
       skills: offered.map(skill => ({ id: skill.code, label: skillLabels[skill.code] ?? skill.label, description: "", disabled: attachmentSelected })),
-      labels: { mode: "确认模式", skills: "技能", search: "搜索技能", empty: "暂无可用技能", clear: "清除选择" },
+      labels: { skills: "技能", search: "搜索技能", empty: "暂无可用技能", clear: "清除选择" },
       onChange: next => setOptions({ ...next, skillIds: next.skillIds.slice(-1) }),
     }}
     attachments={skillIds.length ? undefined : {
