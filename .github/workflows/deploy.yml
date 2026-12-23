@@ -1,112 +1,103 @@
 name: deploy
+run-name: Deploy Prod from build ${{ inputs.build_run_id }} (attempt ${{ inputs.build_attempt }})
 
-# Tag-triggered deploy, TWO TIERS on ONE HOST (ADR-007; brought back from the
-# yucer product on 2026-09-10):
-#
-#   v*.*.*  -> production: the production Environment's STACK_ROOT / PROJECT_NAME,
-#              paused on the production Environment's required reviewer.
-#   beta-*  -> beta:       the beta Environment's STACK_ROOT / PROJECT_NAME (e.g. /srv/md1/<code>, <code>-beta),
-#              no reviewer.
-#
-# Same host (worker02, tailnet, non-VPC -> GHCR primary + ACR fallback), same
-# image, two stacks that never collide: the compose project name prefixes
-# every container and the network, and each stack root holds its own
-# etc/.env (beta: its own port, the <code>-beta OIDC client, database
-# vxturebiz_<code>_beta) and data. The beta tier is OFF until a repo gives
-# the `beta` Environment its host secrets and env file (ADR-002 still holds
-# for vxtpl itself); a beta-* tag before that fails at the secret check and
-# deploys nothing.
-# The production GitHub Environment carries a required-reviewer gate, so the
-# deploy job pauses until approved.
 on:
-  push:
-    tags:
-      - 'v*.*.*'
-      - 'beta-*'
   workflow_dispatch:
     inputs:
-      explicit_environment:
-        description: "Debug override (production only)."
-        required: false
-        type: choice
-        default: auto
-        options:
-          - auto
-          - production
-          - beta
+      build_run_id:
+        description: "Successful release build's Actions run ID"
+        required: true
+        type: string
+      build_attempt:
+        description: "Exact successful attempt number of that build run"
+        required: true
+        type: string
+        default: '1'
 
-# Serialize per target environment (production), never per tag. An in-flight
-# deploy is not cancelled.
 concurrency:
-  group: deploy-${{ startsWith(github.ref_name, 'beta-') && 'beta' || 'production' }}
+  group: deploy-production
   cancel-in-progress: false
 
-permissions:
-  contents: read
-  packages: write
+permissions: {}
 
 env:
   PRODUCT_CODE: vxtpl
+  GHCR_NAMESPACE: ${{ github.repository_owner }}
+  ACR_REGISTRY: ${{ vars.ALIYUN_ACR_REGISTRY }}
+  ACR_NAMESPACE: ${{ vars.ALIYUN_ACR_NAMESPACE }}
+  BUILD_RUN_ID: ${{ inputs.build_run_id }}
+  BUILD_ATTEMPT: ${{ inputs.build_attempt }}
 
 jobs:
-  detect:
-    name: detect-target-environment
+  resolve:
+    name: Verify selected build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      environment: ${{ steps.route.outputs.environment }}
-    steps:
-      - name: Route tag to GitHub Environment
-        id: route
-        shell: bash
-        env:
-          TAG: ${{ github.ref_name }}
-          OVERRIDE: ${{ inputs.explicit_environment || 'auto' }}
-        run: |
-          set -euo pipefail
-          case "$TAG" in
-            v*.*.*) environment=production ;;
-            beta-*) environment=beta ;;
-            *) environment="" ;;
-          esac
-          if [ "$OVERRIDE" != "auto" ]; then environment="$OVERRIDE"; fi
-          if [ -z "$environment" ]; then
-            echo "deploy.yml triggered on unsupported tag: $TAG (v*.*.* or beta-*)" >&2; exit 1
-          fi
-          echo "environment=$environment" >> "$GITHUB_OUTPUT"
-          echo "route: tag=$TAG -> environment=$environment"
-
-  call-build:
-    name: docker-build
-    uses: ./.github/workflows/build.yml
-    needs: detect
+    timeout-minutes: 15
     permissions:
+      actions: read
       contents: read
-      packages: write
-      security-events: write
-    with:
-      pass_sha: ${{ github.sha }}
-    secrets:
-      NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
-      ALIYUN_ACR_USERNAME: ${{ secrets.ALIYUN_ACR_USERNAME }}
-      ALIYUN_ACR_PASSWORD: ${{ secrets.ALIYUN_ACR_PASSWORD }}
+      packages: read
+    outputs:
+      sha: ${{ steps.release.outputs.sha }}
+      tag: ${{ steps.release.outputs.tag }}
+      artifact_digest: ${{ steps.release.outputs.artifact_digest }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Read GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Verify release provenance
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/verify-production-release.sh
 
   deploy:
-    name: deploy
+    name: Deploy to production
+    needs: resolve
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    needs: [detect, call-build]
     permissions:
+      actions: read
       contents: read
       packages: read
       issues: write
     environment:
-      name: ${{ needs.detect.outputs.environment }}
+      name: production
     steps:
-      - name: Checkout deploy sources
+      - name: Checkout deployment verifier
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Read GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Read ACR mirror
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.ACR_REGISTRY }}
+          username: ${{ secrets.ALIYUN_ACR_USERNAME }}
+          password: ${{ secrets.ALIYUN_ACR_PASSWORD }}
+      - name: Reverify approved release and both registries
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_ARTIFACT_DIGEST: ${{ needs.resolve.outputs.artifact_digest }}
+        run: bash .github/scripts/verify-production-release.sh --with-mirror
+      - name: Checkout release deployment files
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.release.outputs.sha }}
+          persist-credentials: false
 
       - name: Validate deployment secrets and variables
         # EVERY VALUE COMES FROM A GITHUB LAYER (ADR-007 amendment, 2026-09-10):
@@ -178,8 +169,10 @@ jobs:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
-          PASSED_SHA: ${{ github.sha }}
-          IMAGE_TAG: ${{ needs.call-build.outputs.image_tag }}
+          PASSED_SHA: ${{ steps.release.outputs.sha }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          PRIMARY_DIGEST: ${{ steps.release.outputs.primary_digest }}
+          FALLBACK_DIGEST: ${{ steps.release.outputs.fallback_digest }}
           STACK_ROOT: ${{ vars.STACK_ROOT }}
           PROJECT_NAME: ${{ vars.PROJECT_NAME }}
           # The registry the HOST pulls the fallback image from: the org's public
@@ -200,8 +193,6 @@ jobs:
           # ALWAYS <stack root>/deploy: deploy.sh finds etc/.env and data/ one level
           # up, and this directory is rsync --delete'd on every deploy. No override.
           deploy_dir="${STACK_ROOT}/deploy"
-          image_tag="$IMAGE_TAG"
-          test -n "$image_tag"
           ssh_opts=(-i ~/.ssh/deploy_key -p "$port" -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o ConnectTimeout=30)
 
           # Push only the deploy subset (deploy/, configs/, docker-compose.yml)
@@ -212,7 +203,7 @@ jobs:
           cp -a deploy/. "$stage/"
           [ -d configs ] && cp -a configs "$stage/configs" || true
           cp -a docker-compose.yml "$stage/docker-compose.yml"
-          rsync -az --delete --exclude='VERSION' --exclude='data' \
+          rsync -az --delete --exclude='VERSION' --exclude='release.json' --exclude='data' \
             -e "ssh -i ~/.ssh/deploy_key -p $port -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o ConnectTimeout=30" \
             "$stage/" "$DEPLOY_USER@$DEPLOY_HOST:$deploy_dir/"
           rm -rf "$stage"
@@ -222,7 +213,6 @@ jobs:
           ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" \
             "grep -q '${PRODUCT_CODE}-db' '$deploy_dir/docker-compose.yml' || { echo '[deliver] FATAL: ${PRODUCT_CODE}-db missing from delivered compose' >&2; exit 1; }"
           echo "[deliver] compose has ${PRODUCT_CODE}-db"
-          ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "printf '%s\n' '$PASSED_SHA' > '$deploy_dir/VERSION'"
 
           # Remote deploy script: GHCR primary (non-VPC host), ACR fallback.
           remote_script="$(mktemp)"
@@ -235,7 +225,6 @@ jobs:
           cd "$REPO_DIR"
           export IMAGE_REGISTRY="ghcr.io"
           export IMAGE_NAMESPACE="$GHCR_NAMESPACE"
-          export IMAGE_TAG="$IMAGE_TAG"
           export PROJECT_NAME="$PROJECT_NAME"
           export FALLBACK_IMAGE_REGISTRY="$ACR_PULL_REGISTRY"
           export FALLBACK_IMAGE_NAMESPACE="$ALIYUN_ACR_NAMESPACE"
@@ -248,10 +237,11 @@ jobs:
             done
           fi
           bash deploy.sh all
-          bash deploy.sh verify
           REMOTE_SCRIPT
           remote_env=(
-            "PRODUCT_CODE=$PRODUCT_CODE" "PROJECT_NAME=$PROJECT_NAME" "REPO_DIR=$deploy_dir" "IMAGE_TAG=$image_tag"
+            "PRODUCT_CODE=$PRODUCT_CODE" "PROJECT_NAME=$PROJECT_NAME" "REPO_DIR=$deploy_dir"
+            "IMAGE_DIGEST=$PRIMARY_DIGEST" "FALLBACK_IMAGE_DIGEST=$FALLBACK_DIGEST"
+            "EXPECTED_RELEASE_SHA=$PASSED_SHA" "EXPECTED_RELEASE_TAG=$RELEASE_TAG"
             "GHCR_NAMESPACE=$GHCR_NAMESPACE" "ACR_PULL_REGISTRY=$ACR_PULL_REGISTRY"
             "ALIYUN_ACR_REGISTRY=$ALIYUN_ACR_REGISTRY" "ALIYUN_ACR_NAMESPACE=$ALIYUN_ACR_NAMESPACE"
             "ALIYUN_ACR_USERNAME=$ALIYUN_ACR_USERNAME" "ALIYUN_ACR_PASSWORD=$ALIYUN_ACR_PASSWORD"
@@ -267,18 +257,26 @@ jobs:
           { printf '%s\n' "export $remote_cmd"; cat "$remote_script"; } |
             ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" bash -s
 
+          ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" \
+            "cat > '$deploy_dir/release-$GITHUB_RUN_ID.json' && mv '$deploy_dir/release-$GITHUB_RUN_ID.json' '$deploy_dir/release.json'" \
+            < "$RUNNER_TEMP/vxtpl-release.json"
+          ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "printf '%s\n' '$PASSED_SHA' > '$deploy_dir/VERSION-$GITHUB_RUN_ID' && mv '$deploy_dir/VERSION-$GITHUB_RUN_ID' '$deploy_dir/VERSION'"
+
       - name: Notify on deploy failure (open/update issue)
         if: failure()
+        env:
+          RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+          RELEASE_SHA: ${{ needs.resolve.outputs.sha }}
         uses: actions/github-script@v9
         with:
           script: |
-            const env = '${{ needs.detect.outputs.environment }}';
+            const env = 'production';
             const title = `Deploy failure: ${env}`;
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const tag = context.ref.replace('refs/tags/', '');
+            const tag = process.env.RELEASE_TAG;
             const { data: issues } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: 'open', labels: 'deploy-failure' });
             const existing = issues.find((i) => i.title === title);
-            const body = `Deploy to **${env}** failed for \`${context.sha.substring(0,7)}\` (tag \`${tag}\`).\n\nRun: ${runUrl}`;
+            const body = `Deploy to **${env}** failed for \`${process.env.RELEASE_SHA.substring(0,7)}\` (tag \`${tag}\`).\n\nRun: ${runUrl}`;
             if (existing) {
               await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, body });
             } else {
@@ -290,7 +288,7 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            const env = '${{ needs.detect.outputs.environment }}';
+            const env = 'production';
             const title = `Deploy failure: ${env}`;
             const { data: issues } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: 'open', labels: 'deploy-failure' });
             const existing = issues.find((i) => i.title === title);

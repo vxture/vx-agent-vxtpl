@@ -11,22 +11,25 @@ Deployment and bootstrap material for this repo.
 
 ## The deploy chain
 
-Pushing a `vX.Y.Z` tag runs `deploy.yml`, which routes to the `production` GitHub
-Environment (required reviewer, so the job pauses), calls the reusable
-`build.yml` to publish `ghcr.io/vxture/vxtpl-app:sha-<short>` with an Aliyun ACR
-mirror, then joins the tailnet via the `tailnet-ssh-connect` action and runs
-`deploy/deploy.sh` on worker02. `rollback.yml` re-points the app container at a
-previously built image; `db-init.yml` is the only path that touches DB structure.
+A `vX.Y.Z` release tag on a tested main commit starts **build**. It publishes
+the production image to GHCR and Aliyun ACR, scans the exact digest, and saves
+a release manifest and scan evidence with the build run and attempt.
 
-Two properties are worth knowing before reading those files:
+After build succeeds, open **Actions → deploy → Run workflow** on main. Supply
+the numeric build run ID and the successful attempt number. The equivalent CLI
+command is:
 
-- **CI does not run on a tag.** Cutting a release ships whatever is already on
-  `main` at that commit; it does not re-verify the gates.
-- **The product code is a literal.** There is no build-time substitution and no
-  `PRODUCT_CODE` repo variable in the path - the deployed image is built from the
-  repository as it stands.
+```sh
+gh workflow run deploy.yml --ref main -f build_run_id=123456789 -f build_attempt=1
+```
 
-vxtpl is production-only (ADR-002), and since ADR-007 the workflows still
-carry the beta route: `beta-*` -> the `beta` Environment and `/srv/md1/<code>`,
-off until a product configures it (20-github-bootstrap-checklist, "Turning the
-beta tier on").
+The deploy workflow verifies the build, current tag, release archive and primary
+registry digest before the production Environment offers **Review deployments**.
+After approval it checks both registries, delivers deployment files from the
+manifest commit and starts the image by digest on worker02. Deployment succeeds
+only when health reports the selected production version and commit. A retry
+uses the same build run and attempt. The release artifact remains available for
+30 days. `rollback.yml` retains the historical commit-based recovery path.
+`db-init.yml` owns DB structure changes.
+
+CI runs on main before tagging. The vxtpl build and deploy workflows target Prod.
