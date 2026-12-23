@@ -24,7 +24,8 @@ export async function GET(req: Request): Promise<Response> {
   // IdP error page with no way back. Refuse here instead, where the reason is
   // visible - C1 not being provisioned yet is a deployment state, not a bug.
   const url = new URL(req.url);
-  const silent = url.searchParams.get("silent") === "1";
+  const switchUser = url.searchParams.get("switch") === "1";
+  const silent = !switchUser && url.searchParams.get("silent") === "1";
   const returnTo = safeReturnTo(url.searchParams.get("returnTo"));
 
   if (!cfg.enabled || !cfg.clientSecret || !cfg.redirectUri) {
@@ -62,7 +63,8 @@ export async function GET(req: Request): Promise<Response> {
   authorize.searchParams.set("nonce", nonce);
   authorize.searchParams.set("code_challenge", challenge);
   authorize.searchParams.set("code_challenge_method", "S256");
-  if (silent) authorize.searchParams.set("prompt", "none");
+  if (switchUser) authorize.searchParams.set("prompt", "login");
+  else if (silent) authorize.searchParams.set("prompt", "none");
   const response = NextResponse.redirect(authorize, { status: 303, headers: { "cache-control": "no-store" } });
   response.cookies.set(authBindingCookieName(cfg, state), browserBinding, { ...sessionCookieOptions(cfg), maxAge: AUTH_STATE_TTL });
   return response;

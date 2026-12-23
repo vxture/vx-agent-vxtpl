@@ -7,7 +7,7 @@
     "prisma:generate": "prisma generate",
     "build": "prisma generate && next build",
     "start": "next start",
-    "type-check": "prisma generate && tsc --noEmit",
+    "type-check": "prisma generate && next typegen && tsc --noEmit",
     "test": "node --import tsx --test --experimental-test-coverage \"app/**/*.test.ts\""
   },
   "dependencies": {

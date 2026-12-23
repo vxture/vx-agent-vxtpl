@@ -43,23 +43,24 @@ interface WorkspaceHistory {
 type AtlasMode = "route" | "model";
 
 interface WorkspaceProps {
+  localWorkspace: boolean;
   ctx: ChatContext | null;
   blocked: boolean;
   revision: number;
   onAccessFailure: (error: unknown, scopeKey: string) => boolean;
 }
 
-export function VerificationWorkspace() {
+export function VerificationWorkspace({ localWorkspace }: { localWorkspace: boolean }) {
   return (
     <ChatWorkspaceAccess>
       {({ context, blocked, revision, scopeVersion, onAccessFailure }) => (
-        <ChatWorkspace key={scopeVersion} ctx={context} blocked={blocked} revision={revision} onAccessFailure={onAccessFailure} />
+        <ChatWorkspace key={scopeVersion} localWorkspace={localWorkspace} ctx={context} blocked={blocked} revision={revision} onAccessFailure={onAccessFailure} />
       )}
     </ChatWorkspaceAccess>
   );
 }
 
-function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspaceProps) {
+function ChatWorkspace({ localWorkspace, ctx, blocked, revision, onAccessFailure }: WorkspaceProps) {
   const [preferredRoute, setPreferredRoute] = useState("");
   const [preferredModel, setPreferredModel] = useState("");
   const [mode, setMode] = useState<AtlasMode>("route");
@@ -222,6 +223,7 @@ function ChatWorkspace({ ctx, blocked, revision, onAccessFailure }: WorkspacePro
 
   return (
     <AssistantFrame
+      localWorkspace={localWorkspace}
       access={{ context: ctx, blocked, onAccessFailure }}
       sessionRevision={revision}
       renderOverlay={assistantOpen => !receiptOpen && !assistantOpen && (

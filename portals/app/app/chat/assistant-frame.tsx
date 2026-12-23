@@ -106,7 +106,8 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
   </>;
 
   return (
-    <ProductApplicationShell snapshot={snapshot} avatarSrc={session?.user?.picture || undefined} developerPreview={developerPreview}
+    <ProductApplicationShell snapshot={snapshot} accountUser={session?.user} sampleAccount={snapshot === localShellSnapshot}
+      developerPreview={developerPreview}
       assistant={{ open, onOpenChange: next => {
         if (standalone) goBack();
         else onOpenChange(next);
