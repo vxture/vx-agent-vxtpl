@@ -7,11 +7,18 @@ import type { Plane, SessionSnapshot } from "@vxturestudio/app-framework/contrac
 import { STANDARD_HEADER_MODE } from "@vxturestudio/app-framework/shell";
 import { ProductShellConfigurationProvider, ProductShellPage, type ProductShellConfiguration } from "@vxturestudio/app-framework/shell/react";
 import "@vxturestudio/app-framework/styles/shell.css";
+import level1 from "@vxture/design-system/assets/badges/levels/level-01.svg";
+import level2 from "@vxture/design-system/assets/badges/levels/level-02.svg";
+import level3 from "@vxture/design-system/assets/badges/levels/level-03.svg";
+import level4 from "@vxture/design-system/assets/badges/levels/level-04.svg";
+import level5 from "@vxture/design-system/assets/badges/levels/level-05.svg";
 import { gateLoginHref } from "../access/destination";
 import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
-import { agentAnimatedSrc, agentStaticSrc } from "../ds";
+import { agentAnimatedSrc, agentStaticSrc, ShellPanelSlots } from "../ds";
 import { productShellRoute } from "./product-shell-routes";
 import "../styles/shell.css";
+
+const accountBadgeArtwork = [level1, level2, level3, level4, level5];
 
 type Assistant = Pick<ProductShellConfiguration["assistant"], "open" | "onOpenChange">;
 
@@ -20,9 +27,10 @@ export function shellSession(plane: Plane, status: "anonymous" | "loading" | "un
   return plane === "customer" ? { ...display, plane, workspace: null } : { ...display, plane };
 }
 
-export function ProductApplicationShell({ snapshot, accountUser, assistant, developerPreview, children }: {
+export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, assistant, developerPreview, children }: {
   snapshot: SessionSnapshot;
   accountUser?: DisplayIdentity;
+  sampleAccount?: boolean;
   assistant?: Assistant;
   developerPreview?: boolean;
   children: ReactNode;
@@ -72,8 +80,18 @@ export function ProductApplicationShell({ snapshot, accountUser, assistant, deve
       user: snapshot.person ? {
         displayName: snapshot.person.displayName,
         avatarSrc: accountUser?.picture || undefined,
-        uniqueLine,
+        uniqueLine: sampleAccount ? "本地样例 · 仅供预览" : uniqueLine ?? (customer ? "邮箱未提供" : "员工账号"),
       } : undefined,
+      extras: snapshot.person ? <ShellPanelSlots
+        label={sampleAccount ? "样例账号徽章" : "账号徽章"}
+        capacity={5}
+        slots={accountBadgeArtwork.map((art, index) => ({
+          key: `level-${index + 1}`,
+          src: art.src,
+          label: sampleAccount ? `样例徽章 ${index + 1} · ${index < 4 ? "已点亮" : "未点亮"}` : `徽章 ${index + 1} · 暂无状态`,
+          earned: Boolean(sampleAccount && index < 4),
+        }))}
+      /> : undefined,
       links: [{
         key: "account-center",
         label: "账号中心",

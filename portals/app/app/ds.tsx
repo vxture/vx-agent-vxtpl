@@ -36,6 +36,7 @@ export {
   ShellLegalFooter,
   ShellPanelContent,
   ShellPanelDock,
+  ShellPanelSlots,
   ContentWidthContainer,
   UserIdentityInline,
 } from "@vxture/design-system";
