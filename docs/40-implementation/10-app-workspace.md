@@ -85,6 +85,17 @@ pnpm lint:data-design
 
 ## Product session lifecycle
 
+The standard Framework account menu owns sign-out on both planes. Emberstorm
+uses the same Framework action in its fullscreen menu. Product registration
+supplies the post-logout URI for each plane. The Framework client keeps the page
+open when sign-out fails and starts top-level navigation only after the local
+session operation succeeds.
+
+Framework navigation preserves the product destination through the gate and
+verified login handshake, including cancellation. Workspace and subscription
+links come from Vxtpl configuration. The customer and workforce server
+checks govern access to their respective pages.
+
 The OIDC callback consumes one Redis state record after checking the binding
 cookie created by the initiating browser. Redis arbitrates refreshes across
 instances. A refresh can update only the live record it rotated. Logout

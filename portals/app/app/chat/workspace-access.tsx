@@ -10,10 +10,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { gateDestination, gateLoginHref } from "../access/destination";
 import type { CustomerGateState } from "@vxturestudio/app-framework/gates";
-import { RecoveryDialog, type RecoveryAction } from "../access/recovery-dialog";
+import { GateRecoveryDialog, type GateRecoveryAction } from "@vxturestudio/app-framework/gates/react";
 import { usePublicEntryChrome } from "../access/public-entry-chrome";
 import { productGateHref, productRoutes } from "../framework/product-experience";
 import { useSessionRevocation } from "../auth/session-events-client";
@@ -58,7 +58,9 @@ export function ChatWorkspaceAccess({ children, enabled = true, showRecovery = t
 }) {
   const { locale } = usePublicEntryChrome("customer");
   const labels = recoveryLabels[locale];
-  const destination = gateDestination(usePathname());
+  const pathname = usePathname();
+  const query = useSearchParams().toString();
+  const destination = gateDestination(query ? `${pathname}?${query}` : pathname);
   const [context, setContext] = useState<ChatContext | null>(null);
   const [status, setStatus] = useState<CustomerGateState | null>(null);
   const [revision, setRevision] = useState(0);
@@ -109,8 +111,8 @@ export function ChatWorkspaceAccess({ children, enabled = true, showRecovery = t
     return true;
   }
 
-  const recheck: RecoveryAction = { label: labels.recheck, onClick: () => check(true) };
-  const actions: RecoveryAction[] = [];
+  const recheck: GateRecoveryAction = { label: labels.recheck, onClick: () => check(true) };
+  const actions: GateRecoveryAction[] = [];
   if (status === "changed") {
     actions.push({ label: labels.changed, onClick: () => setStatus(null) });
   } else if (status === "recover") {
@@ -126,7 +128,7 @@ export function ChatWorkspaceAccess({ children, enabled = true, showRecovery = t
   return (
     <>
       {children({ context, blocked: !context || status !== null, onAccessFailure, revision, scopeVersion })}
-      {status && showRecovery && <RecoveryDialog status={status} actions={actions} locale={locale} onDismiss={onRecoveryDismiss} />}
+      {status && showRecovery && <GateRecoveryDialog selection={{ plane: "customer", state: status }} actions={actions} locale={locale} onDismiss={onRecoveryDismiss} />}
     </>
   );
 }

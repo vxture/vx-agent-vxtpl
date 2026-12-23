@@ -7,6 +7,7 @@
  * @date 2026-11-25
  */
 
+import { createProductAccessNavigation } from "@vxturestudio/app-framework/contracts";
 import profile from "../../product.config.json";
 import { parseHeadlineSettings, type HeadlineSettings } from "./headline-rotation";
 
@@ -56,6 +57,6 @@ export function defaultProductPath(): string {
   return productExperience.homeMode === "direct" ? productExperience.directDestination : productRoutes.home;
 }
 
-export function productGateHref(destination: string): string {
-  return `${productRoutes.gate}?from=${encodeURIComponent(destination)}`;
-}
+export const customerNavigation = createProductAccessNavigation("customer", defaultProductPath());
+export const workforceNavigation = createProductAccessNavigation("workforce");
+export const productGateHref = customerNavigation.gateHref;

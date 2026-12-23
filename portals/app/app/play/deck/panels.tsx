@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ProductSessionActionFeedback, useProductLogout } from "@vxturestudio/app-framework/shell/react";
 import { subscribeUrl } from "../../entitlement/deeplink";
 import { avatarInitial, contactLineFor, displayNameFor } from "../../auth/lib/display";
-import { productRoutes } from "../../framework/product-experience";
+import { customerNavigation, productRoutes } from "../../framework/product-experience";
 import { useSessionRevocation } from "../../auth/session-events-client";
 import { callSign, formatScoreMs, type TrendPoint } from "../../game/rules";
 import { TrendChart } from "./trend-chart";
@@ -308,7 +309,8 @@ const SERVICE_LINKS = [
 /** Avatar + name in a quiet frame slot (owner review: the identity strip is
  * chrome, not content - it must not compete with the arena). Clicking opens
  * the service menu. */
-export function AvatarBadge() {
+export function AvatarBadge({ destination }: { destination: string }) {
+  const logout = useProductLogout("customer");
   const [state, setState] = useState<{ authenticated: boolean; user?: SessionUser } | null>(null);
   const [openMenu, setOpenMenu] = useState(false);
   useSessionRevocation(state?.authenticated === true, () => setState({ authenticated: false }));
@@ -371,14 +373,15 @@ export function AvatarBadge() {
             </a>
           ))}
           {authed ? (
-            // POST, not a link, so a prefetch cannot sign the player out.
-            <form method="post" action="/auth/logout">
-              <button type="submit" className="deck-menu__item deck-menu__item--danger">
+            <>
+              <button type="button" className="deck-menu__item deck-menu__item--danger"
+                onClick={logout.signOut} disabled={logout.status === "pending"}>
                 SIGN OUT
               </button>
-            </form>
+              {logout.status !== "idle" && <ProductSessionActionFeedback action="logout" locale="en-US" pending={logout.status === "pending"} />}
+            </>
           ) : (
-            <a className="deck-menu__item" href="/auth/login?returnTo=/play">
+            <a className="deck-menu__item" href={customerNavigation.signInHref(destination)}>
               SIGN IN
             </a>
           )}
