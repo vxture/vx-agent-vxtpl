@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { subscribeUrl } from "../../entitlement/deeplink";
+import { manageSubscriptionUrl, subscribeUrl } from "../../entitlement/deeplink";
 import { formatScoreMs } from "../../game/rules";
 import { customerNavigation, productRoutes } from "../../framework/product-experience";
 import { SessionExit } from "../../access/session-exit";
@@ -404,7 +404,7 @@ export function DeckPage({ destination }: { destination: string }) {
                 </p>
                 <a
                   className="deck-btn deck-btn-solid"
-                  href={subscribeUrl()}
+                  href={ctx.cta === "pay" || ctx.cta === "renew" ? manageSubscriptionUrl("renew") : subscribeUrl()}
                 >
                   {ctx.cta === "pay" ? "FIX PAYMENT" : ctx.cta === "renew" ? "RENEW" : "SUBSCRIBE"}
                 </a>
@@ -428,7 +428,7 @@ export function DeckPage({ destination }: { destination: string }) {
                     </p>
                     <a
                       className="deck-btn deck-btn-solid"
-                      href={subscribeUrl()}
+                      href={manageSubscriptionUrl("upgrade", "starter")}
                     >
                       MOVE TO STARTER
                     </a>
@@ -463,7 +463,7 @@ export function DeckPage({ destination }: { destination: string }) {
                   {quotaExhausted ? (
                     <a
                       className="deck-btn deck-btn-solid"
-                      href={subscribeUrl()}
+                      href={manageSubscriptionUrl("upgrade", "starter")}
                     >
                       OUT OF RUNS - MOVE TO STARTER
                     </a>
