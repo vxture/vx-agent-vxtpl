@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
-import { readWorkspaceSession } from "../../auth/lib/workspace-session";
-import { readWorkspaceGates } from "../../entitlement/workspace-authority";
-import type { AccessState } from "../../access/types";
+import { readCustomerAccess } from "../../access/customer-access.server";
 
 // GET /api/access - the one call a product front door makes.
 //
@@ -17,19 +15,7 @@ import type { AccessState } from "../../access/types";
 export const dynamic = "force-dynamic";
 
 export async function GET(): Promise<Response> {
-  const session = await readWorkspaceSession();
-  if (session.status === "development") return reply({ status: "open", reason: "dev-no-oidc" });
-  if (session.status === "unavailable") return reply({ status: "unavailable", reason: "session" }, 503);
-  if (session.status !== "ready") return reply(session);
-
-  try {
-    const { entitlement, gates } = await readWorkspaceGates(session);
-    return reply({ status: "authenticated", user: session.user, entitlement, gates });
-  } catch {
-    return reply({ status: "unavailable", reason: "entitlement" }, 503);
-  }
-}
-
-function reply(state: AccessState, status = 200): Response {
+  const state = await readCustomerAccess();
+  const status = state.status === "unavailable" ? 503 : 200;
   return NextResponse.json(state, { status, headers: { "cache-control": "no-store" } });
 }

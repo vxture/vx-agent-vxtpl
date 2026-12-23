@@ -8,6 +8,7 @@
  */
 
 import { notFound } from "next/navigation";
+import { requireProductPage, type ProductPageQuery } from "../../../../access/require-product-page";
 import { ButtonLink, EmptyState, Stack, UserIdentityInline, ViewHeader, WorkCard } from "../../../../ds";
 import { DetailPageTemplate } from "../../../../framework/page-templates";
 import { productExperience, productRoutes } from "../../../../framework/product-experience";
@@ -16,9 +17,13 @@ import { readWorkRecord } from "../../../../framework/recent-work.server";
 
 export const dynamic = "force-dynamic";
 
-export default async function WorkRecordPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function WorkRecordPage({ params, searchParams }: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<ProductPageQuery>;
+}) {
   const { id } = await params;
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) notFound();
+  await requireProductPage(`${productRoutes.work}/${id}`, searchParams);
   const result = await readWorkRecord(id);
   if (result.status === "missing") notFound();
   const item = result.status === "ready" ? toFrameworkWorkItem(result.item) : null;

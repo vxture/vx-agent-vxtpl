@@ -5,6 +5,7 @@ import { config as middlewareConfig } from "../../middleware";
 import { GET as tenantScopeOptions } from "../api/tenant-context/options/route";
 import { POST as tenantScopeSwitch } from "../auth/switch-tenant/route";
 import { GET as customerAccess } from "../api/access/route";
+import { requireProductPage } from "../access/require-product-page";
 import { GET as workforceAccess } from "../api/operations/access/route";
 import { GET as workforceIntegration } from "../api/operations/integration/route";
 import { GET as sampleReport, POST as sampleExecute } from "../api/operations/integration/sample/route";
@@ -79,6 +80,26 @@ test("unmounted registered routes fail closed with no cookie or redirect", async
     assert.equal(response.headers.get("set-cookie"), null);
   }
   assert.equal((await responses[0].json()).plane, "workforce");
+});
+
+test("a protected page returns to the gate with its destination when the customer session service is unavailable", async t => {
+  environment(t, { ...registrationEnvironment(), VXTPL_IDENTITY_RUNTIME: "registered", DEPLOY_STAGE: "production" });
+  await assert.rejects(
+    requireProductPage("/home/work", Promise.resolve({ page: "2", filter: ["active", "recent"] })),
+    { digest: "NEXT_REDIRECT;replace;/gate?from=%2Fhome%2Fwork%3Fpage%3D2%26filter%3Dactive%26filter%3Drecent;307;" },
+  );
+  const response = await customerAccess();
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { status: "unavailable", reason: "session" });
+});
+
+test("only the local development workspace can open a product page without OIDC", async t => {
+  environment(t, { VXTPL_IDENTITY_RUNTIME: undefined, OIDC_RP_ENABLED: "off", DEPLOY_STAGE: "dev" });
+  await requireProductPage("/home");
+
+  process.env.DEPLOY_STAGE = "production";
+  await assert.rejects(requireProductPage("/home"), { digest: "NEXT_REDIRECT;replace;/gate?from=%2Fhome;307;" });
+  assert.deepEqual(await (await customerAccess()).json(), { status: "unconfigured" });
 });
 
 test("with a trusted mount each Next route dispatches to its own plane", async t => {

@@ -7,6 +7,7 @@
  * @date 2026-11-25
  */
 
+import { cache } from "react";
 import { cookies } from "next/headers";
 import type { AuthUser } from "./claims";
 import { getOidcConfig } from "./config";
@@ -27,7 +28,7 @@ export type WorkspaceSession =
   | { [Status in ClosedStatus]: { status: Status } }[ClosedStatus]
   | { status: "no-workspace"; user: AuthUser };
 
-export async function readWorkspaceSession(): Promise<WorkspaceSession> {
+export const readWorkspaceSession = cache(async function readWorkspaceSession(): Promise<WorkspaceSession> {
   const cfg = getOidcConfig();
   let registeredCookie: string | null;
   try {
@@ -54,4 +55,4 @@ export async function readWorkspaceSession(): Promise<WorkspaceSession> {
   } catch {
     return { status: "unavailable" };
   }
-}
+});
