@@ -185,12 +185,13 @@ test("Acceptance probes restore scoped C3 and Atlas receipts", async (t) => {
   assert.equal(provisioningReads.mock.callCount(), readsBeforeDenial);
   seatAllowed = true;
 
+  const permitted = async () => true;
   process.env.PLATFORM_DEMO_SUBJECT = "another-operator";
   const ordinaryReport = await readPlatformReport(session);
   assert.equal(ordinaryReport.checks.atlasModels.state, "verified");
   assert.equal(ordinaryReport.actions["atlas-model-inference"], false);
   assert.deepEqual(ordinaryReport.atlasModelChoices, []);
-  assert.equal((await runPlatformProbe(session, direct)).status, 403);
+  assert.equal((await runPlatformProbe(session, direct, permitted)).status, 403);
   assert.equal(catalogReads, 2);
   assert.equal(read.mock.callCount(), 1);
   process.env.PLATFORM_DEMO_SUBJECT = session.sub;
@@ -200,30 +201,34 @@ test("Acceptance probes restore scoped C3 and Atlas receipts", async (t) => {
   assert.equal(legacyAtlas.actions["atlas-inference"], true);
   assert.equal(legacyAtlas.checks.atlasModels.state, "unavailable");
   assert.equal(legacyAtlas.actions["atlas-model-inference"], false);
-  assert.equal((await runPlatformProbe(session, direct)).status, 503);
+  assert.equal((await runPlatformProbe(session, direct, permitted)).status, 503);
   typedCatalog = true;
   granted = false;
-  assert.equal((await runPlatformProbe(session, routed)).status, 403);
-  assert.equal((await runPlatformProbe(session, { ...direct, modelCode: "different-vector-model" })).status, 409);
+  assert.equal((await runPlatformProbe(session, routed, permitted)).status, 403);
+  assert.equal((await runPlatformProbe(session, { ...direct, modelCode: "different-vector-model" }, permitted)).status, 409);
   modelActive = false;
-  assert.equal((await runPlatformProbe(session, direct)).status, 409);
+  assert.equal((await runPlatformProbe(session, direct, permitted)).status, 409);
   assert.equal(write.mock.callCount(), 0);
   granted = true;
   modelActive = true;
-  const { status, result } = await runPlatformProbe(session, routed);
+  const revoked = await runPlatformProbe(session, routed, async () => false);
+  assert.equal(revoked.status, 409);
+  assert.equal(write.mock.callCount(), 0);
+  assert.deepEqual(calls, []);
+  const { status, result } = await runPlatformProbe(session, routed, permitted);
   assert.equal(status, 200);
   assert.equal(result.receipt, "atlas-receipt");
   assert.equal(result.evidence?.provider === "atlas" && result.evidence.endpointCode, route);
   assert.equal(write.mock.callCount(), 2);
 
-  const directReply = await runPlatformProbe(session, direct);
+  const directReply = await runPlatformProbe(session, direct, permitted);
   assert.equal(directReply.status, 200);
   const directEvidence = directReply.result.evidence;
   assert.equal(directEvidence?.provider === "atlas" && directEvidence.requestedModelCode, model.modelCode);
   assert.equal(directEvidence?.provider === "atlas" && directEvidence.modelCode, "atlas-serving-model");
   assert.equal(directReply.result.responseText, "Reply");
   assert.equal(keys.size, 4);
-  assert.equal((await runPlatformProbe(session, direct)).status, 409);
+  assert.equal((await runPlatformProbe(session, direct, permitted)).status, 409);
   assert.deepEqual(calls, [{ endpointCode: route }, { modelCode: model.modelCode }]);
 
   const restored = await readPlatformReport({ ...session, sessionId: "new-rp-session" });
@@ -235,11 +240,11 @@ test("Acceptance probes restore scoped C3 and Atlas receipts", async (t) => {
   assert.equal(differentScope.actions["atlas-inference"], false);
 
   const usage = { probe: "c3-replay" } as const;
-  const usageFirst = await runPlatformProbe(session, usage);
+  const usageFirst = await runPlatformProbe(session, usage, permitted);
   assert.equal(usageFirst.status, 200);
   assert.equal(usageFirst.result.receipt, "c3-event");
   assert.match(usageFirst.result.detail, /额度未覆盖/);
-  const usageReplay = await runPlatformProbe(session, usage);
+  const usageReplay = await runPlatformProbe(session, usage, permitted);
   assert.equal(usageReplay.result.receipt, usageFirst.result.receipt);
   assert.equal(usageCalls, 4);
   const usageRestored = await readPlatformReport({ ...session, sessionId: "new-rp-session" });
@@ -250,7 +255,7 @@ test("Acceptance probes restore scoped C3 and Atlas receipts", async (t) => {
   // Clear only the fixture's reservations to simulate another acceptance day.
   keys.clear();
   modelAllowed = false;
-  const denied = await runPlatformProbe(session, direct);
+  const denied = await runPlatformProbe(session, direct, permitted);
   assert.equal(denied.status, 403);
   assert.equal(denied.result.ok, false);
   assert.equal(denied.result.receipt, undefined);

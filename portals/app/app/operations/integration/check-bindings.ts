@@ -1,5 +1,4 @@
 import type { IntegrationDomain } from "@vxturestudio/app-framework/contracts";
-import { productGateHref, productRoutes } from "../../framework/product-experience";
 import type { Probe } from "../../platform-demo/types";
 
 export const workforceIntegrationChecks = ["c1.registration", "workforce.access", "workforce.members"] as const;
@@ -26,11 +25,11 @@ export function offlineIntegrationCheck(id: string) {
   return { state: "not_checked", detail: "verification_planned" } as const;
 }
 
-export function customerVerificationHref(check?: string, domain?: IntegrationDomain): string | undefined {
+export function operationsSampleHref(check?: string, domain?: IntegrationDomain): string | undefined {
   if (check !== undefined) {
     const probe = customerProbes.get(check);
-    return probe && productGateHref(`${productRoutes.platformCheck}#probe-${probe}`);
+    return probe && `/operations/integration/sample#probe-${probe}`;
   }
   if (!domain || domain === "operations" || domain === "sharing") return undefined;
-  return productGateHref(`${productRoutes.platformCheck}#platform-checks`);
+  return "/operations/integration/sample";
 }

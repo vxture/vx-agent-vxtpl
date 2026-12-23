@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type { SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import { AuxiliaryHost } from "@vxturestudio/app-framework/auxiliary/react";
 import "@vxturestudio/app-framework/styles/auxiliary.css";
-import { Banner, Button, ButtonLink, EmptyState, ShellIconButton, ShellPanelToolbar, Stack } from "../ds";
+import { Banner, Button, EmptyState, ShellIconButton, ShellPanelToolbar, Stack } from "../ds";
 import { ProductApplicationShell, shellSession } from "../framework/product-shell";
 import { productRoutes } from "../framework/product-experience";
 import { ProductSession, useProductSession } from "../session-control";
@@ -42,8 +42,7 @@ export function AssistantFrame({ children, access, renderOverlay, sessionRevisio
     if (standalone) {
       setStarted(true);
       const from = new URLSearchParams(location.search).get("from");
-      setReturnTo(from === "verification" ? productRoutes.chatVerification
-        : from === "chat" ? productRoutes.chat : lastBusiness.current);
+      setReturnTo(from === "chat" ? productRoutes.chat : lastBusiness.current);
     } else {
       lastBusiness.current = pathname;
     }
@@ -99,9 +98,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
     <ShellIconButton icon="arrow-left-right" label={wide ? "\u5207\u6362\u7a84\u5e45" : "\u5207\u6362\u5bbd\u5e45"}
       onClick={() => setWide(!wide)} />
     {pathname !== productRoutes.assistant && <ShellIconButton icon="workspace" label="打开协作空间"
-      onClick={() => router.push(pathname === productRoutes.chatVerification
-        ? `${productRoutes.assistant}?from=verification`
-        : workbench ? `${productRoutes.assistant}?from=chat` : productRoutes.assistant)} />}
+      onClick={() => router.push(workbench ? `${productRoutes.assistant}?from=chat` : productRoutes.assistant)} />}
     {!standalone && <ShellIconButton icon="x" label="关闭对话面板" onClick={() => onOpenChange(false)} />}
   </>;
 
@@ -131,9 +128,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
         pageWorkspace={standalone ? {
           title, panelLabel: "小影对话", switchLabel: "协作视图",
           header: <ShellPanelToolbar variant="workspace" title={title}
-            actions={workbench
-              ? <ButtonLink href={productRoutes.chatVerification} variant="ghost" size="sm">调用验收</ButtonLink>
-              : <Button variant="ghost" size="sm" onClick={goBack}>返回业务</Button>} />,
+            actions={!workbench && <Button variant="ghost" size="sm" onClick={goBack}>返回业务</Button>} />,
           content: durable.loaded ? <DurableAssistantCanvas session={durable.loaded.session} contextLabel={contextLabel} /> : <EmptyState variant="inline" icon="clipboard" title="等待协作任务"
             description="从对话开始，在这里查看进展与成果。" />,
         } : undefined}>

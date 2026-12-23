@@ -116,13 +116,8 @@ Markdown attachments for plain conversation. Voice input is a visual control.
 Drafts and pending intents are journaled in session storage. Completed results
 and recovered task status come from the assistant service. A no-database local
 development workspace runs the same task flow with process-local storage that
-resets on restart. Past offline tab records can be read from the verification
-page.
-
-`/chat/verification` keeps the Atlas route and direct-model selectors, Runos
-test samples and per-turn diagnostic receipts. The page uses its existing
-workspace-scoped IndexedDB history. Both surfaces enforce the same product
-access, model grants, skill authorization and metering in `/api/chat`.
+resets on restart. The product assistant uses the workspace's authorization,
+model grants, skill permissions and metering through the chat runtime.
 
 ## Product access and provisioning
 
@@ -133,13 +128,11 @@ again before returning it. The directory preflight uses Framework's owner and
 `members.read` checks. The report contains observations and an opaque scope key.
 Authorization decisions use the existing workforce audit store.
 
-Customer acceptance runs at `/platform-check` with a separate account and
-workspace. Opening the page reads status and available receipts. Metering replay,
-Atlas route and model inference, and the Runos sample still require an explicit
-operation in the registered acceptance workspace. Successful receipts can be
-read again within the same UTC day and scope. The integration report links to
-these actions and marks ACK orchestration, reservation, absolute usage gauges
-and Atlas data services as planned.
+Platform verification belongs to the operations plane. The registered sample
+workspace is `/operations/integration/sample`. The tenant launcher and help
+only show `/platform-check` when `tenantPlatformOverview` is set to `true` in
+`portals/app/product.config.json`. This page reads the signed-in workspace's
+subscription and product access. It exposes no diagnostic report or actions.
 
 The web gate, chat, game APIs and recent work read the current platform seat
 for the verified account and workspace before returning protected data or
@@ -162,7 +155,7 @@ with the shared internal job token already used by the usage flush route.
 
 ## Platform integration acceptance
 
-Open `/platform-check` from the workspace home. The first action reads the
+Open **Registered workspace acceptance** from the operations integration page. The first action reads the
 Accounts issuer and keys, the verified workspace session, the OBO exchange,
 current product access, the first roster page, entitlements, the provisioned
 instance state, the Atlas authorized chat routes and the Runos capability catalog.
@@ -170,13 +163,17 @@ The designated operator also sees the Atlas direct-model catalog.
 The roster row displays a count for the first page. Each row requires evidence
 from its own source.
 
-Configure a dedicated workspace and operator using
+Configure a dedicated customer workspace and acceptance account using
 `PLATFORM_DEMO_WORKSPACE_ID` and `PLATFORM_DEMO_SUBJECT`. For Runos, set
 `PLATFORM_DEMO_RUNOS_CAPABILITY_ID=markitdown.document-to-markdown` for the
 included HTML conversion sample. The acceptance check calls the same adapter
 as the workspace's **Convert and summarize HTML** chat workflow.
-The operator signs in using the registered confidential client and an active
-product seat. The server confirms the current seat before each action.
+Use the registered customer account with an active product seat in a separate
+tab of the same browser. The operations session authorizes the report and the
+explicit execution, with separate `integration.read` and `integration.execute`
+grants. The registered customer session determines the workspace and supplies the
+subject for OBO calls. The server checks that both scopes still match before
+dispatch and before returning the receipt.
 
 1. Run the C3 usage replay. Keep the returned original event ID as the receipt.
    The same UTC-day workspace key is sent twice through the worker's
@@ -190,8 +187,8 @@ product seat. The server confirms the current seat before each action.
    request ID and task ID for each. Runos also confirms receipt of the
    outcome report.
 3. Trigger provisioning through the platform and recheck the workspace's stored
-   state. Confirm logout by keeping the demo open and signing out of another
-   product under the same Accounts session. The demo returns to the gate.
+   state. After signing out of the customer session, recheck the report and
+   verify that sample execution is unavailable.
 
 Record the tested environment, build, workspace, time and receipts in the
 [batch tracker](../70-workplan/10-template-foundation-batches.md).

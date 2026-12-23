@@ -73,10 +73,10 @@ async function inspectRuntime(runtimeUrl, { product, expectedStage, expectedVers
       !(origin.protocol === "https:" || (origin.protocol === "http:" && loopback))) {
     throw new Error("Use a credential-free HTTPS URL or a loopback HTTP URL");
   }
-  const [health, status, demo] = await Promise.all([
+  const [health, status, operations] = await Promise.all([
     readPublic(origin, "/api/health"),
     readPublic(origin, "/api/status"),
-    readPublic(origin, "/api/platform-check"),
+    readPublic(origin, "/api/operations/integration/sample"),
   ]);
   const build = health.body;
   const identity = build?.status === "ok" && build.product === product;
@@ -106,11 +106,9 @@ async function inspectRuntime(runtimeUrl, { product, expectedStage, expectedVers
     add("Runtime status", "pending", `Status response ${status.status}`);
   }
 
-  const checks = demo.body?.checks;
-  const supported = ["issuer", "session", "exchange", "access", "roster", "entitlements", "provisioning", "atlas", "runos"];
-  const currentDemo = checks && supported.every((key) => typeof checks[key]?.state === "string");
-  add("Runtime demonstration", currentDemo ? "observed" : "pending",
-    currentDemo ? "Nine-channel demonstration is available" : "Nine-channel demonstration is unconfirmed");
+  const protectedAcceptance = operations.status === 403;
+  add("Operations acceptance boundary", protectedAcceptance ? "observed" : operations.status === 200 ? "failed" : "pending",
+    protectedAcceptance ? "Anonymous access to the diagnostics report was denied" : "Operations acceptance returned " + operations.status);
 }
 
 // ============================================================================

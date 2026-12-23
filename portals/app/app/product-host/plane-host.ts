@@ -2,12 +2,14 @@ import { createHash } from "node:crypto";
 import type { ProductPlane, ProductRegistration, ProductRegistrationSource } from "./registration";
 
 /** Narrow product adapter; shared Framework runtime owns tokens, association and permissions. */
+export type IntegrationPermission = "integration.read" | "integration.execute";
+
 export interface ProductPlaneRuntime {
   owns(request: Request): boolean;
   handleMounted(request: Request): Promise<Response>;
   dispose(): void;
   serverContext?(request: Request): Promise<ProductServerContext | null>;
-  integrationAccess?(request: Request): Promise<{ readonly sessionId: string; readonly revision: string } | null>;
+  integrationAccess?(request: Request, permission: IntegrationPermission): Promise<{ readonly sessionId: string; readonly revision: string } | null>;
   readWorkforceDirectory?(request: Request): Promise<WorkforceDirectory>;
 }
 export type WorkforceDirectory =
@@ -53,13 +55,13 @@ export function createProductPlaneHost(source: ProductRegistrationSource) {
       if (!source.current(entry.registration) || mounted.get(plane) !== entry) throw Error("Product identity registration changed");
       return context;
     },
-    async workforceIntegrationScope(request: Request, registration: ProductRegistration) {
+    async workforceIntegrationScope(request: Request, registration: ProductRegistration, permission: IntegrationPermission = "integration.read") {
       const entry = mounted.get("workforce");
       if (!entry?.runtime.integrationAccess || entry.registration.namespace !== registration.namespace ||
           !source.current(entry.registration) || !entry.runtime.owns(request)) {
         throw Error("Workforce integration runtime unavailable");
       }
-      const access = await entry.runtime.integrationAccess(request);
+      const access = await entry.runtime.integrationAccess(request, permission);
       if (!source.current(entry.registration) || mounted.get("workforce") !== entry) {
         throw Error("Workforce registration changed");
       }

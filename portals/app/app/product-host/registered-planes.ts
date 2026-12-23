@@ -45,8 +45,8 @@ export function mountRegisteredProductPlanes(input: {
           handleMounted: request => app.handleMounted(request), dispose: () => app.dispose(),
           serverContext: request => app.serverContext(request),
           ...(workforce && {
-            async integrationAccess(request: Request) {
-              const context = await app.requirePermission(request, "integration.read");
+            async integrationAccess(request: Request, permission) {
+              const context = await app.requirePermission(request, permission);
               return context && { sessionId: context.id, revision: context.association.revision };
             },
             async readWorkforceDirectory(request: Request) {

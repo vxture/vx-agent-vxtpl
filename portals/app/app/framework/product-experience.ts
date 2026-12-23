@@ -19,7 +19,11 @@ interface ProductExperience {
   readonly example: { label: string; href: string } | null;
 }
 
-const config: Omit<ProductExperience, "homeMode" | "homeHeadline"> & { homeMode: string; homeHeadline?: unknown } = profile;
+const config: Omit<ProductExperience, "homeMode" | "homeHeadline"> & {
+  homeMode: string;
+  homeHeadline?: unknown;
+  tenantPlatformOverview?: unknown;
+} = profile;
 
 export const productRoutes = {
   landing: "/",
@@ -27,7 +31,6 @@ export const productRoutes = {
   work: "/home/work",
   play: "/play",
   chat: "/chat",
-  chatVerification: "/chat/verification",
   assistant: "/assistant",
   gate: "/gate",
   platformCheck: "/platform-check",
@@ -37,6 +40,8 @@ export const productRoutes = {
   settings: "/settings",
   frameworks: "/system/frameworks",
 } as const;
+
+export const showTenantPlatformOverview = config.tenantPlatformOverview === true;
 
 export const productExperience: ProductExperience = {
   homeHeadline: parseHeadlineSettings(config.homeHeadline),

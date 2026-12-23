@@ -3,7 +3,7 @@ import { mintS2SToken, type MintOptions } from "../lib/s2s-token";
 import type { PlatformErrorBody } from "../lib/platform-error";
 
 // Runos client - the commercial capability plane (L1). vxtpl uses it two ways:
-// a read-only well-known probe on /platform-check, and a real
+// a read-only well-known probe in the operations acceptance workspace, and a real
 // discover -> resolve -> invoke -> report_outcome loop behind a chat skill.
 //
 // Transport (verified against runos service/src/gateway/mcp.controller.ts, not

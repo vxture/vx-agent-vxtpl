@@ -41,13 +41,13 @@ const workspaceRequired = () => waiting("登录后选择工作空间");
 const DAILY_ATTEMPT_USED = "该操作在本 UTC 日已发起";
 const DAILY_TTL_SECONDS = 86_400;
 
-function designatedOperator(session: SignedWorkspace): boolean {
+export function isDesignatedAcceptanceSession(session: SignedWorkspace): boolean {
   return session.workspaceId === process.env.PLATFORM_DEMO_WORKSPACE_ID
     && session.sub === process.env.PLATFORM_DEMO_SUBJECT;
 }
 
 function probePrerequisites(session: SignedWorkspace | null): Record<Probe, Check> {
-  const operator = session && designatedOperator(session);
+  const operator = session && isDesignatedAcceptanceSession(session);
   const designated = waiting(session
     ? "此操作需要已登记的验收账号和工作空间"
     : "请使用登记的验收账号登录");
@@ -187,7 +187,7 @@ async function saveProbeReceipt(key: string, probe: Probe, result: ProbeReceipt)
   try {
     await rpRedis().set(key, JSON.stringify(result), "EX", DAILY_TTL_SECONDS, "NX");
   } catch (error) {
-    console.error("[platform-check] unable to store acceptance receipt", { probe, error });
+    console.error("[operations-acceptance] unable to store acceptance receipt", { probe, error });
     result.detail = `${result.detail}，当前回执暂时无法从新会话恢复`;
   }
 }
@@ -249,7 +249,7 @@ export async function readPlatformReport(session: SignedWorkspace | null): Promi
       checks.atlas = atlas;
       checks.runos = runos;
       checks.atlasModels = modelCatalog.check;
-      if (designatedOperator(session)) atlasModelChoices = modelCatalog.choices;
+      if (isDesignatedAcceptanceSession(session)) atlasModelChoices = modelCatalog.choices;
       checks.provisioning = provisioning.provisioning;
       checks.provisioningAck = provisioning.provisioningAck;
     }
@@ -270,7 +270,7 @@ export async function readPlatformReport(session: SignedWorkspace | null): Promi
     actions[probe] = required.state === "verified" && check.state === "verified";
     actionDetails[probe] = required.state !== "verified" || actions[probe] ? required.detail : check.detail;
   }
-  const receipts = session && designatedOperator(session) && checks.access.state === "verified"
+  const receipts = session && isDesignatedAcceptanceSession(session) && checks.access.state === "verified"
     ? await applyDailyProbeState(session, actions, actionDetails)
     : {};
   checks.issuer = await issuerRequest;
@@ -282,15 +282,20 @@ export async function readPlatformReport(session: SignedWorkspace | null): Promi
 
 // Explicit metered probes
 
-export async function runPlatformProbe(session: SignedWorkspace, command: ProbeCommand): Promise<{ status: number; result: ProbeReceipt }> {
+export async function runPlatformProbe(
+  session: SignedWorkspace,
+  command: ProbeCommand,
+  canDispatch: () => Promise<boolean>,
+): Promise<{ status: number; result: ProbeReceipt }> {
   const { probe } = command;
-  if (!designatedOperator(session)) {
+  if (!isDesignatedAcceptanceSession(session)) {
     return { status: 403, result: { ok: false, detail: "此操作需要已登记的验收账号和工作空间" } };
   }
   const prerequisite = probePrerequisites(session)[probe];
   if (prerequisite.state !== "verified") {
     return { status: 503, result: { ok: false, detail: prerequisite.detail } };
   }
+  const scopeChanged = { status: 409, result: { ok: false, code: "WORKSPACE_CHANGED" as const, detail: "运营授权或验收会话已变化，请重新预检" } };
   const baseUrl = process.env.PLATFORM_API_URL;
   try {
     if (!baseUrl) return { status: 503, result: { ok: false, detail: "平台准入接口尚未配置" } };
@@ -301,6 +306,7 @@ export async function runPlatformProbe(session: SignedWorkspace, command: ProbeC
     const day = utcDay();
     const keys = dailyProbeKeys(session, probe, day);
     if (probe === "c3-replay") {
+      if (!await canDispatch()) return scopeChanged;
       const response = await checkUsageReplay(session, day, baseUrl);
       await saveProbeReceipt(keys.receipt, probe, response.result);
       return response;
@@ -336,6 +342,7 @@ export async function runPlatformProbe(session: SignedWorkspace, command: ProbeC
       }
       invoke = () => runAtlasSample(atlas, identity, target, taskId);
     }
+    if (!await canDispatch()) return scopeChanged;
     const redis = rpRedis();
     if (!await redis.set(keys.attempt, taskId, "EX", DAILY_TTL_SECONDS, "NX")) {
       return { status: 409, result: { ok: false, detail: DAILY_ATTEMPT_USED } };

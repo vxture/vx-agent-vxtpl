@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { ProductHelpPage, type ProductHelpTopic } from "@vxturestudio/app-framework/pages/react";
-import { productExperience, productRoutes } from "../../framework/product-experience";
+import { productExperience, productRoutes, showTenantPlatformOverview } from "../../framework/product-experience";
 
 const topics: ProductHelpTopic[] = [
   {
@@ -12,14 +12,17 @@ const topics: ProductHelpTopic[] = [
     paragraphs: ["工作首页显示最近的记录。打开全部工作可以查找当前工作空间的历史记录，再打开一条记录查看结果。"],
     actions: [{ label: "全部工作", href: productRoutes.work }],
   },
-  {
-    id: "platform",
-    title: "查看产品接入",
-    category: "平台接入",
-    paragraphs: ["打开平台接入演示可检查当前工作空间的登录、准入、订阅权益和服务授权。实际调用需要验收账号与对应授权。"],
-    actions: [{ label: "平台接入演示", href: productRoutes.platformCheck }],
-  },
 ];
+
+if (showTenantPlatformOverview) {
+  topics.push({
+    id: "platform",
+    title: "查看接入概况",
+    category: "工作空间",
+    paragraphs: ["查看当前工作空间的订阅状态及产品使用权限。"],
+    actions: [{ label: "接入概况", href: productRoutes.platformCheck }],
+  });
+}
 
 if (productExperience.example?.href === productRoutes.play) {
   topics.unshift({

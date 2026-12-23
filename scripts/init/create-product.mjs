@@ -103,7 +103,7 @@ function deriveFiles(paths, includeExample) {
     "- [ ] Confirm product registration, the environment's confidential OIDC client and all registered redirect URIs.\n" +
     "- [ ] Confirm the allocated port, edge route, designated test workspace, product seat and coverage.\n" +
     "- [ ] Register the provisioning delivery URL, signature secret, usage metrics and internal flush schedule.\n" +
-    "- [ ] Grant the product an Atlas chat route in Opera. In `/platform-check`, run the route sample and the direct-model sample with an Atlas-authorized model. Keep both request IDs.\n" +
+    "- [ ] Grant the product an Atlas chat route in Opera. In `/operations/integration/sample`, run the route sample and the direct-model sample with an Atlas-authorized model. Keep both request IDs.\n" +
     "- [ ] Confirm the Runos grant and keep the live capability and outcome receipts.\n" +
     "- [ ] Validate the live workspace, receipts and same-session logout before release.\n\n" +
     "Use the [integration general rules](https://claude.ai/code/artifact/20e37039-ea59-4c5d-9fab-ba3ca3ad54f0) " +
@@ -123,7 +123,7 @@ function deriveFiles(paths, includeExample) {
     sourceAgreement.slice(nameCascade));
 
   if (!includeExample) {
-    write("portals/app/product.config.json", JSON.stringify({ homeMode: "overview", directDestination: "/home", example: null }, null, 2) + "\n");
+    write("portals/app/product.config.json", JSON.stringify({ homeMode: "overview", tenantPlatformOverview: false, directDestination: "/home", example: null }, null, 2) + "\n");
     const work = "portals/app/app/framework/recent-work.server.ts";
     write(work, replaceRequired(read(work), "../game/recent-work.server", "./empty-work.server", work));
     const features = "portals/app/app/entitlement/example-capabilities.ts";

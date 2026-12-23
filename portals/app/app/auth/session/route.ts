@@ -4,13 +4,14 @@ import { NextResponse } from "next/server";
 import type { SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import { getOidcConfig } from "../lib/config";
 import { displayNameFor, workspaceLabelFor } from "../lib/display";
+import { readOrganizationShortName } from "../lib/scope-presentation";
 import { getAuthContext } from "../lib/session";
 import { customerIdentity } from "../../product-host/runtime";
 
 // GET /auth/session (080-rp section 2.2): read the cookie, resolve the RP session
 // (silent-refreshing a near-expiry access token), return the bootstrap claims.
 // Never returns tokens to the browser. Anonymous is a 200 with authenticated:false.
-// Display fields come from the verified access token.
+// Display fields follow the verified access-token scope.
 export const dynamic = "force-dynamic";
 const noStore = { headers: { "cache-control": "no-store" } };
 
@@ -43,6 +44,9 @@ export async function GET(): Promise<Response> {
     return NextResponse.json({ authenticated: false, reason: "account_inactive" }, noStore);
   }
   const user = { ...ctx.user, ...ctx.profile };
+  const shortName = user.activeOrg && user.activeWorkspace
+    ? await readOrganizationShortName(cfg.issuer, ctx.accessToken, user.activeOrg, user.activeWorkspace)
+    : null;
   const shellSnapshot = {
     schemaVersion: 1,
     plane: "customer",
@@ -53,7 +57,7 @@ export async function GET(): Promise<Response> {
     person: { displayName: snapshotLabel(displayNameFor(user)) ?? "已登录" },
     workspace: user.activeWorkspace ? {
       organizationName: snapshotLabel(user.activeOrgName),
-      organizationShortName: null,
+      organizationShortName: snapshotLabel(shortName),
       workspaceName: snapshotLabel(workspaceLabelFor(user)),
     } : null,
   } satisfies SessionSnapshot;

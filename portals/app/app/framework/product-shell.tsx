@@ -15,6 +15,7 @@ import level5 from "@vxture/design-system/assets/badges/levels/level-05.svg";
 import { gateLoginHref } from "../access/destination";
 import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
 import { agentAnimatedSrc, agentStaticSrc, ShellPanelSlots } from "../ds";
+import { productRoutes } from "./product-experience";
 import { productShellRoute } from "./product-shell-routes";
 import "../styles/shell.css";
 
@@ -46,6 +47,8 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const workspace = snapshot.plane === "customer" ? snapshot.workspace : null;
   const organization = workspace?.organizationName ?? "";
   const workspaceName = workspace?.workspaceName ?? "";
+  const personal = accountUser?.activeOrgType === "personal";
+  const kind = personal ? "personal" : accountUser?.activeOrgType === "organization" || accountUser?.activeOrgType === "team" ? "organization" : undefined;
   const email = accountUser?.email?.trim();
   const uniqueLine = email && !leaksIdentifier(email, accountUser?.sub) ? email : undefined;
   const signIn = (switchUser = false) => {
@@ -62,10 +65,14 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
     brand: { label: BRAND.displayName, logoSrc: "/logo.svg", home },
     scope: {
       plane,
-      label: workspace?.organizationShortName ?? organization,
-      title: organization || workspaceName,
-      detail: workspaceName,
-      rows: organization && workspaceName ? [{ id: "workspace", label: "工作空间", value: workspaceName }] : [],
+      kind,
+      label: workspace?.organizationShortName || (personal ? "\u4e2a\u4eba" : "\u7ec4\u7ec7"),
+      title: organization || (personal ? "\u4e2a\u4eba\u7ec4\u7ec7" : "\u7ec4\u7ec7\u540d\u79f0\u5f85\u540c\u6b65"),
+      detail: workspaceName || "\u5de5\u4f5c\u7a7a\u95f4\u5f85\u540c\u6b65",
+      rows: [],
+      links: customer && workspace ? [{
+        id: "workspace-settings", label: "\u7a7a\u95f4\u8bbe\u7f6e", href: productRoutes.settings, plane,
+      }] : [],
     },
     catalog: destinations,
     launcherGroups: launcherGroups.map(group => ({
