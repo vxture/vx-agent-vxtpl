@@ -33,21 +33,16 @@ board, identity, and conversion. Records and the board stay in collapsible rails
 | `/play` | Emberstorm fullscreen deck. Old `/challenge` links redirect here and retain their query parameters. |
 | `/chat` | Tier-gated workspace conversation. It shares tasks, drafts and history with the assistant dock and canvas. Limits: 500 chars/message, 20 messages of model context, and 6 turns/minute per (workspace, sub). |
 | `/assistant` | Workspace assistant canvas. The conversation panel also opens from the product header. The canvas shows the current response, progress and available provider receipts. |
-| `/chat/verification` | Atlas route and direct-model verification, Runos examples and per-turn call receipts. |
-| `/status` | Debug/reference: live configuration state of every integration channel, presence booleans only |
-| `/platform-check` | Customer acceptance: automatic read-only preflight, explicit probes and scoped daily receipts for the registered acceptance workspace. |
-| `/operations`, `/operations/integration` | Independent workforce entry and platform integration report. Reporting requires a local `integration.read` grant. |
-| `/entitlement-matrix` | Debug/reference: every tier x status combination and its gate/CTA outcome, fully offline |
+| `/platform-check` | Optional read-only tenant overview with current workspace subscription and product access. Disabled by default. |
+| `/operations`, `/operations/integration` | Independent workforce entry and integration report. Reporting requires a local `integration.read` grant. |
+| `/operations/integration/sample` | Register a separate customer session to verify platform integration. Execute metering replay, Atlas route and model samples, and the Runos sample with `integration.execute`. |
+| `/api/status` | Monitoring summary for dependency reachability and provider configuration. |
+| `/entitlement-matrix` | Reference combinations of subscription tier, state and resulting access. |
 
-The integration checks remain available from the deck's avatar menu. Two surfaces
-exercise full integration flows.
-`/chat/verification` exercises the whole S2S chain in a single user action: session ->
-workspace -> entitlement -> capability gate -> S2S token mint -> Atlas call ->
-optional Runos capability -> usage record. The deck exercises the whole
-commercial chain: entitlement -> capability gate -> locally-counted quota
-against a domain table -> domain write -> usage record -> conversion
-deep-link. The rest exist so that when either chain breaks, the failing link
-is visible without a debugger.
+Normal chat exercises the workspace, entitlement, model and skill authorization
+chain. Emberstorm exercises entitlement, local quota, domain storage and usage
+recording. Product Operations provides the technical checks and acceptance
+receipts for registered samples.
 
 ## Platform contracts consumed
 
@@ -57,7 +52,7 @@ is visible without a debugger.
 | C2 | `GET /platform/entitlements` | Resolves the caller's subscription tier and quota pools for the active workspace; 45s cache, invalidated by C3, stale-on-error, fail-closed to no-coverage. |
 | C3 | Inbound provisioning webhook + `POST /usage/consume` | Webhooks are HMAC-verified over raw bytes, idempotent and sequence-ordered. Entitlement-changing events evict the shared C2 cache. The worker reports buffered usage with a workspace-bound product service ticket, optional `end_user_id` and the original key as `x-request-id`. A valid 200 receipt with `event_id` and completed cache eviction confirm the row. Unconfirmed rows are replayed under the same key. |
 | Atlas | Chat inference and model listing | Every chat turn. Atlas meters model token consumption itself; vxtpl records only its own product-level counter. |
-| Runos | Capability discovery and invocation | Skill execution on a chat turn, plus a read-only well-known probe on `/platform-check`. |
+| Runos | Capability discovery and invocation | Skill execution on a chat turn, plus the fixed conversion sample in the operations acceptance workspace. |
 
 S2S credentials for Atlas, Runos, and the platform are **minted per call** via
 RFC 8693 token exchange, never configured as long-lived environment values - see

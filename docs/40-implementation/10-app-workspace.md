@@ -235,8 +235,7 @@ or usage recording. A recovery check for the same scope restores the mounted
 conversation. A different scope starts clean. Recovery only reads the catalogue,
 and the user chooses whether to send the previous draft.
 
-`/chat/verification` shows how one user action exercises the whole integration
-chain:
+A chat turn exercises the integration chain:
 
 1. **Session** - `api/chat/route.ts` resolves the RP session cookie to an
    `AuthUser` plus the raw access token (`auth/lib/session.ts`). No session, no

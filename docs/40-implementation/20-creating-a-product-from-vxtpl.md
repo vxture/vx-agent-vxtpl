@@ -86,7 +86,8 @@ routes, styles, metrics, capabilities, Prisma model and domain DDL.
 
 ## Apply the Atlas and Runos patterns
 
-The generated product includes `/chat` and the separate `/platform-check`.
+The generated product includes `/chat` and a dedicated acceptance workspace in
+Product Operations.
 In a registered workspace with an assigned seat, send a short question using
 the default available Atlas route. Select **Convert and summarize HTML** and send
 `<h1>Weekly report</h1><p>The team shipped the workspace update.</p>`
@@ -96,11 +97,11 @@ its Markdown into Atlas, and shows the result and call references.
 | Application decision | Template entry point | What the next product supplies |
 | --- | --- | --- |
 | Inference by route | `chat/catalog.ts`, `chat/resolver.ts` | Product tier policy, prompt and result presentation. Configure route grants in Opera. |
-| Inference by model | `chat/atlas-client.ts`, `platform-demo/verification.ts` | A model selected from the live catalog and authorized by Atlas. Use the designated operator in the template. |
+| Inference by model | `chat/atlas-client.ts`, `platform-demo/verification.ts` | A model selected from the live catalog and authorized by Atlas. Use the registered customer workspace in the template. |
 | Connector-only operation | `runos/document-conversion.ts` | An entitled capability, operation, risk level, input mapping and expected result |
 | Connector followed by inference | `chat/resolver.ts` | Domain sequencing and whether an unavailable capability stops the operation |
 | Feature admission and cost | `api/chat/route.ts`, `entitlement/capability.ts`, `usage/lib/flush.ts` | Feature tier, allowed action, registered product metric and unit |
-| Acceptance data and receipts | `platform-demo/runos-sample.ts`, `/platform-check` | Dedicated account and workspace, safe sample input and the successful result to check |
+| Acceptance data and receipts | `platform-demo/runos-sample.ts`, `/operations/integration/sample` | Dedicated account and workspace, safe sample input and the successful result to check |
 
 Application paths are relative to `portals/app/app/`. Keep the server's
 verified Accounts identity, seat check and OBO token exchange in front of
@@ -111,8 +112,8 @@ rechecking the directory. Vxtpl uses the route code as the label for new
 routes and admits them from Pro onward. Adding a grant for an eligible tier
 takes effect on the next directory read and requires no product release.
 
-Open `/platform-check` as the designated operator to compare both Atlas paths
-using the same sample. The route action sends `endpointCode`. The direct-model
+Open `/operations/integration/sample` as an authorized operator, with a separate
+registered customer session, to compare both Atlas paths using the same sample. The route action sends `endpointCode`. The direct-model
 action reads `GET /v1/models`, offers active entries with `modelType: "chat"`, and sends
 `modelCode`. Atlas evaluates the requested model against its grants at call
 time. Each action records the requested target, the model that served the
