@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createWorkforceSessionClient } from "@vxturestudio/app-framework/client";
+import { signInFailure } from "@vxturestudio/app-framework/contracts";
 import type { SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import type { WorkforceGateState } from "@vxturestudio/app-framework/gates";
 import { GatePage } from "@vxturestudio/app-framework/gates/react";
 import { usePublicEntryChrome } from "../access/public-entry-chrome";
 import { ProductApplicationShell, shellSession } from "../framework/product-shell";
+import { workforceNavigation } from "../framework/product-experience";
 
 export function OperationsEntry({ gate, destination = "/operations", children }: {
   gate: WorkforceGateState | null;
@@ -15,13 +17,15 @@ export function OperationsEntry({ gate, destination = "/operations", children }:
   children?: ReactNode;
 }) {
   const router = useRouter();
+  const query = useSearchParams();
   const chrome = usePublicEntryChrome("workforce");
 
   if (gate !== null) {
-    return <GatePage {...chrome} selection={{ plane: "workforce", state: gate }}
-      routes={{ signin: `/operations/auth/login?returnTo=${encodeURIComponent(destination)}` }}
+    const failure = gate === "signin" ? signInFailure(query.get("result")) : undefined;
+    return <GatePage {...chrome} selection={{ plane: "workforce", state: failure ?? gate }}
+      routes={{ signin: workforceNavigation.signInHref(destination) }}
       positioning="YOUR WORK, CONNECTED" onRecheck={() => {
-        if (new URLSearchParams(window.location.search).get("result") === "unavailable") router.replace(destination);
+        if (failure) router.replace(workforceNavigation.destination(destination));
         else router.refresh();
       }} />;
   }

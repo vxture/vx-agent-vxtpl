@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { BRAND } from "@vxtpl/shared/brand";
 import type { Plane, SessionSnapshot } from "@vxturestudio/app-framework/contracts";
@@ -12,10 +12,10 @@ import level2 from "@vxture/design-system/assets/badges/levels/level-02.svg";
 import level3 from "@vxture/design-system/assets/badges/levels/level-03.svg";
 import level4 from "@vxture/design-system/assets/badges/levels/level-04.svg";
 import level5 from "@vxture/design-system/assets/badges/levels/level-05.svg";
-import { gateLoginHref } from "../access/destination";
 import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
 import { agentAnimatedSrc, agentStaticSrc } from "../ds";
 import { productShellRoute } from "./product-shell-routes";
+import { customerNavigation, workforceNavigation } from "./product-experience";
 import "../styles/shell.css";
 
 const consoleOrigin = (process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.vxture.com").replace(/\/$/, "");
@@ -51,7 +51,6 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const logout = useRef<HTMLFormElement>(null);
   const [collapsed, setCollapsed] = useState(false);
   const { plane } = snapshot;
   const customer = plane === "customer";
@@ -71,11 +70,8 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const uniqueLine = email && !leaksIdentifier(email, accountUser?.sub) ? email : undefined;
   const signIn = (switchUser = false) => {
     const destination = window.location.pathname + window.location.search + window.location.hash;
-    window.location.assign(customer
-      ? gateLoginHref(destination, switchUser)
-      : `/operations/auth/login?returnTo=${encodeURIComponent(destination)}${switchUser ? "&switch=1" : ""}`);
+    window.location.assign((customer ? customerNavigation : workforceNavigation).signInHref(destination, switchUser));
   };
-  const signOut = () => logout.current?.requestSubmit();
   const configuration: ProductShellConfiguration = {
     productCode: BRAND.productCode,
     plane,
@@ -104,7 +100,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
       })),
       centerHref: customer ? "https://accounts.vxture.com/account" : "https://accounts.vxture.com/workforce/account",
       onSignIn: () => signIn(),
-      onSignOut: signOut,
+      logout: sampleAccount ? "disabled" : "standard",
       onSwitchUser: () => signIn(true),
     },
   };
@@ -118,7 +114,6 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
         }}
         sidebar={page.shell === "workspace" ? { sections, collapsed, onToggle: () => setCollapsed(value => !value) } : undefined}
         onAction={() => {}}>
-        <form ref={logout} hidden method="post" action={customer ? "/auth/logout" : "/operations/auth/logout"} />
         {children}
       </ProductShellPage>
     </ProductShellConfigurationProvider>

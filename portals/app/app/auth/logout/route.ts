@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { SESSION_NAVIGATION_MEDIA } from "@vxturestudio/app-framework/contracts";
 import { NextResponse } from "next/server";
 import { getOidcConfig } from "../lib/config";
 import { deleteSession } from "../lib/session-store";
@@ -33,7 +34,9 @@ export async function POST(request: Request): Promise<Response> {
   }
   endSession.searchParams.set("state", randomToken(16));
 
-  const res = NextResponse.redirect(endSession, { status: 303, headers: { "cache-control": "no-store" } });
+  const res = request.headers.get("accept") === SESSION_NAVIGATION_MEDIA
+    ? NextResponse.json({ location: endSession.href }, { headers: { "cache-control": "no-store", "content-type": SESSION_NAVIGATION_MEDIA } })
+    : NextResponse.redirect(endSession, { status: 303, headers: { "cache-control": "no-store" } });
   res.cookies.set(cfg.cookieName, "", clearCookieOptions(cfg));
   return res;
 }

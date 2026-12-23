@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { productGateHref, productRoutes } from "./app/framework/product-experience";
 
 /**
  * Send requests without a customer session cookie to the front door.
@@ -22,17 +23,20 @@ function sessionCookieName(): string {
 export function middleware(req: NextRequest): NextResponse {
   // The public product entry has no workspace data.
   if (req.nextUrl.pathname === "/") return NextResponse.next();
+  // The deployed preview layout returns 404 before any sign-in flow.
+  if ((process.env.DEPLOY_STAGE === "production" || process.env.DEPLOY_STAGE === "beta") &&
+    (req.nextUrl.pathname === productRoutes.frameworks || req.nextUrl.pathname.startsWith(productRoutes.frameworks + "/"))) {
+    return NextResponse.next();
+  }
   // Let the server distinguish local samples from unconfigured deployments.
   if (process.env.OIDC_RP_ENABLED !== "on") return NextResponse.next();
 
   if (req.cookies.has(sessionCookieName())) return NextResponse.next();
 
-  const gate = new URL("/gate", req.url);
   // Where to come back to. `safeReturnTo` re-validates this on the login route,
   // so a crafted path cannot turn the round trip into an open redirect.
   const from = `${req.nextUrl.pathname}${req.nextUrl.search}`;
-  gate.searchParams.set("from", from);
-  return NextResponse.redirect(gate);
+  return NextResponse.redirect(new URL(productGateHref(from), req.url));
 }
 
 export const config = {
