@@ -29,7 +29,7 @@ export function AssistantFrame({ children, access, renderOverlay, sessionRevisio
   renderOverlay?: (open: boolean) => ReactNode;
   sessionRevision?: number;
   developerPreview?: boolean;
-  localWorkspace?: boolean;
+  localWorkspace?: { tier: string | null } | null;
 }) {
   const [open, setOpen] = useState(false);
   const [started, setStarted] = useState(false);
@@ -75,7 +75,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
   onOpenChange: (open: boolean) => void;
   overlay?: ReactNode;
   developerPreview?: boolean;
-  localWorkspace?: boolean;
+  localWorkspace?: { tier: string | null } | null;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -103,7 +103,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
   </>;
 
   return (
-    <ProductApplicationShell snapshot={snapshot} accountUser={session?.user} sampleAccount={snapshot === localShellSnapshot}
+    <ProductApplicationShell snapshot={snapshot} accountUser={session?.user} sampleAccount={snapshot === localShellSnapshot ? localWorkspace ?? null : null}
       developerPreview={developerPreview}
       assistant={{ open, onOpenChange: next => {
         if (standalone) goBack();

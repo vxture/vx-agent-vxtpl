@@ -21,11 +21,17 @@ import "../styles/shell.css";
 const consoleOrigin = (process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.vxture.com").replace(/\/$/, "");
 const accountBadgeArtwork = [level1, level2, level3, level4, level5];
 
-async function readTenantQuotas(signal: AbortSignal, scopeKey: string) {
+async function readTenantEntitlement(signal: AbortSignal, scopeKey: string) {
   const response = await fetch("/api/entitlement", { cache: "no-store", signal });
-  if (!response.ok) return productTenantQuotas([]);
+  if (!response.ok) return { tier: null, quotas: productTenantQuotas([]) };
   const { entitlement, gates, scopeKey: responseScope } = await response.json();
-  return productTenantQuotas(responseScope === scopeKey && gates?.dataAccess === true && Array.isArray(entitlement?.quota_pools) ? entitlement.quota_pools : []);
+  if (responseScope !== scopeKey || gates?.dataAccess !== true || entitlement?.product !== BRAND.productCode) {
+    return { tier: null, quotas: productTenantQuotas([]) };
+  }
+  return {
+    tier: typeof entitlement.tier === "string" ? entitlement.tier : null,
+    quotas: productTenantQuotas(Array.isArray(entitlement.quota_pools) ? entitlement.quota_pools : []),
+  };
 }
 
 type Assistant = Pick<ProductShellConfiguration["assistant"], "open" | "onOpenChange">;
@@ -38,7 +44,7 @@ export function shellSession(plane: Plane, status: "anonymous" | "loading" | "un
 export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, assistant, developerPreview, children }: {
   snapshot: SessionSnapshot;
   accountUser?: DisplayIdentity;
-  sampleAccount?: boolean;
+  sampleAccount?: { tier: string | null } | null;
   assistant?: Assistant;
   developerPreview?: boolean;
   children: ReactNode;
@@ -57,7 +63,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
     tenantInfoHref: consoleOrigin + "/tenant",
     activeOrganizationId: accountUser?.activeOrg ?? null,
     activeWorkspaceId: accountUser?.activeWorkspace ?? null,
-    readQuotas: readTenantQuotas,
+    readEntitlement: readTenantEntitlement,
   });
   const personal = accountUser?.activeOrgType === "personal";
   const kind = personal ? "personal" : accountUser?.activeOrgType === "organization" || accountUser?.activeOrgType === "team" ? "organization" : undefined;
@@ -76,7 +82,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
     snapshot,
     brand: { label: BRAND.displayName, logoSrc: "/logo.svg", home },
     scope: customer
-      ? { plane, tenantPanel, ...(kind ? { kind } : {}) }
+      ? { plane, tenantPanel: sampleAccount ? { ...tenantPanel, tier: sampleAccount.tier } : tenantPanel, ...(kind ? { kind } : {}) }
       : { plane, permissionsHref: "/operations/permissions", integrationHref: "/operations/integration" },
     catalog: destinations,
     launcherGroups,
