@@ -7,20 +7,20 @@
  * @date 2026-11-25
  */
 
-import { redirect } from "next/navigation";
+import { requireProductPage, type ProductPageQuery } from "../../../access/require-product-page";
 import { ButtonLink, EmptyState, Pagination, PaginationContent, PaginationItem, PaginationNext, PaginationPrevious, ViewHeader } from "../../../ds";
 import { ListPageTemplate, RecentWorkGrid } from "../../../framework/page-templates";
-import { productGateHref, productRoutes } from "../../../framework/product-experience";
+import { productRoutes } from "../../../framework/product-experience";
 import { ALL_WORK_PAGE_SIZE, toFrameworkWorkItem } from "../../../framework/recent-work";
 import { readRecentWork } from "../../../framework/recent-work.server";
 
 export const dynamic = "force-dynamic";
 
-export default async function AllWorkPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+export default async function AllWorkPage({ searchParams }: { searchParams: Promise<ProductPageQuery> }) {
+  await requireProductPage(productRoutes.work, searchParams);
   const { page: query } = await searchParams;
   const page = typeof query === "string" && /^[1-9]\d{0,7}$/.test(query) ? Number(query) : 1;
   const work = await readRecentWork(ALL_WORK_PAGE_SIZE, (page - 1) * ALL_WORK_PAGE_SIZE);
-  if (work.status === "anonymous") redirect(productGateHref(productRoutes.work));
 
   return (
     <ListPageTemplate

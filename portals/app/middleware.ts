@@ -1,32 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Send an unverified visitor to the front door.
+ * Send requests without a customer session cookie to the front door.
  *
  * This is a CHEAP check on purpose: presence of the RP session cookie, nothing
- * more. Middleware runs on the edge runtime, where the session store and JWKS
- * verification are not available - and even if they were, verifying on every
- * request would put a Redis read and a signature check in front of every
- * navigation. The real decision belongs to `/api/access`, which the gate calls.
- *
- * Before either, though, it tries to avoid the question entirely. See the
- * SILENT SSO block below: a visitor arriving from the platform is already
- * signed in at the IdP, and asking them to press a button to say so is asking
- * them to re-assert what accounts.vxture.com already knows.
- *
- * So the contract between the two layers is deliberately lopsided:
- *
- *   middleware  - "you have no cookie at all, so you certainly are not signed
- *                 in" -> gate. Cannot be fooled into letting someone in,
- *                 because a forged cookie only buys a trip to the gate, which
- *                 verifies properly.
- *   /api/access - the authority. Resolves the session, the account status, the
- *                 workspace and the entitlement, once.
- *
- * Nothing here is a security boundary. Every route that matters enforces its
- * own access (api/chat resolves the session; api/entitlement 401s; the DB layer
- * has its own least-privilege role). The middleware exists so a visitor arriving
- * at the domain meets a door instead of an empty product shell.
+ * more. The server-side product pages and `/api/access` resolve the session,
+ * account status, workspace and entitlement. Business APIs enforce their own
+ * authorization before accessing data.
  */
 
 /** Mirrors auth/lib/config.ts `defaultCookieName()`. */
@@ -42,10 +22,7 @@ function sessionCookieName(): string {
 export function middleware(req: NextRequest): NextResponse {
   // The public product entry has no workspace data.
   if (req.nextUrl.pathname === "/") return NextResponse.next();
-  // Sign-in not provisioned: never gate. On a developer machine this is the
-  // normal state, and on a misconfigured deployment a gate would lock everyone
-  // out of a product that is otherwise serving - `/api/access` reports the
-  // misconfiguration instead, where an operator can see it.
+  // Let the server distinguish local samples from unconfigured deployments.
   if (process.env.OIDC_RP_ENABLED !== "on") return NextResponse.next();
 
   if (req.cookies.has(sessionCookieName())) return NextResponse.next();

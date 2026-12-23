@@ -1,15 +1,15 @@
-import { redirect } from "next/navigation";
+import { requireProductPage, type ProductPageQuery } from "../../access/require-product-page";
 import { workspaceLabelFor } from "../../auth/lib/display";
 import { readWorkspaceSession } from "../../auth/lib/workspace-session";
 import { DetailList, DetailRow, SectionHeader, Stack, StatusBadge, ViewHeader } from "../../ds";
 import { SettingsPageTemplate } from "../../framework/page-templates";
-import { productGateHref, productRoutes } from "../../framework/product-experience";
+import { productRoutes } from "../../framework/product-experience";
 
 export const dynamic = "force-dynamic";
 
-export default async function WorkspaceSettingsPage() {
+export default async function WorkspaceSettingsPage({ searchParams }: { searchParams: Promise<ProductPageQuery> }) {
+  await requireProductPage(productRoutes.settings, searchParams);
   const session = await readWorkspaceSession();
-  if (session.status !== "ready" && session.status !== "development") redirect(productGateHref(productRoutes.settings));
   const workspace = session.status === "ready" ? workspaceLabelFor(session.user) : "本地工作空间";
 
   return <SettingsPageTemplate header={<ViewHeader title="空间设置" />}>

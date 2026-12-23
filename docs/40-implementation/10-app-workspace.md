@@ -134,6 +134,13 @@ only show `/platform-check` when `tenantPlatformOverview` is set to `true` in
 `portals/app/product.config.json`. This page reads the signed-in workspace's
 subscription and product access. It exposes no diagnostic report or actions.
 
+The public product entry is `/`. The workspace home and its sibling work pages,
+settings, assistant pages, help and entitlement examples check the same
+customer access decision as `/api/access` on the server. A denied request goes
+to `/gate` with its original product destination. Middleware only checks for
+cookie presence. The optional tenant access overview checks workspace identity
+so it can display the subscription decision to the signed-in tenant.
+
 The web gate, chat, game APIs and recent work read the current platform seat
 for the verified account and workspace before returning protected data or
 running an operation. Subscription and feature checks remain independent.

@@ -1,5 +1,5 @@
 import { BRAND } from "@vxtpl/shared/brand";
-import { gateLoginHref } from "../../access/destination";
+import { requireProductPage, type ProductPageQuery } from "../../access/require-product-page";
 import { WorkspaceHomePage } from "../../framework/page-templates";
 import { productExperience, productRoutes } from "../../framework/product-experience";
 import { HOME_WORK_LIMIT, toFrameworkWorkItem } from "../../framework/recent-work";
@@ -12,13 +12,11 @@ const headlineRotation = {
   storageKey: `${BRAND.productCode}-home-headline-order-v2`,
 };
 
-export default async function WorkspaceHome() {
+export default async function WorkspaceHome({ searchParams }: { searchParams: Promise<ProductPageQuery> }) {
+  await requireProductPage(productRoutes.home, searchParams);
   const work = await readRecentWork(HOME_WORK_LIMIT);
   const records = work.status === "ready" ? work.items : [];
   const latest = records[0];
-  const signedOut = work.status === "anonymous";
-  const chat = signedOut ? gateLoginHref(productRoutes.chat) : productRoutes.chat;
-  const assistant = signedOut ? gateLoginHref(productRoutes.assistant) : productRoutes.assistant;
   const example = productExperience.example;
 
   return (
@@ -28,7 +26,7 @@ export default async function WorkspaceHome() {
           title: headlineRotation.settings.pool[0],
           description: "继续最近的工作，或用助手梳理下一步。",
           actions: [
-            { id: "chat", label: signedOut ? "登录后开始对话" : "开始对话", href: chat, icon: "chat-circle" },
+            { id: "chat", label: "开始对话", href: productRoutes.chat, icon: "chat-circle" },
             ...(latest ? [{ id: "latest", label: "查看上次记录", href: `${productRoutes.work}/${latest.id}`, secondary: true }] : []),
           ],
         }}
@@ -51,7 +49,7 @@ export default async function WorkspaceHome() {
         quickActions={{
           title: "常用操作",
           items: [
-            { id: "start-chat", title: "开始对话", icon: "chat-circle", href: chat },
+            { id: "start-chat", title: "开始对话", icon: "chat-circle", href: productRoutes.chat },
             ...(example ? [{ id: "challenge", title: example.label, icon: "play" as const, href: example.href }] : []),
           ],
         }}
@@ -64,7 +62,7 @@ export default async function WorkspaceHome() {
         }}
         recommendedAgents={{
           title: "相关智能体",
-          items: [{ id: "assistant", name: "小影", description: "梳理思路、查找资料和拆解任务。", href: assistant }],
+          items: [{ id: "assistant", name: "小影", description: "梳理思路、查找资料和拆解任务。", href: productRoutes.assistant }],
         }}
       />
   );

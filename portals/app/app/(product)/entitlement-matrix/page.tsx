@@ -1,13 +1,14 @@
+import { requireProductPage, type ProductPageQuery } from "../../access/require-product-page";
 import { Card, StatusBadge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, ViewHeader } from "../../ds";
 import { ListPageTemplate } from "../../framework/page-templates";
+import { productRoutes } from "../../framework/product-experience";
 import { TIERS, SUBSCRIPTION_STATUSES, hasProductAccess, hasDataAccess, ctaFor } from "../../entitlement/types";
 import type { Tier, SubscriptionStatus } from "../../entitlement/types";
 import { makeEntitlement } from "../../entitlement/resolver";
 
 // Subscription-tier verification (product_240 section 7): the five tiers x six
 // statuses (plus the null / bundled-only edge cases) with their gate + CTA
-// outcomes. Pure functions, fully offline - no platform, no session.
-export const dynamic = "force-static";
+// outcomes. The example rows are independent of the current workspace.
 
 interface Row {
   label: string;
@@ -55,7 +56,8 @@ function yesNo(b: boolean) {
   );
 }
 
-export default function EntitlementMatrixPage() {
+export default async function EntitlementMatrixPage({ searchParams }: { searchParams: Promise<ProductPageQuery> }) {
+  await requireProductPage(productRoutes.entitlementMatrix, searchParams);
   const data = groups().map((g) => ({
     ...g,
     rows: g.rows.map((r) => {
