@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { config as middlewareConfig } from "../../middleware";
+import { GET as tenantScopeOptions } from "../api/tenant-context/options/route";
+import { POST as tenantScopeSwitch } from "../auth/switch-tenant/route";
 import { GET as customerAccess } from "../api/access/route";
 import { GET as workforceAccess } from "../api/operations/access/route";
 import { GET as workforceIntegration } from "../api/operations/integration/route";
@@ -60,6 +62,8 @@ test("unmounted registered routes fail closed with no cookie or redirect", async
     workforceAccess(request("/api/operations/access")),
     workforceResources(request("/api/operations/resources")),
     customerLogin(request("/auth/login")),
+    tenantScopeOptions(request("/api/tenant-context/options")),
+    tenantScopeSwitch(request("/auth/switch-tenant", "POST")),
     customerCallback(request("/auth/callback")),
     customerLogout(request("/auth/logout", "POST")),
     customerBackchannel(request("/auth/backchannel-logout", "POST")),
@@ -91,6 +95,10 @@ test("with a trusted mount each Next route dispatches to its own plane", async t
     }));
   }
   const customer = await customerLogin(request("/auth/login?plane=workforce"));
+  const choices = await tenantScopeOptions(request("/api/tenant-context/options"));
+  const change = await tenantScopeSwitch(request("/auth/switch-tenant", "POST"));
+  assert.deepEqual(await choices.json(), { plane: "customer", path: "/api/tenant-context/options", method: "GET" });
+  assert.deepEqual(await change.json(), { plane: "customer", path: "/auth/switch-tenant", method: "POST" });
   const staff = await workforceAuth(request("/operations/auth/callback?plane=customer"));
   const access = await workforceAccess(request("/api/operations/access"));
   const revoke = await workforceAuthPost(request("/operations/auth/backchannel-logout", "POST"));

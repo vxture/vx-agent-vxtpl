@@ -14,7 +14,7 @@ export async function GET(): Promise<Response> {
     return NextResponse.json({ authenticated: false }, { status: session.status === "anonymous" || session.status === "development" ? 401 : 403, headers });
   }
   try {
-    return NextResponse.json(await readWorkspaceGates(session), { headers });
+    return NextResponse.json({ ...await readWorkspaceGates(session), scopeKey: session.scopeKey }, { headers });
   } catch {
     return NextResponse.json({ error: "workspace authorization is unavailable" }, { status: 503, headers });
   }
