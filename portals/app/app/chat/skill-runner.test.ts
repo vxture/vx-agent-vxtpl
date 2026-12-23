@@ -216,16 +216,17 @@ test("the acceptance sample requires a read operation, converted content and out
   assert.equal(unconfirmed[3].arguments.outcome, "success");
 });
 
-test("the chat workflow sends the converted document to Atlas under the Runos task ID", async () => {
+test("the chat workflow sends the converted document to Atlas under the same supplied Runos task ID", async () => {
   const calls = stub({ ...convertedSample, _meta: { vxture: { call_id: "runos-call-1" } } },
     { sample: true, riskLevel: "read", acknowledged: true });
   const resolver = new AtlasChatResolver({ baseUrl: "https://atlas.test" });
   const history = [{ role: "user" as const, content: "<h1>Weekly report</h1>" }];
   const reply = await resolver.reply(history, { workspaceId: "ws-1", mint: OPTS.identity }, {
-    modelCode: "chat/default", skillCode: DOCUMENT_CONVERSION_SKILL,
+    modelCode: "chat/default", skillCode: DOCUMENT_CONVERSION_SKILL, taskId: OPTS.taskId,
   });
   assert.deepEqual(calls.map(({ name }) => name), ["runos_discover", "runos_resolve", "runos_invoke", "runos_report_outcome", "atlas"]);
-  assert.ok(reply.taskId && calls.every(({ taskId }) => taskId === reply.taskId));
+  assert.equal(reply.taskId, OPTS.taskId);
+  assert.ok(calls.every(({ taskId }) => taskId === OPTS.taskId));
   assert.equal(reply.skill?.callId, "runos-call-1");
   assert.equal(reply.skill?.operation, "convert_to_markdown");
   assert.equal(reply.skill?.version, "1.0.0");

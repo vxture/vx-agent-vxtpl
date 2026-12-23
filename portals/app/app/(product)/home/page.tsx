@@ -1,58 +1,71 @@
-/**
- * Workspace entry for the enabled product modules.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Page
- * @author AI-Generated
- * @date 2026-11-25
- */
-
-import { Button, SectionHeader } from "../../ds";
+import { BRAND } from "@vxtpl/shared/brand";
 import { gateLoginHref } from "../../access/destination";
-import { ProductContent } from "../../framework/product-content";
+import { WorkspaceHomePage } from "../../framework/page-templates";
 import { productExperience, productRoutes } from "../../framework/product-experience";
-import { RecentWorkCard } from "../../framework/recent-work-card";
-import { HOME_WORK_LIMIT } from "../../framework/recent-work";
+import { HOME_WORK_LIMIT, toFrameworkWorkItem } from "../../framework/recent-work";
 import { readRecentWork } from "../../framework/recent-work.server";
-import { WorkspaceHeadline } from "../../framework/workspace-headline";
-import { isDeployedStage } from "../../lib/deploy-stage";
-import "../../framework/workspace-home.css";
 
 export const dynamic = "force-dynamic";
 
+const headlineRotation = {
+  settings: productExperience.homeHeadline,
+  storageKey: `${BRAND.productCode}-home-headline-order-v2`,
+};
+
 export default async function WorkspaceHome() {
   const work = await readRecentWork(HOME_WORK_LIMIT);
-  const latest = work.status === "ready" ? work.items[0] : undefined;
-  const { example } = productExperience;
+  const records = work.status === "ready" ? work.items : [];
+  const latest = records[0];
+  const signedOut = work.status === "anonymous";
+  const chat = signedOut ? gateLoginHref(productRoutes.chat) : productRoutes.chat;
+  const assistant = signedOut ? gateLoginHref(productRoutes.assistant) : productRoutes.assistant;
+  const example = productExperience.example;
+
   return (
-    <ProductContent className="workspace-overview">
-      <header className="workspace-overview-hero">
-        <WorkspaceHeadline />
-        <div className="product-workspace-actions">
-          <Button asChild><a href={work.status === "anonymous" ? gateLoginHref(productRoutes.home) : productRoutes.chat}>{work.status === "anonymous" ? "\u767b\u5f55" : "\u5f00\u59cb\u5bf9\u8bdd"}</a></Button>
-          {latest && <Button variant="outline" asChild><a href={`${productRoutes.work}/${latest.id}`}>{"\u67e5\u770b\u4e0a\u6b21\u8bb0\u5f55"}</a></Button>}
-          {example && <Button variant="ghost" asChild><a href={example.href}>{example.label}</a></Button>}
-          <Button variant="ghost" asChild><a href="/platform-check">{"平台接入演示"}</a></Button>
-          {!isDeployedStage() && <Button variant="ghost" asChild><a href={productRoutes.frameworks}>{"\u6846\u67b6\u9884\u89c8"}</a></Button>}
-        </div>
-      </header>
-      {(work.status === "ready" || work.status === "unavailable") && (
-        <section className="workspace-work-section" aria-label={"\u6700\u8fd1\u5de5\u4f5c"} lang="zh-CN">
-          <SectionHeader
-            title={"\u6700\u8fd1\u5de5\u4f5c"}
-            action={work.status === "ready" && work.items.length ? <Button variant="ghost" asChild><a href={productRoutes.work}>{"\u5168\u90e8\u5de5\u4f5c"}</a></Button> : undefined}
-          />
-          {work.status === "unavailable" ? (
-            <p className="workspace-work-state">{"\u6682\u65f6\u65e0\u6cd5\u8bfb\u53d6\u8bb0\u5f55 "}<a href={productRoutes.home}>{"\u91cd\u65b0\u68c0\u67e5"}</a></p>
-          ) : work.items.length ? (
-            <div className="workspace-work-grid" data-overview>
-              {work.items.map((item) => <RecentWorkCard key={item.id} item={item} />)}
-            </div>
-          ) : (
-            <p className="workspace-work-state">{"\u6682\u65e0\u6700\u8fd1\u5de5\u4f5c "}{example && <a href={example.href}>{example.label}</a>}</p>
-          )}
-        </section>
-      )}
-    </ProductContent>
+      <WorkspaceHomePage
+        hero={{
+          eyebrow: "工作总览",
+          title: headlineRotation.settings.pool[0],
+          description: "继续最近的工作，或用助手梳理下一步。",
+          actions: [
+            { id: "chat", label: signedOut ? "登录后开始对话" : "开始对话", href: chat, icon: "chat-circle" },
+            ...(latest ? [{ id: "latest", label: "查看上次记录", href: `${productRoutes.work}/${latest.id}`, secondary: true }] : []),
+          ],
+        }}
+        headlineRotation={headlineRotation}
+        metrics={work.status === "ready" ? {
+          title: "挑战概况",
+          description: "最近六次挑战",
+          items: [
+            { id: "finished", label: "完成挑战", value: records.length, unit: "次", href: productRoutes.work, icon: "flag" },
+            { id: "qualified", label: "达成目标", value: records.filter(item => item.status.tone === "success").length, unit: "次", icon: "target" },
+            { id: "progress", label: "最高进度", value: records.length ? Math.max(...records.map(item => item.progress?.percent ?? 0)) : null, unit: "%", icon: "chart-line" },
+          ],
+        } : undefined}
+        recentWork={work.status === "ready" ? {
+          ...work,
+          items: records.map(toFrameworkWorkItem),
+        } : work}
+        allWorkHref={work.status === "ready" ? productRoutes.work : undefined}
+        locale="zh-CN"
+        quickActions={{
+          title: "常用操作",
+          items: [
+            { id: "start-chat", title: "开始对话", icon: "chat-circle", href: chat },
+            ...(example ? [{ id: "challenge", title: example.label, icon: "play" as const, href: example.href }] : []),
+          ],
+        }}
+        shortcuts={{
+          title: "快捷入口",
+          items: [
+            { id: "history", title: "全部工作", icon: "clock-counter-clockwise", href: productRoutes.work },
+            { id: "access", title: "权益规则示例", icon: "chart-bar", href: productRoutes.entitlementMatrix },
+          ],
+        }}
+        recommendedAgents={{
+          title: "相关智能体",
+          items: [{ id: "assistant", name: "小影", description: "梳理思路、查找资料和拆解任务。", href: assistant }],
+        }}
+      />
   );
 }

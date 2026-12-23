@@ -1,54 +1,39 @@
-/**
- * Shared public chrome for the landing and gate pages.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Layout
- * @author AI-Generated
- * @date 2026-11-25
- */
-
 "use client";
 
-import { useEffect, useState } from "react";
-import { BRAND } from "@vxtpl/shared/brand";
-import { ShellLocaleSwitcher } from "../ds";
-import { ProductFooter, ProductHeader } from "../framework/product-chrome";
-import type { EntryLocale } from "./entry-copy";
+import { PublicEntryPage } from "@vxturestudio/app-framework/gates/react";
+import { productExperience, productGateHref } from "../framework/product-experience";
 import type { GateFailure } from "./destination";
 import { ProductGate } from "./product-gate";
-
-const LOCALE_STORAGE = `${BRAND.productCode}-entry-locale`;
+import { usePublicEntryChrome } from "./public-entry-chrome";
+import "@vxturestudio/app-framework/styles/gates.css";
 
 export function EntryShell({ destination, failure, landing = false }: {
   destination: string;
   failure?: GateFailure;
   landing?: boolean;
 }) {
-  const [locale, setLocale] = useState<EntryLocale>("zh-CN");
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(LOCALE_STORAGE) === "en-US") setLocale("en-US");
-    } catch {
-      // Locale switching remains usable within this page.
-    }
-  }, []);
-  return (
-    <div className="product-framework">
-      <ProductHeader entryLocaleControl={
-        <ShellLocaleSwitcher
-          currentLocale={locale}
-          options={[{ locale: "zh-CN", nativeName: "\u7b80\u4f53\u4e2d\u6587" }, { locale: "en-US", nativeName: "English" }]}
-          panelLabel={locale === "zh-CN" ? "\u8bed\u8a00\u9009\u62e9" : "Language"}
-          buttonLabel={locale === "zh-CN" ? "\u5207\u6362\u8bed\u8a00" : "Change language"}
-          buttonClassName="product-display-control"
-          onLocaleChange={(value) => {
-            setLocale(value);
-            try { localStorage.setItem(LOCALE_STORAGE, value); } catch {}
-          }}
-        />
-      } />
-      <ProductGate productName={BRAND.displayName} destination={destination} failure={failure} locale={locale} landing={landing} />
-      <ProductFooter />
-    </div>
-  );
+  const chrome = usePublicEntryChrome("customer");
+  const zh = chrome.locale === "zh-CN";
+  const positioning = zh ? "统一工作空间" : "Unified workspace";
+
+  if (landing) {
+    const example = productExperience.example?.label;
+    return (
+      <PublicEntryPage
+        {...chrome}
+        plane="customer"
+        title={chrome.productName}
+        hint={zh
+          ? `开始工作、继续对话${example ? `，或进入 ${example}` : ""}。`
+          : `Start work or continue a conversation.${example ? ` Open ${example} to try the example.` : ""}`}
+        positioning={positioning}
+        enterHref={productGateHref(destination)}
+        enterLabel={zh ? "进入工作空间" : "Open workspace"}
+        descriptionSecondary="Your work, connected"
+      />
+    );
+  }
+
+  return <ProductGate key={JSON.stringify([destination, failure])}
+    chrome={chrome} destination={destination} failure={failure} positioning={positioning} />;
 }

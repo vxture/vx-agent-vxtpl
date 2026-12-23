@@ -14,6 +14,7 @@ export interface ChatContext {
   scopeKey: string;
   tier: string | null;
   productAccess: boolean;
+  durableAssistant?: boolean;
   models: GatedOption[];
   defaultModelCode?: string | null;
   atlasSource?: "live" | "mock";

@@ -7,6 +7,9 @@
  * @date 2026-11-25
  */
 
+import type { RecentWorkItem as FrameworkWorkItem } from "@vxturestudio/app-framework/contracts";
+import { productRoutes } from "./product-experience";
+
 export interface RecentWorkItem {
   id: string;
   updatedAt: string;
@@ -32,3 +35,11 @@ export type WorkRecordResult =
 
 export const ALL_WORK_PAGE_SIZE = 12;
 export const HOME_WORK_LIMIT = 6;
+
+export function toFrameworkWorkItem({ progress, ...item }: RecentWorkItem): FrameworkWorkItem & { href: string } {
+  return {
+    ...item,
+    href: `${productRoutes.work}/${encodeURIComponent(item.id)}`,
+    ...(progress && { progress: { ...progress, stages: progress.stages.map(stage => ({ ...stage, id: stage.label })) } }),
+  };
+}

@@ -1,8 +1,9 @@
-import { Section, Stack, StatusBadge } from "../../ds";
+import { ButtonLink, Card, StatusBadge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, ViewHeader } from "../../ds";
+import { ListPageTemplate } from "../../framework/page-templates";
 import { TIERS, SUBSCRIPTION_STATUSES, hasProductAccess, hasDataAccess, ctaFor } from "../../entitlement/types";
 import type { Tier, SubscriptionStatus } from "../../entitlement/types";
 import { makeEntitlement } from "../../entitlement/resolver";
-import { ProductContent } from "../../framework/product-content";
+import "../../styles/verification.css";
 
 // Subscription-tier verification (product_240 section 7): the five tiers x six
 // statuses (plus the null / bundled-only edge cases) with their gate + CTA
@@ -64,60 +65,39 @@ export default function EntitlementMatrixPage() {
     }),
   }));
   return (
-    <ProductContent>
-      <Stack gap="xs">
-        <div className="eyebrow">Verification surface</div>
-        <Section
-          level={1}
-          title="Entitlement gating matrix"
-          description={
-            <span className="block max-w-[62ch]">
-              Offline demonstration of the C2 gating and CTA rules (product_220 section 3). UI gate ={" "}
-              <code>tier != null</code>; data gate = <code>tier != null || bundled</code>.
-            </span>
-          }
-        >
-          <div className="table-wrap">
-            <table className="ref">
-              <thead>
-                <tr>
-                  <th>status (bundled)</th>
-                  <th>UI access</th>
-                  <th>data access</th>
-                  <th>CTA</th>
-                </tr>
-              </thead>
-              {data.map((g) => (
-                <tbody key={g.heading}>
-                  <tr>
-                    <th colSpan={4} scope="colgroup" className="tier-heading">
-                      {g.heading}
-                    </th>
-                  </tr>
-                  {g.rows.map((r) => (
-                    <tr key={r.label}>
-                      <td>
-                        {r.label}
-                        {r.bundled ? " [bundled]" : ""}
-                      </td>
-                      <td>{yesNo(r.productAccess)}</td>
-                      <td>{yesNo(r.dataAccess)}</td>
-                      <td>
-                        <span className="mono">{r.cta}</span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
+    <ListPageTemplate header={<ViewHeader title="权益规则"
+      description="查看不同套餐和订阅状态对应的产品准入、数据权限与恢复操作。" />}
+      table={<Card className="gap-0 p-0">
+        <Table aria-label="订阅档位和权限规则">
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">订阅状态</TableHead>
+              <TableHead scope="col">产品准入</TableHead>
+              <TableHead scope="col">数据权限</TableHead>
+              <TableHead scope="col">恢复操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          {data.map(group => (
+            <TableBody key={group.heading}>
+              <TableRow>
+                <TableHead colSpan={4} scope="rowgroup" className="bg-muted text-foreground">{group.heading}</TableHead>
+              </TableRow>
+              {group.rows.map(row => (
+                <TableRow key={row.label}>
+                  <TableCell>{row.label}{row.bundled ? " [bundled]" : ""}</TableCell>
+                  <TableCell>{yesNo(row.productAccess)}</TableCell>
+                  <TableCell>{yesNo(row.dataAccess)}</TableCell>
+                  <TableCell><code>{row.cta}</code></TableCell>
+                </TableRow>
               ))}
-            </table>
-          </div>
-        </Section>
-      </Stack>
-
-      <nav className="page-links" aria-label="Related diagnostics">
-        <a href="/status">-&gt; integration status</a>
-        <a href="/chat">-&gt; chat capability verification</a>
-      </nav>
-    </ProductContent>
+            </TableBody>
+          ))}
+        </Table>
+      </Card>}
+      footer={<nav className="flex flex-wrap gap-xs" aria-label="相关诊断">
+        <ButtonLink href="/status" variant="ghost" size="sm">接入状态</ButtonLink>
+        <ButtonLink href="/chat/verification" variant="ghost" size="sm">对话能力验收</ButtonLink>
+      </nav>}
+    />
   );
 }

@@ -16,7 +16,7 @@ function productPath(value: string | null | undefined): string {
   const path = safeReturnTo(value);
   try {
     const pathname = decodeURIComponent(new URL(path, "https://product.invalid").pathname);
-    if (pathname !== "/" && !/^\/(?:api|auth|gate|_next)(?:\/|$)/i.test(pathname) && !pathname.startsWith("//") && !pathname.includes("\\")) {
+    if (pathname !== "/" && !/^\/(?:api|auth|gate|operations|_next)(?:\/|$)/i.test(pathname) && !pathname.startsWith("//") && !pathname.includes("\\")) {
       return path;
     }
   } catch {
@@ -29,8 +29,9 @@ export function gateDestination(value: string | null | undefined): string {
   return productPath(value);
 }
 
-export function gateLoginHref(destination: string): string {
-  return `/auth/login?returnTo=${encodeURIComponent(productGateHref(productPath(destination)))}`;
+export function gateLoginHref(destination: string, switchUser = false): string {
+  const returnTo = encodeURIComponent(productGateHref(productPath(destination)));
+  return `/auth/login?returnTo=${returnTo}${switchUser ? "&switch=1" : ""}`;
 }
 
 export function gateFailureHref(returnTo: string | undefined, failure: GateFailure): string {

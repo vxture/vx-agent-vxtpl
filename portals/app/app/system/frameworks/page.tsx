@@ -1,29 +1,15 @@
-/**
- * Entry page for the development framework catalogue.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Page
- * @author AI-Generated
- * @date 2026-11-25
- */
-
-import Link from "next/link";
-import { ProductHeader } from "../../framework/product-chrome";
-import { ProductContent } from "../../framework/product-content";
-import { frameworkSamples } from "./catalog";
+import { EntryCard, Grid, ViewHeader } from "../../ds";
+import { DashboardTemplate } from "../../framework/page-templates";
+import { frameworkSamples } from "../../framework/preview-catalog";
 
 export default function FrameworkCatalogue() {
   return (
-    <div className="product-framework">
-      <ProductHeader workspace />
-      <ProductContent>
-        <h1 className="text-title-xl">Platform product frameworks</h1>
-        <ul className="framework-catalogue">
-          {frameworkSamples.map(({ key, title, href, summary }) => (
-            <li key={key}><Link href={href}>{title}</Link><p>{summary}</p></li>
-          ))}
-        </ul>
-      </ProductContent>
-    </div>
+    <DashboardTemplate header={<ViewHeader title="Platform product frameworks" />}
+      entries={<Grid gap="md" className="grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+        {frameworkSamples.map(({ key, title, href, summary, icon }) => (
+          <EntryCard key={key} href={href} title={title} description={summary} icon={icon} />
+        ))}
+      </Grid>}
+    />
   );
 }

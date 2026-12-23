@@ -1,0 +1,57 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { createWorkforceSessionClient } from "@vxturestudio/app-framework/client";
+import type { SessionSnapshot } from "@vxturestudio/app-framework/contracts";
+import type { WorkforceGateState } from "@vxturestudio/app-framework/gates";
+import { GatePage } from "@vxturestudio/app-framework/gates/react";
+import { usePublicEntryChrome } from "../access/public-entry-chrome";
+import { ProductApplicationShell, shellSession } from "../framework/product-shell";
+
+export function OperationsEntry({ gate, destination = "/operations", children }: {
+  gate: WorkforceGateState | null;
+  destination?: string;
+  children?: ReactNode;
+}) {
+  const router = useRouter();
+  const chrome = usePublicEntryChrome("workforce");
+
+  if (gate !== null) {
+    return <GatePage {...chrome} selection={{ plane: "workforce", state: gate }}
+      routes={{ signin: `/operations/auth/login?returnTo=${encodeURIComponent(destination)}` }}
+      positioning="YOUR WORK, CONNECTED" onRecheck={() => {
+        if (new URLSearchParams(window.location.search).get("result") === "unavailable") router.replace(destination);
+        else router.refresh();
+      }} />;
+  }
+
+  return <OperationsShell>{children}</OperationsShell>;
+}
+
+function OperationsShell({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const [snapshot, setSnapshot] = useState<SessionSnapshot>(() => shellSession("workforce", "loading"));
+
+  useEffect(() => {
+    const session = createWorkforceSessionClient();
+    let mounted = true;
+    const update = () => {
+      const next = session.current();
+      if (!mounted || !next || next.plane !== "workforce") return;
+      setSnapshot(next);
+      if (next.status === "anonymous") router.refresh();
+    };
+    const unsubscribe = session.subscribe(update);
+    void session.read().then(update).catch(() => {
+      if (mounted) setSnapshot(shellSession("workforce", "unavailable"));
+    });
+    return () => {
+      mounted = false;
+      unsubscribe();
+      session.dispose();
+    };
+  }, [router]);
+
+  return <ProductApplicationShell snapshot={snapshot}>{children}</ProductApplicationShell>;
+}

@@ -27,8 +27,14 @@ export const productRoutes = {
   work: "/home/work",
   play: "/play",
   chat: "/chat",
+  chatVerification: "/chat/verification",
+  assistant: "/assistant",
   gate: "/gate",
   platformCheck: "/platform-check",
+  entitlementMatrix: "/entitlement-matrix",
+  help: "/help",
+  activity: "/home/activity",
+  settings: "/settings",
   frameworks: "/system/frameworks",
 } as const;
 

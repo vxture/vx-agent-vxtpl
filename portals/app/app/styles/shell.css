@@ -1,0 +1,70 @@
+@layer vxtpl {
+  /* FW fixes the badge tone. Use the DS warning colors for ADMIN. */
+  .vx-product-shell[data-plane="workforce"] .vx-shell-brand > [data-slot="badge"] {
+    border-color: var(--warning-border);
+    background-color: var(--warning-muted);
+    color: var(--warning-text);
+  }
+
+  /* The shared launcher remains available when a sidebar would crowd the page. */
+  @media (max-width: 639px) {
+    .vx-product-shell .vx-shell-body > [data-slot="shell-sidebar-frame"] {
+      display: none;
+    }
+  }
+
+  /* The FW header has no compact trigger slots for scope and search yet. */
+  @media (max-width: 767px) {
+    .vx-product-shell .vx-product-header {
+      padding-inline: var(--space-sm);
+    }
+
+    .vx-product-shell .vx-product-header :is([data-group="G4"], [data-group="G6"]) > button {
+      inline-size: var(--spacing-icon-xl);
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    .vx-product-shell .vx-product-header [data-group="G4"] > button > :is(span, svg ~ svg),
+    .vx-product-shell .vx-product-header [data-group="G6"] > button > :is(span, kbd) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 479px) {
+    /* FW sets display on all header groups outside a CSS layer. */
+    .vx-product-shell .vx-product-header [data-group="G8"] {
+      display: none !important;
+    }
+
+    /* DS Launcher uses inline column tracks based on the number of groups. */
+    [data-slot="popover-content"]:has(> [data-slot="launcher-groups"]) > :is([data-slot="launcher-shortcuts"], [data-slot="launcher-groups"]) {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    [data-slot="launcher-groups"] > section {
+      border-inline-width: 0;
+    }
+
+    [data-slot="launcher-groups"] > section + section {
+      margin-block-start: var(--space-md);
+      padding-block-start: var(--space-md);
+      border-block-start: 1px dashed var(--stroke-subtle);
+    }
+  }
+
+  @media (max-width: 359px) {
+    .vx-product-shell .vx-shell-brand > .vx-identity-product > span {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .vx-product-shell[data-plane="customer"] .vx-shell-brand > [data-slot="badge"] {
+      display: none;
+    }
+  }
+}

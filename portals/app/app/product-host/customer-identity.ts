@@ -18,7 +18,7 @@ export function createCustomerIdentity(input: {
 }) {
   function selected(): boolean {
     const value = input.mode();
-    if (value === undefined || value === "legacy") return false;
+    if (!value || value === "legacy") return false;
     if (value !== "registered") throw Error("Invalid product identity mode");
     return true;
   }

@@ -7,7 +7,7 @@ function fixture(api) {
   const association = { productId: reg.productId, subject, authorized: true, role: "owner", revision: "3", ownerMissing: false };
   let fact = { context: { plane: "workforce", partition: reg.namespace, scopeKey: reg.productId, generation: reg.generation, bindingRevision: String(reg.generation) }, subject, platformEligibility: "allowed", platformRevision: "3", roleRevision: "4", roles: ["owner"], scopes: {} };
   const audits = [], port = { current: async () => fact, resourceAllowed: async () => false, audit: async event => { audits.push(event); } };
-  const policy = api.createVxtplOperationsPolicy({ source, registration: reg, permissions: () => port, audit: async () => {} });
+  const policy = api.createProductOperationsPolicy({ source, registration: reg, permissions: () => port, audit: async () => {} });
   return { env, source, reg, association, policy, port, audits, fact: () => fact, set: changes => { fact = { ...fact, ...changes }; } };
 }
 
@@ -45,7 +45,7 @@ export const vt02Cases = [
   }],
   ["the local permission store receives the exact action and target", async api => {
     const f = fixture(api), calls = [];
-    const policy = api.createVxtplOperationsPolicy({
+    const policy = api.createProductOperationsPolicy({
       source: f.source, registration: f.reg,
       permissions: (association, action, resource) => {
         calls.push([association.subject, action, resource]);
@@ -70,7 +70,7 @@ export const vt02Cases = [
   }],
   ["registered shared workforce runtime mounts actual product routes without borrowing customer session", async api => {
     const f = fixture(api), host = api.createProductPlaneHost(f.source);
-    const apps = api.mountRegisteredVxtplPlanes({ source: f.source, host, workforce: {
+    const apps = api.mountRegisteredProductPlanes({ source: f.source, host, workforce: {
       redis: { eval: async () => { throw Error("No session access expected"); } },
       permissions: () => f.port, audit: async () => {},
       presentation: { workforceResources: () => { throw Error("Unauthenticated"); }, workforceHistory: () => { throw Error("Unauthenticated"); } },
@@ -87,7 +87,7 @@ export const vt02Cases = [
   }],
   ["mount failure rolls back prior shared runtimes", async api => {
     const f = fixture(api), host = api.createProductPlaneHost(f.source);
-    assert.throws(() => api.mountRegisteredVxtplPlanes({ source: f.source, host,
+    assert.throws(() => api.mountRegisteredProductPlanes({ source: f.source, host,
       customer: { redis: { eval: async () => null }, presentation: { customer: { resources: () => { throw Error("Unused"); } } }, customerAccess: { binding: async () => { throw Error("Unused"); } } },
       workforce: { redis: {}, presentation: {}, permissions: () => f.port, audit: async () => {} } }));
     assert.equal(await host.dispatch("customer", new Request("http://127.0.0.1:4000/auth/session")), null);
@@ -95,7 +95,7 @@ export const vt02Cases = [
   }],
   ["both registered planes coexist with separate anonymous DTOs and exact route ownership", async api => {
     const f = fixture(api), host = api.createProductPlaneHost(f.source), redis = { eval: async () => { throw Error("Unexpected session lookup"); } };
-    const apps = api.mountRegisteredVxtplPlanes({ source: f.source, host,
+    const apps = api.mountRegisteredProductPlanes({ source: f.source, host,
       customer: { redis, presentation: { customer: { resources: () => { throw Error("Unused"); } } }, customerAccess: { binding: async () => { throw Error("Unused"); } } },
       workforce: { redis, presentation: { workforceResources: () => { throw Error("Unused"); }, workforceHistory: () => { throw Error("Unused"); } }, permissions: () => f.port, audit: async () => {} } });
     try {
@@ -110,7 +110,7 @@ export const vt02Cases = [
   ["trusted startup installs the actual registered composition and releases both plane mounts", async api => {
     const f = fixture(api), host = api.createProductPlaneHost(f.source), redis = { eval: async () => null };
     let opened = 0, disposed = 0;
-    const bootstrap = api.createVxtplIdentityBootstrap({ source: f.source, host, customerMode: "registered",
+    const bootstrap = api.createProductIdentityBootstrap({ source: f.source, host, customerMode: "registered",
       openRedis: async () => { opened++; return { redis, dispose: () => { disposed++; } }; },
       customer: { presentation: { customer: { resources: () => { throw Error("Unused"); } } }, customerAccess: { binding: async () => { throw Error("Unused"); } } },
       workforce: { presentation: { workforceResources: () => { throw Error("Unused"); }, workforceHistory: () => { throw Error("Unused"); } }, permissions: () => f.port, audit: async () => {} } });
@@ -122,12 +122,12 @@ export const vt02Cases = [
     bootstrap.dispose(); assert.equal(host.ready("customer"), false); assert.equal(host.ready("workforce"), false);
     assert.equal(disposed, 1);
     assert.throws(() => identity.cookieName());
-    assert.throws(() => api.createVxtplIdentityBootstrap({ source: f.source, host, customerMode: "registered" }));
+    assert.throws(() => api.createProductIdentityBootstrap({ source: f.source, host, customerMode: "registered" }));
   }],
   ["Redis startup failure can retry, and mount failure unwinds Redis and prior plane mounts", async api => {
     const f = fixture(api), host = api.createProductPlaneHost(f.source);
     let opened = 0, disposed = 0, workforceMounts = 0;
-    const bootstrap = api.createVxtplIdentityBootstrap({ source: f.source, customerMode: "registered",
+    const bootstrap = api.createProductIdentityBootstrap({ source: f.source, customerMode: "registered",
       host: { ...host, mount(reg, app) {
         if (reg.plane === "workforce") { workforceMounts++; throw Error("Fixture mount failure"); }
         return host.mount(reg, app);

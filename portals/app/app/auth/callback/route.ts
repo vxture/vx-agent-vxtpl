@@ -7,6 +7,7 @@ import { authBindingCookieName, clearCookieOptions, isAuthState, sessionCookieOp
 import { randomToken } from "../lib/pkce";
 import { isInteractionRequired } from "../lib/sso";
 import { gateFailureHref, type GateFailure } from "../../access/destination";
+import { registeredCallbackResponse } from "../../access/registered-callback";
 import { safeReturnTo } from "../lib/return-to";
 import { customerIdentity } from "../../product-host/runtime";
 
@@ -25,7 +26,7 @@ function gateFailureResponse(returnTo: string | undefined, reason: GateFailure):
 
 export async function GET(req: Request): Promise<Response> {
   const registered = await customerIdentity.route(req);
-  if (registered) return registered;
+  if (registered) return registeredCallbackResponse(registered, failure => gateFailureHref(undefined, failure));
   const cfg = getOidcConfig();
   const url = new URL(req.url);
   const code = url.searchParams.get("code");

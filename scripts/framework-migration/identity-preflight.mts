@@ -29,14 +29,12 @@ async function main() {
     { id: "workforce-registration", passed: configuration.registrations.workforce === "ready" },
     { id: "registered-customer-mode", passed: configuration.customerMode === "registered" },
     { id: "redis-configuration", passed: configuration.redis === "configured" },
-    // The actual Framework bootstrap will be wired in a separate product adoption change.
-    { id: "trusted-production-bootstrap", passed: false },
   ];
   console.log(JSON.stringify({
     schemaVersion: 1, product: BRAND.productCode, channel,
-    scope: "local identity deployment preflight",
+    scope: "local identity configuration and package preflight",
     ...configuration, checks, packageChecks: cohort.checks,
-    ready: checks.every(check => check.passed), livePlatformVerified: false,
+    ready: checks.every(check => check.passed), runtimeMounted: false, livePlatformVerified: false,
   }, null, 2));
   if (process.argv.includes("--strict") && checks.some(check => !check.passed)) process.exitCode = 1;
 }

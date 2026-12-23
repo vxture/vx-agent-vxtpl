@@ -93,3 +93,15 @@ test("an unversioned invalidation and a failed transaction cannot consume the li
   assert.equal(await d.store.instanceStatus("ws_1", PRODUCT), "deprovisioned");
   assert.equal(await d.store.isCurrentProvisioned(started.change!), false);
 });
+
+test("the ACK evidence belongs to the current provisioning version and workspace", async () => {
+  const d = deps();
+  const workspace = "ws_1";
+  const first = await handleProvisioning(ev({ id: "p1", seq: 1 }), d);
+  assert.deepEqual(await d.store.instanceEvidence(workspace, PRODUCT), { status: "provisioned", acknowledged: false });
+  await d.store.recordAcknowledgement(first.change!);
+  assert.deepEqual(await d.store.instanceEvidence(workspace, PRODUCT), { status: "provisioned", acknowledged: true });
+  assert.deepEqual(await d.store.instanceEvidence("ws_2", PRODUCT), { status: null, acknowledged: false });
+  await handleProvisioning(ev({ id: "p2", seq: 2 }), d);
+  assert.deepEqual(await d.store.instanceEvidence(workspace, PRODUCT), { status: "provisioned", acknowledged: false });
+});

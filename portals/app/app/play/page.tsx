@@ -7,7 +7,7 @@ import { productRoutes } from "../framework/product-experience";
 import { SessionExit } from "../access/session-exit";
 import { GameView, type GameFinish } from "./deck/game-view";
 import { AvatarBadge, BoardModule, RecordsModule } from "./deck/panels";
-import "./deck/deck.css";
+import "../styles/emberstorm.css";
 
 // Emberstorm owns the fullscreen surface. Workspace routes use shared chrome.
 //

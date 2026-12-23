@@ -1,5 +1,24 @@
 # The app workspace
 
+The RP04 development branch pins App Framework and its server package to
+`1.0.0-rc.0`, with Design System `18.0.0-rc.0`. The product importer and
+GitHub Packages tarball integrity are checked by `pnpm audit:cohort --strict`.
+The stable cohort audit continues to reject prerelease packages.
+
+Next instrumentation mounts registered identity only in the Node runtime.
+The customer plane opts in through `VXTPL_IDENTITY_RUNTIME=registered`.
+Workforce requires its own registration and uses the product's PostgreSQL
+grants and audit store. Apply the reviewed workforce migration through the
+existing db-init process before enabling the operator plane in a deployment.
+The product-owned Redis connection must pass its startup check before either
+selected plane is mounted. Customer entitlement cache invalidation covers
+the application and registered Framework caches. Workforce history projection
+and resource metric inventories remain outside this identity adoption batch.
+
+The identity preflight checks installed packages and local configuration.
+A running server and real platform verification supply separate deployment
+evidence.
+
 ## Layout
 
 A pnpm workspace with two packages under `portals/`, per the governance
@@ -83,7 +102,44 @@ tells open pages when their RP session ends. A transport reconnect rechecks
 the session store. Chat opens its recovery overlay and retains the draft.
 Ordinary work pages and Emberstorm return to the gate.
 
+## Assistant workspace
+
+`/chat`, `/assistant` and the header assistant use the same Framework AI
+panel, task session and workspace-scoped history. The full-page presentations
+pair the conversation with the Framework canvas for progress, results and
+available Atlas or Runos receipts. Switching presentation or closing a dock
+keeps the task and draft in the current product scope.
+
+The assistant starts in confirm-each-turn mode. Direct text chat is available,
+and Runos skills still require approval. The composer supports UTF-8 text and
+Markdown attachments for plain conversation. Voice input is a visual control.
+Drafts and pending intents are journaled in session storage. Completed results
+and recovered task status come from the assistant service. A no-database local
+development workspace runs the same task flow with process-local storage that
+resets on restart. Past offline tab records can be read from the verification
+page.
+
+`/chat/verification` keeps the Atlas route and direct-model selectors, Runos
+test samples and per-turn diagnostic receipts. The page uses its existing
+workspace-scoped IndexedDB history. Both surfaces enforce the same product
+access, model grants, skill authorization and metering in `/api/chat`.
+
 ## Product access and provisioning
+
+The operations integration page uses the published Framework diagnostics view.
+Its GET report checks the registered workforce session, the current platform
+association and the local `integration.read` grant before reading evidence and
+again before returning it. The directory preflight uses Framework's owner and
+`members.read` checks. The report contains observations and an opaque scope key.
+Authorization decisions use the existing workforce audit store.
+
+Customer acceptance runs at `/platform-check` with a separate account and
+workspace. Opening the page reads status and available receipts. Metering replay,
+Atlas route and model inference, and the Runos sample still require an explicit
+operation in the registered acceptance workspace. Successful receipts can be
+read again within the same UTC day and scope. The integration report links to
+these actions and marks ACK orchestration, reservation, absolute usage gauges
+and Atlas data services as planned.
 
 The web gate, chat, game APIs and recent work read the current platform seat
 for the verified account and workspace before returning protected data or
@@ -182,8 +238,8 @@ or usage recording. A recovery check for the same scope restores the mounted
 conversation. A different scope starts clean. Recovery only reads the catalogue,
 and the user chooses whether to send the previous draft.
 
-`/chat` is the surface worth reading first, because one user action exercises the
-whole integration chain:
+`/chat/verification` shows how one user action exercises the whole integration
+chain:
 
 1. **Session** - `api/chat/route.ts` resolves the RP session cookie to an
    `AuthUser` plus the raw access token (`auth/lib/session.ts`). No session, no
@@ -290,3 +346,36 @@ removes its database and service role. `VT05_OUTPUT` chooses the evidence folder
 The result records the installed package hashes, actual adapter and DDL hashes,
 type check and PostgreSQL cases. Candidate validation uses synthetic authority
 and upstream responses.
+
+
+## Assistant tasks and text attachments
+
+The development RC branch pins Framework AI and AI Server to the same published
+version. With `DATABASE_URL` configured the product assistant dock, `/chat` and
+`/assistant` use the same Framework session and PostgreSQL task endpoints.
+The existing `/api/chat` turn path continues handling the Atlas model grant,
+Runos skill authorization and usage record for both entry points.
+
+`/api/assistant/[operation]` derives the customer scope from the verified session,
+workspace membership and configuration generation. Writes require the app's
+origin and the verified chat scope header. Submit, confirm and cancel record
+durable receipts. After responding, Next.js schedules a bounded queue pass
+within the same verified customer scope. The pass rechecks the session,
+workspace seat and applicable grants before execution. The browser polls
+read-only snapshots while a task is pending; a reload or history read never
+dispatches work. An unclaimed task can be explicitly woken after reconnecting
+or after a process restart. An independent worker would require a durable
+execution grant that can be revalidated outside the initiating request.
+Claimed or unknown actions remain fenced against replay. Cancellation is
+available before external dispatch.
+
+The upload accepts up to two UTF-8 `.txt` or `.md` files per message, 4 KiB
+each, with an inventory cap of 40 immutable uploads per scope. The product
+stores private text in `vxtpl_ai.attachment`. Framework receives only opaque file
+metadata. Each execution verifies the exact metadata and ownership before
+reading the text. Attachments are available for plain conversation; format
+conversion, binary uploads and retention automation need their own acceptance.
+Removing an attachment from a draft leaves its immutable storage object
+available to existing tasks. Production requires the numbered storage DDL
+applied through db-init and the configured product origin, deployment ID and
+generation.

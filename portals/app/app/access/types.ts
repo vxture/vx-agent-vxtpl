@@ -52,6 +52,6 @@ export type AccessState =
 
 /** Whether this state should let the visitor through to the product. */
 export function isThrough(state: AccessState): boolean {
-  if (state.status === "open") return true;
-  return state.status === "authenticated" && state.gates.productAccess;
+  if (state.status === "open") return state.reason === "dev-no-oidc";
+  return state.status === "authenticated" && state.gates.productAccess === true;
 }

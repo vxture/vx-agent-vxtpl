@@ -4,7 +4,7 @@ Start here if you are an AI agent working in this repo.
 
 ## What this repo is
 
-This is `vxtpl`: a Vxture product deployed at `https://vxtpl.vxture.com` (worker02)
+This is `vxtpl`: a Vxture product deployed at `https://vxtpl.ruyin.work` (worker02)
 AND the reference build new product repos are copied from (ADR-001). Both, on
 purpose - see `docs/20-specs/10-product-definition.md`.
 
