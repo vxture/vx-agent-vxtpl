@@ -32,12 +32,12 @@ alone would have produced a client that was wrong in three places.
   value is what lets a turn that spent a capability call and model tokens be
   totalled back up as one unit of work; two ids would silently make that
   impossible.
-- **Live route discovery.** Chat and `/platform-check` read Atlas
+- **Live route discovery.** Chat and `/operations/integration/sample` read Atlas
   `GET /v1/model-routes` to find active chat routes granted to the calling
   product. Both paths apply the workspace tier and recheck the directory
   before inference.
 - **Direct model inference.** The designated operator can read the active
-  catalog in `/platform-check` and run the same sample by `modelCode`. Atlas
+  catalog in `/operations/integration/sample` and run the same sample by `modelCode`. Atlas
   checks the selected model's grants during inference. Route and model
   receipts retain the requested target and the serving model.
 - **Skills never auto-retry.** Every attempt is billed and audited, and the
@@ -51,7 +51,7 @@ alone would have produced a client that was wrong in three places.
    login and every S2S call.
 2. Atlas product route grants for vxtpl. Grant at least one active chat route
    eligible at the test workspace's tier, then check the selected route in
-   `/platform-check`.
+   `/operations/integration/sample`.
 3. Workspace coverage. Minting is gated on vxtpl itself holding a subscription or
    provisioned state in the workspace it speaks for - the check is on the CALLER,
    not the callee.
