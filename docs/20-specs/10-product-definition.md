@@ -28,11 +28,12 @@ board, identity, and conversion. Records and the board stay in collapsible rails
 |-------|-----------|
 | `/` | Public product entry in overview mode. Direct mode opens the configured module through the existing access controls. |
 | `/gate` | Checks the session and workspace entitlement before opening the requested destination. |
-| `/home` | Workspace home with the day's greeting, chat and Emberstorm entry points, and recent challenge records when history is available. |
+| `/home` | Workspace overview, with an entry that opens the embedded assistant, Emberstorm, and recent challenge records when history is available. |
 | `/home/work`, `/home/work/:id` | Personal challenge history for the active workspace and current season, with the same history limits as the deck. Record details check access again. |
 | `/play` | Emberstorm fullscreen deck. Old `/challenge` links redirect here and retain their query parameters. |
-| `/chat` | Tier-gated workspace conversation. It shares tasks, drafts and history with the assistant dock and canvas. Limits: 500 chars/message, 20 messages of model context, and 6 turns/minute per (workspace, sub). |
-| `/assistant` | Workspace assistant canvas. The conversation panel also opens from the product header. The canvas shows the current response, progress and available provider receipts. |
+| `/chat` | Protected compatibility route for bookmarks. It opens the embedded assistant on `/home`. |
+| `/assistant` | Super assistant mode, with the conversation and collaboration canvas. It shares tasks, drafts and history with the business-page assistant and shows progress and available provider receipts. |
+| `/settings` | Protected customer configuration page reached from the product header. Displays the current workspace using the Framework settings template. |
 | `/platform-check` | Optional read-only tenant overview with current workspace subscription and product access. Disabled by default. |
 | `/operations`, `/operations/integration` | Independent workforce entry and integration report. Reporting requires a local `integration.read` grant. |
 | `/operations/integration/sample` | Register a separate customer session to verify platform integration. Execute metering replay, Atlas route and model samples, and the Runos sample with `integration.execute`. |

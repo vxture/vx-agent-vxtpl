@@ -1,7 +1,7 @@
 import { BRAND } from "@vxtpl/shared/brand";
 import { requireProductPage, type ProductPageQuery } from "../../access/require-product-page";
 import { WorkspaceHomePage } from "../../framework/page-templates";
-import { productExperience, productRoutes } from "../../framework/product-experience";
+import { homeAssistantHref, productExperience, productRoutes } from "../../framework/product-experience";
 import { HOME_WORK_LIMIT, toFrameworkWorkItem } from "../../framework/recent-work";
 import { readRecentWork } from "../../framework/recent-work.server";
 
@@ -26,7 +26,7 @@ export default async function WorkspaceHome({ searchParams }: { searchParams: Pr
           title: headlineRotation.settings.pool[0],
           description: "继续最近的工作，或用助手梳理下一步。",
           actions: [
-            { id: "chat", label: "开始对话", href: productRoutes.chat, icon: "chat-circle" },
+            { id: "chat", label: "开始对话", href: homeAssistantHref, icon: "chat-circle" },
             ...(latest ? [{ id: "latest", label: "查看上次记录", href: `${productRoutes.work}/${latest.id}`, secondary: true }] : []),
           ],
         }}
@@ -49,7 +49,7 @@ export default async function WorkspaceHome({ searchParams }: { searchParams: Pr
         quickActions={{
           title: "常用操作",
           items: [
-            { id: "start-chat", title: "开始对话", icon: "chat-circle", href: productRoutes.chat },
+            { id: "start-chat", title: "开始对话", icon: "chat-circle", href: homeAssistantHref },
             ...(example ? [{ id: "challenge", title: example.label, icon: "play" as const, href: example.href }] : []),
           ],
         }}

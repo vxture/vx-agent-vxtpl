@@ -43,6 +43,8 @@ export const productRoutes = {
 } as const;
 
 export const showTenantPlatformOverview = config.tenantPlatformOverview === true;
+export const openAssistantQuery = "assistant";
+export const homeAssistantHref = `${productRoutes.home}?${openAssistantQuery}=open`;
 
 export const productExperience: ProductExperience = {
   homeHeadline: parseHeadlineSettings(config.homeHeadline),
