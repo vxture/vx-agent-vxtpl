@@ -12,7 +12,8 @@
 #   bash deploy.sh prune     # drop old release images for the current environment
 #
 # The image tag + registries come from the environment CI sets:
-#   IMAGE_REGISTRY / IMAGE_NAMESPACE / IMAGE_TAG (primary = GHCR),
+#   IMAGE_DIGEST / FALLBACK_IMAGE_DIGEST for a verified release,
+#   IMAGE_REGISTRY / IMAGE_NAMESPACE / IMAGE_TAG for a legacy rollback,
 #   FALLBACK_IMAGE_REGISTRY / FALLBACK_IMAGE_NAMESPACE (ACR).
 set -euo pipefail
 
@@ -71,6 +72,7 @@ compose() {
   IMAGE_REGISTRY="${IMAGE_REGISTRY:-ghcr.io}" \
   IMAGE_NAMESPACE="${IMAGE_NAMESPACE:-vxture}" \
   IMAGE_TAG="${IMAGE_TAG:-latest}" \
+  IMAGE_REFERENCE="${IMAGE_REFERENCE:-}" \
   docker compose --project-name "$PROJECT_NAME" --env-file "$ENV_FILE" -f "$COMPOSE_FILE" "$@"
 }
 
@@ -87,32 +89,58 @@ cmd_directories() {
 
 cmd_start() {
   local reg="${IMAGE_REGISTRY:-ghcr.io}" ns="${IMAGE_NAMESPACE:-vxture}" tag="${IMAGE_TAG:-latest}"
-  local primary="${reg}/${ns}/${IMAGE_NAME}:${tag}"
-  log "pulling ${primary}"
-  # Reserve time in the deployment job for the mirror if a pull stalls.
-  if ! timeout --kill-after=15s 15m docker pull "$primary"; then
-    local fb="${FALLBACK_IMAGE_REGISTRY:-}/${FALLBACK_IMAGE_NAMESPACE:-}/${IMAGE_NAME}:${tag}"
-    log "primary pull failed; trying fallback ${fb}"
-    docker pull "$fb"
-    docker tag "$fb" "$primary"
+  local primary="$reg/$ns/$IMAGE_NAME:$tag"
+  local fallback="${FALLBACK_IMAGE_REGISTRY:-}/${FALLBACK_IMAGE_NAMESPACE:-}/$IMAGE_NAME:$tag"
+  if [[ -n "${IMAGE_DIGEST:-}" || -n "${FALLBACK_IMAGE_DIGEST:-}" ]]; then
+    [[ "${IMAGE_DIGEST:-}" =~ ^sha256:[0-9a-f]{64}$ && "${FALLBACK_IMAGE_DIGEST:-}" =~ ^sha256:[0-9a-f]{64}$ ]] ||
+      { log "both verified image digests are required"; return 1; }
+    primary="$reg/$ns/$IMAGE_NAME@$IMAGE_DIGEST"
+    fallback="${FALLBACK_IMAGE_REGISTRY:-}/${FALLBACK_IMAGE_NAMESPACE:-}/$IMAGE_NAME@$FALLBACK_IMAGE_DIGEST"
   fi
-  # Data-array box: full-stack recreate is fine.
+
+  local image="$primary"
+  log "pulling $primary"
+  if ! timeout --kill-after=15s 15m docker pull "$primary"; then
+    log "primary pull failed; trying fallback $fallback"
+    timeout --kill-after=15s 15m docker pull "$fallback"
+    image="$fallback"
+    if [[ -z "${IMAGE_DIGEST:-}" ]]; then
+      docker tag "$fallback" "$primary"
+      image="$primary"
+    fi
+  fi
   compose pull redis db || true
-  compose up -d
+  IMAGE_REFERENCE="$image" compose up -d --no-build --pull never
   log "started"
+}
+
+release_healthy() {
+  if [[ -z "${EXPECTED_RELEASE_SHA:-}" && -z "${EXPECTED_RELEASE_TAG:-}" ]]; then
+    docker exec "${PROJECT_NAME}-app" wget -qO- "http://127.0.0.1:${APP_CONTAINER_PORT}/api/health" >/dev/null 2>&1
+    return
+  fi
+  docker exec "${PROJECT_NAME}-app" node -e '
+    const [sha, version, port] = process.argv.slice(1);
+    fetch("http://127.0.0.1:" + port + "/api/health", {signal: AbortSignal.timeout(4000)})
+      .then(async response => {
+        const health = await response.json();
+        if (!response.ok || health.status !== "ok" || health.stage !== "production" ||
+          health.version !== version || ![sha, sha.slice(0, 8)].includes(health.gitSha)) process.exitCode = 1;
+      }).catch(() => { process.exitCode = 1; });
+  ' "$EXPECTED_RELEASE_SHA" "$EXPECTED_RELEASE_TAG" "$APP_CONTAINER_PORT"
 }
 
 cmd_verify() {
   local tries=0
   until [ "$tries" -ge 20 ]; do
-    if docker exec "${PROJECT_NAME}-app" wget -qO- "http://127.0.0.1:${APP_CONTAINER_PORT}/api/health" >/dev/null 2>&1; then
+    if release_healthy; then
       log "verify OK (health 200 on container :${APP_CONTAINER_PORT}, published :${APP_PUBLISHED_PORT})"
       return 0
     fi
     tries=$((tries + 1))
     sleep 3
   done
-  log "verify FAILED: /api/health not healthy on container :${APP_CONTAINER_PORT} (published :${APP_PUBLISHED_PORT})"
+  log "verify FAILED: running app did not report the expected health or release identity"
   compose ps
   exit 1
 }

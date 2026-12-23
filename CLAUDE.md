@@ -69,20 +69,15 @@ form, secret names the upper form) and renames paths as well as file contents.
 
 ## Branch model
 
-Single long-lived branch: `main` (trunk-based). Deploys are NOT tied to merges -
-they are triggered only by pushing a release tag:
+Single long-lived branch: `main` (trunk-based). Merges integrate code without
+building a release image or deploying it.
 
-- `main` - the only integration branch. All feature work merges here via PR.
-  Merging to `main` does NOT deploy anything by itself.
-- `vX.Y.Z` tag - deploys the production stack. Gated by a required reviewer on
-  the `production` GitHub Environment - the deploy job pauses until approved.
+- `main` - feature work merges via PR and CI.
+- `vX.Y.Z` tag - independently builds and publishes the production image and its release manifest.
+- `deploy.yml` - manually select the exact successful build run and attempt on main, then use the `production` GitHub Environment approval. Deploy uses that image digest.
 
-vxtpl itself runs **prod-only** (ADR-002), but since ADR-007 the template
-CARRIES the beta route: `beta-*` tags route to the `beta` GitHub Environment
-and a second stack under `/srv/md1/<code>` with compose project `<code>-beta`.
-It is OFF until a product gives the `beta` Environment its host secrets and
-env file; a `beta-*` tag before that deploys nothing. The `vxtpl-beta` OIDC
-client stays reserved and unregistered for vxtpl.
+vxtpl releases to Prod only. Other products may choose their environments
+using the platform governance standard.
 
 `dev-*` and `varda-*` tags are platform-repo-only; product repos do not build
 develop/varda environments.
@@ -97,7 +92,7 @@ Always branch off `origin/main`, never off a stale local branch.
    (must go through a PR, and the required checks must pass).
 4. CI runs on the PR. Squash-merge once green; the branch is auto-deleted on
    merge. This does not deploy anything.
-5. When ready to release, cut a tag from the commit you want deployed and push it.
+5. Tag the tested main commit, then select the successful build in the production deploy workflow.
 
 Squash merge only (merge commits and rebase merges are disabled) to keep a linear
 history.
@@ -155,8 +150,8 @@ published against an unchanged lockfile - see the SCA section below. Its job is
 deliberately not named `audit`; `check-sca-consistency.mjs` enforces both that
 and the pin lockstep between the two.
 
-The deploy chain is `deploy.yml` (tag -> production Environment -> approval) ->
-`build.yml` (reusable; GHCR primary + ACR fallback, dedup by `sha-<short>` tag) ->
+The deploy chain is `build.yml` (release tag, GHCR and ACR, release manifest) ->
+`deploy.yml` (selected build attempt, digest verification and production approval) ->
 `deploy/deploy.sh` over the tailnet (`tailnet-ssh-connect` composite action).
 `rollback.yml` re-points the app container at a previously built image, and
 `db-init.yml` is the only path that touches DB structure. It keeps a ledger
