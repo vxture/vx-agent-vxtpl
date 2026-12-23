@@ -1,5 +1,6 @@
 {
   "homeMode": "overview",
+  "tenantPlatformOverview": false,
   "directDestination": "/play",
   "example": {
     "label": "Emberstorm",

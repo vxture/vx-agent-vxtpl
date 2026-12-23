@@ -106,14 +106,14 @@ and revocation on the intended deployed environment.
 - [ ] **Atlas route inference.** Set `ATLAS_API_URL` and use Opera to grant the product
   an active chat route. The product reads `GET /v1/model-routes` with the workspace
   OBO ticket and applies the current product tier. Run the sample in
-  `/platform-check` and record the selected route, model, request ID and task ID.
+  `/operations/integration/sample` and record the selected route, model, request ID and task ID.
   Atlas owns inference metering.
 - [ ] **Atlas direct model inference.** In the same workspace, use the designated
   operator to load an Atlas catalog that supplies `modelType` and select a chat model reachable through
   a product route grant or covered by a matching tenant model grant. Run
-  the model action in `/platform-check` and record the requested model,
+  the model action in `/operations/integration/sample` and record the requested model,
   serving model, request ID and task ID. Atlas authorizes the call.
-- [ ] Reload `/platform-check` in the same UTC day and run preflight as the
+- [ ] Reload `/operations/integration/sample` in the same UTC day and run preflight as the
   same designated operator. Confirm both successful receipts return and
   that used probes are disabled.
 - [ ] **Runos capability.** Set `RUNOS_API_URL` and set
@@ -142,7 +142,9 @@ capability in the designated workspace. The product needs
 `PLATFORM_DEMO_WORKSPACE_ID`, `PLATFORM_DEMO_SUBJECT`, and
 `PLATFORM_DEMO_RUNOS_CAPABILITY_ID` for the metered demonstration.
 
-Use Accounts to sign in as the designated user. Verify the assigned seat, C2
+Sign in to product operations with the read and execute grants. In the same
+browser, use a separate tab to sign in as the designated customer user. Verify
+the assigned seat, C2
 read, provisioning ACK and missed-delivery recovery, then retain the C3 event
 ID, both Atlas request IDs, and Runos call ID and outcome acknowledgement. Finish
 with logout from another product in the same central session and check the
@@ -151,7 +153,7 @@ Vxtpl gate transition.
 
 | Evidence | Validation in Vxtpl | Complete when |
 | --- | --- | --- |
-| C1 provider, session and OBO | \`/platform-check\` preflight and a live login | Discovery, selected workspace, proper audience and successful return to the requested product route |
+| C1 provider, session and OBO | \`/operations/integration/sample\` preflight and a live login | Discovery, selected workspace, proper audience and successful return to the requested product route |
 | C1 central logout | Sign out in a second product in the same central session | Vxtpl returns to the gate and the session read shows the session is gone |
 | C2 admission and entitlement | Check an assigned member, an unassigned member and test subscription states | Admission and denial are distinct from expired subscriptions and unavailable responses |
 | C3 delivery and reconciliation | Verify provisioning state, platform delivery ACK, duplicate event and missed-delivery recovery | Compare platform acknowledgement with local state at the same event sequence |

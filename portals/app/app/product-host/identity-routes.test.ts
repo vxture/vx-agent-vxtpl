@@ -5,6 +5,7 @@ import { config as middlewareConfig } from "../../middleware";
 import { GET as customerAccess } from "../api/access/route";
 import { GET as workforceAccess } from "../api/operations/access/route";
 import { GET as workforceIntegration } from "../api/operations/integration/route";
+import { GET as sampleReport, POST as sampleExecute } from "../api/operations/integration/sample/route";
 import { GET as workforceResources } from "../api/operations/[...action]/route";
 import { GET as authedStatus } from "../api/status/route";
 import { POST as customerBackchannel } from "../auth/backchannel-logout/route";
@@ -15,7 +16,7 @@ import { POST as customerLogout } from "../auth/logout/route";
 import { GET as customerSession } from "../auth/session/route";
 import { GET as workforceAuth, POST as workforceAuthPost } from "../operations/auth/[...action]/route";
 import { readWorkforceEntryGate } from "../operations/entry-access";
-import { customerVerificationHref } from "../operations/integration/check-bindings";
+import { operationsSampleHref } from "../operations/integration/check-bindings";
 import { registrationEnvironment } from "./registration.fixture";
 import { productPlanes, productRegistrations } from "./runtime";
 
@@ -38,8 +39,8 @@ const request = (path: string, method = "GET") => new Request(origin + path, {
 });
 
 test("workforce auth bypasses the customer page gate without widening the matcher to sibling routes", () => {
-  for (const url of ["/favicon-operations.ico", "/operations", "/operations/integration?domain=models",
-    "/operations/integration/verification?check=c3.report", "/operations/runtime", "/operations/capabilities",
+  for (const url of ["/favicon-operations.ico", "/platform-check", "/operations", "/operations/integration?domain=models",
+    "/operations/integration/verification?check=c3.report", "/operations/integration/sample", "/operations/runtime", "/operations/capabilities",
     "/operations/content", "/operations/permissions", "/operations/config-general", "/operations/config-capabilities",
     "/operations/config-runtime", "/operations/config-versions", "/operations/audit",
     "/operations/auth/login", "/operations/auth/callback", "/api/operations/access"]) {
@@ -158,18 +159,67 @@ test("integration reports require a current workforce grant and return only obse
   assert.equal((await workforceIntegration(request(path + "?check=workforce.members"))).status, 503);
 });
 
-test("supported diagnostics land on the matching customer check after the customer gate", () => {
+test("supported diagnostics land on the matching sample in the operations plane", () => {
   for (const [check, probe] of [
     ["c3.report", "c3-replay"], ["atlas.chat", "atlas-inference"],
     ["atlas.model", "atlas-model-inference"], ["runos.execution", "runos-invoke"],
   ]) {
-    const target = new URL(customerVerificationHref(check)!, origin);
-    assert.equal(target.pathname, "/gate");
-    assert.equal(target.searchParams.get("from"), `/platform-check#probe-${probe}`);
+    const target = new URL(operationsSampleHref(check)!, origin);
+    assert.equal(target.pathname, "/operations/integration/sample");
+    assert.equal(target.hash, `#probe-${probe}`);
   }
   for (const id of ["c3.ack", "c3.reserve", "c3.gauge", "atlas.data"]) {
-    assert.equal(customerVerificationHref(id), undefined);
+    assert.equal(operationsSampleHref(id), undefined);
   }
+});
+
+test("acceptance report and execution require separate workforce permissions", async t => {
+  environment(t, registrationEnvironment());
+  const read = productRegistrations.read("workforce");
+  assert.equal(read.status, "ready");
+  const path = "/api/operations/integration/sample";
+  const permissions: string[] = [];
+  let execute = false;
+  t.after(productPlanes.mount(read.registration, {
+    owns: incoming => new URL(incoming.url).pathname === path,
+    async handleMounted() { throw Error("Unexpected route dispatch"); },
+    async integrationAccess(incoming, permission) {
+      permissions.push(permission);
+      assert.equal(incoming.method, permission === "integration.read" ? "GET" : "POST");
+      const cookie = incoming.headers.get("cookie");
+      return (permission === "integration.read" || execute) && cookie?.includes("operator_session=")
+        ? { sessionId: "staff", revision: "1" } : null;
+    },
+    dispose() {},
+  }));
+
+  const customerOnly = { cookie: "customer_session=opaque" };
+  assert.equal((await sampleReport(new Request(origin + path, { headers: customerOnly }))).status, 403);
+  assert.equal((await sampleExecute(new Request(origin + path, { method: "POST", headers: customerOnly }))).status, 403);
+  assert.equal((await sampleExecute(request(path, "POST"))).status, 403);
+  assert.deepEqual(permissions, ["integration.read", "integration.execute", "integration.execute"]);
+
+  execute = true;
+  assert.equal((await sampleExecute(request(path, "POST"))).status, 400);
+  const crossOrigin = new Request(origin + path, {
+    method: "POST", headers: { origin: "https://other.example", cookie: "operator_session=opaque" },
+  });
+  assert.equal((await sampleExecute(crossOrigin)).status, 403);
+  assert.equal(permissions.length, 4);
+});
+
+test("public status retains monitoring signals without technical acceptance details", async t => {
+  environment(t, {
+    STATUS_PAGE: "public", DATABASE_URL: undefined, REDIS_URL: undefined, OIDC_ISSUER: "https://private-issuer.example",
+    ATLAS_API_URL: "https://atlas.example", RUNOS_API_URL: "https://runos.example",
+  });
+  const response = await authedStatus();
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.deepEqual(Object.keys(body).sort(), ["capability", "chat", "data", "identity"]);
+  assert.deepEqual(body.data, { database: { reachable: null }, redis: { reachable: null } });
+  assert.equal(body.chat.atlasApiConfigured, true);
+  assert.equal(body.capability.runosApiConfigured, true);
 });
 
 test("the unspecified mode retains the customer runtime default", async t => {

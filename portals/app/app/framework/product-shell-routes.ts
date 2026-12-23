@@ -1,7 +1,7 @@
 import type { Plane } from "@vxturestudio/app-framework/contracts";
 import { createProductCatalog, type ProductCatalogDefinition, type ProductPageDefinition } from "@vxturestudio/app-framework/shell";
 import type { IconName, ShellLauncherGroup, ShellNavSection } from "@vxture/design-system";
-import { productExperience, productRoutes } from "./product-experience";
+import { productExperience, productRoutes, showTenantPlatformOverview } from "./product-experience";
 import { managementPages, previewModule } from "./preview-catalog";
 import { operationsHref, operationsModules } from "../operations/catalog";
 
@@ -15,7 +15,6 @@ const baseCustomerPages: Page[] = [
   { id: "work", label: "全部工作", icon: "clock-counter-clockwise", description: "查看当前工作空间的挑战记录", href: productRoutes.work, kind: "collection", shell: "workspace" },
   { id: "activity", label: "最近活动", icon: "graph", description: "查看近期挑战活动及对应结果", href: productRoutes.activity, kind: "monitor", shell: "workspace" },
   { id: "chat", label: "对话工作台", icon: "chat-circle", description: "和小影对话并查看任务结果", href: productRoutes.chat, kind: "workspace", shell: "full" },
-  { id: "chat-verification", label: "对话调用验收", icon: "plugs-connected", description: "验证 Atlas 路由、模型直调和 Runos 能力", href: productRoutes.chatVerification, kind: "workspace", shell: "full", parentId: "chat", navigation: false },
   { id: "assistant", label: "协作空间", icon: "workspace", description: "与小影协作并查看成果", href: productRoutes.assistant, kind: "workspace", shell: "focus" },
 ];
 if (productExperience.example?.href === productRoutes.play) {
@@ -50,10 +49,9 @@ const customerCatalog: ProductCatalogDefinition = {
       { id: "settings", label: "空间设置", icon: "settings", description: "查看当前工作空间与个人偏好入口", href: productRoutes.settings, kind: "workspace", shell: "page" },
     ] },
     { id: "product", label: "产品能力", pages: [
-      { id: "platform-check", label: "平台接入演示", icon: "plugs-connected", description: "核验客户侧平台能力", href: productRoutes.platformCheck, kind: "overview", shell: "page" },
+      ...(showTenantPlatformOverview ? [{ id: "platform-check", label: "接入概况", icon: "plugs-connected", description: "查看当前工作空间的产品开通与使用状态", href: productRoutes.platformCheck, kind: "overview", shell: "page" } as const] : []),
       { id: "entitlement", label: "权益规则", icon: "chart-bar", description: "查看套餐权益规则", href: productRoutes.entitlementMatrix, kind: "overview", shell: "page" },
       { id: "help", label: "使用帮助", icon: "help", description: "查看挑战、工作记录和平台接入的使用方法", href: productRoutes.help, kind: "overview", shell: "page" },
-      { id: "status", label: "运行状态", icon: "pulse", description: "查看产品运行诊断", href: "/status", kind: "monitor", shell: "page", navigation: false },
     ] },
   ],
 };
@@ -68,6 +66,7 @@ const layouts = {
         ...module.pages.map(page => ({ ...page, href: operationsHref(page.id), shell: "workspace" as const })),
         ...(module.id === "assurance" ? [
           { id: "integration", label: "平台接入", icon: "plugs-connected", description: "查看平台接入验证和回执", href: "/operations/integration", kind: "workspace", shell: "workspace" },
+          { id: "integration-sample", label: "登记工作区验收", icon: "clipboard", description: "执行登记样本并查看回执", href: "/operations/integration/sample", parentId: "integration", kind: "execution", shell: "workspace", navigation: false },
           { id: "integration-verification", label: "接入验证", icon: "clipboard", description: "查看授权范围和验证结果", href: "/operations/integration/verification", parentId: "integration", kind: "execution", shell: "workspace", navigation: false },
         ] as const : []),
       ],

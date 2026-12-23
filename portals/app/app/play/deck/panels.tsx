@@ -302,8 +302,6 @@ interface SessionUser {
  * player destinations. */
 const SERVICE_LINKS = [
   { href: "/chat", label: "CHAT" },
-  { href: "/status", label: "STATUS" },
-  { href: "/platform-check", label: "PLATFORM CHECK" },
   { href: "/entitlement-matrix", label: "ENTITLEMENT MATRIX" },
 ];
 

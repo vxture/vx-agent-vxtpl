@@ -5,10 +5,8 @@ import { getOidcConfig } from "../../auth/lib/config";
 import { getAuthUser } from "../../auth/lib/session";
 import { customerIdentity } from "../../product-host/runtime";
 
-// GET /api/status - the integration-status surface. Gated by STATUS_PAGE:
-// off -> 404, authed -> requires a valid session, public -> open. Reports only
-// non-secret config (presence booleans + identifiers) plus a short-timeout
-// DB/Redis reachability probe. Never returns a secret value (see status.test.ts).
+// GET /api/status - monitoring summary. STATUS_PAGE controls visibility.
+// Detailed acceptance evidence is read through workforce routes.
 export const dynamic = "force-dynamic";
 
 const PROBE_TIMEOUT_MS = 1000;
@@ -90,8 +88,13 @@ export async function GET(): Promise<Response> {
     probeDb(process.env.DATABASE_URL),
     probeRedis(process.env.REDIS_URL),
   ]);
-  status.data.database.reachable = dbReachable;
-  status.data.redis.reachable = redisReachable;
-
-  return NextResponse.json(status, { headers: noStore });
+  return NextResponse.json({
+    identity: status.identity,
+    data: {
+      database: { reachable: dbReachable },
+      redis: { reachable: redisReachable },
+    },
+    chat: { atlasApiConfigured: status.chat.atlasApiConfigured },
+    capability: { runosApiConfigured: status.capability.runosApiConfigured },
+  }, { headers: noStore });
 }

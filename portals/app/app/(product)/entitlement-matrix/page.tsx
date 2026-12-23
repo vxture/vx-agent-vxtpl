@@ -1,9 +1,8 @@
-import { ButtonLink, Card, StatusBadge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, ViewHeader } from "../../ds";
+import { Card, StatusBadge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, ViewHeader } from "../../ds";
 import { ListPageTemplate } from "../../framework/page-templates";
 import { TIERS, SUBSCRIPTION_STATUSES, hasProductAccess, hasDataAccess, ctaFor } from "../../entitlement/types";
 import type { Tier, SubscriptionStatus } from "../../entitlement/types";
 import { makeEntitlement } from "../../entitlement/resolver";
-import "../../styles/verification.css";
 
 // Subscription-tier verification (product_240 section 7): the five tiers x six
 // statuses (plus the null / bundled-only edge cases) with their gate + CTA
@@ -94,10 +93,6 @@ export default function EntitlementMatrixPage() {
           ))}
         </Table>
       </Card>}
-      footer={<nav className="flex flex-wrap gap-xs" aria-label="相关诊断">
-        <ButtonLink href="/status" variant="ghost" size="sm">接入状态</ButtonLink>
-        <ButtonLink href="/chat/verification" variant="ghost" size="sm">对话能力验收</ButtonLink>
-      </nav>}
     />
   );
 }

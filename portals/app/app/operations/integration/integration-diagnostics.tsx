@@ -6,8 +6,7 @@ import { DIAGNOSTIC_WORKBENCH, type DiagnosticWorkbench, type IntegrationDomain,
 import { DiagnosticsClientError } from "@vxturestudio/app-framework/client";
 import { OperationsDiagnosticsPage, type OperationsDiagnosticsAdapter } from "@vxturestudio/app-framework/pages/react";
 import { Banner, Button, ButtonLink, Stack, ViewHeader } from "../../ds";
-import { productGateHref, productRoutes } from "../../framework/product-experience";
-import { customerVerificationHref, isWorkforceIntegrationCheck } from "./check-bindings";
+import { operationsSampleHref, isWorkforceIntegrationCheck } from "./check-bindings";
 import { OperationsObservationError, readOperationsObservations } from "../operations-observations";
 
 export function IntegrationDiagnostics({ domain, view = "integration", workbench, checkId }: {
@@ -65,22 +64,18 @@ export function IntegrationDiagnostics({ domain, view = "integration", workbench
     }
   }
 
-  const preflight = view === "verification" ? customerVerificationHref(checkId) : customerVerificationHref(undefined, domain);
+  const preflight = view === "verification" ? operationsSampleHref(checkId) : operationsSampleHref(undefined, domain);
   return (
     <Stack gap="md" aria-label="平台接入">
       <Stack gap="sm" align="center" className="flex-row flex-wrap justify-between">
         <ButtonLink href="/operations" variant="ghost" size="sm">返回运营概览</ButtonLink>
-        <ButtonLink href={preflight ?? productGateHref(productRoutes.platformCheck)} variant="outline" size="sm">
-          {preflight ? "前往客户工作区预检" : "客户工作区验收"}
-        </ButtonLink>
+        {(preflight || view === "integration") && (
+          <ButtonLink href={preflight ?? "/operations/integration/sample"} variant="outline" size="sm">登记工作区验收</ButtonLink>
+        )}
       </Stack>
       {view === "verification" && (
-        <Banner tone="info" title={preflight ? "请在客户工作区执行验证" : "运营侧执行规划中"}
-          description={preflight ? "切换至独立客户会话后，使用登记的工作空间执行并获取回执。" : "保留验证要求及当前状态，等待对应授权和执行接口接入。"} />
-      )}
-      {view === "integration" && preflight && !failure && (
-        <Banner tone="info" title="客户工作区检查使用客户会话"
-          description="运营侧只读取产品注册与运营授权。客户会话、权益、开通回执及服务调用在客户工作区核验。" />
+        <Banner tone="info" title={preflight ? "可执行登记样本" : "当前验证项尚未接入"}
+          description={preflight ? "进入登记工作区验收，核对固定样本、执行权限及回执。" : "此项缺少对应的执行接口或可信验收数据。"} />
       )}
       {failure
         ? <ViewHeader title="平台接入" icon="plugs-connected" description={<span role="alert">{failure}</span>}

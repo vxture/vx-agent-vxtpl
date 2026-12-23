@@ -2,7 +2,7 @@ import { BRAND } from "@vxtpl/shared/brand";
 import { serviceIdentity } from "@vxture/shared";
 import { ENTITLEMENT_CACHE_TTL_MS } from "../entitlement/platform-resolver";
 
-// Integration-status surface (the /status dashboard + /api/status). Summarizes
+// Integration-status surface (the /api/status monitoring endpoint). Summarizes
 // ALL platform-integration config for at-a-glance inspection.
 //
 // HARD RULE: never emit a secret VALUE. Secrets are reported as a presence
