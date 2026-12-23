@@ -21,6 +21,7 @@ export interface DisplayIdentity {
   picture?: string | null;
   activeWorkspace?: string | null;
   activeWorkspaceName?: string | null;
+  activeOrg?: string | null;
   activeOrgName?: string | null;
   activeOrgType?: string | null;
 }

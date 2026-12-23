@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { BRAND } from "@vxtpl/shared/brand";
 import type { Plane, SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import { STANDARD_HEADER_MODE } from "@vxturestudio/app-framework/shell";
-import { ProductShellConfigurationProvider, ProductShellPage, type ProductShellConfiguration } from "@vxturestudio/app-framework/shell/react";
+import { ProductShellConfigurationProvider, ProductShellPage, productTenantQuotas, useProductTenantPanel, type ProductShellConfiguration } from "@vxturestudio/app-framework/shell/react";
 import "@vxturestudio/app-framework/styles/shell.css";
 import level1 from "@vxture/design-system/assets/badges/levels/level-01.svg";
 import level2 from "@vxture/design-system/assets/badges/levels/level-02.svg";
@@ -15,11 +15,18 @@ import level5 from "@vxture/design-system/assets/badges/levels/level-05.svg";
 import { gateLoginHref } from "../access/destination";
 import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
 import { agentAnimatedSrc, agentStaticSrc, ShellPanelSlots } from "../ds";
-import { productRoutes } from "./product-experience";
 import { productShellRoute } from "./product-shell-routes";
 import "../styles/shell.css";
 
+const consoleOrigin = (process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.vxture.com").replace(/\/$/, "");
 const accountBadgeArtwork = [level1, level2, level3, level4, level5];
+
+async function readTenantQuotas(signal: AbortSignal, scopeKey: string) {
+  const response = await fetch("/api/entitlement", { cache: "no-store", signal });
+  if (!response.ok) return productTenantQuotas([]);
+  const { entitlement, gates, scopeKey: responseScope } = await response.json();
+  return productTenantQuotas(responseScope === scopeKey && gates?.dataAccess === true && Array.isArray(entitlement?.quota_pools) ? entitlement.quota_pools : []);
+}
 
 type Assistant = Pick<ProductShellConfiguration["assistant"], "open" | "onOpenChange">;
 
@@ -45,6 +52,15 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const { home, destinations, sections, launcherGroups, activePath, activeDestinationPath, page } = productShellRoute(plane, pathname, developerPreview);
   const activeDestination = destinations.find(destination => destination.href === activeDestinationPath);
   const workspace = snapshot.plane === "customer" ? snapshot.workspace : null;
+  const tenantPanel = useProductTenantPanel({
+    scopeKey: customer && workspace && snapshot.status === "authenticated" && !sampleAccount ? snapshot.scopeKey : null,
+    appCenterHref: consoleOrigin,
+    tenantInfoHref: consoleOrigin + "/tenant",
+    activeOrganizationId: accountUser?.activeOrg ?? null,
+    activeWorkspaceId: accountUser?.activeWorkspace ?? null,
+    defaultWorkspaceLabel: "\u9ed8\u8ba4\u5de5\u4f5c\u533a",
+    readQuotas: readTenantQuotas,
+  });
   const organization = workspace?.organizationName ?? "";
   const workspaceName = workspace?.workspaceName ?? "";
   const personal = accountUser?.activeOrgType === "personal";
@@ -70,9 +86,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
       title: organization || (personal ? "\u4e2a\u4eba\u7ec4\u7ec7" : "\u7ec4\u7ec7\u540d\u79f0\u5f85\u540c\u6b65"),
       detail: workspaceName || "\u5de5\u4f5c\u7a7a\u95f4\u5f85\u540c\u6b65",
       rows: [],
-      links: customer && workspace ? [{
-        id: "workspace-settings", label: "\u7a7a\u95f4\u8bbe\u7f6e", href: productRoutes.settings, plane,
-      }] : [],
+      ...(customer ? { tenantPanel } : {}),
     },
     catalog: destinations,
     launcherGroups: launcherGroups.map(group => ({
