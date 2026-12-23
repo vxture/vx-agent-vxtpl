@@ -1,6 +1,7 @@
 import type { Plane } from "@vxturestudio/app-framework/contracts";
 import { createProductCatalog, type ProductCatalogDefinition, type ProductPageDefinition } from "@vxturestudio/app-framework/shell";
-import type { IconName, ShellLauncherGroup, ShellNavSection } from "@vxture/design-system";
+import type { ProductLauncherGroup } from "@vxturestudio/app-framework/shell/react";
+import type { IconName, ShellNavSection } from "@vxture/design-system";
 import { productExperience, productRoutes, showTenantPlatformOverview } from "./product-experience";
 import { managementPages, previewModule } from "./preview-catalog";
 import { operationsHref, operationsModules } from "../operations/catalog";
@@ -30,12 +31,11 @@ function project(definition: ProductCatalogDefinition) {
   }));
   // FW renders the first destination separately as the Launcher shortcut.
   const shortcut = catalog.navigation[0];
-  const launcherGroups: ShellLauncherGroup[] = catalog.groups.map(group => ({
+  const launcherGroups: ProductLauncherGroup[] = catalog.groups.map(group => ({
     key: group.id,
     label: group.label,
     items: group.pages.filter(page => page.id !== shortcut?.id).map(page => ({
       key: page.id,
-      label: page.label,
       icon: page.icon as IconName,
     })),
   })).filter(group => group.items.length > 0);

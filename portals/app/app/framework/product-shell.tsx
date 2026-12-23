@@ -14,7 +14,7 @@ import level4 from "@vxture/design-system/assets/badges/levels/level-04.svg";
 import level5 from "@vxture/design-system/assets/badges/levels/level-05.svg";
 import { gateLoginHref } from "../access/destination";
 import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
-import { agentAnimatedSrc, agentStaticSrc, ShellPanelSlots } from "../ds";
+import { agentAnimatedSrc, agentStaticSrc } from "../ds";
 import { productShellRoute } from "./product-shell-routes";
 import "../styles/shell.css";
 
@@ -49,8 +49,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const [collapsed, setCollapsed] = useState(false);
   const { plane } = snapshot;
   const customer = plane === "customer";
-  const { home, destinations, sections, launcherGroups, activePath, activeDestinationPath, page } = productShellRoute(plane, pathname, developerPreview);
-  const activeDestination = destinations.find(destination => destination.href === activeDestinationPath);
+  const { home, destinations, sections, launcherGroups, activePath, page } = productShellRoute(plane, pathname, developerPreview);
   const workspace = snapshot.plane === "customer" ? snapshot.workspace : null;
   const tenantPanel = useProductTenantPanel({
     scopeKey: customer && workspace && snapshot.status === "authenticated" && !sampleAccount ? snapshot.scopeKey : null,
@@ -58,11 +57,8 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
     tenantInfoHref: consoleOrigin + "/tenant",
     activeOrganizationId: accountUser?.activeOrg ?? null,
     activeWorkspaceId: accountUser?.activeWorkspace ?? null,
-    defaultWorkspaceLabel: "\u9ed8\u8ba4\u5de5\u4f5c\u533a",
     readQuotas: readTenantQuotas,
   });
-  const organization = workspace?.organizationName ?? "";
-  const workspaceName = workspace?.workspaceName ?? "";
   const personal = accountUser?.activeOrgType === "personal";
   const kind = personal ? "personal" : accountUser?.activeOrgType === "organization" || accountUser?.activeOrgType === "team" ? "organization" : undefined;
   const email = accountUser?.email?.trim();
@@ -79,46 +75,28 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
     plane,
     snapshot,
     brand: { label: BRAND.displayName, logoSrc: "/logo.svg", home },
-    scope: {
-      plane,
-      kind,
-      label: workspace?.organizationShortName || (personal ? "\u4e2a\u4eba" : "\u7ec4\u7ec7"),
-      title: organization || (personal ? "\u4e2a\u4eba\u7ec4\u7ec7" : "\u7ec4\u7ec7\u540d\u79f0\u5f85\u540c\u6b65"),
-      detail: workspaceName || "\u5de5\u4f5c\u7a7a\u95f4\u5f85\u540c\u6b65",
-      rows: [],
-      ...(customer ? { tenantPanel } : {}),
-    },
+    scope: customer
+      ? { plane, tenantPanel, ...(kind ? { kind } : {}) }
+      : { plane, permissionsHref: "/operations/permissions", integrationHref: "/operations/integration" },
     catalog: destinations,
-    launcherGroups: launcherGroups.map(group => ({
-      ...group,
-      items: group.items.map(item => ({ ...item, active: item.key === activeDestination?.id })),
-    })),
+    launcherGroups,
     onNavigate: href => router.push(href),
     buttons: {},
     locales: ["zh-CN"],
     assistant: { staticSrc: agentStaticSrc, animatedSrc: agentAnimatedSrc, ...assistant },
     account: {
-      user: snapshot.person ? {
-        displayName: snapshot.person.displayName,
+      ...(snapshot.person ? { identity: {
         avatarSrc: accountUser?.picture || undefined,
-        uniqueLine: sampleAccount ? "本地样例 · 仅供预览" : uniqueLine ?? (customer ? "邮箱未提供" : "员工账号"),
-      } : undefined,
-      extras: snapshot.person ? <ShellPanelSlots
-        label={sampleAccount ? "样例账号徽章" : "账号徽章"}
-        capacity={5}
-        slots={accountBadgeArtwork.map((art, index) => ({
-          key: `level-${index + 1}`,
-          src: art.src,
-          label: sampleAccount ? `样例徽章 ${index + 1} · ${index < 4 ? "已点亮" : "未点亮"}` : `徽章 ${index + 1} · 暂无状态`,
-          earned: Boolean(sampleAccount && index < 4),
-        }))}
-      /> : undefined,
-      links: [{
-        key: "account-center",
-        label: "账号中心",
-        href: customer ? "https://accounts.vxture.com/account" : "https://accounts.vxture.com/workforce/account",
-        icon: "user-circle",
-      }],
+        uniqueLine: sampleAccount ? "\u672c\u5730\u6837\u4f8b \u00b7 \u4ec5\u4f9b\u9884\u89c8" : uniqueLine ?? (customer ? "\u90ae\u7bb1\u672a\u63d0\u4f9b" : "\u5458\u5de5\u8d26\u53f7"),
+      } } : {}),
+      badges: accountBadgeArtwork.map((art, index) => ({
+        key: "level-" + (index + 1), src: art.src,
+        label: sampleAccount
+          ? "\u6837\u4f8b\u5fbd\u7ae0 " + (index + 1) + " \u00b7 " + (index < 4 ? "\u5df2\u70b9\u4eae" : "\u672a\u70b9\u4eae")
+          : "\u5fbd\u7ae0 " + (index + 1) + " \u00b7 \u6682\u65e0\u72b6\u6001",
+        earned: Boolean(sampleAccount && index < 4),
+      })),
+      centerHref: customer ? "https://accounts.vxture.com/account" : "https://accounts.vxture.com/workforce/account",
       onSignIn: () => signIn(),
       onSignOut: signOut,
       onSwitchUser: () => signIn(true),
@@ -130,7 +108,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
       <ProductShellPage page={page} activePath={activePath}
         mode={{
           ...STANDARD_HEADER_MODE,
-          visible: { ...STANDARD_HEADER_MODE.visible, G4: customer && !!(organization || workspaceName), G5: false, G7: !!assistant },
+          visible: { ...STANDARD_HEADER_MODE.visible, G5: false, G7: !!assistant },
         }}
         sidebar={page.shell === "workspace" ? { sections, collapsed, onToggle: () => setCollapsed(value => !value) } : undefined}
         onAction={() => {}}>
