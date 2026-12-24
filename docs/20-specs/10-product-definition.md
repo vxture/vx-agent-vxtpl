@@ -33,7 +33,7 @@ board, identity, and conversion. Records and the board stay in collapsible rails
 | `/play` | Emberstorm fullscreen deck. Old `/challenge` links redirect here and retain their query parameters. |
 | `/chat` | Protected compatibility route for bookmarks. It opens the embedded assistant on `/home`. |
 | `/assistant` | Super assistant mode, with the conversation and collaboration canvas. It shares tasks, drafts and history with the business-page assistant and shows progress and available provider receipts. |
-| `/settings` | Protected customer configuration page reached from the product header. Displays the current workspace using the Framework settings template. |
+| `/settings`, `/settings/:section` | Protected customer configuration hub reached from the product header. The Framework workspace shell provides grouped navigation for the overview and read-only workspace, role, product, and challenge details. |
 | `/platform-check` | Optional read-only tenant overview with current workspace subscription and product access. Disabled by default. |
 | `/operations`, `/operations/integration` | Independent workforce entry and integration report. Reporting requires a local `integration.read` grant. |
 | `/operations/integration/sample` | Register a separate customer session to verify platform integration. Execute metering replay, Atlas route and model samples, and the Runos sample with `integration.execute`. |
