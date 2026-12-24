@@ -37,7 +37,6 @@ export function AssistantFrame({ children, access, renderOverlay, sessionRevisio
   const pathname = usePathname();
   const query = useSearchParams();
   const standalone = pathname === productRoutes.assistant;
-  const requested = !standalone && query.get(openAssistantQuery) === "open";
   const lastBusiness = useRef<string>(productRoutes.home);
   const [returnTo, setReturnTo] = useState<string>(productRoutes.home);
 
@@ -45,19 +44,22 @@ export function AssistantFrame({ children, access, renderOverlay, sessionRevisio
     if (standalone) {
       setStarted(true);
       setReturnTo(lastBusiness.current);
-    } else {
-      const currentUrl = new URL(window.location.href);
-      if (requested) {
-        setOpen(true);
-        setStarted(true);
-        currentUrl.searchParams.delete(openAssistantQuery);
-        window.history.replaceState(null, "", currentUrl.pathname + currentUrl.search + currentUrl.hash);
-      }
-      lastBusiness.current = currentUrl.pathname + currentUrl.search + currentUrl.hash;
+      return;
     }
-  }, [pathname, query, requested, standalone]);
 
-  const show = standalone || open || requested;
+    // Consume the URL command once. The router snapshot may still include the
+    // parameter after history replacement, so only the live URL can request it.
+    const currentUrl = new URL(window.location.href);
+    if (currentUrl.searchParams.get(openAssistantQuery) === "open") {
+      currentUrl.searchParams.delete(openAssistantQuery);
+      window.history.replaceState(null, "", currentUrl.pathname + currentUrl.search + currentUrl.hash);
+      setOpen(true);
+      setStarted(true);
+    }
+    lastBusiness.current = currentUrl.pathname + currentUrl.search + currentUrl.hash;
+  }, [pathname, query, standalone]);
+
+  const show = standalone || open;
   const render = (workspace?: AssistantAccess) => (
     <ProductSession revision={sessionRevision}>
       <AssistantSurface access={workspace} standalone={standalone} enabled={started || show} developerPreview={developerPreview}
