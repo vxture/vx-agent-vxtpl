@@ -44,6 +44,13 @@ export interface AuthState {
   /** This handshake was a `prompt=none` attempt, so the callback treats an
    * `login_required` answer as "no session there", not as a failure. */
   silent?: boolean;
+  scopeSwitch?: {
+    organizationId: string;
+    workspaceId: string;
+    subject: string;
+    sid: string;
+    previousId: string;
+  };
 }
 
 export interface RpSession {
@@ -97,6 +104,27 @@ export async function putSession(
 export async function getSession(cid: string, rpsid: string): Promise<RpSession | null> {
   const raw = await rpRedis().get(k.sess(cid, rpsid));
   return raw ? (JSON.parse(raw) as RpSession) : null;
+}
+
+/** Replace exactly one live session and retire its old scope in the same transaction. */
+export async function replaceSessionScope(cid: string, previousId: string, nextId: string, data: RpSession, ttl: number): Promise<boolean> {
+  if (!data.sid) return false;
+  const result = await rpRedis().eval(`
+    local raw = redis.call('GET', KEYS[1])
+    if not raw or redis.call('EXISTS', KEYS[3]) == 1 then return 0 end
+    local previous = cjson.decode(raw)
+    local next = cjson.decode(ARGV[1])
+    if previous.sub ~= next.sub or previous.sid ~= next.sid then return 0 end
+    if not redis.call('SET', KEYS[2], ARGV[1], 'EX', ARGV[2], 'NX') then return 0 end
+    redis.call('DEL', KEYS[1], KEYS[4])
+    redis.call('SREM', KEYS[5], ARGV[3])
+    redis.call('SADD', KEYS[5], ARGV[4])
+    redis.call('EXPIRE', KEYS[5], ARGV[2])
+    redis.call('PUBLISH', KEYS[6], ARGV[3])
+    return 1
+  `, 6, k.sess(cid, previousId), k.sess(cid, nextId), k.revoked(cid, data.sid), k.profile(cid, previousId),
+  k.sididx(cid, data.sid), sessionEventChannel(cid), JSON.stringify(data), ttl, previousId, nextId);
+  return result === 1;
 }
 
 export async function deleteSession(cid: string, rpsid: string, expectedRefresh?: string): Promise<void> {
