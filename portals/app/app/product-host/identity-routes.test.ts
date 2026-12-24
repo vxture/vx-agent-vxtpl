@@ -102,6 +102,27 @@ test("only the local development workspace can open a product page without OIDC"
   assert.deepEqual(await (await customerAccess()).json(), { status: "unconfigured" });
 });
 
+test("legacy tenant scope routes require an authenticated member and same-origin switch", async t => {
+  environment(t, { VXTPL_IDENTITY_RUNTIME: "legacy", OIDC_RP_ENABLED: "off", DEPLOY_STAGE: "dev" });
+  const options = await tenantScopeOptions(request("/api/tenant-context/options"));
+  assert.equal(options.status, 401);
+  assert.equal(options.headers.get("cache-control"), "private, no-store");
+  const body = new URLSearchParams({
+    organizationId: "10000000-0000-4000-a000-000000000200",
+    workspaceId: "10000000-0000-4000-a000-000000000210",
+    returnTo: "/home",
+  });
+  const choose = (source: string, value: URLSearchParams) => tenantScopeSwitch(new Request(origin + "/auth/switch-tenant", {
+    method: "POST", headers: { origin: source }, body: value,
+  }));
+  assert.equal((await choose("https://other.example", body)).status, 403);
+  const anonymous = await choose(origin, body);
+  assert.equal(anonymous.status, 401);
+  assert.equal(anonymous.headers.get("set-cookie"), null);
+  body.append("workspaceId", body.get("workspaceId")!);
+  assert.equal((await choose(origin, body)).status, 400);
+});
+
 test("with a trusted mount each Next route dispatches to its own plane", async t => {
   environment(t, { ...registrationEnvironment(), VXTPL_IDENTITY_RUNTIME: "registered" });
   for (const plane of ["customer", "workforce"] as const) {

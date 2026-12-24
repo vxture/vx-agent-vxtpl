@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getOidcConfig } from "../lib/config";
 import { exchangeCode, TokenEndpointError, verifyToken } from "../lib/oidc";
-import { takeAuthState, putSession, type RpSession } from "../lib/session-store";
+import { takeAuthState, putSession, replaceSessionScope, type RpSession } from "../lib/session-store";
 import { authBindingCookieName, clearCookieOptions, isAuthState, sessionCookieOptions } from "../lib/cookie";
 import { randomToken } from "../lib/pkce";
 import { isInteractionRequired } from "../lib/sso";
@@ -37,7 +37,8 @@ export async function GET(req: Request): Promise<Response> {
   const error = url.searchParams.get("error");
   if (!isAuthState(state) || url.searchParams.getAll("state").length !== 1) return gateFailureResponse(undefined, "callback");
   const cookie = authBindingCookieName(cfg, state);
-  const binding = (await cookies()).get(cookie)?.value;
+  const jar = await cookies();
+  const binding = jar.get(cookie)?.value;
   if (!binding) return gateFailureResponse(undefined, "callback");
 
   function finish(response: NextResponse): NextResponse {
@@ -94,6 +95,10 @@ export async function GET(req: Request): Promise<Response> {
   }
   if (typeof idClaims.sub !== "string" || !idClaims.sub || accessClaims.sub !== idClaims.sub) return reject();
   if (typeof idClaims.sid !== "string" || !idClaims.sid || idClaims.sid.length > 512) return reject();
+  const target = authState.scopeSwitch;
+  if (target && (jar.get(cfg.cookieName)?.value !== target.previousId || idClaims.sub !== target.subject ||
+      idClaims.sid !== target.sid || accessClaims.sid !== target.sid ||
+      accessClaims.active_org !== target.organizationId || accessClaims.active_workspace !== target.workspaceId)) return reject();
 
   const rpsid = randomToken();
   const session: RpSession = {
@@ -105,7 +110,10 @@ export async function GET(req: Request): Promise<Response> {
     sub: String(idClaims.sub),
   };
   try {
-    if (!await putSession(cfg.clientId, rpsid, session, cfg.sessionTtlSeconds)) return reject();
+    const stored = target
+      ? await replaceSessionScope(cfg.clientId, target.previousId, rpsid, session, cfg.sessionTtlSeconds)
+      : await putSession(cfg.clientId, rpsid, session, cfg.sessionTtlSeconds);
+    if (!stored) return reject();
   } catch {
     return reject("unavailable");
   }
