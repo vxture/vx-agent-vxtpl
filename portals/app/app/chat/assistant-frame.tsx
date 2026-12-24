@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import { AuxiliaryHost } from "@vxturestudio/app-framework/auxiliary/react";
 import "@vxturestudio/app-framework/styles/auxiliary.css";
 import { Banner, Button, EmptyState, ShellIconButton, ShellPanelToolbar, Stack } from "../ds";
 import { ProductApplicationShell, shellSession } from "../framework/product-shell";
-import { productRoutes } from "../framework/product-experience";
+import { openAssistantQuery, productRoutes } from "../framework/product-experience";
+import { productShellRoute } from "../framework/product-shell-routes";
 import { ProductSession, useProductSession } from "../session-control";
 import { DurableAssistantCanvas, DurableAssistantPanel, useDurableAssistant } from "./durable-assistant";
 import { ChatWorkspaceAccess, type WorkspaceAccess } from "./workspace-access";
@@ -34,21 +35,29 @@ export function AssistantFrame({ children, access, renderOverlay, sessionRevisio
   const [open, setOpen] = useState(false);
   const [started, setStarted] = useState(false);
   const pathname = usePathname();
-  const standalone = pathname === productRoutes.assistant || pathname === productRoutes.chat;
+  const query = useSearchParams();
+  const standalone = pathname === productRoutes.assistant;
+  const requested = !standalone && query.get(openAssistantQuery) === "open";
   const lastBusiness = useRef<string>(productRoutes.home);
   const [returnTo, setReturnTo] = useState<string>(productRoutes.home);
 
   useEffect(() => {
     if (standalone) {
       setStarted(true);
-      const from = new URLSearchParams(location.search).get("from");
-      setReturnTo(from === "chat" ? productRoutes.chat : lastBusiness.current);
+      setReturnTo(lastBusiness.current);
     } else {
-      lastBusiness.current = pathname;
+      const currentUrl = new URL(window.location.href);
+      if (requested) {
+        setOpen(true);
+        setStarted(true);
+        currentUrl.searchParams.delete(openAssistantQuery);
+        window.history.replaceState(null, "", currentUrl.pathname + currentUrl.search + currentUrl.hash);
+      }
+      lastBusiness.current = currentUrl.pathname + currentUrl.search + currentUrl.hash;
     }
-  }, [pathname, standalone]);
+  }, [pathname, query, requested, standalone]);
 
-  const show = standalone || open;
+  const show = standalone || open || requested;
   const render = (workspace?: AssistantAccess) => (
     <ProductSession revision={sessionRevision}>
       <AssistantSurface access={workspace} standalone={standalone} enabled={started || show} developerPreview={developerPreview}
@@ -86,19 +95,20 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
   const durable = useDurableAssistant(context, blocked, enabled, access?.onAccessFailure);
   const snapshot = session?.shellSnapshot ?? (localWorkspace ? localShellSnapshot : shellSession("customer", session ? "anonymous" : "loading"));
   const workspaceName = snapshot.plane === "customer" ? snapshot.workspace?.workspaceName : null;
-  const contextLabel = workspaceName || "当前工作空间";
-  const workbench = pathname === productRoutes.chat;
-  const title = workbench ? "对话工作台" : "协作空间";
+  const businessPath = standalone ? new URL(returnTo, "https://product.invalid").pathname : pathname;
+  const business = productShellRoute("customer", businessPath, developerPreview);
+  const pageLabel = business.page.id === "work-record" ? "\u5de5\u4f5c\u8be6\u60c5" : ("label" in business.page ? business.page.label : undefined);
+  const contextLabel = [workspaceName || "\u5f53\u524d\u5de5\u4f5c\u7a7a\u95f4", pageLabel].filter(Boolean).join(" \u00b7 ");
+  const title = "\u534f\u4f5c\u7a7a\u95f4";
   const goBack = () => {
-    onOpenChange(false);
     router.push(returnTo);
   };
 
   const actions = <>
     <ShellIconButton icon="arrow-left-right" label={wide ? "\u5207\u6362\u7a84\u5e45" : "\u5207\u6362\u5bbd\u5e45"}
       onClick={() => setWide(!wide)} />
-    {pathname !== productRoutes.assistant && <ShellIconButton icon="workspace" label="打开协作空间"
-      onClick={() => router.push(workbench ? `${productRoutes.assistant}?from=chat` : productRoutes.assistant)} />}
+    {!standalone && <ShellIconButton icon="workspace" label={"\u6253\u5f00\u8d85\u7ea7\u5c0f\u5f71"}
+      onClick={() => router.push(productRoutes.assistant)} />}
     {!standalone && <ShellIconButton icon="x" label="关闭对话面板" onClick={() => onOpenChange(false)} />}
   </>;
 
@@ -128,7 +138,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
         pageWorkspace={standalone ? {
           title, panelLabel: "小影对话", switchLabel: "协作视图",
           header: <ShellPanelToolbar variant="workspace" title={title}
-            actions={!workbench && <Button variant="ghost" size="sm" onClick={goBack}>返回业务</Button>} />,
+            actions={<Button variant="ghost" size="sm" onClick={goBack}>返回业务</Button>} />,
           content: durable.loaded ? <DurableAssistantCanvas session={durable.loaded.session} contextLabel={contextLabel} /> : <EmptyState variant="inline" icon="clipboard" title="等待协作任务"
             description="从对话开始，在这里查看进展与成果。" />,
         } : undefined}>

@@ -33,7 +33,7 @@
 
   @media (max-width: 479px) {
     /* FW sets display on all header groups outside a CSS layer. */
-    .vx-product-shell .vx-product-header [data-group="G8"] {
+    .vx-product-shell .vx-product-header [data-group="G8"]:not(:has(.vx-shell-settings-tool)) {
       display: none !important;
     }
 

@@ -18,7 +18,7 @@ import { useProductSession } from "../session-control";
 export function SessionExit({ workspace = false }: { workspace?: boolean }) {
   const pathname = usePathname();
   const session = useProductSession();
-  const assistantRecovery = workspace && (pathname === productRoutes.chat || pathname === productRoutes.assistant);
+  const assistantRecovery = workspace && pathname === productRoutes.assistant;
   useEffect(() => {
     if (assistantRecovery) return;
 

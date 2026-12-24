@@ -15,8 +15,7 @@ const baseCustomerPages: Page[] = [
   { id: "home", label: "工作总览", icon: "home", description: "工作概况与最近的挑战", href: productRoutes.home, kind: "home", shell: "home" },
   { id: "work", label: "全部工作", icon: "clock-counter-clockwise", description: "查看当前工作空间的挑战记录", href: productRoutes.work, kind: "collection", shell: "workspace" },
   { id: "activity", label: "最近活动", icon: "graph", description: "查看近期挑战活动及对应结果", href: productRoutes.activity, kind: "monitor", shell: "workspace" },
-  { id: "chat", label: "对话工作台", icon: "chat-circle", description: "和小影对话并查看任务结果", href: productRoutes.chat, kind: "workspace", shell: "full" },
-  { id: "assistant", label: "协作空间", icon: "workspace", description: "与小影协作并查看成果", href: productRoutes.assistant, kind: "workspace", shell: "focus" },
+  { id: "assistant", label: "\u8d85\u7ea7\u5c0f\u5f71", icon: "workspace", description: "\u6253\u5f00\u534f\u4f5c\u753b\u5e03\u548c\u5bf9\u8bdd", href: productRoutes.assistant, kind: "workspace", shell: "focus" },
 ];
 if (productExperience.example?.href === productRoutes.play) {
   baseCustomerPages.push({ id: "play", label: productExperience.example.label, icon: "play", description: "开始 Emberstorm 挑战", href: productRoutes.play, kind: "execution", shell: "full" });
@@ -45,8 +44,8 @@ function project(definition: ProductCatalogDefinition) {
 const customerCatalog: ProductCatalogDefinition = {
   plane: "customer", homePageId: "home", modules: [
     { id: "workbench", label: "工作空间", pages: baseCustomerPages },
-    { id: "workspace-settings", label: "空间管理", pages: [
-      { id: "settings", label: "空间设置", icon: "settings", description: "查看当前工作空间与个人偏好入口", href: productRoutes.settings, kind: "workspace", shell: "page" },
+    { id: "settings", label: "\u7cfb\u7edf\u914d\u7f6e", pages: [
+      { id: "settings", label: "\u7cfb\u7edf\u914d\u7f6e", icon: "settings", description: "\u67e5\u770b\u5f53\u524d\u5de5\u4f5c\u7a7a\u95f4", href: productRoutes.settings, kind: "workspace", shell: "page", navigation: false },
     ] },
     { id: "product", label: "产品能力", pages: [
       ...(showTenantPlatformOverview ? [{ id: "platform-check", label: "接入概况", icon: "plugs-connected", description: "查看当前工作空间的产品开通与使用状态", href: productRoutes.platformCheck, kind: "overview", shell: "page" } as const] : []),

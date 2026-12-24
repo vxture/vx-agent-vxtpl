@@ -15,7 +15,7 @@ import level5 from "@vxture/design-system/assets/badges/levels/level-05.svg";
 import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
 import { agentAnimatedSrc, agentStaticSrc } from "../ds";
 import { productShellRoute } from "./product-shell-routes";
-import { customerNavigation, workforceNavigation } from "./product-experience";
+import { customerNavigation, productRoutes, workforceNavigation } from "./product-experience";
 import "../styles/shell.css";
 
 const consoleOrigin = (process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.vxture.com").replace(/\/$/, "");
@@ -84,6 +84,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
     launcherGroups,
     onNavigate: href => router.push(href),
     buttons: {},
+    ...(customer ? { settingsHref: productRoutes.settings } : {}),
     locales: ["zh-CN"],
     assistant: { staticSrc: agentStaticSrc, animatedSrc: agentAnimatedSrc, ...assistant },
     account: {
