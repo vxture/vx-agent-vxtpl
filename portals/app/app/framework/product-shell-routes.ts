@@ -4,12 +4,31 @@ import type { ProductLauncherGroup } from "@vxturestudio/app-framework/shell/rea
 import type { IconName, ShellNavSection } from "@vxture/design-system";
 import { productExperience, productRoutes, showTenantPlatformOverview } from "./product-experience";
 import { managementPages, previewModule } from "./preview-catalog";
+import { settingsGroups, settingsHref, settingsItems, settingsOverviewLabel, settingsTitle } from "./settings-catalog";
 import { operationsHref, operationsModules } from "../operations/catalog";
 
 type Page = ProductPageDefinition & { readonly icon: IconName };
 const workRecord = {
   id: "work-record", kind: "detail", shell: "workspace",
 } as const;
+
+const settingsPage: Page = {
+  id: "settings", label: settingsTitle, icon: "settings", href: productRoutes.settings,
+  description: "\u67e5\u770b\u5de5\u4f5c\u7a7a\u95f4\u548c\u4ea7\u54c1\u914d\u7f6e",
+  kind: "overview", shell: "workspace", navigation: false,
+};
+const settingsPages: Page[] = [settingsPage, ...settingsItems.map((item): Page => ({
+  ...item, id: `settings-${item.id}`, href: settingsHref(item.id),
+  parentId: settingsPage.id, kind: "detail", shell: "workspace", navigation: false,
+}))];
+const settingsSections: ShellNavSection[] = [
+  { id: "settings-overview", title: settingsTitle, items: [{ href: productRoutes.settings, label: settingsOverviewLabel, icon: "settings" }] },
+  ...settingsGroups.map(group => ({
+    id: `settings-${group.id}`,
+    title: group.label,
+    items: group.items.map(item => ({ href: settingsHref(item.id), label: item.label, icon: item.icon })),
+  })),
+];
 
 const baseCustomerPages: Page[] = [
   { id: "home", label: "工作总览", icon: "home", description: "工作概况与最近的挑战", href: productRoutes.home, kind: "home", shell: "home" },
@@ -44,9 +63,7 @@ function project(definition: ProductCatalogDefinition) {
 const customerCatalog: ProductCatalogDefinition = {
   plane: "customer", homePageId: "home", modules: [
     { id: "workbench", label: "工作空间", pages: baseCustomerPages },
-    { id: "settings", label: "\u7cfb\u7edf\u914d\u7f6e", pages: [
-      { id: "settings", label: "\u7cfb\u7edf\u914d\u7f6e", icon: "settings", description: "\u67e5\u770b\u5f53\u524d\u5de5\u4f5c\u7a7a\u95f4", href: productRoutes.settings, kind: "workspace", shell: "page", navigation: false },
-    ] },
+    { id: "settings", label: settingsTitle, pages: settingsPages },
     { id: "product", label: "产品能力", pages: [
       ...(showTenantPlatformOverview ? [{ id: "platform-check", label: "接入概况", icon: "plugs-connected", description: "查看当前工作空间的产品开通与使用状态", href: productRoutes.platformCheck, kind: "overview", shell: "page" } as const] : []),
       { id: "entitlement", label: "权益规则", icon: "chart-bar", description: "查看套餐权益规则", href: productRoutes.entitlementMatrix, kind: "overview", shell: "page" },
@@ -82,6 +99,9 @@ export function productShellRoute(plane: Plane, pathname: string, developerPrevi
     return { home, ...navigation, activePath: productRoutes.work, activeDestinationPath: productRoutes.work, page: workRecord };
   }
   const page = catalog.resolve(pathname) ?? { id: "product-page", kind: "overview", shell: "page" } as const;
+  if (plane === "customer" && settingsPages.some(item => item.id === page.id)) {
+    return { home, ...navigation, sections: settingsSections, activePath: pathname, activeDestinationPath: productRoutes.settings, page };
+  }
   const management = isPreview && managementPages.some(item => item.href === pathname);
   const sections: ShellNavSection[] = management ? [
     { id: "framework-tables", title: "Tables", items: managementPages.map(({ href, title, icon }) => ({ href, label: title, icon })) },
