@@ -19,6 +19,7 @@ import { customerNavigation, productRoutes, workforceNavigation } from "./produc
 import "../styles/shell.css";
 
 const consoleOrigin = (process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.vxture.com").replace(/\/$/, "");
+const appCenterHref = "https://ruyin.work/apps";
 const accountBadgeArtwork = [level1, level2, level3, level4, level5];
 
 const unavailableQuotas = { aiCredits: null, storageBytes: null };
@@ -60,7 +61,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const workspace = snapshot.plane === "customer" ? snapshot.workspace : null;
   const tenantPanel = useProductTenantPanel({
     scopeKey: customer && workspace && snapshot.status === "authenticated" && !sampleAccount ? snapshot.scopeKey : null,
-    appCenterHref: consoleOrigin,
+    appCenterHref,
     tenantInfoHref: consoleOrigin + "/tenant",
     activeOrganizationId: accountUser?.activeOrg ?? null,
     activeWorkspaceId: accountUser?.activeWorkspace ?? null,
