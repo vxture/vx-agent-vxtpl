@@ -46,6 +46,11 @@ test("authority verifies the ticket and payload scopes and exposes only a roster
   let ticketWorkspace = scope.workspaceId;
   let responseWorkspace = scope.workspaceId;
   let entitlementResponse: unknown = { status: null, tier: null, bundled: false, limits: {}, quota_pools: [] };
+  const workspaceResources = {
+    aiCredit: { configured: true, unlimited: false, unit: "credits", measurement: "counter", limit: 5500, used: 23, remaining: 5477 },
+    storage: { configured: true, unlimited: false, unit: "bytes", measurement: "gauge", limit: 1024, used: 1600, remaining: -576 },
+  };
+  let resourcesStatus = 200;
   globalThis.fetch = async (input, init) => {
     const url = new URL(String(input));
     calls.push(url.pathname);
@@ -73,6 +78,10 @@ test("authority verifies the ticket and payload scopes and exposes only a roster
       if (!entitlementResponse) return new Response(null, { status: 503 });
       return Response.json({ product: "vxtpl", workspace_id: responseWorkspace, ...entitlementResponse });
     }
+    if (url.pathname === "/platform/workspace-resources") {
+      assert.equal(url.search, "");
+      return Response.json({ workspace_id: responseWorkspace, ...workspaceResources }, { status: resourcesStatus });
+    }
     assert.equal(url.pathname, "/platform/product-roster");
     assert.equal(url.search, "?limit=10");
     return Response.json({
@@ -85,18 +94,29 @@ test("authority verifies the ticket and payload scopes and exposes only a roster
   assert.equal(await authority.allowed(), false);
   assert.deepEqual(await authority.rosterSummary(), { count: 1, hasMore: false });
   assert.equal((await authority.entitlements()).tier, null);
+  assert.deepEqual(await authority.workspaceResources(), {
+    aiCredits: { limit: 5500, remaining: 5477 },
+    storageBytes: { limit: 1024, remaining: -576 },
+  });
+  workspaceResources.aiCredit.configured = false;
+  assert.equal((await authority.workspaceResources()).aiCredits, null);
+  resourcesStatus = 403;
+  await assert.rejects(authority.workspaceResources, /HTTP 403/);
+  resourcesStatus = 200;
   entitlementResponse = {};
   await assert.rejects(authority.entitlements, /Invalid entitlement response/);
   entitlementResponse = null;
   await assert.rejects(authority.entitlements, /HTTP 503/);
   responseWorkspace = "unexpected-workspace";
   await assert.rejects(authority.allowed, /unexpected scope/);
+  await assert.rejects(authority.workspaceResources, /unexpected scope/);
   resetS2STokenCache();
   ticketWorkspace = "unrelated-workspace";
   await assert.rejects(productAuthority("http://127.0.0.1:8012", workspace), /does not match/);
   assert.deepEqual(calls, [
     "/oidc/token", "/platform/product-access", "/platform/product-roster",
-    "/platform/entitlements", "/platform/entitlements", "/platform/entitlements",
-    "/platform/product-access", "/oidc/token",
+    "/platform/entitlements", "/platform/workspace-resources", "/platform/workspace-resources", "/platform/workspace-resources",
+    "/platform/entitlements", "/platform/entitlements",
+    "/platform/product-access", "/platform/workspace-resources", "/oidc/token",
   ]);
 });
