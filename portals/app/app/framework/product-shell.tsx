@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { BRAND } from "@vxtpl/shared/brand";
 import type { Plane, SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import { STANDARD_HEADER_MODE } from "@vxturestudio/app-framework/shell";
-import { ProductShellConfigurationProvider, ProductShellPage, productTenantQuotas, useProductTenantPanel, type ProductShellConfiguration } from "@vxturestudio/app-framework/shell/react";
+import { ProductShellConfigurationProvider, ProductShellPage, useProductTenantPanel, type ProductShellConfiguration, type ProductTenantEntitlement } from "@vxturestudio/app-framework/shell/react";
 import "@vxturestudio/app-framework/styles/shell.css";
 import level1 from "@vxture/design-system/assets/badges/levels/level-01.svg";
 import level2 from "@vxture/design-system/assets/badges/levels/level-02.svg";
@@ -21,16 +21,18 @@ import "../styles/shell.css";
 const consoleOrigin = (process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.vxture.com").replace(/\/$/, "");
 const accountBadgeArtwork = [level1, level2, level3, level4, level5];
 
-async function readTenantEntitlement(signal: AbortSignal, scopeKey: string) {
+const unavailableQuotas = { aiCredits: null, storageBytes: null };
+
+async function readTenantEntitlement(signal: AbortSignal, scopeKey: string): Promise<ProductTenantEntitlement> {
   const response = await fetch("/api/entitlement", { cache: "no-store", signal });
-  if (!response.ok) return { tier: null, quotas: productTenantQuotas([]) };
-  const { entitlement, gates, scopeKey: responseScope } = await response.json();
+  if (!response.ok) return { tier: null, quotas: unavailableQuotas };
+  const { entitlement, gates, workspaceQuotas, scopeKey: responseScope } = await response.json();
   if (responseScope !== scopeKey || gates?.dataAccess !== true || entitlement?.product !== BRAND.productCode) {
-    return { tier: null, quotas: productTenantQuotas([]) };
+    return { tier: null, quotas: unavailableQuotas };
   }
   return {
     tier: typeof entitlement.tier === "string" ? entitlement.tier : null,
-    quotas: productTenantQuotas(Array.isArray(entitlement.quota_pools) ? entitlement.quota_pools : []),
+    quotas: workspaceQuotas ?? unavailableQuotas,
   };
 }
 

@@ -28,7 +28,7 @@ export async function productAuthority(baseUrl: string, session: SignedWorkspace
     claims.org_id !== orgId || claims.workspace_id !== workspaceId
   ) throw new Error("Platform ticket scope does not match the active session");
 
-  async function read(path: string, requireOrganization = true): Promise<Record<string, unknown>> {
+  async function fetchJson(path: string): Promise<unknown> {
     const url = assertInternalTarget(`${baseUrl.replace(/\/$/, "")}${path}`);
     const response = await fetch(url, {
       headers: { authorization: `Bearer ${token}`, accept: "application/json" },
@@ -37,7 +37,11 @@ export async function productAuthority(baseUrl: string, session: SignedWorkspace
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) throw new Error(`Platform authority HTTP ${response.status}`);
-    const data = await response.json() as Record<string, unknown> | null;
+    return response.json();
+  }
+
+  async function read(path: string, requireOrganization = true): Promise<Record<string, unknown>> {
+    const data = await fetchJson(path) as Record<string, unknown> | null;
     if (!data || (requireOrganization && data.org_id !== scope.org_id) || data.workspace_id !== scope.workspace_id || data.product !== scope.product) {
       throw new Error("Platform authority returned an unexpected scope");
     }
@@ -45,6 +49,13 @@ export async function productAuthority(baseUrl: string, session: SignedWorkspace
   }
 
   return {
+    async workspaceResources() {
+      const [snapshot, { parseWorkspaceResourceQuotas }] = await Promise.all([
+        fetchJson("/platform/workspace-resources"),
+        import("@vxturestudio/app-framework-server/platform"),
+      ]);
+      return parseWorkspaceResourceQuotas(snapshot, workspaceId);
+    },
     async entitlements(): Promise<Record<string, unknown>> {
       const query = new URLSearchParams({ workspace_id: workspaceId, product });
       const data = await read("/platform/entitlements?" + query.toString(), false);
