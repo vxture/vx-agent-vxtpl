@@ -71,9 +71,9 @@ async function submit(owner = actor, id = "intent-1") {
     { confirmationMode: "ask_high_risk", skillIds: [] }).command;
 }
 
-test("assistant mount gates origin and scope, persists confirmation and receipts and never repeats an accepted execution", async () => {
+test("assistant attachments send directly in confirm-each mode and retain scoped receipts", async () => {
   const f = fixture();
-  const { attachDraft, createConfirmationCommand, createDraft, createRunProjection, editDraft, prepareSubmission } =
+  const { attachDraft, createDraft, editDraft, prepareSubmission } =
     await import("@vxturestudio/ai-framework/contracts");
   const upload = [{ name: "context.txt", data: Buffer.from("reference only").toString("base64") }];
   assert.equal((await f.fetch("attachments", upload, "https://other.example")).status, 403);
@@ -90,13 +90,10 @@ test("assistant mount gates origin and scope, persists confirmation and receipts
   const command = prepareSubmission(draft, "intent-confirm", { confirmationMode: "ask_always", skillIds: [] }).command;
   const { snapshot: queued } = await (await f.fetch("submit", command)).json();
   assert.equal(queued.status, "queued");
-  const waiting = await (await f.execute(queued.runId)).json();
-  assert.equal(waiting.status, "awaiting-confirmation");
   assert.equal(f.calls.length, 0);
-  const confirm = createConfirmationCommand(createRunProjection(waiting), "approve", Date.now());
-  assert.equal((await f.fetch("confirm", confirm)).status, 200);
   const done = await (await f.execute(queued.runId)).json();
   assert.equal(done.status, "succeeded");
+  assert.equal(done.confirmation ?? null, null);
   assert.equal(done.messages.at(-1).text, "Atlas 回执 atlas-receipt");
   assert.match(f.calls[0].attachments ?? "", /reference only/);
   await f.execute(queued.runId);
@@ -110,27 +107,33 @@ test("assistant mount gates origin and scope, persists confirmation and receipts
   assert.equal((await f.fetch("history")).status, 401);
 });
 
-test("assistant enforces the shared confirmation modes at submit and before dispatch", async () => {
+test("assistant sends text in either enabled mode and requires confirmation for selected capabilities", async () => {
   const f = fixture(false, "summarize");
   const command = await submit();
   const disabled = { ...command, options: { confirmationMode: "autonomous", skillIds: [] } };
   assert.equal((await f.fetch("submit", disabled)).status, 403);
   assert.equal(f.calls.length, 0);
 
-  const { snapshot: lowRisk } = await (await f.fetch("submit", command)).json();
-  assert.equal((await (await f.execute(lowRisk.runId)).json()).status, "succeeded");
-  assert.equal(f.calls.length, 1);
+  for (const confirmationMode of ["ask_always", "ask_high_risk"] as const) {
+    const { snapshot } = await (await f.fetch("submit", {
+      ...command, intentId: confirmationMode, text: "hi", options: { confirmationMode, skillIds: [] },
+    })).json();
+    const done = await (await f.execute(snapshot.runId)).json();
+    assert.equal(done.status, "succeeded");
+    assert.equal(done.confirmation ?? null, null);
+  }
+  assert.deepEqual(f.calls.map(call => call.text), ["hi", "hi"]);
 
   const skill = { ...await submit(actor, "intent-skill"), options: { confirmationMode: "ask_high_risk", skillIds: ["summarize"] } };
   const { snapshot: highRisk } = await (await f.fetch("submit", skill)).json();
   const waiting = await (await f.execute(highRisk.runId)).json();
   assert.equal(waiting.status, "awaiting-confirmation");
-  assert.equal(f.calls.length, 1);
+  assert.equal(f.calls.length, 2);
   const { createRunProjection, createConfirmationCommand } = await import("@vxturestudio/ai-framework/contracts");
   const approval = createConfirmationCommand(createRunProjection(waiting), "approve", Date.now());
   assert.equal((await f.fetch("confirm", approval)).status, 200);
   assert.equal((await (await f.execute(highRisk.runId)).json()).status, "succeeded");
-  assert.equal(f.calls.length, 2);
+  assert.equal(f.calls.length, 3);
 });
 
 test("assistant mount preserves unknown results and can cancel a queued run without dispatch", async () => {
@@ -179,9 +182,9 @@ test("assistant keeps its original task reference when upstream evidence is miss
 
 
 test("accepted writes schedule execution after acknowledgement, recheck access, and never replay completed work", async () => {
-  const f = fixture(true);
+  const f = fixture(true, "summarize");
   const { createRunProjection, createConfirmationCommand } = await import("@vxturestudio/ai-framework/contracts");
-  const draft = { ...await submit(), options: { confirmationMode: "ask_always", skillIds: [] } };
+  const draft = { ...await submit(), options: { confirmationMode: "ask_always", skillIds: ["summarize"] } };
   const { snapshot } = await (await f.fetch("submit", draft)).json();
   assert.equal(snapshot.status, "queued");
   assert.equal(f.scheduled.length, 1);

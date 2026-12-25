@@ -190,17 +190,13 @@ async function executeAssistant(task: Execution, request: Request, origin: strin
     await task.emit({ type: "run.status", payload: { status: "cancelled" } });
     return;
   }
-  const { needsAiConfirmation } = await import("@vxturestudio/ai-framework/contracts");
-  const options = task.submission.options;
-  const skillCode = options?.skillIds[0];
-  // Skill execution always requires confirmation under this product's server policy.
-  const requiresConfirmation = needsAiConfirmation(
-    options?.confirmationMode ?? "ask_always", skillCode ? "high" : "low", Boolean(skillCode),
-  );
-  if (task.kind === "submit" && requiresConfirmation) {
+  const skillCode = task.submission.options?.skillIds[0];
+  // The server requires confirmation before invoking a selected Runos capability.
+  // Sending a message or an attached reference to the model is a conversation turn.
+  if (task.kind === "submit" && skillCode) {
     await task.emit({ type: "confirmation.required", payload: {
       id: randomUUID(), operationId: task.run.runId, version: 1, intentId: randomUUID(), expiresAt: Date.now() + 5 * 60_000,
-      summary: skillCode ? "确认后使用所选技能并调用模型。" : "确认后将消息和已选附件发送给模型。",
+      summary: "确认后使用所选技能并调用模型。",
       state: "pending",
     } });
     return;
