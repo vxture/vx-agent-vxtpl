@@ -13,19 +13,18 @@
     }
   }
 
-  /* The FW header has no compact trigger slots for scope and search yet. */
+  /* Compact the search trigger in the product header. */
   @media (max-width: 767px) {
     .vx-product-shell .vx-product-header {
       padding-inline: var(--space-sm);
     }
 
-    .vx-product-shell .vx-product-header :is([data-group="G4"], [data-group="G6"]) > button {
+    .vx-product-shell .vx-product-header [data-group="G6"] > button {
       inline-size: var(--spacing-icon-xl);
       justify-content: center;
       padding-inline: 0;
     }
 
-    .vx-product-shell .vx-product-header [data-group="G4"] > button > :is(span, svg ~ svg),
     .vx-product-shell .vx-product-header [data-group="G6"] > button > :is(span, kbd) {
       display: none;
     }

@@ -7,11 +7,7 @@ import type { Plane, SessionSnapshot } from "@vxturestudio/app-framework/contrac
 import { STANDARD_HEADER_MODE } from "@vxturestudio/app-framework/shell";
 import { ProductShellConfigurationProvider, ProductShellPage, useProductTenantPanel, type ProductShellConfiguration, type ProductTenantEntitlement } from "@vxturestudio/app-framework/shell/react";
 import "@vxturestudio/app-framework/styles/shell.css";
-import level1 from "@vxture/design-system/assets/badges/levels/level-01.svg";
-import level2 from "@vxture/design-system/assets/badges/levels/level-02.svg";
-import level3 from "@vxture/design-system/assets/badges/levels/level-03.svg";
-import level4 from "@vxture/design-system/assets/badges/levels/level-04.svg";
-import level5 from "@vxture/design-system/assets/badges/levels/level-05.svg";
+import sampleGrowthBadge from "@vxture/design-system/assets/badges/levels/level-04.svg";
 import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
 import { agentAnimatedSrc, agentStaticSrc } from "../ds";
 import { productShellRoute } from "./product-shell-routes";
@@ -20,7 +16,6 @@ import "../styles/shell.css";
 
 const consoleOrigin = (process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.vxture.com").replace(/\/$/, "");
 const appCenterHref = "https://ruyin.work/apps";
-const accountBadgeArtwork = [level1, level2, level3, level4, level5];
 
 const unavailableQuotas = { aiCredits: null, storageBytes: null };
 
@@ -96,13 +91,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
         avatarSrc: accountUser?.picture || undefined,
         uniqueLine: sampleAccount ? "\u672c\u5730\u6837\u4f8b \u00b7 \u4ec5\u4f9b\u9884\u89c8" : uniqueLine ?? (customer ? "\u90ae\u7bb1\u672a\u63d0\u4f9b" : "\u5458\u5de5\u8d26\u53f7"),
       } } : {}),
-      badges: accountBadgeArtwork.map((art, index) => ({
-        key: "level-" + (index + 1), src: art.src,
-        label: sampleAccount
-          ? "\u6837\u4f8b\u5fbd\u7ae0 " + (index + 1) + " \u00b7 " + (index < 4 ? "\u5df2\u70b9\u4eae" : "\u672a\u70b9\u4eae")
-          : "\u5fbd\u7ae0 " + (index + 1) + " \u00b7 \u6682\u65e0\u72b6\u6001",
-        earned: Boolean(sampleAccount && index < 4),
-      })),
+      ...(sampleAccount ? { badges: [{ key: "growth", src: sampleGrowthBadge.src, label: "\u6210\u957f\u7b49\u7ea7 4" }] } : {}),
       centerHref: customer ? "https://accounts.vxture.com/account" : "https://accounts.vxture.com/workforce/account",
       onSignIn: () => signIn(),
       logout: sampleAccount ? "disabled" : "standard",

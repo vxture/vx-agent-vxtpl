@@ -76,8 +76,7 @@ export function contactLineFor(user: DisplayIdentity | null | undefined): string
 /** The workspace, if the token gave us a NAME for it. The id alone is not a
  * label, so it renders as nothing at all. */
 export function workspaceLabelFor(user: DisplayIdentity | null | undefined): string {
-  const name = clean(user?.activeWorkspaceName);
-  return name === "default workspace" ? "\u9ed8\u8ba4\u5de5\u4f5c\u533a" : name;
+  return clean(user?.activeWorkspaceName);
 }
 
 /** Avatar monogram for the no-picture case. */
