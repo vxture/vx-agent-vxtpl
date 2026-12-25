@@ -121,14 +121,32 @@ pair the conversation with the Framework canvas for progress, results and
 available Atlas or Runos receipts. Switching presentation or closing a dock
 keeps the task and draft in the current product scope.
 
-The assistant starts in confirm-each-turn mode. Direct text chat is available,
-and Runos skills still require approval. The composer supports UTF-8 text and
-Markdown attachments for plain conversation. Voice input is a visual control.
+The assistant defaults to the Framework confirm-each-action mode. Messages and
+user-selected UTF-8 text or Markdown attachments send directly in each enabled
+mode. Selected Runos capabilities require server-mandated approval in Vxtpl.
+Voice input is a visual control.
 Drafts and pending intents are journaled in session storage. Completed results
 and recovered task status come from the assistant service. A no-database local
 development workspace runs the same task flow with process-local storage that
 resets on restart. The product assistant uses the workspace's authorization,
 model grants, skill permissions and metering through the chat runtime.
+
+### Business operation confirmation
+
+Answers, summaries, analysis and drafts returned to the user use the ordinary
+conversation flow. They require no business risk classification or confirmation.
+When the assistant proposes to act in the business system, it identifies the
+operation, target and arguments from the product's capabilities. If the operation
+or target is unclear, it asks for clarification in the conversation.
+
+The business implementation defines its operation catalog and the conditions
+that make an operation routine, high risk, or subject to mandatory confirmation.
+Risk can depend on the target, fields, current state, or scope of the change.
+The server validates the proposal and permissions, resolves risk from the
+product rules, then applies Framework's confirmation policy. Treat unassessed
+risk on a recognized operation as high. Reject unregistered or unauthorized
+operations. Present the operation, target, and impact when asking for
+confirmation, and recheck authority before applying it.
 
 ## Product access and provisioning
 
