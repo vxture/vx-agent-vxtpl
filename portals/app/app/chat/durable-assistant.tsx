@@ -5,7 +5,7 @@ import { AiPanel, AiWorkspace, EN_AI_LABELS, type AiPanelLabels, type AiWorkspac
 import "@vxturestudio/ai-framework/styles/panel.css";
 import { terminal, type AiExecutionOptions } from "@vxturestudio/ai-framework/contracts";
 import type { AiSession } from "@vxturestudio/ai-framework/controller";
-import { Banner, Button, DetailList, DetailRow, Stack, StatusBadge } from "../ds";
+import { Banner, Button, Stack, StatusBadge } from "../ds";
 import { DISABLED_ASSISTANT_CONFIRMATION_MODES } from "./assistant-confirmation-policy";
 import { ASSISTANT_ATTACHMENT_BYTES, ASSISTANT_ATTACHMENT_COUNT } from "./assistant-attachment-policy";
 import { createDurableAssistantTransport, type DurableAssistantTransport } from "./durable-assistant-client";
@@ -24,9 +24,9 @@ const labels: AiPanelLabels = {
   confirmation: "确认操作", confirming: "正在提交确认", cancel: "取消任务", cancelling: "正在取消",
   artifact: "成果", newMessages: "查看最新消息", sample: "本地样例", moreHistory: "加载更多",
   unsent: "请先处理当前任务。", moreActions: "更多操作",
-  roles: { user: "你", assistant: "小影", tool: "执行结果", system: "任务记录" },
+  roles: { user: "你", assistant: "小影", tool: "执行结果", system: "提示" },
   statuses: {
-    queued: "待执行", running: "执行中", "awaiting-confirmation": "待确认", cancelling: "取消中",
+    queued: "待执行", running: "正在回复", "awaiting-confirmation": "待确认", cancelling: "取消中",
     succeeded: "已完成", partial: "部分完成", failed: "未完成", cancelled: "已取消", "outcome-unknown": "结果待确认",
   },
 };
@@ -134,6 +134,11 @@ export function DurableAssistantPanel({ session, transport, context, contextLabe
   return <AiPanel controller={controller} labels={labels} agentName="小影" contextLabel={contextLabel}
     headerActions={actions} sample={context.atlasSource === "mock"} now={now} busy={data.busy || resuming}
     preserveDrafts createIntent={() => crypto.randomUUID()}
+    renderMessage={message => {
+      if (message.role !== "system") return message.text;
+      if (message.state === "failed") return message.text.split("\n", 1)[0];
+      return null;
+    }}
     headerStatus={data.error === "storage" ? <StatusBadge tone="danger">草稿无法保存</StatusBadge> : undefined}
     execution={{
       value: { confirmationMode: options.confirmationMode, skillIds },
@@ -164,16 +169,7 @@ export function DurableAssistantCanvas({ session, contextLabel }: { session: AiS
   const messages = run?.messages ?? [];
   const current = messages.slice(messages.findLastIndex(message => message.role === "user"));
   const answer = current.findLast(message => message.role === "assistant");
-  const records = current.filter(message => message.role === "system");
-  const receiptFields = records.flatMap(record => record.text.split("\n").map((line, index) => {
-    const match = /^(原执行任务号|Atlas 回执|Runos 回执) (.+)$/.exec(line);
-    return match ? <DetailRow key={`${record.id}-${index}`} label={match[1]}><span className="break-all">{match[2]}</span></DetailRow>
-      : <DetailRow key={`${record.id}-${index}`} label="执行说明">{line}</DetailRow>;
-  }));
   return <AiWorkspace controller={session.controller} labels={workspaceLabels} panelLabels={labels}
     contextLabel={contextLabel}
-    artifactContent={answer || receiptFields.length ? <Stack gap="md">
-      {answer && <p className="whitespace-pre-wrap break-words text-body">{answer.text}</p>}
-      {receiptFields.length > 0 && <DetailList>{receiptFields}</DetailList>}
-    </Stack> : undefined} />;
+    artifactContent={answer && <p className="whitespace-pre-wrap break-words text-body">{answer.text}</p>} />;
 }
