@@ -117,8 +117,9 @@ Ordinary work pages and Emberstorm return to the gate.
 
 `/chat`, `/assistant` and the header assistant use the same Framework AI
 panel, task session and workspace-scoped history. The full-page presentations
-pair the conversation with the Framework canvas for progress, results and
-available Atlas or Runos receipts. Switching presentation or closing a dock
+pair the conversation with the Framework canvas for progress and results.
+Task references and provider receipts stay in the durable execution record.
+Switching presentation or closing a dock
 keeps the task and draft in the current product scope.
 
 The assistant defaults to the Framework confirm-each-action mode. Messages and
