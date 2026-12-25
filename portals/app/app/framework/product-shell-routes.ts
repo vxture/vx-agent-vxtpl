@@ -47,17 +47,21 @@ function project(definition: ProductCatalogDefinition) {
     title: group.label,
     items: group.pages.map(page => ({ label: page.label, href: page.href, icon: page.icon as IconName })),
   }));
-  // FW renders the first destination separately as the Launcher shortcut.
-  const shortcut = catalog.navigation[0];
+  const shortcutIds = new Set([definition.homePageId, ...(definition.plane === "customer" ? ["assistant"] : [])]);
+  const launcherShortcuts = catalog.navigation.filter(page => shortcutIds.has(page.id)).map(page => ({
+    key: page.id,
+    icon: (page.id === definition.homePageId ? "squares-four" : page.icon) as IconName,
+  }));
   const launcherGroups: ProductLauncherGroup[] = catalog.groups.map(group => ({
     key: group.id,
     label: group.label,
-    items: group.pages.filter(page => page.id !== shortcut?.id).map(page => ({
+    items: group.pages.filter(page => !shortcutIds.has(page.id)).map(page => ({
       key: page.id,
       icon: page.icon as IconName,
+      ...(page.shell === "full" ? { newTab: true } : {}),
     })),
   })).filter(group => group.items.length > 0);
-  return { catalog, sections, launcherGroups, destinations: catalog.navigation };
+  return { catalog, sections, launcherShortcuts, launcherGroups, destinations: catalog.navigation };
 }
 
 const customerCatalog: ProductCatalogDefinition = {

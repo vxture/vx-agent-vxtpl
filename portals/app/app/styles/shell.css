@@ -38,7 +38,7 @@
     }
 
     /* DS Launcher uses inline column tracks based on the number of groups. */
-    [data-slot="popover-content"]:has(> [data-slot="launcher-groups"]) > :is([data-slot="launcher-shortcuts"], [data-slot="launcher-groups"]) {
+    [data-slot="popover-content"] > [data-slot="launcher-groups"] {
       grid-template-columns: minmax(0, 1fr) !important;
     }
 
