@@ -21,7 +21,7 @@ const labels: AiPanelLabels = {
   revalidating: "正在核验工作空间", recover: "查询原请求", disconnected: "连接已中断，可查询原任务。",
   recoveryRequired: "结果待确认，查询原任务以恢复进展。", modelCompleted: "已收到模型回复，正在完成任务。",
   approve: "确认执行", reject: "拒绝执行", expired: "确认已过期，可取消后重新发起。",
-  confirmation: "确认发送", confirming: "正在提交确认", cancel: "取消任务", cancelling: "正在取消",
+  confirmation: "确认操作", confirming: "正在提交确认", cancel: "取消任务", cancelling: "正在取消",
   artifact: "成果", newMessages: "查看最新消息", sample: "本地样例", moreHistory: "加载更多",
   unsent: "请先处理当前任务。", moreActions: "更多操作",
   roles: { user: "你", assistant: "小影", tool: "执行结果", system: "任务记录" },
