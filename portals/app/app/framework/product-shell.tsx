@@ -57,7 +57,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const [collapsed, setCollapsed] = useState(false);
   const { plane } = snapshot;
   const customer = plane === "customer";
-  const { home, destinations, sections, launcherGroups, activePath, page } = productShellRoute(plane, pathname, developerPreview);
+  const { home, destinations, sections, launcherShortcuts, launcherGroups, activePath, page } = productShellRoute(plane, pathname, developerPreview);
   const workspace = snapshot.plane === "customer" ? snapshot.workspace : null;
   const tenantPanel = useProductTenantPanel({
     scopeKey: customer && workspace && snapshot.status === "authenticated" && !sampleAccount ? snapshot.scopeKey : null,
@@ -84,6 +84,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
       ? { plane, tenantPanel: sampleAccount ? { ...tenantPanel, tier: sampleAccount.tier } : tenantPanel, ...(kind ? { kind } : {}) }
       : { plane, permissionsHref: "/operations/permissions", integrationHref: "/operations/integration" },
     catalog: destinations,
+    launcherShortcuts,
     launcherGroups,
     onNavigate: href => router.push(href),
     buttons: {},
