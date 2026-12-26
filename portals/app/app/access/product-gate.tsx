@@ -14,17 +14,14 @@ const checkOverview = createCustomerGateCheck(body => {
   return state.status === "authenticated" ? null : customerGateState(state);
 });
 
-export function ProductGate({ chrome, destination, failure, positioning }: {
+export function ProductGate({ chrome, destination, failure }: {
   chrome: ReturnType<typeof usePublicEntryChrome>;
   destination: string;
   failure?: GateFailure;
-  positioning: string;
 }) {
   const isOverview = showTenantPlatformOverview && new URL(destination, "https://product.invalid").pathname === productRoutes.platformCheck;
   return <CustomerGatePage {...chrome} check={isOverview ? checkOverview : checkAccess}
     navigation={customerNavigation} destination={destination} failure={failure}
-    positioning={positioning}
-    descriptionSecondary="Your work, connected"
     routes={{ workspace: workspaceSelectionUrl(), activate: subscribeUrl(), subscription: manageSubscriptionUrl("renew") }}
   />;
 }

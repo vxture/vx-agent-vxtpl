@@ -16,6 +16,18 @@ export const BRAND = {
   productCode: "vxtpl",
   displayName: "Vxtpl",
   defaultLocale: "en",
+  publicEntry: {
+    customer: {
+      positioning: "VXTPL · EMBERSTORM",
+      description: "挑战反应速度，追踪每一次进步。",
+      descriptionSecondary: "Test your reflexes. Track every improvement.",
+    },
+    workforce: {
+      positioning: "VXTPL PRODUCT OPERATIONS",
+      description: "检查接入与运行状态，管理产品配置和权限。",
+      descriptionSecondary: "Verify integration and service health. Manage product settings and permissions.",
+    },
+  },
 } as const;
 
 export type Brand = typeof BRAND;

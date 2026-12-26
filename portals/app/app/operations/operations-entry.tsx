@@ -24,7 +24,7 @@ export function OperationsEntry({ gate, destination = "/operations", children }:
     const failure = gate === "signin" ? signInFailure(query.get("result")) : undefined;
     return <GatePage {...chrome} selection={{ plane: "workforce", state: failure ?? gate }}
       routes={{ signin: workforceNavigation.signInHref(destination) }}
-      positioning="YOUR WORK, CONNECTED" onRecheck={() => {
+      onRecheck={() => {
         if (failure) router.replace(workforceNavigation.destination(destination));
         else router.refresh();
       }} />;

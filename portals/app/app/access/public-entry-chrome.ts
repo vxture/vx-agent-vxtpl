@@ -22,6 +22,7 @@ export function usePublicEntryChrome(plane: Plane) {
 
   return {
     productName: BRAND.displayName,
+    ...BRAND.publicEntry[plane],
     brandHref: plane === "workforce" ? "/operations" : "/",
     logoSrc: "/logo.svg",
     locale,
