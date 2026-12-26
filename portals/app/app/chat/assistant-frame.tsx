@@ -102,6 +102,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
   const pageLabel = business.page.id === "work-record" ? "\u5de5\u4f5c\u8be6\u60c5" : ("label" in business.page ? business.page.label : undefined);
   const contextLabel = [workspaceName || "\u5f53\u524d\u5de5\u4f5c\u7a7a\u95f4", pageLabel].filter(Boolean).join(" \u00b7 ");
   const title = "\u534f\u4f5c\u7a7a\u95f4";
+  const assistantTitle = standalone ? "超级小影" : "小影";
   const goBack = () => {
     router.push(returnTo);
   };
@@ -123,14 +124,14 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
       } }}>
       {overlay}
       <AuxiliaryHost open={open} presentation={standalone ? "page" : "dock"} width={wide ? "wide" : "narrow"}
-        title="小影" description="当前工作空间的助手对话" closeLabel="收起小影" showHeading={false}
+        title={assistantTitle} description="当前工作空间的助手对话" closeLabel="收起小影" showHeading={false}
         onOpenChange={onOpenChange}
         content={durable.loaded && context ? (
           <DurableAssistantPanel session={durable.loaded.session} transport={durable.loaded.transport}
-            context={context} contextLabel={contextLabel} actions={actions} onRetry={durable.retry} />
+            context={context} contextLabel={contextLabel} title={assistantTitle} actions={actions} onRetry={durable.retry} />
         ) : (
           <Stack gap="md" className="p-lg">
-            <ShellPanelToolbar title="小影" actions={actions} />
+            <ShellPanelToolbar variant="conversation" title={assistantTitle} actions={actions} />
             {durable.failed ? <>
               <Banner tone="warning" title="协作服务暂时不可用" />
               <Button variant="outline" onClick={durable.retry}>重新检查</Button>
@@ -138,7 +139,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
           </Stack>
         )}
         pageWorkspace={standalone ? {
-          title, panelLabel: "小影对话", switchLabel: "协作视图",
+          title, panelLabel: assistantTitle, switchLabel: "协作视图",
           header: <ShellPanelToolbar variant="workspace" title={title}
             actions={<Button variant="ghost" size="sm" onClick={goBack}>返回业务</Button>} />,
           content: durable.loaded ? <DurableAssistantCanvas session={durable.loaded.session} contextLabel={contextLabel} /> : <EmptyState variant="inline" icon="clipboard" title="等待协作任务"

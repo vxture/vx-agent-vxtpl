@@ -19,6 +19,7 @@ const labels: AiPanelLabels = {
   input: "给小影发消息", send: "发送", submitUnknown: "发送结果待确认，请查询原请求。",
   submitFailed: "消息未提交，草稿已保留。", denied: "当前工作空间无法使用助手",
   revalidating: "正在核验工作空间", recover: "查询原请求", disconnected: "连接已中断，可查询原任务。",
+  slowProgress: "超过 30 秒未收到新进展，执行结果待确认。",
   recoveryRequired: "结果待确认，查询原任务以恢复进展。", modelCompleted: "已收到模型回复，正在完成任务。",
   approve: "确认执行", reject: "拒绝执行", expired: "确认已过期，可取消后重新发起。",
   confirmation: "确认操作", confirming: "正在提交确认", cancel: "取消任务", cancelling: "正在取消",
@@ -80,9 +81,9 @@ export function useDurableAssistant(
   };
 }
 
-export function DurableAssistantPanel({ session, transport, context, contextLabel, actions, onRetry }: {
+export function DurableAssistantPanel({ session, transport, context, contextLabel, title, actions, onRetry }: {
   session: AiSession; transport: DurableAssistantTransport; context: ChatContext; contextLabel: string;
-  actions: ReactNode; onRetry: () => void;
+  title: string; actions: ReactNode; onRetry: () => void;
 }) {
   const data = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
   const view = useSyncExternalStore(session.controller.subscribe, session.controller.getSnapshot, session.controller.getSnapshot);
@@ -131,7 +132,7 @@ export function DurableAssistantPanel({ session, transport, context, contextLabe
   const canResume = run?.status === "queued" || run?.status === "cancelling" ||
     run?.status === "running" && Boolean(run.confirmation && run.confirmation.state !== "pending");
   const cancel = run?.status === "queued" || run?.status === "awaiting-confirmation" ? session.cancel : undefined;
-  return <AiPanel controller={controller} labels={labels} agentName="小影" contextLabel={contextLabel}
+  return <AiPanel controller={controller} labels={{ ...labels, title: title + "对话" }} agentName={labels.roles.assistant} toolbarTitle={title} contextLabel={contextLabel}
     headerActions={actions} sample={context.atlasSource === "mock"} now={now} busy={data.busy || resuming}
     preserveDrafts createIntent={() => crypto.randomUUID()}
     renderMessage={message => {
@@ -154,6 +155,7 @@ export function DurableAssistantPanel({ session, transport, context, contextLabe
         limit: "最多上传 2 个文件，每个不超过 4 KB。", hint: "上传 UTF-8 文本或 Markdown" },
       upload: transport.upload,
     }}
+    modelSettingsPlaceholder={{ label: "\u6a21\u578b\u4e0e\u8def\u7531\u8bbe\u7f6e", hint: "\u6a21\u578b\u4e0e\u8def\u7531\u8bbe\u7f6e\uff0c\u89c4\u5212\u4e2d" }}
     voicePlaceholder={{ label: "语音输入，规划中", hint: "语音输入，规划中" }}
     composerTools={canResume ? <Button size="sm" variant="outline" onClick={() => void executeManually()} disabled={data.busy || resuming}>
       执行待处理任务
