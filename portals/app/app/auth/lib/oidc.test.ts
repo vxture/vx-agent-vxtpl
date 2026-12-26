@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { generateKeyPair, SignJWT, exportJWK } from "jose";
+import { CompactSign, generateKeyPair, SignJWT, exportJWK } from "jose";
 import { exchangeCode, fetchUserInfo, refreshTokens, verifyToken } from "./oidc";
 import type { OidcConfig } from "./config";
 
@@ -92,6 +92,48 @@ test("rejects an expired token beyond the 60s skew", async () => {
     .setExpirationTime(Math.floor(Date.now() / 1000) - 3600)
     .sign(privateKey);
   await assert.rejects(() => verifyToken(token, cfg, { keyResolver: publicKey }));
+});
+
+test("rejects a correctly signed token without an expiration claim", async () => {
+  const cfg = testConfig();
+  const { publicKey, privateKey } = await keys();
+  const token = await new SignJWT({ sub: "usr_1" })
+    .setProtectedHeader({ alg: "RS256" })
+    .setIssuer(ISSUER)
+    .setAudience(CLIENT)
+    .sign(privateKey);
+  await assert.rejects(() => verifyToken(token, cfg, { keyResolver: publicKey }), {
+    code: "ERR_JWT_CLAIM_VALIDATION_FAILED",
+    claim: "exp",
+  });
+});
+
+test("rejects a signed token with a nonnumeric expiration claim", async () => {
+  const cfg = testConfig();
+  const { publicKey, privateKey } = await keys();
+  const payload = new TextEncoder().encode(JSON.stringify({
+    sub: "usr_1", iss: ISSUER, aud: CLIENT, exp: "never",
+  }));
+  const token = await new CompactSign(payload)
+    .setProtectedHeader({ alg: "RS256" })
+    .sign(privateKey);
+  await assert.rejects(() => verifyToken(token, cfg, { keyResolver: publicKey }), {
+    code: "ERR_JWT_CLAIM_VALIDATION_FAILED",
+    claim: "exp",
+  });
+});
+
+test("preserves the documented 60s clock tolerance", async () => {
+  const cfg = testConfig();
+  const { publicKey, privateKey } = await keys();
+  const token = await new SignJWT({ sub: "usr_1" })
+    .setProtectedHeader({ alg: "RS256" })
+    .setIssuer(ISSUER)
+    .setAudience(CLIENT)
+    .setExpirationTime(Math.floor(Date.now() / 1000) - 10)
+    .sign(privateKey);
+  const payload = await verifyToken(token, cfg, { keyResolver: publicKey });
+  assert.equal(payload.sub, "usr_1");
 });
 
 test("exportJWK is available (sanity that jose keypair is usable)", async () => {
