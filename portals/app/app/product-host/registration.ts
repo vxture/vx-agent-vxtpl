@@ -18,6 +18,7 @@ export interface ProductRegistration {
   readonly postLogoutRedirectUri: string;
   readonly cookieName: string;
   readonly sessionTtlSeconds: number;
+  readonly requestWorkforcePhone?: true;
 }
 export type RegistrationRead = { readonly status: "ready"; readonly registration: ProductRegistration } |
   { readonly status: "unconfigured" | "invalid"; readonly plane: ProductPlane };
@@ -70,8 +71,11 @@ export function createProductRegistrationSource(productCode: string, readEnviron
       if (workforce && (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(productId!) ||
         clientId === env.OIDC_CLIENT_ID || credential === env.OIDC_CLIENT_SECRET || cookieName === (env.RP_SESSION_COOKIE_NAME ?? (appOrigin.startsWith("https:") ? "__Host-" : "") + "vx_rp_session"))) throw Error();
       const config = { plane, productCode, productId, deploymentId, environment: env.DEPLOY_STAGE === "beta" ? "beta" as const : "stable" as const, generation, issuer, clientId, appOrigin, redirectUri, postLogoutRedirectUri, cookieName, sessionTtlSeconds };
-      const fingerprint = digest([config, credential]);
-      const registration = Object.freeze({ ...config, namespace: fingerprint });
+      const phoneScope = workforce ? env.WORKFORCE_OIDC_REQUEST_PHONE : undefined;
+      if (phoneScope && phoneScope !== "on" && phoneScope !== "off") throw Error();
+      const scopedConfig = phoneScope === "on" ? { ...config, requestWorkforcePhone: true as const } : config;
+      const fingerprint = digest([scopedConfig, credential]);
+      const registration = Object.freeze({ ...scopedConfig, namespace: fingerprint });
       bindings.set(registration, { fingerprint, plane });
       return { read: Object.freeze({ status: "ready", registration }), credential, fingerprint };
     } catch { return { read: Object.freeze({ status: "invalid", plane }) }; }

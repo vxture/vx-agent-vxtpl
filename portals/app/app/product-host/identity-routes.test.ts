@@ -43,13 +43,13 @@ const request = (path: string, method = "GET") => new Request(origin + path, {
 
 test("workforce auth bypasses the customer page gate without widening the matcher to sibling routes", () => {
   for (const url of ["/favicon-operations.ico", "/platform-check", "/operations", "/operations/integration?domain=models",
-    "/operations/integration/verification?check=c3.report", "/operations/integration/sample", "/operations/runtime", "/operations/capabilities",
+    "/operations/integration/verification?check=c3.report", "/operations/integration/sample", "/operations/help", "/operations/runtime", "/operations/capabilities",
     "/operations/content", "/operations/permissions", "/operations/config-general", "/operations/config-capabilities",
     "/operations/config-runtime", "/operations/config-versions", "/operations/audit",
     "/operations/auth/login", "/operations/auth/callback", "/api/operations/access"]) {
     assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), false, url);
   }
-  for (const url of ["/workspace", "/operations-extra", "/operations/configuration", "/operations/integration-extra", "/operations/authentication"]) {
+  for (const url of ["/workspace", "/operations-extra", "/operations/configuration", "/operations/integration-extra", "/operations/help-extra", "/operations/authentication"]) {
     assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), true, url);
   }
 });
