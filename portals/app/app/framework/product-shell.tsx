@@ -54,7 +54,9 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const [settingsCollapsed, setSettingsCollapsed] = useState(false);
   const { plane } = snapshot;
   const customer = plane === "customer";
-  const { home, destinations, sections, launcherShortcuts, launcherGroups, activePath, page, sidebarDomain } = productShellRoute(plane, pathname, developerPreview);
+  const route = productShellRoute(plane, pathname, developerPreview);
+  const { home, destinations, sections, launcherShortcuts, launcherGroups, activePath, page } = route;
+  const sidebarDomain = "sidebarDomain" in route ? route.sidebarDomain : undefined;
   const hasSettingsSidebar = sidebarDomain !== undefined;
   useEffect(() => {
     if (!hasSettingsSidebar) return;
