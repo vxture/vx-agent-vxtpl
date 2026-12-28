@@ -99,7 +99,7 @@ async function readModelChoices(caller: Caller, entitlement: Entitlement): Promi
   return gatedMockModels(entitlement);
 }
 
-export async function getChatContext(): Promise<Response> {
+export async function getChatContext(includeModelChoices: boolean): Promise<Response> {
   const caller = await resolveCaller();
   if (caller instanceof NextResponse) return caller;
 
@@ -114,6 +114,15 @@ export async function getChatContext(): Promise<Response> {
   }
   const productAccess = hasProductAccess(entitlement);
   const atlas = getAtlasClientConfig();
+  const context = {
+    scopeKey: caller.scopeKey,
+    productAccess,
+    atlasSource: atlas ? "live" : "mock",
+    skills: gatedSkills(entitlement),
+  };
+  const headers = { "cache-control": "no-store" };
+  if (!includeModelChoices) return NextResponse.json(context, { headers });
+
   const [routes, atlasDirectModels] = await Promise.all([
     productAccess ? readModelChoices(caller, entitlement).catch(() => null) : [],
     productAccess && atlas ? readGrantedAtlasChatModels(atlas, caller.identity.mint, entitlement).catch(() => null) : null,
@@ -122,19 +131,16 @@ export async function getChatContext(): Promise<Response> {
     return accessError(503, "MODEL_CATALOG_UNAVAILABLE", MODEL_CATALOG_UNAVAILABLE);
   }
   return NextResponse.json({
-    scopeKey: caller.scopeKey,
+    ...context,
     durableAssistant: prismaEnabled() || isDeployedStage() || caller.session.status === "development",
     tier: entitlement.tier,
-    productAccess,
     models: routes ?? [],
     defaultModelCode: routes ? chooseChatModel(routes) ?? null : null,
-    atlasSource: atlas ? "live" : "mock",
     atlasRouteCatalogAvailable: routes !== null,
     atlasDirectModels,
     atlasDirectRequiredTier: productAccess && !canUseFeature(entitlement, ATLAS_GRANTED_FEATURE)
       ? minTierFor(ATLAS_GRANTED_FEATURE) : null,
-    skills: gatedSkills(entitlement),
-  }, { headers: { "cache-control": "no-store" } });
+  }, { headers });
 }
 
 export interface ChatExecutionContext {
