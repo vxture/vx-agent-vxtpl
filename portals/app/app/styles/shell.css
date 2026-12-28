@@ -6,9 +6,9 @@
     color: var(--warning-text);
   }
 
-  /* The shared launcher remains available when a sidebar would crowd the page. */
+  /* Configuration destinations use the DS icon rail on phones. Other narrow pages use Launcher. */
   @media (max-width: 639px) {
-    .vx-product-shell .vx-shell-body > [data-slot="shell-sidebar-frame"] {
+    .vx-product-shell:not([data-page="settings"], [data-page^="settings-"]) .vx-shell-body > [data-slot="shell-sidebar-frame"] {
       display: none;
     }
   }
