@@ -4,7 +4,7 @@ import type { ProductLauncherGroup } from "@vxturestudio/app-framework/shell/rea
 import type { IconName, ShellNavSection } from "@vxture/design-system";
 import { productExperience, productRoutes, showTenantPlatformOverview } from "./product-experience";
 import { managementPages, previewModule } from "./preview-catalog";
-import { settingsHref, settingsItems, settingsTitle } from "./settings-catalog";
+import { settingsHref, settingsItems, settingsSidebarSections, settingsTitle } from "./settings-catalog";
 import { operationsHref, operationsModules } from "../operations/catalog";
 
 type Page = ProductPageDefinition & { readonly icon: IconName };
@@ -15,11 +15,11 @@ const workRecord = {
 const settingsPage: Page = {
   id: "settings", label: settingsTitle, icon: "settings", href: productRoutes.settings,
   description: "\u67e5\u770b\u5de5\u4f5c\u7a7a\u95f4\u548c\u4ea7\u54c1\u914d\u7f6e",
-  kind: "overview", shell: "page", navigation: false,
+  kind: "overview", shell: "workspace", navigation: false,
 };
 const settingsPages: Page[] = [settingsPage, ...settingsItems.map((item): Page => ({
   ...item, id: `settings-${item.id}`, href: settingsHref(item.id),
-  parentId: settingsPage.id, kind: "detail", shell: "page", navigation: false,
+  parentId: settingsPage.id, kind: "detail", shell: "workspace", navigation: false,
 }))];
 const baseCustomerPages: Page[] = [
   { id: "home", label: "工作总览", icon: "home", description: "工作概况与最近的挑战", href: productRoutes.home, kind: "home", shell: "home" },
@@ -95,7 +95,14 @@ export function productShellRoute(plane: Plane, pathname: string, developerPrevi
   }
   const page = catalog.resolve(pathname) ?? { id: "product-page", kind: "overview", shell: "page" } as const;
   if (plane === "customer" && settingsPages.some(item => item.id === page.id)) {
-    return { home, ...navigation, activePath: pathname, activeDestinationPath: productRoutes.settings, page };
+    return {
+      home, ...navigation,
+      sections: settingsSidebarSections,
+      sidebarDomain: { id: "settings", domainName: settingsTitle },
+      activePath: pathname,
+      activeDestinationPath: productRoutes.settings,
+      page,
+    };
   }
   const management = isPreview && managementPages.some(item => item.href === pathname);
   const sections: ShellNavSection[] = management ? [

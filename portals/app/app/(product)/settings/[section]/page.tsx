@@ -6,7 +6,7 @@ import { workspaceLabelFor } from "../../../auth/lib/display";
 import { readWorkspaceSession } from "../../../auth/lib/workspace-session";
 import { DetailList, DetailRow, ViewHeader } from "../../../ds";
 import { SettingsPageTemplate } from "../../../framework/page-templates";
-import { settingsHref, settingsItems, settingsNavigation, settingsNavigationLabel, type SettingsSection } from "../../../framework/settings-catalog";
+import { settingsHref, settingsItems, type SettingsSection } from "../../../framework/settings-catalog";
 import { LEADERBOARD_SIZE, QUALIFY_MS } from "../../../game/rules";
 
 const roleLabels: Record<GovernanceRoleCode, string> = {
@@ -73,9 +73,7 @@ export default async function SettingsDetail({ params, searchParams }: {
   const rows = await settingsDetails(item.id);
   return (
     <SettingsPageTemplate
-      header={<ViewHeader title={item.label} />}
-      navigationLabel={settingsNavigationLabel}
-      navigationGroups={settingsNavigation(item.id)}
+      header={<ViewHeader title={item.label} icon={item.icon} />}
     >
       <DetailList labelWidth="compact">
         {rows.map(([label, value]) => <DetailRow key={label} label={label}>{value}</DetailRow>)}

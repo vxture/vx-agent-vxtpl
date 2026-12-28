@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BRAND } from "@vxtpl/shared/brand";
 import type { Plane, SessionSnapshot } from "@vxturestudio/app-framework/contracts";
@@ -50,9 +51,19 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const router = useRouter();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const [settingsCollapsed, setSettingsCollapsed] = useState(false);
   const { plane } = snapshot;
   const customer = plane === "customer";
-  const { home, destinations, sections, launcherShortcuts, launcherGroups, activePath, page } = productShellRoute(plane, pathname, developerPreview);
+  const { home, destinations, sections, launcherShortcuts, launcherGroups, activePath, page, sidebarDomain } = productShellRoute(plane, pathname, developerPreview);
+  const hasSettingsSidebar = sidebarDomain !== undefined;
+  useEffect(() => {
+    if (!hasSettingsSidebar) return;
+    const viewport = window.matchMedia("(max-width: 767px)");
+    const sync = () => setSettingsCollapsed(viewport.matches);
+    sync();
+    viewport.addEventListener("change", sync);
+    return () => viewport.removeEventListener("change", sync);
+  }, [hasSettingsSidebar]);
   const workspace = snapshot.plane === "customer" ? snapshot.workspace : null;
   const tenantPanel = useProductTenantPanel({
     scopeKey: customer && workspace && snapshot.status === "authenticated" && !sampleAccount ? snapshot.scopeKey : null,
@@ -106,7 +117,12 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
           ...STANDARD_HEADER_MODE,
           visible: { ...STANDARD_HEADER_MODE.visible, G5: false, G7: !!assistant },
         }}
-        sidebar={page.shell === "workspace" ? { sections, collapsed, onToggle: () => setCollapsed(value => !value) } : undefined}
+        sidebar={page.shell === "workspace" ? {
+          sections,
+          collapsed: hasSettingsSidebar ? settingsCollapsed : collapsed,
+          onToggle: () => (hasSettingsSidebar ? setSettingsCollapsed : setCollapsed)(value => !value),
+          ...(sidebarDomain ? { ...sidebarDomain, linkComponent: Link } : {}),
+        } : undefined}
         onAction={() => {}}>
         {children}
       </ProductShellPage>

@@ -1,8 +1,7 @@
-import type { IconName } from "@vxture/design-system";
+import type { IconName, ShellNavSection } from "@vxture/design-system";
 import { productRoutes } from "./product-experience";
 
 export const settingsTitle = "\u914d\u7f6e\u7ba1\u7406";
-export const settingsNavigationLabel = "\u914d\u7f6e\u5bfc\u822a";
 const settingsOverviewLabel = "\u914d\u7f6e\u603b\u89c8";
 
 export const settingsGroups = [
@@ -57,12 +56,17 @@ export function settingsHref(section: SettingsSection) {
   return `${productRoutes.settings}/${section}`;
 }
 
-export function settingsNavigation(active?: SettingsSection) {
-  return [
-    { label: settingsTitle, items: [{ href: productRoutes.settings, label: settingsOverviewLabel, active: active === undefined }] },
-    ...settingsGroups.map(group => ({
-      label: group.label,
-      items: group.items.map(item => ({ href: settingsHref(item.id), label: item.label, active: item.id === active })),
-    })),
-  ];
-}
+export const settingsSidebarSections: ShellNavSection[] = [
+  { id: "settings-home", title: settingsOverviewLabel, items: [{ href: productRoutes.settings, label: settingsTitle, icon: "settings" }] },
+  ...settingsGroups.map(group => ({
+    id: group.id,
+    title: group.label,
+    brandPosition: "none" as const,
+    items: group.items.map(({ id, label, icon }) => ({ href: settingsHref(id), label, icon })),
+  })),
+];
+
+export const settingsOverviewItems = settingsItems.map(({ id, ...entry }) => ({
+  ...entry,
+  href: settingsHref(id),
+}));
