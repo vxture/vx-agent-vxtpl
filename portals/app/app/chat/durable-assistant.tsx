@@ -16,7 +16,7 @@ const labels: AiPanelLabels = {
   ...EN_AI_LABELS, title: "小影对话", history: "对话历史", historySearch: "搜索对话", historyEmpty: "暂无对话",
   historyUnavailable: "暂时无法读取对话历史", loading: "正在读取", newConversation: "新对话",
   context: "对话范围", noContext: "当前工作空间", greeting: "想先处理哪件事？", greetingHint: "说明你的目标，小影会和你一起梳理。",
-  input: "给小影发消息", send: "发送", submitUnknown: "发送结果待确认，请查询原请求。",
+  input: "给小影发消息", send: "发送", acceptSuggestion: "填入推荐", submitUnknown: "发送结果待确认，请查询原请求。",
   submitFailed: "消息未提交，草稿已保留。", denied: "当前工作空间无法使用助手",
   revalidating: "正在核验工作空间", recover: "查询原请求", disconnected: "连接已中断，可查询原任务。",
   slowProgress: "超过 30 秒未收到新进展，执行结果待确认。",
@@ -81,9 +81,9 @@ export function useDurableAssistant(
   };
 }
 
-export function DurableAssistantPanel({ session, transport, context, contextLabel, title, actions, onRetry }: {
+export function DurableAssistantPanel({ session, transport, context, contextLabel, title, actions, open, onClose, onRetry }: {
   session: AiSession; transport: DurableAssistantTransport; context: ChatContext; contextLabel: string;
-  title: string; actions: ReactNode; onRetry: () => void;
+  title: string; actions: ReactNode; open: boolean; onClose?: () => void; onRetry: () => void;
 }) {
   const data = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
   const view = useSyncExternalStore(session.controller.subscribe, session.controller.getSnapshot, session.controller.getSnapshot);
@@ -134,7 +134,8 @@ export function DurableAssistantPanel({ session, transport, context, contextLabe
   const cancel = run?.status === "queued" || run?.status === "awaiting-confirmation" ? session.cancel : undefined;
   return <AiPanel controller={controller} labels={{ ...labels, title: title + "对话" }} agentName={labels.roles.assistant} toolbarTitle={title} contextLabel={contextLabel}
     headerActions={actions} sample={context.atlasSource === "mock"} now={now} busy={data.busy || resuming}
-    preserveDrafts createIntent={() => crypto.randomUUID()}
+    preserveDrafts autoFocusComposer={open} onEscape={open ? onClose : undefined} createIntent={() => crypto.randomUUID()}
+    suggestedPrompt={view.conversationId === null && !skillIds.length ? "帮我整理一份今天的工作计划模板" : undefined}
     renderMessage={message => {
       if (message.role !== "system") return message.text;
       if (message.state === "failed") return message.text.split("\n", 1)[0];

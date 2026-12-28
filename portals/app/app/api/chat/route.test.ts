@@ -53,6 +53,7 @@ test("chat discovers a new Atlas route, rechecks it at send time, and fails clos
   let granted = true;
   let directlyGranted = true;
   let readable = true;
+  let catalogCalls = 0;
   let inferenceUnavailable = false;
   let failedTaskId: string | undefined;
   t.mock.method(globalThis, "fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -60,6 +61,7 @@ test("chat discovers a new Atlas route, rechecks it at send time, and fails clos
       case "http://accounts.internal/oidc/token":
         return Response.json({ access_token: token, expires_in: 300 });
       case "http://atlas.internal/v1/model-routes":
+        catalogCalls++;
         assert.equal(new Headers(init?.headers).get("authorization"), `Bearer ${token}`);
         return readable ? Response.json({ endpoints: [
           { endpointCode: "chat/default", category: "chat", state: "inactive" },
@@ -68,6 +70,7 @@ test("chat discovers a new Atlas route, rechecks it at send time, and fails clos
           ...(granted ? [{ endpointCode: newRoute, category: "chat", state: "active" }] : []),
         ] }) : Response.json({ code: "TEMPORARY_ERROR" }, { status: 503 });
       case "http://atlas.internal/v1/models?scope=caller":
+        catalogCalls++;
         assert.equal(new Headers(init?.headers).get("authorization"), `Bearer ${token}`);
         return Response.json(directlyGranted ? [grantedModel,
           { ...grantedModel, modelCode: "embedding-fixture", modelType: "embedding" },
@@ -97,7 +100,20 @@ test("chat discovers a new Atlas route, rechecks it at send time, and fails clos
   });
   const send = (...args: Parameters<typeof turn>) => POST(turn(...args));
 
-  const catalog = await (await GET()).json();
+  const readCatalog = () => GET(new Request("http://localhost/api/chat"));
+  const assistantResponse = await GET(new Request("http://localhost/api/chat?view=assistant"));
+  assert.equal(assistantResponse.status, 200);
+  assert.equal(assistantResponse.headers.get("cache-control"), "no-store");
+  const assistant = await assistantResponse.json();
+  assert.deepEqual(Object.keys(assistant).sort(), ["atlasSource", "productAccess", "scopeKey", "skills"]);
+  assert.equal(assistant.scopeKey, "development");
+  assert.equal(assistant.productAccess, true);
+  assert.equal(assistant.atlasSource, "live");
+  assert.equal(catalogCalls, 0);
+
+  const catalog = await (await readCatalog()).json();
+  assert.deepEqual(assistant.skills, catalog.skills);
+  assert.equal(catalogCalls, 2);
   assert.deepEqual(catalog.models, [{ code: newRoute, label: newRoute, allowed: true, requiredTier: "pro" }]);
   assert.equal(catalog.defaultModelCode, newRoute);
   assert.equal(catalog.atlasSource, "live");
@@ -107,7 +123,7 @@ test("chat discovers a new Atlas route, rechecks it at send time, and fails clos
   assert.equal((await send(newRoute)).status, 200);
 
   process.env.MOCK_TIER = "starter";
-  const starter = await (await GET()).json();
+  const starter = await (await readCatalog()).json();
   assert.equal(starter.defaultModelCode, null);
   assert.deepEqual(starter.atlasDirectModels, []);
   assert.equal(starter.atlasDirectRequiredTier, "pro");
@@ -115,7 +131,7 @@ test("chat discovers a new Atlas route, rechecks it at send time, and fails clos
   process.env.MOCK_TIER = "pro";
 
   granted = false;
-  assert.deepEqual((await (await GET()).json()).models, []);
+  assert.deepEqual((await (await readCatalog()).json()).models, []);
   const denied = await send(newRoute);
   assert.equal(denied.status, 403);
   assert.equal((await denied.json()).code, "MODEL_NOT_GRANTED");
@@ -125,7 +141,7 @@ test("chat discovers a new Atlas route, rechecks it at send time, and fails clos
   assert.equal(unavailable.status, 503);
   assert.equal((await unavailable.json()).code, "MODEL_CATALOG_UNAVAILABLE");
   resetChatRate();
-  const directOnly = await (await GET()).json();
+  const directOnly = await (await readCatalog()).json();
   assert.equal(directOnly.atlasRouteCatalogAvailable, false);
   assert.equal(directOnly.atlasDirectModels[0].code, directCode);
   assert.equal((await send(undefined, { modelCode: directCode })).status, 200);

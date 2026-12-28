@@ -2,7 +2,7 @@ import { parseAiAttachments, parseRunSnapshot, parseScope } from "@vxturestudio/
 import { createAiSession, type AiDiscussion, type AiSessionAdapter, type AiSessionJournal } from "@vxturestudio/ai-framework/controller";
 import { CHAT_SCOPE_HEADER } from "./types";
 import { ChatRequestError } from "./client";
-import { journalKey } from "./assistant-journal";
+import { BRAND } from "@vxtpl/shared/brand";
 
 export const assistantDiscussion: AiDiscussion = { key: "workspace", label: "当前工作空间", revision: null };
 const prefix = "/api/assistant/";
@@ -46,7 +46,7 @@ export function createDurableAssistantTransport(scopeKey: string, onAccessFailur
     async open(signal: AbortSignal) {
       const context = await request<{ scope: unknown }>("context", signal);
       const scope = parseScope(context.scope);
-      const key = [journalKey(scopeKey), "durable", scope.deploymentId, scope.plane, scope.generation].join(":");
+      const key = [BRAND.productCode, "assistant", scopeKey, "durable", scope.deploymentId, scope.plane, scope.generation].join(":");
       const journal: AiSessionJournal = {
         read: () => JSON.parse(sessionStorage.getItem(key) ?? "null"),
         write: (_scope, value) => sessionStorage.setItem(key, JSON.stringify(value)),

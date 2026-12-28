@@ -23,7 +23,6 @@ export interface WorkspaceAccess {
   context: ChatContext | null;
   blocked: boolean;
   revision: number;
-  scopeVersion: number;
   onAccessFailure: (error: unknown, scopeKey: string) => boolean;
 }
 
@@ -64,7 +63,6 @@ export function ChatWorkspaceAccess({ children, enabled = true, showRecovery = t
   const [context, setContext] = useState<ChatContext | null>(null);
   const [status, setStatus] = useState<CustomerGateState | null>(null);
   const [revision, setRevision] = useState(0);
-  const [scopeVersion, setScopeVersion] = useState(0);
   const lastScope = useRef<string | null>(null);
   const active = useRef(false);
   const pending = useRef<Promise<void> | null>(null);
@@ -83,7 +81,6 @@ export function ChatWorkspaceAccess({ children, enabled = true, showRecovery = t
       const changed = lastScope.current !== null && lastScope.current !== next.scopeKey;
       lastScope.current = next.scopeKey;
       setContext(next);
-      if (changed) setScopeVersion((value) => value + 1);
       if (recovery) setRevision((value) => value + 1);
       setStatus(!next.productAccess ? "subscription" : changed ? "changed" : null);
     }).catch((error: unknown) => {
@@ -127,7 +124,7 @@ export function ChatWorkspaceAccess({ children, enabled = true, showRecovery = t
 
   return (
     <>
-      {children({ context, blocked: !context || status !== null, onAccessFailure, revision, scopeVersion })}
+      {children({ context, blocked: !context || status !== null, onAccessFailure, revision })}
       {status && showRecovery && <GateRecoveryDialog selection={{ plane: "customer", state: status }} actions={actions} locale={locale} onDismiss={onRecoveryDismiss} />}
     </>
   );

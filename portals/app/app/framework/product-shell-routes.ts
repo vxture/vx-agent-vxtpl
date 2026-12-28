@@ -92,7 +92,7 @@ export function productShellRoute(plane: Plane, pathname: string, developerPrevi
   const { catalog, ...navigation } = isPreview ? preview : layouts[plane];
   const home = catalog.home!.href;
   if (plane === "customer" && pathname.startsWith(`${productRoutes.work}/`)) {
-    return { home, ...navigation, activePath: productRoutes.work, activeDestinationPath: productRoutes.work, page: workRecord };
+    return { home, ...navigation, activePath: productRoutes.work, page: workRecord };
   }
   const page = catalog.resolve(pathname) ?? { id: "product-page", kind: "overview", shell: "page" } as const;
   if (plane === "customer" && settingsPages.some(item => item.id === page.id)) {
@@ -101,7 +101,6 @@ export function productShellRoute(plane: Plane, pathname: string, developerPrevi
       sections: settingsSidebarSections,
       sidebarDomain: { id: "settings", domainName: settingsTitle },
       activePath: pathname,
-      activeDestinationPath: productRoutes.settings,
       page,
     };
   }
@@ -112,7 +111,6 @@ export function productShellRoute(plane: Plane, pathname: string, developerPrevi
       { href: productRoutes.frameworks, label: "Framework catalogue", icon: "squares-four" },
     ] },
   ] : isPreview ? navigation.sections.filter(section => section.id === previewModule.id) : navigation.sections;
-  const activeDestinationPath = catalog.active(pathname)?.href ?? pathname;
-  const activePath = management ? pathname : activeDestinationPath;
-  return { home, ...navigation, sections, activePath, activeDestinationPath, page };
+  const activePath = management ? pathname : catalog.active(pathname)?.href ?? pathname;
+  return { home, ...navigation, sections, activePath, page };
 }

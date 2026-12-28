@@ -70,17 +70,6 @@ export interface ChatReply {
   finishReason?: string;
 }
 
-interface TurnTarget {
-  atlasTarget: ChatTarget;
-  skillCode?: string;
-}
-
-export type TurnVerification = TurnTarget & (
-  | { state: "pending" }
-  | { state: "received"; reply: ChatReply }
-  | { state: "failed"; message?: string; runosBlockedAtlas: boolean; runosCallId?: string; evidence?: ChatFailureEvidence }
-);
-
 export const MAX_HISTORY_MESSAGES = 20;
 // 500, not 4000 (owner decision 2026-09-01): chat is a DEBUG surface that
 // verifies the S2S chain, not a product feature - a verification prompt fits

@@ -13,8 +13,6 @@ import { ProductSession, useProductSession } from "../session-control";
 import { DurableAssistantCanvas, DurableAssistantPanel, useDurableAssistant } from "./durable-assistant";
 import { ChatWorkspaceAccess, type WorkspaceAccess } from "./workspace-access";
 
-type AssistantAccess = Pick<WorkspaceAccess, "context" | "blocked" | "onAccessFailure">;
-
 const localShellSnapshot = {
   schemaVersion: 1,
   plane: "customer",
@@ -24,11 +22,8 @@ const localShellSnapshot = {
   workspace: { organizationName: null, organizationShortName: null, workspaceName: "本地工作空间" },
 } satisfies SessionSnapshot;
 
-export function AssistantFrame({ children, access, renderOverlay, sessionRevision, developerPreview, localWorkspace }: {
-  children: ReactNode | ((open: boolean) => ReactNode);
-  access?: AssistantAccess;
-  renderOverlay?: (open: boolean) => ReactNode;
-  sessionRevision?: number;
+export function AssistantFrame({ children, developerPreview, localWorkspace }: {
+  children: ReactNode;
   developerPreview?: boolean;
   localWorkspace?: { tier: string | null } | null;
 }) {
@@ -60,31 +55,28 @@ export function AssistantFrame({ children, access, renderOverlay, sessionRevisio
   }, [pathname, query, standalone]);
 
   const show = standalone || open;
-  const render = (workspace?: AssistantAccess) => (
-    <ProductSession revision={sessionRevision}>
+  // Keep the frame mounted when the assistant first opens.
+  return <ChatWorkspaceAccess enabled={started || show} showRecovery={show}
+    onRecoveryDismiss={standalone ? undefined : () => setOpen(false)}>
+    {workspace => <ProductSession revision={workspace.revision}>
       <AssistantSurface access={workspace} standalone={standalone} enabled={started || show} developerPreview={developerPreview}
         localWorkspace={localWorkspace}
-        returnTo={returnTo} open={show} overlay={renderOverlay?.(show)}
+        returnTo={returnTo} open={show}
         onOpenChange={next => { setOpen(next); if (next) setStarted(true); }}>
-        {typeof children === "function" ? children(show) : children}
+        {children}
       </AssistantSurface>
-    </ProductSession>
-  );
-  // Keep the frame mounted on first open, including its primary content.
-  if (access) return render(access);
-  return <ChatWorkspaceAccess enabled={started || show} showRecovery={show}
-    onRecoveryDismiss={standalone ? undefined : () => setOpen(false)}>{render}</ChatWorkspaceAccess>;
+    </ProductSession>}
+  </ChatWorkspaceAccess>;
 }
 
-function AssistantSurface({ access, children, standalone, enabled, returnTo, open, onOpenChange, overlay, developerPreview, localWorkspace }: {
-  access?: AssistantAccess;
+function AssistantSurface({ access, children, standalone, enabled, returnTo, open, onOpenChange, developerPreview, localWorkspace }: {
+  access: WorkspaceAccess;
   children: ReactNode;
   standalone: boolean;
   enabled: boolean;
   returnTo: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  overlay?: ReactNode;
   developerPreview?: boolean;
   localWorkspace?: { tier: string | null } | null;
 }) {
@@ -92,9 +84,8 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
   const pathname = usePathname();
   const [wide, setWide] = useState(false);
   const session = useProductSession();
-  const blocked = access?.blocked ?? true;
-  const context = access?.context;
-  const durable = useDurableAssistant(context, blocked, enabled, access?.onAccessFailure);
+  const { blocked, context, onAccessFailure } = access;
+  const durable = useDurableAssistant(context, blocked, enabled, onAccessFailure);
   const snapshot = session?.shellSnapshot ?? (localWorkspace ? localShellSnapshot : shellSession("customer", session ? "anonymous" : "loading"));
   const workspaceName = snapshot.plane === "customer" ? snapshot.workspace?.workspaceName : null;
   const businessPath = standalone ? new URL(returnTo, "https://product.invalid").pathname : pathname;
@@ -122,13 +113,13 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
         if (standalone) goBack();
         else onOpenChange(next);
       } }}>
-      {overlay}
       <AuxiliaryHost open={open} presentation={standalone ? "page" : "dock"} width={wide ? "wide" : "narrow"}
         title={assistantTitle} description="当前工作空间的助手对话" closeLabel="收起小影" showHeading={false}
         onOpenChange={onOpenChange}
         content={durable.loaded && context ? (
           <DurableAssistantPanel session={durable.loaded.session} transport={durable.loaded.transport}
-            context={context} contextLabel={contextLabel} title={assistantTitle} actions={actions} onRetry={durable.retry} />
+            context={context} contextLabel={contextLabel} title={assistantTitle} actions={actions} open={open}
+            onClose={standalone ? undefined : () => onOpenChange(false)} onRetry={durable.retry} />
         ) : (
           <Stack gap="md" className="p-lg">
             <ShellPanelToolbar variant="conversation" title={assistantTitle} actions={actions} />
