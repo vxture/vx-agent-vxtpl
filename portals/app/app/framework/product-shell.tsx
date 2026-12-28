@@ -11,6 +11,7 @@ import "@vxturestudio/app-framework/styles/shell.css";
 import sampleGrowthBadge from "@vxture/design-system/assets/badges/levels/level-04.svg";
 import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
 import { agentAnimatedSrc, agentStaticSrc } from "../ds";
+import { operationsHref } from "../operations/catalog";
 import { productShellRoute } from "./product-shell-routes";
 import { customerNavigation, productRoutes, workforceNavigation } from "./product-experience";
 import "../styles/shell.css";
@@ -90,19 +91,19 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
     brand: { label: BRAND.displayName, logoSrc: "/logo.svg", home },
     scope: customer
       ? { plane, tenantPanel: sampleAccount ? { ...tenantPanel, tier: sampleAccount.tier } : tenantPanel, ...(kind ? { kind } : {}) }
-      : { plane, permissionsHref: "/operations/permissions", integrationHref: "/operations/integration" },
+      : { plane, helpHref: operationsHref("help") },
     catalog: destinations,
     launcherShortcuts,
     launcherGroups,
     onNavigate: href => router.push(href),
     buttons: {},
     ...(customer ? { settingsHref: productRoutes.settings } : {}),
-    locales: ["zh-CN"],
+    locales: customer ? ["zh-CN"] : ["zh-CN", "en-US"],
     assistant: { staticSrc: agentStaticSrc, animatedSrc: agentAnimatedSrc, ...assistant },
     account: {
-      ...(snapshot.person ? { identity: {
+      ...(customer && snapshot.person ? { identity: {
         avatarSrc: accountUser?.picture || undefined,
-        uniqueLine: sampleAccount ? "\u672c\u5730\u6837\u4f8b \u00b7 \u4ec5\u4f9b\u9884\u89c8" : uniqueLine ?? (customer ? "\u90ae\u7bb1\u672a\u63d0\u4f9b" : "\u5458\u5de5\u8d26\u53f7"),
+        uniqueLine: sampleAccount ? "\u672c\u5730\u6837\u4f8b \u00b7 \u4ec5\u4f9b\u9884\u89c8" : uniqueLine ?? "\u90ae\u7bb1\u672a\u63d0\u4f9b",
       } } : {}),
       ...(sampleAccount ? { badges: [{ key: "growth", src: sampleGrowthBadge.src, label: "\u6210\u957f\u7b49\u7ea7 4" }] } : {}),
       centerHref: customer ? "https://accounts.vxture.com/account" : "https://accounts.vxture.com/workforce/account",

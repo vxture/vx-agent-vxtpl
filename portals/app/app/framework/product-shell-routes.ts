@@ -76,6 +76,7 @@ const layouts = {
         ...(module.id === "operations" ? [{ id: "operations", label: "运营概览", icon: "home", description: "查看产品运营能力", href: "/operations", kind: "overview", shell: "workspace" } as const] : []),
         ...module.pages.map(page => ({ ...page, href: operationsHref(page.id), shell: "workspace" as const })),
         ...(module.id === "assurance" ? [
+          { id: "operations-help", label: "\u8fd0\u8425\u5e2e\u52a9", icon: "help", description: "\u67e5\u770b\u8fd0\u8425\u6743\u9650\u548c\u63a5\u5165\u9a8c\u8bc1\u7684\u4f7f\u7528\u8bf4\u660e", href: operationsHref("help"), kind: "overview", shell: "page", navigation: false },
           { id: "integration", label: "平台接入", icon: "plugs-connected", description: "查看平台接入验证和回执", href: "/operations/integration", kind: "workspace", shell: "workspace" },
           { id: "integration-sample", label: "登记工作区验收", icon: "clipboard", description: "执行登记样本并查看回执", href: "/operations/integration/sample", parentId: "integration", kind: "execution", shell: "workspace", navigation: false },
           { id: "integration-verification", label: "接入验证", icon: "clipboard", description: "查看授权范围和验证结果", href: "/operations/integration/verification", parentId: "integration", kind: "execution", shell: "workspace", navigation: false },

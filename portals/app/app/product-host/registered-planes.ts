@@ -31,7 +31,7 @@ export function mountRegisteredProductPlanes(input: {
         app: { plane, environment: reg.environment, appOrigin: reg.appOrigin, cookieName: reg.cookieName, sessionTtlSeconds: reg.sessionTtlSeconds },
         oidc: { current, async binding() {
           if (!await current(reg.namespace)) throw Error("Product registration changed");
-          return { namespace: reg.namespace, registration: { issuer: reg.issuer, clientId: reg.clientId, productCode: reg.productCode, redirectUri: reg.redirectUri, plane }, postLogoutRedirectUri: reg.postLogoutRedirectUri, authorization };
+          return { namespace: reg.namespace, registration: { issuer: reg.issuer, clientId: reg.clientId, productCode: reg.productCode, redirectUri: reg.redirectUri, plane, requestWorkforcePhone: reg.requestWorkforcePhone }, postLogoutRedirectUri: reg.postLogoutRedirectUri, authorization };
         } },
         ...(plane === "workforce" ? { workforce: { current, async binding() {
           if (!await current(reg.namespace)) throw Error("Product registration changed");
