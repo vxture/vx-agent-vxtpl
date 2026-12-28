@@ -1,8 +1,8 @@
-import type { IconName } from "@vxture/design-system";
+import type { IconName, ShellNavSection } from "@vxture/design-system";
 import { productRoutes } from "./product-experience";
 
 export const settingsTitle = "\u914d\u7f6e\u7ba1\u7406";
-export const settingsOverviewLabel = "\u914d\u7f6e\u603b\u89c8";
+const settingsOverviewLabel = "\u914d\u7f6e\u603b\u89c8";
 
 export const settingsGroups = [
   {
@@ -55,3 +55,18 @@ export const settingsItems = settingsGroups.flatMap<SettingsItem>(group => group
 export function settingsHref(section: SettingsSection) {
   return `${productRoutes.settings}/${section}`;
 }
+
+export const settingsSidebarSections: ShellNavSection[] = [
+  { id: "settings-home", title: settingsOverviewLabel, items: [{ href: productRoutes.settings, label: settingsTitle, icon: "settings" }] },
+  ...settingsGroups.map(group => ({
+    id: group.id,
+    title: group.label,
+    brandPosition: "none" as const,
+    items: group.items.map(({ id, label, icon }) => ({ href: settingsHref(id), label, icon })),
+  })),
+];
+
+export const settingsOverviewItems = settingsItems.map(({ id, ...entry }) => ({
+  ...entry,
+  href: settingsHref(id),
+}));

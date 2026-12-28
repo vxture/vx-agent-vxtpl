@@ -6,26 +6,25 @@
     color: var(--warning-text);
   }
 
-  /* The shared launcher remains available when a sidebar would crowd the page. */
+  /* Configuration destinations use the DS icon rail on phones. Other narrow pages use Launcher. */
   @media (max-width: 639px) {
-    .vx-product-shell .vx-shell-body > [data-slot="shell-sidebar-frame"] {
+    .vx-product-shell:not([data-page="settings"], [data-page^="settings-"]) .vx-shell-body > [data-slot="shell-sidebar-frame"] {
       display: none;
     }
   }
 
-  /* The FW header has no compact trigger slots for scope and search yet. */
+  /* Compact the search trigger in the product header. */
   @media (max-width: 767px) {
     .vx-product-shell .vx-product-header {
       padding-inline: var(--space-sm);
     }
 
-    .vx-product-shell .vx-product-header :is([data-group="G4"], [data-group="G6"]) > button {
+    .vx-product-shell .vx-product-header [data-group="G6"] > button {
       inline-size: var(--spacing-icon-xl);
       justify-content: center;
       padding-inline: 0;
     }
 
-    .vx-product-shell .vx-product-header [data-group="G4"] > button > :is(span, svg ~ svg),
     .vx-product-shell .vx-product-header [data-group="G6"] > button > :is(span, kbd) {
       display: none;
     }

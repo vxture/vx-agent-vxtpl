@@ -56,7 +56,7 @@ test("a workspace shows only when the token named it", () => {
     workspaceLabelFor({ activeWorkspace: "00000000-0000-4000-a000-000000000210", activeWorkspaceName: "Acme" }),
     "Acme",
   );
-  assert.equal(workspaceLabelFor({ activeWorkspaceName: "default workspace" }), "\u9ed8\u8ba4\u5de5\u4f5c\u533a");
+  assert.equal(workspaceLabelFor({ activeWorkspaceName: "default workspace" }), "default workspace");
 });
 
 test("email local part and monogram", () => {

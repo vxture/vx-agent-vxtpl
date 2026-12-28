@@ -1,17 +1,14 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BRAND } from "@vxtpl/shared/brand";
 import type { Plane, SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import { STANDARD_HEADER_MODE } from "@vxturestudio/app-framework/shell";
 import { ProductShellConfigurationProvider, ProductShellPage, useProductTenantPanel, type ProductShellConfiguration, type ProductTenantEntitlement } from "@vxturestudio/app-framework/shell/react";
 import "@vxturestudio/app-framework/styles/shell.css";
-import level1 from "@vxture/design-system/assets/badges/levels/level-01.svg";
-import level2 from "@vxture/design-system/assets/badges/levels/level-02.svg";
-import level3 from "@vxture/design-system/assets/badges/levels/level-03.svg";
-import level4 from "@vxture/design-system/assets/badges/levels/level-04.svg";
-import level5 from "@vxture/design-system/assets/badges/levels/level-05.svg";
+import sampleGrowthBadge from "@vxture/design-system/assets/badges/levels/level-04.svg";
 import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
 import { agentAnimatedSrc, agentStaticSrc } from "../ds";
 import { productShellRoute } from "./product-shell-routes";
@@ -20,7 +17,6 @@ import "../styles/shell.css";
 
 const consoleOrigin = (process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.vxture.com").replace(/\/$/, "");
 const appCenterHref = "https://ruyin.work/apps";
-const accountBadgeArtwork = [level1, level2, level3, level4, level5];
 
 const unavailableQuotas = { aiCredits: null, storageBytes: null };
 
@@ -55,9 +51,21 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const router = useRouter();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const [settingsCollapsed, setSettingsCollapsed] = useState(false);
   const { plane } = snapshot;
   const customer = plane === "customer";
-  const { home, destinations, sections, launcherShortcuts, launcherGroups, activePath, page } = productShellRoute(plane, pathname, developerPreview);
+  const route = productShellRoute(plane, pathname, developerPreview);
+  const { home, destinations, sections, launcherShortcuts, launcherGroups, activePath, page } = route;
+  const sidebarDomain = "sidebarDomain" in route ? route.sidebarDomain : undefined;
+  const hasSettingsSidebar = sidebarDomain !== undefined;
+  useEffect(() => {
+    if (!hasSettingsSidebar) return;
+    const viewport = window.matchMedia("(max-width: 767px)");
+    const sync = () => setSettingsCollapsed(viewport.matches);
+    sync();
+    viewport.addEventListener("change", sync);
+    return () => viewport.removeEventListener("change", sync);
+  }, [hasSettingsSidebar]);
   const workspace = snapshot.plane === "customer" ? snapshot.workspace : null;
   const tenantPanel = useProductTenantPanel({
     scopeKey: customer && workspace && snapshot.status === "authenticated" && !sampleAccount ? snapshot.scopeKey : null,
@@ -96,13 +104,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
         avatarSrc: accountUser?.picture || undefined,
         uniqueLine: sampleAccount ? "\u672c\u5730\u6837\u4f8b \u00b7 \u4ec5\u4f9b\u9884\u89c8" : uniqueLine ?? (customer ? "\u90ae\u7bb1\u672a\u63d0\u4f9b" : "\u5458\u5de5\u8d26\u53f7"),
       } } : {}),
-      badges: accountBadgeArtwork.map((art, index) => ({
-        key: "level-" + (index + 1), src: art.src,
-        label: sampleAccount
-          ? "\u6837\u4f8b\u5fbd\u7ae0 " + (index + 1) + " \u00b7 " + (index < 4 ? "\u5df2\u70b9\u4eae" : "\u672a\u70b9\u4eae")
-          : "\u5fbd\u7ae0 " + (index + 1) + " \u00b7 \u6682\u65e0\u72b6\u6001",
-        earned: Boolean(sampleAccount && index < 4),
-      })),
+      ...(sampleAccount ? { badges: [{ key: "growth", src: sampleGrowthBadge.src, label: "\u6210\u957f\u7b49\u7ea7 4" }] } : {}),
       centerHref: customer ? "https://accounts.vxture.com/account" : "https://accounts.vxture.com/workforce/account",
       onSignIn: () => signIn(),
       logout: sampleAccount ? "disabled" : "standard",
@@ -117,7 +119,12 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
           ...STANDARD_HEADER_MODE,
           visible: { ...STANDARD_HEADER_MODE.visible, G5: false, G7: !!assistant },
         }}
-        sidebar={page.shell === "workspace" ? { sections, collapsed, onToggle: () => setCollapsed(value => !value) } : undefined}
+        sidebar={page.shell === "workspace" ? {
+          sections,
+          collapsed: hasSettingsSidebar ? settingsCollapsed : collapsed,
+          onToggle: () => (hasSettingsSidebar ? setSettingsCollapsed : setCollapsed)(value => !value),
+          ...(sidebarDomain ? { ...sidebarDomain, linkComponent: Link } : {}),
+        } : undefined}
         onAction={() => {}}>
         {children}
       </ProductShellPage>
