@@ -17,6 +17,7 @@ import { GateRecoveryDialog, type GateRecoveryAction } from "@vxturestudio/app-f
 import { usePublicEntryChrome } from "../access/public-entry-chrome";
 import { productGateHref, productRoutes } from "../framework/product-experience";
 import { useSessionRevocation } from "../auth/session-events-client";
+import { createSessionRefresh } from "../auth/session-refresh";
 import { ChatRequestError, readChatContext, type ChatContext } from "./client";
 
 export interface WorkspaceAccess {
@@ -64,46 +65,46 @@ export function ChatWorkspaceAccess({ children, enabled = true, showRecovery = t
   const [status, setStatus] = useState<CustomerGateState | null>(null);
   const [revision, setRevision] = useState(0);
   const lastScope = useRef<string | null>(null);
-  const active = useRef(false);
-  const pending = useRef<Promise<void> | null>(null);
-  const eventVersion = useRef(0);
-  useSessionRevocation(Boolean(context && context.scopeKey !== "development" && !status), () => {
-    eventVersion.current++;
+  const [refresh] = useState(createSessionRefresh);
+  useSessionRevocation(Boolean(enabled && context && context.scopeKey !== "development" && !status), () => {
+    if (!enabled) return;
+    refresh.cancel();
+    setContext(null);
     setStatus("recover");
   });
 
   const check = useCallback((recovery: boolean) => {
-    if (pending.current) return;
-    const version = eventVersion.current;
-    if (recovery) setStatus("checking");
-    pending.current = readChatContext().then((next) => {
-      if (!active.current || version !== eventVersion.current) return;
+    if (recovery) {
+      refresh.cancel();
+      setStatus("checking");
+    }
+    void refresh.read(readChatContext, next => {
       const changed = lastScope.current !== null && lastScope.current !== next.scopeKey;
       lastScope.current = next.scopeKey;
       setContext(next);
-      if (recovery) setRevision((value) => value + 1);
+      if (recovery || changed) setRevision(value => value + 1);
       setStatus(!next.productAccess ? "subscription" : changed ? "changed" : null);
-    }).catch((error: unknown) => {
-      if (!active.current || version !== eventVersion.current) return;
+    }, error => {
       setStatus(accessStatus(error) ?? (navigator.onLine ? "connection" : "offline"));
-    }).finally(() => { pending.current = null; });
-  }, []);
+    });
+  }, [refresh]);
 
   useEffect(() => {
     if (!enabled) return;
-    active.current = true;
     check(false);
-    return () => { active.current = false; };
-  }, [check, enabled]);
+    return refresh.cancel;
+  }, [check, enabled, refresh]);
 
   function onAccessFailure(error: unknown, scopeKey: string) {
-    if (scopeKey !== lastScope.current) return true;
+    if (scopeKey !== context?.scopeKey) return true;
     if (error instanceof ChatRequestError && error.code === "MODEL_NOT_GRANTED") {
       check(false);
       return false;
     }
     const next = accessStatus(error);
     if (!next) return false;
+    refresh.cancel();
+    setContext(null);
     setStatus(next);
     return true;
   }

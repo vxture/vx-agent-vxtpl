@@ -26,8 +26,10 @@ export class ChatRequestError extends Error {
   }
 }
 
-export async function readChatContext(): Promise<ChatContext> {
-  const response = await fetch("/api/chat?view=assistant", { cache: "no-store", signal: AbortSignal.timeout(30_000) });
+export async function readChatContext(signal: AbortSignal): Promise<ChatContext> {
+  const response = await fetch("/api/chat?view=assistant", {
+    cache: "no-store", signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
+  });
   const body = await response.json().catch(() => null) as (ChatContext & { code?: string; error?: string }) | null;
   if (!response.ok || !body) {
     const message = response.status === 502 || response.status === 504
