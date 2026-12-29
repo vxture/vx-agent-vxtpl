@@ -1,11 +1,4 @@
 @layer vxtpl {
-  /* FW fixes the badge tone. Use the DS warning colors for ADMIN. */
-  .vx-product-shell[data-plane="workforce"] .vx-shell-brand > [data-slot="badge"] {
-    border-color: var(--warning-border);
-    background-color: var(--warning-muted);
-    color: var(--warning-text);
-  }
-
   /* Configuration destinations use the DS icon rail on phones. Other narrow pages use Launcher. */
   @media (max-width: 639px) {
     .vx-product-shell:not([data-page="settings"], [data-page^="settings-"]) .vx-shell-body > [data-slot="shell-sidebar-frame"] {
@@ -13,20 +6,9 @@
     }
   }
 
-  /* Compact the search trigger in the product header. */
   @media (max-width: 767px) {
     .vx-product-shell .vx-product-header {
       padding-inline: var(--space-sm);
-    }
-
-    .vx-product-shell .vx-product-header [data-group="G6"] > button {
-      inline-size: var(--spacing-icon-xl);
-      justify-content: center;
-      padding-inline: 0;
-    }
-
-    .vx-product-shell .vx-product-header [data-group="G6"] > button > :is(span, kbd) {
-      display: none;
     }
   }
 
@@ -60,10 +42,6 @@
       overflow: hidden;
       clip-path: inset(50%);
       white-space: nowrap;
-    }
-
-    .vx-product-shell[data-plane="customer"] .vx-shell-brand > [data-slot="badge"] {
-      display: none;
     }
   }
 }
