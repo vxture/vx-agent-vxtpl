@@ -80,6 +80,9 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const email = accountUser?.email?.trim();
   const uniqueLine = email && !leaksIdentifier(email, accountUser?.sub) ? email : undefined;
   const verified = accountUser?.realNameVerified;
+  const verificationLabel = typeof verified === "boolean"
+    ? verified ? "\u5df2\u5b9e\u540d\u8ba4\u8bc1" : "\u672a\u5b9e\u540d\u8ba4\u8bc1"
+    : "\u5b9e\u540d\u72b6\u6001\u672a\u77e5";
   const signIn = (switchUser = false) => {
     const destination = window.location.pathname + window.location.search + window.location.hash;
     window.location.assign((customer ? customerNavigation : workforceNavigation).signInHref(destination, switchUser));
@@ -104,8 +107,8 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
       ...(customer && snapshot.person ? { identity: {
         avatarSrc: accountUser?.picture || undefined,
         uniqueLine: sampleAccount ? "\u672c\u5730\u6837\u4f8b \u00b7 \u4ec5\u4f9b\u9884\u89c8" : uniqueLine ?? "\u90ae\u7bb1\u672a\u63d0\u4f9b",
-        ...(!sampleAccount && typeof verified === "boolean" ? { statusTag: {
-          label: verified ? "\u5df2\u5b9e\u540d\u8ba4\u8bc1" : "\u672a\u5b9e\u540d\u8ba4\u8bc1", verified,
+        ...(!sampleAccount && snapshot.status === "authenticated" ? { statusTag: {
+          label: verificationLabel, verified: verified === true,
         } } : {}),
       } } : {}),
       ...(sampleAccount ? { badges: [{ key: "growth", src: sampleGrowthBadge.src, label: "\u6210\u957f\u7b49\u7ea7 4" }] } : {}),
