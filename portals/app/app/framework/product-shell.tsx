@@ -82,7 +82,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const verified = accountUser?.realNameVerified;
   const verificationLabel = typeof verified === "boolean"
     ? verified ? "\u5df2\u5b9e\u540d\u8ba4\u8bc1" : "\u672a\u5b9e\u540d\u8ba4\u8bc1"
-    : "\u5b9e\u540d\u72b6\u6001\u672a\u77e5";
+    : "\u8ba4\u8bc1\u672a\u77e5";
   const signIn = (switchUser = false) => {
     const destination = window.location.pathname + window.location.search + window.location.hash;
     window.location.assign((customer ? customerNavigation : workforceNavigation).signInHref(destination, switchUser));
