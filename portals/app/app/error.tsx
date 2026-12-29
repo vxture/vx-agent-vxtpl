@@ -9,7 +9,8 @@
 
 "use client";
 
-import { Button, ButtonLink } from "./ds";
+import { Button } from "@vxture/design-system";
+import { ButtonLink } from "./ds";
 import { ProductContent } from "./framework/product-content";
 import { productRoutes } from "./framework/product-experience";
 import { ResultPageTemplate } from "./framework/page-templates";

@@ -5,9 +5,10 @@ import Link from "next/link";
 import type { DataTableColumn } from "@vxture/design-system";
 import {
   Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,
-  Button, ButtonLink, Checkbox, DataTable, Dialog, DialogContent, DialogDescription,
-  DialogHeader, DialogTitle, DialogTrigger, Icon, Input, Stack, ViewHeader,
-} from "../../../ds";
+  Button, Checkbox, DataTable, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
+  DialogTrigger, Icon, Input, Stack, ViewHeader,
+} from "@vxture/design-system";
+import { ButtonLink } from "../../../ds";
 import { ListPageTemplate } from "../../../framework/page-templates";
 import { productRoutes } from "../../../framework/product-experience";
 import { frameworkSamples, managementPages } from "../../../framework/preview-catalog";

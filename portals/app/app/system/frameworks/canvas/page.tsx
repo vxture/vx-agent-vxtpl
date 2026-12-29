@@ -2,9 +2,9 @@
 
 import { useRef } from "react";
 import {
-  Banner, Button, ButtonLink, Collapsible, CollapsibleContent, CollapsibleTrigger,
-  EmptyState, FullscreenProvider, ShellFullscreenToggle, ShellPanelToolbar, useFullscreen,
-} from "../../../ds";
+  Banner, Button, Collapsible, CollapsibleContent, CollapsibleTrigger, EmptyState, FullscreenProvider, ShellFullscreenToggle, ShellPanelToolbar, useFullscreen,
+} from "@vxture/design-system";
+import { ButtonLink } from "../../../ds";
 import { productRoutes } from "../../../framework/product-experience";
 
 export default function CanvasSample() {

@@ -1,7 +1,9 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { BRAND } from "@vxtpl/shared/brand";
-import { ButtonLink, StatusBadge, ViewHeader } from "../../ds";
+import { ButtonLink } from "../../ds";
+import { StatusBadge } from "@vxture/design-system/server";
+import { ViewHeader } from "@vxture/design-system";
 import { SettingsPageTemplate } from "../../framework/page-templates";
 import { productPlanes, productRegistrations } from "../../product-host/runtime";
 import { operationsPaths, operationsSections } from "../catalog";

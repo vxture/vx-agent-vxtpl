@@ -4,9 +4,9 @@ import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useShellInspectorTarget } from "@vxturestudio/app-framework/shell/react";
 import {
-  Button, ButtonLink, DetailList, DetailRow, Drawer, SectionHeader, ShellPanelDock,
-  ShellPanelToolbar, Stack, Textarea, UserIdentityInline, ViewHeader,
-} from "../../../ds";
+  Button, DetailList, DetailRow, Drawer, SectionHeader, ShellPanelDock, ShellPanelToolbar, Stack, Textarea, UserIdentityInline, ViewHeader,
+} from "@vxture/design-system";
+import { ButtonLink } from "../../../ds";
 import { productRoutes } from "../../../framework/product-experience";
 import { FormPageTemplate } from "../../../framework/page-templates";
 

@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { DIAGNOSTIC_WORKBENCH, type DiagnosticWorkbench, type IntegrationDomain, type OperationsDiagnosticsSnapshot } from "@vxturestudio/app-framework/contracts";
 import { DiagnosticsClientError } from "@vxturestudio/app-framework/client";
 import { OperationsDiagnosticsPage, type OperationsDiagnosticsAdapter } from "@vxturestudio/app-framework/pages/react";
-import { Banner, Button, ButtonLink, Stack, ViewHeader } from "../../ds";
+import { Banner, Button, Stack, ViewHeader } from "@vxture/design-system";
+import { ButtonLink } from "../../ds";
 import { operationsSampleHref, isWorkforceIntegrationCheck } from "./check-bindings";
 import { OperationsObservationError, readOperationsObservations } from "../operations-observations";
 

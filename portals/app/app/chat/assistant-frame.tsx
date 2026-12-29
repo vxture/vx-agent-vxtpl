@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import { AuxiliaryHost } from "@vxturestudio/app-framework/auxiliary/react";
 import "@vxturestudio/app-framework/styles/auxiliary.css";
-import { Banner, Button, EmptyState, ShellIconButton, ShellPanelToolbar, Stack } from "../ds";
+import { Banner, Button, EmptyState, ShellIconButton, ShellPanelToolbar, Stack } from "@vxture/design-system";
 import { ProductApplicationShell, shellSession } from "../framework/product-shell";
 import { openAssistantQuery, productRoutes } from "../framework/product-experience";
 import { productShellRoute } from "../framework/product-shell-routes";

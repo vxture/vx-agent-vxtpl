@@ -138,18 +138,7 @@ test("vxtpl defines no token that the design system also defines", () => {
 });
 
 test("every name imported from the DS server entry exists at runtime", async () => {
-  // The one DS defect a machine can catch, so it is caught here.
-  //
-  // `@vxture/design-system/server` declares MORE than it exports: its `.d.ts`
-  // re-exports the whole client surface, its `.mjs` re-exports only
-  // design-ui/server. So `import { Button } from "@vxture/design-system/server"`
-  // type-checks with zero errors and is `undefined` when the component renders -
-  // "Element type is invalid ... but got: undefined", at runtime, possibly in
-  // production if the path is behind a conditional.
-  //
-  // tsc actively vouches for the broken import, which is what makes this worse
-  // than the DS's other rough edges rather than merely equal to them. Reported
-  // as vxture/vxture-platform#268.
+  // Keep the product imports aligned with the installed server entry at runtime.
   const runtime = new Set(Object.keys(await import("@vxture/design-system/server")));
   assert.ok(runtime.size > 10, `expected the server entry to export components, found ${runtime.size}`);
 
@@ -171,9 +160,7 @@ test("every name imported from the DS server entry exists at runtime", async () 
   assert.deepEqual(
     phantom.sort(),
     [],
-    `these type-check but are undefined at runtime:\n  ${phantom.join("\n  ")}\n` +
-      `The server entry's types promise the whole client surface; only what design-ui/server ` +
-      `actually exports is real. Runtime names: ${[...runtime].sort().join(", ")}`,
+    `Missing DS server exports:\n  ${phantom.join("\n  ")}`,
   );
 });
 
