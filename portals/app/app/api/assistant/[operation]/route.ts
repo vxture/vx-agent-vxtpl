@@ -3,7 +3,7 @@ import { BRAND } from "@vxtpl/shared/brand";
 import { getOidcConfig } from "../../../auth/lib/config";
 import { readWorkspaceSession } from "../../../auth/lib/workspace-session";
 import { findSkill } from "../../../chat/catalog";
-import { postChatTurn } from "../../../chat/http";
+import { executeChatTurn } from "../../../chat/http";
 import { CHAT_SCOPE_HEADER } from "../../../chat/types";
 import { canUseFeature } from "../../../entitlement/capability";
 import { readWorkspaceEntitlement } from "../../../entitlement/resolver";
@@ -63,7 +63,7 @@ async function assistant(request: Request, { params }: { params: Promise<{ opera
           },
         };
       },
-      executeChat: postChatTurn,
+      executeChat: executeChatTurn,
       schedule: after,
     });
   } catch {

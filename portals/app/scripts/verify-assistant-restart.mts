@@ -71,13 +71,14 @@ async function run(phase: Phase, input: Input) {
     loadAttachments: (owner, files) => loadAiAttachments(db, owner, files),
     saveAttachments: (owner, files) => saveAiAttachments(db, owner, files),
     schedule: phase === "queue" ? () => { scheduled++; } : undefined,
-    async executeChat(_, execution) {
+    async executeChat(_scopeKey, _input, execution) {
       calls.push(execution);
       if (phase === "crash") {
         writeSync(process.stdout.fd, JSON.stringify({ taskId: execution.taskId }));
         process.exit(exitDuringDispatch);
       }
-      return Response.json({ message: { role: "assistant", content: "Fixture reply" }, requestId: "fixture-receipt" });
+      return { ok: true, reply: { message: { role: "assistant", content: "Fixture reply" }, requestId: "fixture-receipt",
+        mode: "mock", modelCode: "fixture", skillCode: null } };
     },
   };
   async function call(path: string, body?: unknown, status = 200) {

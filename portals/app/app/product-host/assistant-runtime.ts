@@ -4,8 +4,8 @@ import type { AiActor, AiRuntimePorts, Execution, createAiHttpHandler } from "@v
 import { BRAND } from "@vxtpl/shared/brand";
 import { acceptsBrowserOrigin } from "../auth/lib/request-origin";
 import { DISABLED_ASSISTANT_CONFIRMATION_MODES } from "../chat/assistant-confirmation-policy";
-import type { ChatExecutionContext } from "../chat/http";
-import { CHAT_SCOPE_HEADER, MAX_HISTORY_MESSAGES, MAX_MESSAGE_LENGTH, type ChatFailureEvidence, type ChatMessage, type ChatReply } from "../chat/types";
+import type { executeChatTurn } from "../chat/http";
+import { CHAT_SCOPE_HEADER, MAX_HISTORY_MESSAGES, MAX_MESSAGE_LENGTH, type ChatMessage } from "../chat/types";
 import { AiAttachmentCapacity, parseAssistantFiles } from "./ai-attachments";
 
 type Operation = Parameters<ReturnType<typeof createAiHttpHandler>>[1];
@@ -16,7 +16,7 @@ interface Ports {
   current(): Promise<{ actor: AiActor; skillAllowed(code: string): boolean } | null>;
   loadAttachments(actor: AiActor, files: readonly AiAttachment[]): Promise<Document[] | null>;
   saveAttachments(actor: AiActor, files: Awaited<ReturnType<typeof parseAssistantFiles>>): Promise<readonly AiAttachment[]>;
-  executeChat(request: Request, execution: ChatExecutionContext): Promise<Response>;
+  executeChat: typeof executeChatTurn;
   schedule?(work: () => Promise<void>): void;
 }
 
@@ -60,6 +60,7 @@ export async function handleAssistant(
   const { parseSubmitCommand, sameScope } = await import("@vxturestudio/ai-framework/contracts");
   const { createAiHttpHandler, createAiServer } = await import("@vxturestudio/ai-framework-server");
   const write = request.method === "POST";
+  const scopeKey = request.headers.get(CHAT_SCOPE_HEADER) ?? "";
   if (!acceptsBrowserOrigin(request, origin) || write && request.headers.get("origin") !== origin) {
     return assistantJson({ error: "denied" }, 403);
   }
@@ -107,7 +108,7 @@ export async function handleAssistant(
       await ports.loadAttachments(actor, command.attachments ?? []) !== null,
     // Framework commits the bounded audit entry with each scope CAS.
     audit: async () => {},
-    execute: task => executeAssistant(task, request, origin, ports),
+    execute: task => executeAssistant(task, scopeKey, ports),
   });
   const handler = createAiHttpHandler(server, {
     origin, authenticate: async () => (await match())?.actor ?? null,
@@ -185,7 +186,7 @@ async function runtimeError(error: unknown) {
   return assistantJson({ error: error.code }, status);
 }
 
-async function executeAssistant(task: Execution, request: Request, origin: string, ports: Ports) {
+async function executeAssistant(task: Execution, scopeKey: string, ports: Ports) {
   if (task.kind === "cancel" || task.kind === "confirm" && "decision" in task.command && task.command.decision === "reject") {
     await task.emit({ type: "run.status", payload: { status: "cancelled" } });
     return;
@@ -209,27 +210,21 @@ async function executeAssistant(task: Execution, request: Request, origin: strin
   const files = task.submission.attachments ?? [];
   const attachments = files.length ? await ports.loadAttachments(task.actor, files) : [];
   if (!attachments) throw Error("Assistant attachments unavailable");
-  const upstream = new Request(new URL("/api/chat", origin), {
-    method: "POST", signal: task.signal,
-    headers: { "content-type": "application/json", [CHAT_SCOPE_HEADER]: request.headers.get(CHAT_SCOPE_HEADER) ?? "" },
-    body: JSON.stringify({ history, skillCode }),
-  });
   const taskId = `${BRAND.productCode}-${task.run.runId}`;
   // Store the correlation ID before dispatch so it survives a lost upstream response.
   await task.emit({ type: "message.upsert", payload: {
     id: randomUUID(), role: "system", state: "complete", revision: 1, text: `原执行任务号 ${taskId}`,
   } });
-  const response = await ports.executeChat(upstream, {
+  const result = await ports.executeChat(scopeKey, { history, skillCode }, {
     taskId,
     attachments: attachments.length ? JSON.stringify(attachments) : undefined,
   });
-  if (!response.ok) {
-    const result = await response.json().catch(() => null) as { evidence?: ChatFailureEvidence } | null;
-    const evidence = result?.evidence;
+  if (!result.ok) {
+    const evidence = result.body.evidence;
     const receipts = evidence?.taskId === taskId ? receiptLines(evidence.atlasRequestId, evidence.skill?.callId) : [];
-    const uncertain = response.status >= 500;
+    const uncertain = result.status >= 500;
     if (receipts.length || !uncertain) {
-      const notice = uncertain ? "结果待确认。" : response.status === 429 ?
+      const notice = uncertain ? "结果待确认。" : result.status === 429 ?
         "请求过于频繁，请稍后再试。" : "当前工作空间无法执行此请求。";
       await task.emit({ type: "message.upsert", payload: {
         id: randomUUID(), role: "system", state: uncertain ? "complete" : "failed", revision: 1,
@@ -240,7 +235,7 @@ async function executeAssistant(task: Execution, request: Request, origin: strin
     await task.emit({ type: "run.status", payload: { status: "failed" } });
     return;
   }
-  const reply = await response.json() as ChatReply;
+  const { reply } = result;
   if (!reply.message?.content?.trim()) throw Error("Assistant reply unavailable");
   await task.emit({ type: "message.upsert", payload: {
     id: randomUUID(), role: "assistant", state: "complete", revision: 1, text: reply.message.content.slice(0, 16000),

@@ -8,7 +8,7 @@ import { AtlasError, getAtlasClientConfig } from "./atlas-client";
 import { ATLAS_GRANTED_FEATURE, chooseChatModel, findSkill, gatedMockModels, gatedSkills, readAtlasChatModels, readGrantedAtlasChatModels, type GatedOption } from "./catalog";
 import { ChatConversionError, ChatInferenceError, ChatWebSearchError, getChatResolver, validateHistory, type ChatIdentity } from "./resolver";
 import { recordUsage } from "../usage/lib/buffer";
-import { CHAT_SCOPE_HEADER, type ChatFailureEvidence, type ChatMessage, type ChatTarget } from "./types";
+import { CHAT_SCOPE_HEADER, type ChatFailureEvidence, type ChatMessage, type ChatOptions, type ChatReply, type ChatTarget } from "./types";
 import { hasProductAccess, type Entitlement } from "../entitlement/types";
 import { isDeployedStage } from "../lib/deploy-stage";
 import { CHAT_TURNS_PER_MINUTE, allowChatTurn } from "./rate-limit";
@@ -34,35 +34,59 @@ interface Caller {
   identity: ChatIdentity;
 }
 
-function accessError(status: number, code: string, error: string): NextResponse {
-  return NextResponse.json({ code, error }, { status, headers: { "cache-control": "no-store" } });
+interface ChatTurnFailure {
+  ok: false;
+  status: number;
+  body: {
+    error: string;
+    code?: string;
+    callId?: string;
+    retryable?: boolean;
+    retryAfterMs?: number;
+    evidence?: ChatFailureEvidence;
+  };
+  headers?: Record<string, string>;
 }
 
-function atlasChatError(failure: AtlasError, evidence: ChatFailureEvidence): NextResponse {
+export type ChatTurnResult = { ok: true; reply: ChatReply } | ChatTurnFailure;
+
+function chatError(status: number, body: ChatTurnFailure["body"], headers?: Record<string, string>): ChatTurnFailure {
+  return { ok: false, status, body, headers };
+}
+
+function accessError(status: number, code: string, error: string): ChatTurnFailure {
+  return chatError(status, { code, error }, { "cache-control": "no-store" });
+}
+
+function errorResponse({ body, status, headers }: ChatTurnFailure): Response {
+  return NextResponse.json(body, { status, headers });
+}
+
+function atlasChatError(failure: AtlasError, evidence: ChatFailureEvidence): ChatTurnFailure {
   const { code, requestId } = failure.envelope;
   const receipt: ChatFailureEvidence = { ...evidence, atlasRequestId: requestId, atlasErrorCode: code };
   const retryable = failure.retryable;
-  const headers = new Headers({ "cache-control": "no-store" });
+  const headers: Record<string, string> = { "cache-control": "no-store" };
   if (code === "ENDPOINT_NOT_ROUTABLE" || code === "MODEL_NOT_ROUTABLE" || code === "NOT_ENTITLED") {
-    return NextResponse.json({ code: "MODEL_NOT_GRANTED", error: MODEL_NOT_GRANTED, evidence: receipt }, { status: 403, headers });
+    return chatError(403, { code: "MODEL_NOT_GRANTED", error: MODEL_NOT_GRANTED, evidence: receipt }, headers);
   }
   if (code === "RATE_LIMITED") {
     const retryAfterMs = retryable ? failure.retryAfterMs : undefined;
     let error = retryable ? "The model is busy. Try again shortly." : "The model is currently rate limited.";
     if (retryAfterMs !== undefined) {
       const seconds = Math.ceil(retryAfterMs / 1000);
-      headers.set("retry-after", String(seconds));
+      headers["retry-after"] = String(seconds);
       error = `The model is busy. Try again in ${seconds} ${seconds === 1 ? "second" : "seconds"}.`;
     }
-    return NextResponse.json({ code, error, retryable, retryAfterMs, evidence: receipt }, { status: 429, headers });
+    return chatError(429, { code, error, retryable, retryAfterMs, evidence: receipt }, headers);
   }
   const accountRefused = code === "UPSTREAM_ACCOUNT_REFUSED";
   const error = accountRefused ? "The model is temporarily unavailable." : failure.message;
-  return NextResponse.json({ code, error, retryable, evidence: receipt }, { status: accountRefused ? 503 : 502, headers });
+  return chatError(accountRefused ? 503 : 502, { code, error, retryable, evidence: receipt }, headers);
 }
 
 /* Keep transport failures distinct from a confirmed session decision. */
-async function resolveCaller(): Promise<Caller | NextResponse> {
+async function resolveCaller(): Promise<Caller | ChatTurnFailure> {
   const session = await readWorkspaceSession();
   if (session.status === "development") {
     return {
@@ -101,16 +125,16 @@ async function readModelChoices(caller: Caller, entitlement: Entitlement): Promi
 
 export async function getChatContext(includeModelChoices: boolean): Promise<Response> {
   const caller = await resolveCaller();
-  if (caller instanceof NextResponse) return caller;
+  if ("ok" in caller) return errorResponse(caller);
 
   let entitlement: Entitlement;
   try {
     entitlement = await readWorkspaceEntitlement(caller.session);
     if (hasProductAccess(entitlement) && !await hasWorkspaceSeat(caller.session)) {
-      return accessError(403, "PRODUCT_SEAT_REQUIRED", "Product access is not assigned.");
+      return errorResponse(accessError(403, "PRODUCT_SEAT_REQUIRED", "Product access is not assigned."));
     }
   } catch {
-    return accessError(503, "WORKSPACE_ACCESS_UNAVAILABLE", "Workspace access could not be checked.");
+    return errorResponse(accessError(503, "WORKSPACE_ACCESS_UNAVAILABLE", "Workspace access could not be checked."));
   }
   const productAccess = hasProductAccess(entitlement);
   const atlas = getAtlasClientConfig();
@@ -128,7 +152,7 @@ export async function getChatContext(includeModelChoices: boolean): Promise<Resp
     productAccess && atlas ? readGrantedAtlasChatModels(atlas, caller.identity.mint, entitlement).catch(() => null) : null,
   ]);
   if (routes === null && atlasDirectModels === null) {
-    return accessError(503, "MODEL_CATALOG_UNAVAILABLE", MODEL_CATALOG_UNAVAILABLE);
+    return errorResponse(accessError(503, "MODEL_CATALOG_UNAVAILABLE", MODEL_CATALOG_UNAVAILABLE));
   }
   return NextResponse.json({
     ...context,
@@ -148,11 +172,22 @@ export interface ChatExecutionContext {
   attachments?: string;
 }
 
-// Only the in-process assistant host supplies execution context.
-export async function postChatTurn(req: Request, execution?: ChatExecutionContext): Promise<Response> {
+export async function postChatTurn(req: Request): Promise<Response> {
+  const result = await runChatTurn(req.headers.get(CHAT_SCOPE_HEADER), () => req.json());
+  return result.ok ? NextResponse.json(result.reply) : errorResponse(result);
+}
+
+export function executeChatTurn(
+  scopeKey: string, input: ChatOptions & { history: ChatMessage[] }, execution: ChatExecutionContext,
+): Promise<ChatTurnResult> {
+  return runChatTurn(scopeKey, async () => input, execution);
+}
+
+async function runChatTurn(
+  expectedScope: string | null, readBody: () => Promise<unknown>, execution?: ChatExecutionContext,
+): Promise<ChatTurnResult> {
   const caller = await resolveCaller();
-  if (caller instanceof NextResponse) return caller;
-  const expectedScope = req.headers.get(CHAT_SCOPE_HEADER);
+  if ("ok" in caller) return caller;
   if (expectedScope !== null && expectedScope !== caller.scopeKey) {
     return accessError(409, "WORKSPACE_CHANGED", "Account or workspace changed.");
   }
@@ -162,17 +197,16 @@ export async function postChatTurn(req: Request, execution?: ChatExecutionContex
   // tokens. Refused BEFORE any parsing so a rejected turn costs nothing.
   const rate = allowChatTurn(`${caller.workspaceId}:${caller.sub ?? "anon"}`);
   if (!rate.allowed) {
-    return NextResponse.json(
-      { error: `debug surface rate limit: ${CHAT_TURNS_PER_MINUTE} turns/minute - retry in ${rate.retryAfterSeconds}s` },
-      { status: 429, headers: { "retry-after": String(rate.retryAfterSeconds ?? 60) } },
-    );
+    return chatError(429, {
+      error: `debug surface rate limit: ${CHAT_TURNS_PER_MINUTE} turns/minute - retry in ${rate.retryAfterSeconds}s`,
+    }, { "retry-after": String(rate.retryAfterSeconds ?? 60) });
   }
 
   let body: unknown;
   try {
-    body = await req.json();
+    body = await readBody();
   } catch {
-    return NextResponse.json({ error: "invalid json body" }, { status: 400 });
+    return chatError(400, { error: "invalid json body" });
   }
 
   const raw = body as Record<string, unknown> | null;
@@ -180,10 +214,10 @@ export async function postChatTurn(req: Request, execution?: ChatExecutionContex
   try {
     messages = validateHistory(raw?.history);
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "invalid history" }, { status: 400 });
+    return chatError(400, { error: err instanceof Error ? err.message : "invalid history" });
   }
   if (messages.length === 0 || messages[messages.length - 1].role !== "user") {
-    return NextResponse.json({ error: "history must end with a user message" }, { status: 400 });
+    return chatError(400, { error: "history must end with a user message" });
   }
 
   const legacyRouteCode = raw?.modelCode;
@@ -242,12 +276,9 @@ export async function postChatTurn(req: Request, execution?: ChatExecutionContex
   }
   if (skillCode !== undefined) {
     const skill = findSkill(skillCode);
-    if (!skill) return NextResponse.json({ error: `unknown skill '${skillCode}'` }, { status: 400 });
+    if (!skill) return chatError(400, { error: `unknown skill '${skillCode}'` });
     if (!canUseFeature(entitlement, skill.featureKey)) {
-      return NextResponse.json(
-        { error: `skill '${skillCode}' not entitled at tier '${entitlement.tier ?? "none"}'` },
-        { status: 403 },
-      );
+      return chatError(403, { error: `skill '${skillCode}' not entitled at tier '${entitlement.tier ?? "none"}'` });
     }
   }
 
@@ -261,21 +292,19 @@ export async function postChatTurn(req: Request, execution?: ChatExecutionContex
     reply = await getChatResolver().reply(messages, caller.identity, { target, skillCode, taskId: execution?.taskId });
   } catch (err) {
     if (err instanceof ChatConversionError || err instanceof ChatWebSearchError) {
-      return NextResponse.json({
+      return chatError(502, {
         code: err instanceof ChatWebSearchError ? "WEB_SEARCH_UNAVAILABLE" : "DOCUMENT_CONVERSION_UNAVAILABLE",
         error: err.message,
         callId: err.skill.callId,
         evidence: { taskId: err.taskId, skill: { ...err.skill, detail: "" } } satisfies ChatFailureEvidence,
-      }, { status: 502, headers: { "cache-control": "no-store" } });
+      }, { "cache-control": "no-store" });
     }
     if (err instanceof ChatInferenceError) {
       const evidence = { taskId: err.taskId, skill: err.skill } satisfies ChatFailureEvidence;
       if (err.cause instanceof AtlasError) return atlasChatError(err.cause, evidence);
-      return NextResponse.json({ code: "ATLAS_REQUEST_FAILED", error: err.message, evidence }, {
-        status: 502, headers: { "cache-control": "no-store" },
-      });
+      return chatError(502, { code: "ATLAS_REQUEST_FAILED", error: err.message, evidence }, { "cache-control": "no-store" });
     }
-    return NextResponse.json({ error: err instanceof Error ? err.message : "chat resolver failed" }, { status: 502 });
+    return chatError(502, { error: err instanceof Error ? err.message : "chat resolver failed" });
   }
 
   // Meter vxtpl's own unit of work, and only that. Atlas meters model token
@@ -297,5 +326,5 @@ export async function postChatTurn(req: Request, execution?: ChatExecutionContex
     }
   }
 
-  return NextResponse.json(reply);
+  return { ok: true, reply };
 }
