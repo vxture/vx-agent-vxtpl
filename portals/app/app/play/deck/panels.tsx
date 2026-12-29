@@ -5,7 +5,7 @@ import { ProductSessionActionFeedback, useProductLogout } from "@vxturestudio/ap
 import { subscribeUrl } from "../../entitlement/deeplink";
 import { avatarInitial, contactLineFor, displayNameFor } from "../../auth/lib/display";
 import { customerNavigation, productRoutes } from "../../framework/product-experience";
-import { useSessionRevocation } from "../../auth/session-events-client";
+import { useProductSessionSnapshot } from "../../session-control";
 import { callSign, formatScoreMs, type TrendPoint } from "../../game/rules";
 import { TrendChart } from "./trend-chart";
 
@@ -286,18 +286,6 @@ export function BoardModule({ open, onToggle, epoch }: { open: boolean; onToggle
 
 // --- identity corner: avatar with the utility menu -------------------------
 
-interface SessionUser {
-  sub?: string;
-  email?: string | null;
-  activeWorkspace?: string;
-  activeWorkspaceName?: string | null;
-  /** Display profile (owner 2026-09-01, id_token + UserInfo since
-   * 2026-09-02): the strip shows the person - platform display name and
-   * avatar - never the sub. */
-  displayName?: string | null;
-  picture?: string | null;
-}
-
 /** Debug/reference surfaces stay routable but live behind the avatar - the
  * app is one screen, and these are the template's service hatches, not
  * player destinations. */
@@ -311,16 +299,8 @@ const SERVICE_LINKS = [
  * the service menu. */
 export function AvatarBadge({ destination }: { destination: string }) {
   const logout = useProductLogout("customer");
-  const [state, setState] = useState<{ authenticated: boolean; user?: SessionUser } | null>(null);
+  const state = useProductSessionSnapshot();
   const [openMenu, setOpenMenu] = useState(false);
-  useSessionRevocation(state?.authenticated === true, () => setState({ authenticated: false }));
-
-  useEffect(() => {
-    fetch("/auth/session", { cache: "no-store" })
-      .then((r) => r.json())
-      .then(setState)
-      .catch(() => setState({ authenticated: false }));
-  }, []);
 
   // ALWAYS the avatar (owner review 2026-09-01): reaching the deck means the
   // gate already let you through, so a SIGN IN button in the identity strip

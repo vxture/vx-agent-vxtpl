@@ -11,31 +11,31 @@
 
 import { useEffect, useRef } from "react";
 
-const listeners = new Set<() => void>();
+let consumers = 0;
 let source: EventSource | undefined;
 export const SESSION_REVOKED_EVENT = "vxtpl:session-revoked";
 
 function connect() {
-  if (!source || source.readyState === EventSource.CLOSED) {
+  if (consumers && (!source || source.readyState === EventSource.CLOSED)) {
     const stream = new EventSource("/auth/events");
     source = stream;
     stream.addEventListener("revoked", () => {
+      if (source !== stream) return;
       stream.close();
-      if (source === stream) source = undefined;
-      for (const notify of listeners) notify();
+      source = undefined;
       window.dispatchEvent(new Event(SESSION_REVOKED_EVENT));
     });
   }
 }
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
+function subscribe() {
+  if (++consumers === 1) {
+    window.addEventListener("online", connect);
+    window.addEventListener("focus", connect);
+  }
   connect();
-  window.addEventListener("online", connect);
-  window.addEventListener("focus", connect);
   return () => {
-    listeners.delete(listener);
-    if (!listeners.size) {
+    if (--consumers === 0) {
       source?.close();
       source = undefined;
       window.removeEventListener("online", connect);
@@ -44,11 +44,16 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function useSessionRevocation(enabled: boolean, onRevoked: () => void) {
+// A mounted reader can still receive revocation while its initial request is pending.
+export function useSessionRevocation(watchSession: boolean, onRevoked: () => void) {
   const callback = useRef(onRevoked);
   callback.current = onRevoked;
   useEffect(() => {
-    if (!enabled || typeof EventSource === "undefined") return;
-    return subscribe(() => callback.current());
-  }, [enabled]);
+    const notify = () => callback.current();
+    window.addEventListener(SESSION_REVOKED_EVENT, notify);
+    return () => window.removeEventListener(SESSION_REVOKED_EVENT, notify);
+  }, []);
+  useEffect(() => {
+    if (watchSession && typeof EventSource !== "undefined") return subscribe();
+  }, [watchSession]);
 }
