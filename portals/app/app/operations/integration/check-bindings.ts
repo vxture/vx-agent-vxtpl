@@ -1,3 +1,4 @@
+import { operationsPaths } from "../catalog";
 import type { IntegrationDomain } from "@vxturestudio/app-framework/contracts";
 import type { Probe } from "../../platform-demo/types";
 
@@ -28,8 +29,8 @@ export function offlineIntegrationCheck(id: string) {
 export function operationsSampleHref(check?: string, domain?: IntegrationDomain): string | undefined {
   if (check !== undefined) {
     const probe = customerProbes.get(check);
-    return probe && `/operations/integration/sample#probe-${probe}`;
+    return probe && `${operationsPaths.sample}#probe-${probe}`;
   }
   if (!domain || domain === "operations" || domain === "sharing") return undefined;
-  return "/operations/integration/sample";
+  return operationsPaths.sample;
 }

@@ -6,7 +6,7 @@ import {
 } from "@vxturestudio/app-framework/contracts";
 import { OperationsOverviewPage, ProductRuntimePage } from "@vxturestudio/app-framework/pages/react";
 import { ButtonLink } from "../ds";
-import { operationsHref } from "./catalog";
+import { operationsHref, operationsPaths } from "./catalog";
 import { readOperationsObservations } from "./operations-observations";
 
 const notConfigured = { state: "not_configured", observedAt: null, data: null } as const;
@@ -49,10 +49,10 @@ const runtime = {
 export function OperationsOverview() {
   const router = useRouter();
   return <OperationsOverviewPage adapter={overview} navigate={id => router.push(operationsHref(id))}
-    tools={<ButtonLink href={operationsHref("integration")}>查看平台接入</ButtonLink>} />;
+    tools={<ButtonLink href={operationsPaths.integration}>查看平台接入</ButtonLink>} />;
 }
 
 export function OperationsRuntime() {
   return <ProductRuntimePage adapter={runtime}
-    tools={<ButtonLink href={operationsHref("integration")} variant="outline">查看平台接入</ButtonLink>} />;
+    tools={<ButtonLink href={operationsPaths.integration} variant="outline">查看平台接入</ButtonLink>} />;
 }

@@ -9,6 +9,7 @@
 
 "use client";
 
+import { operationsPaths } from "../../catalog";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Banner, Button, ButtonLink, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Collapsible, CollapsibleContent, CollapsibleTrigger, Icon, NativeSelect, SectionHeader, StatusBadge, ViewHeader } from "../../../ds";
 import { productGateHref, productRoutes } from "../../../framework/product-experience";
@@ -192,7 +193,7 @@ export function AcceptanceSamplePanel() {
           icon="plugs-connected"
           description="核验登记工作区的身份、准入、开通、计量和能力调用。"
           action={<>
-            <ButtonLink href="/operations/integration" variant="ghost" size="sm">返回平台接入</ButtonLink>
+            <ButtonLink href={operationsPaths.integration} variant="ghost" size="sm">返回平台接入</ButtonLink>
             <Button variant="outline" onClick={refresh} disabled={busy !== null}>{busy === "report" ? "正在核验…" : "重新核验"}</Button>
           </>}
         />

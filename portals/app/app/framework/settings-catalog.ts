@@ -1,10 +1,11 @@
+import type { ProductModuleDefinition } from "@vxturestudio/app-framework/shell";
 import type { IconName, ShellNavSection } from "@vxture/design-system";
 import { productRoutes } from "./product-experience";
 
 export const settingsTitle = "\u914d\u7f6e\u7ba1\u7406";
 const settingsOverviewLabel = "\u914d\u7f6e\u603b\u89c8";
 
-export const settingsGroups = [
+const settingsGroups = [
   {
     id: "scope",
     label: "\u5de5\u4f5c\u7a7a\u95f4",
@@ -50,23 +51,35 @@ export const settingsGroups = [
 type SettingsItem = (typeof settingsGroups)[number]["items"][number];
 export type SettingsSection = SettingsItem["id"];
 
-export const settingsItems = settingsGroups.flatMap<SettingsItem>(group => group.items);
-
 export function settingsHref(section: SettingsSection) {
   return `${productRoutes.settings}/${section}`;
 }
 
+const overview = {
+  id: "settings", label: settingsTitle, icon: "settings", href: productRoutes.settings,
+  description: "\u67e5\u770b\u5de5\u4f5c\u7a7a\u95f4\u548c\u4ea7\u54c1\u914d\u7f6e",
+  kind: "overview", shell: "workspace", navigation: false,
+} as const;
+
+const groups = settingsGroups.map(group => ({
+  id: group.id, title: group.label, brandPosition: "none" as const,
+  items: group.items.map((item: SettingsItem) => ({ ...item, href: settingsHref(item.id) })),
+}));
+export const settingsItems = groups.flatMap(group => group.items);
+
+export const settingsModule: ProductModuleDefinition = {
+  id: overview.id, label: overview.label,
+  pages: [overview, ...settingsItems.map(item => ({
+    ...item, id: `settings-${item.id}`, parentId: overview.id, kind: "detail" as const,
+    shell: overview.shell, navigation: false,
+  }))],
+};
+
 export const settingsSidebarSections: ShellNavSection[] = [
-  { id: "settings-home", title: settingsOverviewLabel, items: [{ href: productRoutes.settings, label: settingsTitle, icon: "settings" }] },
-  ...settingsGroups.map(group => ({
-    id: group.id,
-    title: group.label,
-    brandPosition: "none" as const,
-    items: group.items.map(({ id, label, icon }) => ({ href: settingsHref(id), label, icon })),
+  { id: "settings-home", title: settingsOverviewLabel, items: [{ href: overview.href, label: overview.label, icon: overview.icon }] },
+  ...groups.map(({ items, ...group }) => ({
+    ...group, items: items.map(({ href, label, icon }) => ({ href, label, icon })),
   })),
 ];
 
-export const settingsOverviewItems = settingsItems.map(({ id, ...entry }) => ({
-  ...entry,
-  href: settingsHref(id),
-}));
+export const settingsOverviewItems = settingsItems.map(({ id, ...entry }) => entry);

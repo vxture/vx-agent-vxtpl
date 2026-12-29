@@ -27,7 +27,7 @@ export const managementPages = [
   { key: "bulk", title: "Bulk selection", href: `${base}/management/bulk`, summary: "Selection of visible results", icon: "list-checks" },
 ] as const;
 
-export const previewModule: ProductModuleDefinition = {
+export const previewModule = {
   id: "framework-examples",
   label: "Framework examples",
   pages: [
@@ -37,6 +37,7 @@ export const previewModule: ProductModuleDefinition = {
       id: `framework-${item.key}`, label: item.title, icon: item.icon, description: item.summary, href: item.href,
       kind: "workspace" as const,
       shell: item.key === "canvas" ? "full" as const : item.key === "settings" ? "page" as const : "workspace" as const,
+      ...(item.key === "canvas" ? { launcher: { placement: "new-tab" as const } } : {}),
     })),
     ...managementPages.filter(item => item.key !== "catalog").map(item => ({
       id: `framework-management-${item.key}`, label: item.title, icon: item.icon,
@@ -44,4 +45,4 @@ export const previewModule: ProductModuleDefinition = {
       parentId: "framework-management", navigation: false,
     })),
   ],
-};
+} satisfies ProductModuleDefinition;
