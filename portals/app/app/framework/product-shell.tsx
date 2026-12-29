@@ -11,7 +11,7 @@ import "@vxturestudio/app-framework/styles/shell.css";
 import sampleGrowthBadge from "@vxture/design-system/assets/badges/levels/level-04.svg";
 import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
 import { agentAnimatedSrc, agentStaticSrc } from "../ds";
-import { operationsHref } from "../operations/catalog";
+import { operationsPaths } from "../operations/catalog";
 import { productShellRoute } from "./product-shell-routes";
 import { customerNavigation, productRoutes, workforceNavigation } from "./product-experience";
 import "../styles/shell.css";
@@ -91,7 +91,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
     brand: { label: BRAND.displayName, logoSrc: "/logo.svg", home },
     scope: customer
       ? { plane, tenantPanel: sampleAccount ? { ...tenantPanel, tier: sampleAccount.tier } : tenantPanel, ...(kind ? { kind } : {}) }
-      : { plane, helpHref: operationsHref("help") },
+      : { plane, helpHref: operationsPaths.help },
     catalog: destinations,
     launcherShortcuts,
     launcherGroups,

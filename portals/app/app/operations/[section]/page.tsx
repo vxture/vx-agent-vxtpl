@@ -4,7 +4,7 @@ import { BRAND } from "@vxtpl/shared/brand";
 import { ButtonLink, StatusBadge, ViewHeader } from "../../ds";
 import { SettingsPageTemplate } from "../../framework/page-templates";
 import { productPlanes, productRegistrations } from "../../product-host/runtime";
-import { operationsHref, operationsSections } from "../catalog";
+import { operationsPaths, operationsSections } from "../catalog";
 import { readWorkforceEntryGate } from "../entry-access";
 import { OperationsEntry } from "../operations-entry";
 import { OperationsMembers } from "../operations-members";
@@ -32,16 +32,16 @@ export default async function OperationsSectionPage({ params }: SectionProps) {
   const gate = await readWorkforceEntryGate(cookie);
   const registration = section === "permissions" && gate === null ? productRegistrations.read("workforce") : null;
   const directory = registration?.status === "ready" ? await productPlanes.readWorkforceDirectory(
-    new Request(new URL("/operations/permissions", registration.registration.appOrigin), { headers: cookie ? { cookie } : undefined }),
+    new Request(new URL(page.href, registration.registration.appOrigin), { headers: cookie ? { cookie } : undefined }),
   ) : null;
   return (
-    <OperationsEntry gate={gate} destination={operationsHref(section)}>
+    <OperationsEntry gate={gate} destination={page.href}>
       {gate === null && (section === "runtime" ? <OperationsRuntime /> : section === "permissions"
         ? <OperationsMembers directory={directory ?? { state: "unavailable" }} />
         : (
         <SettingsPageTemplate header={<ViewHeader title={page.label}
           description={page.description}
-          action={<ButtonLink href="/operations" variant="ghost">返回运营概览</ButtonLink>} />}>
+          action={<ButtonLink href={operationsPaths.home} variant="ghost">返回运营概览</ButtonLink>} />}>
           <div><StatusBadge tone="neutral">规划中</StatusBadge></div>
         </SettingsPageTemplate>
       ))}

@@ -1,3 +1,4 @@
+import { operationsPaths } from "../../catalog";
 import { headers } from "next/headers";
 import { BRAND } from "@vxtpl/shared/brand";
 import { readWorkforceEntryGate } from "../../entry-access";
@@ -12,7 +13,7 @@ export const metadata = {
 
 export default async function OperationsSamplePage() {
   const gate = await readWorkforceEntryGate((await headers()).get("cookie"));
-  return <OperationsEntry gate={gate} destination="/operations/integration/sample">
+  return <OperationsEntry gate={gate} destination={operationsPaths.sample}>
     {gate === null && <AcceptanceSamplePanel />}
   </OperationsEntry>;
 }

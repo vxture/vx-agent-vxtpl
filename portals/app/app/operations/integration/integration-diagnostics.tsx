@@ -1,5 +1,6 @@
 "use client";
 
+import { operationsPaths } from "../catalog";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DIAGNOSTIC_WORKBENCH, type DiagnosticWorkbench, type IntegrationDomain, type OperationsDiagnosticsSnapshot } from "@vxturestudio/app-framework/contracts";
@@ -53,14 +54,14 @@ export function IntegrationDiagnostics({ domain, view = "integration", workbench
   function navigate(view: string) {
     const target = new URL(view, "https://product.invalid");
     if (target.pathname === "/integration") {
-      router.push(`/operations/integration${target.search}${target.hash}`);
+      router.push(`${operationsPaths.integration}${target.search}${target.hash}`);
       return;
     }
     if (target.pathname !== "/integration/verification") return;
     const check = target.searchParams.get("check");
     const workbench = target.searchParams.get("workbench");
     if (check && Object.hasOwn(DIAGNOSTIC_WORKBENCH, check) && DIAGNOSTIC_WORKBENCH[check] === workbench) {
-      router.push(`/operations/integration/verification?${new URLSearchParams({ check, workbench })}`);
+      router.push(`${operationsPaths.verification}?${new URLSearchParams({ check, workbench })}`);
     }
   }
 
@@ -68,9 +69,9 @@ export function IntegrationDiagnostics({ domain, view = "integration", workbench
   return (
     <Stack gap="md" aria-label="平台接入">
       <Stack gap="sm" align="center" className="flex-row flex-wrap justify-between">
-        <ButtonLink href="/operations" variant="ghost" size="sm">返回运营概览</ButtonLink>
+        <ButtonLink href={operationsPaths.home} variant="ghost" size="sm">返回运营概览</ButtonLink>
         {(preflight || view === "integration") && (
-          <ButtonLink href={preflight ?? "/operations/integration/sample"} variant="outline" size="sm">登记工作区验收</ButtonLink>
+          <ButtonLink href={preflight ?? operationsPaths.sample} variant="outline" size="sm">登记工作区验收</ButtonLink>
         )}
       </Stack>
       {view === "verification" && (

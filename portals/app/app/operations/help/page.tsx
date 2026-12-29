@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { BRAND } from "@vxtpl/shared/brand";
-import { operationsHref } from "../catalog";
+import { operationsPaths } from "../catalog";
 import { readWorkforceEntryGate } from "../entry-access";
 import { OperationsEntry } from "../operations-entry";
 import { OperationsHelp } from "./help-view";
@@ -13,7 +13,7 @@ export const metadata = {
 
 export default async function OperationsHelpPage() {
   const gate = await readWorkforceEntryGate((await headers()).get("cookie"));
-  return <OperationsEntry gate={gate} destination={operationsHref("help")}>
+  return <OperationsEntry gate={gate} destination={operationsPaths.help}>
     {gate === null && <OperationsHelp />}
   </OperationsEntry>;
 }

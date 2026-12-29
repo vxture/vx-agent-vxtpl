@@ -1,3 +1,4 @@
+import { operationsPaths } from "../catalog";
 import { headers } from "next/headers";
 import { BRAND } from "@vxtpl/shared/brand";
 import { INTEGRATION_DOMAINS } from "@vxturestudio/app-framework/contracts";
@@ -18,7 +19,7 @@ export default async function OperationsIntegrationPage({ searchParams }: {
   const [head, params] = await Promise.all([headers(), searchParams]);
   const domain = INTEGRATION_DOMAINS.find(item => item.id !== "sharing" && item.id === params.domain)?.id;
   const gate = await readWorkforceEntryGate(head.get("cookie"));
-  const destination = domain ? `/operations/integration?domain=${domain}` : "/operations/integration";
+  const destination = domain ? `${operationsPaths.integration}?domain=${domain}` : operationsPaths.integration;
   return <OperationsEntry gate={gate} destination={destination}>
     {gate === null && <IntegrationDiagnostics domain={domain} />}
   </OperationsEntry>;

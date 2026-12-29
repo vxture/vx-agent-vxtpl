@@ -1,3 +1,4 @@
+import { operationsPaths } from "../../catalog";
 import { headers } from "next/headers";
 import { BRAND } from "@vxtpl/shared/brand";
 import { DIAGNOSTIC_WORKBENCH } from "@vxturestudio/app-framework/contracts";
@@ -19,7 +20,7 @@ export default async function OperationsVerificationPage({ searchParams }: {
     ? params.check : "c3.report";
   const workbench = DIAGNOSTIC_WORKBENCH[checkId] ?? "metering";
   const gate = await readWorkforceEntryGate(head.get("cookie"));
-  const destination = `/operations/integration/verification?${new URLSearchParams({ workbench, check: checkId })}`;
+  const destination = `${operationsPaths.verification}?${new URLSearchParams({ workbench, check: checkId })}`;
   return <OperationsEntry gate={gate} destination={destination}>
     {gate === null && <IntegrationDiagnostics view="verification" workbench={workbench} checkId={checkId} />}
   </OperationsEntry>;

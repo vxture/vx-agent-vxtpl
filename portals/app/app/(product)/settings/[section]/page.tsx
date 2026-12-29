@@ -6,7 +6,7 @@ import { workspaceLabelFor } from "../../../auth/lib/display";
 import { readWorkspaceSession } from "../../../auth/lib/workspace-session";
 import { DetailList, DetailRow, ViewHeader } from "../../../ds";
 import { SettingsPageTemplate } from "../../../framework/page-templates";
-import { settingsHref, settingsItems, type SettingsSection } from "../../../framework/settings-catalog";
+import { settingsItems, type SettingsSection } from "../../../framework/settings-catalog";
 import { LEADERBOARD_SIZE, QUALIFY_MS } from "../../../game/rules";
 
 const roleLabels: Record<GovernanceRoleCode, string> = {
@@ -68,7 +68,7 @@ export default async function SettingsDetail({ params, searchParams }: {
   const { section } = await params;
   const item = settingsItems.find(entry => entry.id === section);
   if (!item) notFound();
-  await requireProductPage(settingsHref(item.id), searchParams);
+  await requireProductPage(item.href, searchParams);
 
   const rows = await settingsDetails(item.id);
   return (
