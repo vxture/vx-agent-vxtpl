@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { readWorkspaceSession } from "../../auth/lib/workspace-session";
-import { Banner, DetailList, DetailRow, Stack, StatusBadge, ViewHeader } from "../../ds";
+import { Banner, Stack, StatusBadge } from "@vxture/design-system/server";
+import { DetailList, DetailRow, ViewHeader } from "@vxture/design-system";
 import { readWorkspaceGates } from "../../entitlement/workspace-authority";
 import type { SubscriptionStatus } from "../../entitlement/types";
 import { productGateHref, productRoutes, showTenantPlatformOverview } from "../../framework/product-experience";

@@ -5,7 +5,7 @@ import { AiPanel, AiWorkspace, EN_AI_LABELS, type AiPanelLabels, type AiWorkspac
 import "@vxturestudio/ai-framework/styles/panel.css";
 import { terminal, type AiExecutionOptions } from "@vxturestudio/ai-framework/contracts";
 import type { AiSession } from "@vxturestudio/ai-framework/controller";
-import { Banner, Button, Stack, StatusBadge } from "../ds";
+import { Banner, Button, Stack, StatusBadge } from "@vxture/design-system";
 import { DISABLED_ASSISTANT_CONFIRMATION_MODES } from "./assistant-confirmation-policy";
 import { ASSISTANT_ATTACHMENT_BYTES, ASSISTANT_ATTACHMENT_COUNT } from "./assistant-attachment-policy";
 import { createDurableAssistantTransport, type DurableAssistantTransport } from "./durable-assistant-client";

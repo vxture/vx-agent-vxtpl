@@ -1,5 +1,6 @@
 import { requireProductPage, type ProductPageQuery } from "../../access/require-product-page";
-import { Card, StatusBadge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, ViewHeader } from "../../ds";
+import { Card, StatusBadge } from "@vxture/design-system/server";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, ViewHeader } from "@vxture/design-system";
 import { ListPageTemplate } from "../../framework/page-templates";
 import { productRoutes } from "../../framework/product-experience";
 import { TIERS, SUBSCRIPTION_STATUSES, hasProductAccess, hasDataAccess, ctaFor } from "../../entitlement/types";

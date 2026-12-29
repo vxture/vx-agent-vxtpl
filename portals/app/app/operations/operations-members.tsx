@@ -1,7 +1,7 @@
 "use client";
 
 import type { DataTableColumn } from "@vxture/design-system";
-import { Banner, DataTable, EmptyState, StatusBadge, ViewHeader } from "../ds";
+import { Banner, DataTable, EmptyState, StatusBadge, ViewHeader } from "@vxture/design-system";
 import { ListPageTemplate } from "../framework/page-templates";
 import type { WorkforceDirectory } from "../product-host/plane-host";
 

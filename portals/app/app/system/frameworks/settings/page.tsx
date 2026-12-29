@@ -1,5 +1,6 @@
 import { BRAND } from "@vxtpl/shared/brand";
-import { DetailList, DetailRow, SectionHeader, Stack, ViewHeader } from "../../../ds";
+import { DetailList, DetailRow, SectionHeader, ViewHeader } from "@vxture/design-system";
+import { Stack } from "@vxture/design-system/server";
 import { SettingsPageTemplate } from "../../../framework/page-templates";
 
 export default function SettingsSample() {

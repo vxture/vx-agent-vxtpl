@@ -10,7 +10,7 @@ import { ProductShellConfigurationProvider, ProductShellPage, useProductTenantPa
 import "@vxturestudio/app-framework/styles/shell.css";
 import sampleGrowthBadge from "@vxture/design-system/assets/badges/levels/level-04.svg";
 import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
-import { agentAnimatedSrc, agentStaticSrc } from "../ds";
+import { agentAnimatedSrc, agentStaticSrc } from "@vxture/design-system";
 import { operationsPaths } from "../operations/catalog";
 import { productShellRoute } from "./product-shell-routes";
 import { customerNavigation, productRoutes, workforceNavigation } from "./product-experience";

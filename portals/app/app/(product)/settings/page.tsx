@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { requireProductPage, type ProductPageQuery } from "../../access/require-product-page";
-import { ViewHeader } from "../../ds";
+import { ViewHeader } from "@vxture/design-system";
 import { SettingsPageTemplate } from "../../framework/page-templates";
 import { productRoutes } from "../../framework/product-experience";
 import { settingsHref, settingsOverviewItems, settingsTitle } from "../../framework/settings-catalog";

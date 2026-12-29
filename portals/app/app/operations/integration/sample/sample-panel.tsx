@@ -11,7 +11,12 @@
 
 import { operationsPaths } from "../../catalog";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Banner, Button, ButtonLink, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Collapsible, CollapsibleContent, CollapsibleTrigger, Icon, NativeSelect, SectionHeader, StatusBadge, ViewHeader } from "../../../ds";
+import {
+  Banner, Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader,
+  DialogTitle, Collapsible, CollapsibleContent, CollapsibleTrigger, Icon, NativeSelect,
+  SectionHeader, StatusBadge, ViewHeader,
+} from "@vxture/design-system";
+import { ButtonLink } from "../../../ds";
 import { productGateHref, productRoutes } from "../../../framework/product-experience";
 import { PROBES, type Check, type PlatformReport, type Probe, type ProbeReceipt } from "../../../platform-demo/types";
 import "../../../styles/operations-acceptance.css";

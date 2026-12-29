@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ContentWidthContainer } from "../ds";
+import { ContentWidthContainer } from "@vxture/design-system";
 
 export function ProductContent({ children, className = "", full = false }: {
   children: ReactNode;

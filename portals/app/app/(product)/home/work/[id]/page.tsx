@@ -9,7 +9,9 @@
 
 import { notFound } from "next/navigation";
 import { requireProductPage, type ProductPageQuery } from "../../../../access/require-product-page";
-import { ButtonLink, EmptyState, Stack, UserIdentityInline, ViewHeader, WorkCard } from "../../../../ds";
+import { ButtonLink } from "../../../../ds";
+import { EmptyState, UserIdentityInline, ViewHeader, WorkCard } from "@vxture/design-system";
+import { Stack } from "@vxture/design-system/server";
 import { DetailPageTemplate } from "../../../../framework/page-templates";
 import { productExperience, productRoutes } from "../../../../framework/product-experience";
 import { toFrameworkWorkItem } from "../../../../framework/recent-work";

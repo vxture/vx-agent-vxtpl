@@ -1,4 +1,5 @@
-import { EntryCard, Grid, ViewHeader } from "../../ds";
+import { EntryCard, ViewHeader } from "@vxture/design-system";
+import { Grid } from "@vxture/design-system/server";
 import { DashboardTemplate } from "../../framework/page-templates";
 import { frameworkSamples } from "../../framework/preview-catalog";
 

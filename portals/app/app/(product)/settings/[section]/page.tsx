@@ -4,7 +4,7 @@ import { requireProductPage, type ProductPageQuery } from "../../../access/requi
 import { parseRoles, type GovernanceRoleCode } from "../../../auth/lib/claims";
 import { workspaceLabelFor } from "../../../auth/lib/display";
 import { readWorkspaceSession } from "../../../auth/lib/workspace-session";
-import { DetailList, DetailRow, ViewHeader } from "../../../ds";
+import { DetailList, DetailRow, ViewHeader } from "@vxture/design-system";
 import { SettingsPageTemplate } from "../../../framework/page-templates";
 import { settingsItems, type SettingsSection } from "../../../framework/settings-catalog";
 import { LEADERBOARD_SIZE, QUALIFY_MS } from "../../../game/rules";

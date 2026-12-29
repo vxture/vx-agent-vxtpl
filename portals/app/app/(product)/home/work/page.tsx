@@ -8,7 +8,10 @@
  */
 
 import { requireProductPage, type ProductPageQuery } from "../../../access/require-product-page";
-import { ButtonLink, EmptyState, Pagination, PaginationContent, PaginationItem, PaginationNext, PaginationPrevious, ViewHeader } from "../../../ds";
+import { ButtonLink } from "../../../ds";
+import {
+  EmptyState, Pagination, PaginationContent, PaginationItem, PaginationNext, PaginationPrevious, ViewHeader,
+} from "@vxture/design-system";
 import { ListPageTemplate, RecentWorkGrid } from "../../../framework/page-templates";
 import { productRoutes } from "../../../framework/product-experience";
 import { ALL_WORK_PAGE_SIZE, toFrameworkWorkItem } from "../../../framework/recent-work";
