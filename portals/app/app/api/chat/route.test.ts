@@ -10,7 +10,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resetChatRate } from "../../chat/rate-limit";
-import { postChatTurn } from "../../chat/http";
+import { executeChatTurn } from "../../chat/http";
 import { resetChatResolver } from "../../chat/resolver";
 import { CHAT_SCOPE_HEADER } from "../../chat/types";
 import { resetS2STokenCache } from "../../lib/s2s-token";
@@ -55,6 +55,7 @@ test("chat discovers a new Atlas route, rechecks it at send time, and fails clos
   let readable = true;
   let catalogCalls = 0;
   let inferenceUnavailable = false;
+  let inferenceRateLimited = false;
   let failedTaskId: string | undefined;
   t.mock.method(globalThis, "fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     switch (String(input)) {
@@ -80,6 +81,9 @@ test("chat discovers a new Atlas route, rechecks it at send time, and fails clos
         const { endpointCode, modelCode, taskId } = JSON.parse(String(init?.body));
         chatCalls.push(modelCode ? { modelCode } : { endpointCode });
         assert.ok(Boolean(modelCode) !== Boolean(endpointCode));
+        if (inferenceRateLimited) {
+          return Response.json({ code: "RATE_LIMITED", message: "slow down", retryable: true, retryAfterMs: 1500 }, { status: 429 });
+        }
         if (inferenceUnavailable) {
           failedTaskId = taskId;
           return Response.json({ code: "PROVIDER_UNAVAILABLE", requestId: "failed-receipt" }, { status: 502 });
@@ -167,8 +171,26 @@ test("chat discovers a new Atlas route, rechecks it at send time, and fails clos
   assert.equal(evidence.atlasErrorCode, "PROVIDER_UNAVAILABLE");
 
   const taskId = "vxtpl-00000000-0000-4000-8000-000000000001";
-  const durableFailure = await postChatTurn(turn(undefined, { modelCode: directCode }), { taskId });
+  const input = { history: [{ role: "user" as const, content: "Hello" }], target: { modelCode: directCode } };
+  const callsBeforeScopeCheck = chatCalls.length;
+  const wrongScope = await executeChatTurn("different-scope", input, { taskId });
+  assert.equal(wrongScope.ok, false);
+  assert.equal(wrongScope.status, 409);
+  assert.equal(wrongScope.body.code, "WORKSPACE_CHANGED");
+  assert.equal(chatCalls.length, callsBeforeScopeCheck);
+
+  const durableFailure = await executeChatTurn("development", input, { taskId });
+  assert.equal(durableFailure.ok, false);
   assert.equal(durableFailure.status, 502);
   assert.equal(failedTaskId, taskId);
-  assert.equal((await durableFailure.json()).evidence.taskId, taskId);
+  assert.equal(durableFailure.body.evidence?.taskId, taskId);
+  assert.equal(durableFailure.body.evidence?.atlasRequestId, "failed-receipt");
+
+  resetChatRate();
+  inferenceRateLimited = true;
+  const limited = await send(undefined, { modelCode: directCode });
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get("retry-after"), "2");
+  assert.equal(limited.headers.get("cache-control"), "no-store");
+  assert.equal((await limited.json()).retryAfterMs, 1500);
 });

@@ -10,6 +10,8 @@ rather than inheriting one.
 
 [vxtpl 前端页面与 FW／DS 审计及整改进度](69-vxtpl-frontend-framework-audit.md)记录现网、候选和各批次验收。
 
+[Vxtpl 代码与架构收敛任务](71-vxtpl-code-convergence.md)跟踪当前批次和验收条件。
+
 ## App template foundation
 
 [Template foundation batches](10-template-foundation-batches.md) tracks the

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { AiAttachment } from "@vxturestudio/ai-framework/contracts";
 import type { AiActor, CasValue } from "@vxturestudio/ai-framework-server";
 import { BRAND } from "@vxtpl/shared/brand";
-import type { ChatExecutionContext } from "../chat/http";
+import type { ChatExecutionContext, ChatTurnResult } from "../chat/http";
 import { CHAT_SCOPE_HEADER } from "../chat/types";
 import { handleAssistant } from "./assistant-runtime";
 
@@ -17,7 +17,7 @@ function fixture(background = false, allowedSkill?: string) {
   const cells = new Map<string, CasValue>();
   const files = new Map<string, { owner: string; reference: AiAttachment; content: string }>();
   let assigned: AiActor | null = actor;
-  let failure: ((execution: ChatExecutionContext) => Response) | undefined;
+  let failure: ((execution: ChatExecutionContext) => ChatTurnResult) | undefined;
   const calls: ({ text: string } & ChatExecutionContext)[] = [];
   const ports: Parameters<typeof handleAssistant>[3] = {
     schedule: background ? work => { scheduled.push(work); } : undefined,
@@ -46,12 +46,14 @@ function fixture(background = false, allowedSkill?: string) {
       }
       return rows;
     },
-    async executeChat(request, execution) {
-      assert.equal(request.headers.get(CHAT_SCOPE_HEADER), "fixture");
-      const { history } = await request.json();
-      calls.push({ text: history.at(-1).content, ...execution });
-      return failure ? failure(execution) :
-        Response.json({ message: { role: "assistant", content: "Fixture answer" }, requestId: "atlas-receipt" });
+    async executeChat(scopeKey, { history }, execution) {
+      assert.equal(scopeKey, "fixture");
+      calls.push({ text: history.at(-1)!.content, ...execution });
+      return failure ? failure(execution) : {
+        ok: true,
+        reply: { message: { role: "assistant", content: "Fixture answer" }, requestId: "atlas-receipt",
+          mode: "mock", modelCode: "fixture", skillCode: null },
+      };
     },
   };
   const fetch = (path: string, body?: unknown, source = origin) => handleAssistant(
@@ -140,9 +142,14 @@ test("assistant mount preserves unknown results and can cancel a queued run with
   const f = fixture();
   const { createRunProjection, requestCancellation } = await import("@vxturestudio/ai-framework/contracts");
   const { snapshot: first } = await (await f.fetch("submit", await submit())).json();
-  f.fail(({ taskId }) => Response.json({
-    evidence: { taskId, atlasRequestId: "atlas-failed-1", skill: { callId: "runos-call-1", detail: "excluded" } },
-  }, { status: 502 }));
+  f.fail(({ taskId }) => ({
+    ok: false, status: 502, body: {
+      error: "upstream unavailable",
+      evidence: { taskId, atlasRequestId: "atlas-failed-1", skill: {
+        code: "summarize", capabilityId: null, status: "failed", callId: "runos-call-1", detail: "excluded",
+      } },
+    },
+  }));
   const unknown = await (await f.execute(first.runId)).json();
   const taskId = `${BRAND.productCode}-${first.runId}`;
   assert.equal(unknown.status, "outcome-unknown");
@@ -164,12 +171,16 @@ test("assistant mount preserves unknown results and can cancel a queued run with
 
 test("assistant keeps its original task reference when upstream evidence is missing, malformed or mismatched", async () => {
   const f = fixture();
-  const replies = [
-    () => new Response("unavailable", { status: 502 }),
-    ({ taskId }: ChatExecutionContext) => Response.json({
-      evidence: { taskId, atlasRequestId: "invalid\nheader", skill: { callId: "x".repeat(161) } },
-    }, { status: 502 }),
-    () => Response.json({ evidence: { taskId: "other-task", atlasRequestId: "other-receipt" } }, { status: 502 }),
+  const replies: NonNullable<Parameters<typeof f.fail>[0]>[] = [
+    () => ({ ok: false, status: 502, body: { error: "unavailable" } }),
+    ({ taskId }) => ({ ok: false, status: 502, body: { error: "unavailable",
+      evidence: { taskId, atlasRequestId: "invalid\nheader", skill: {
+        code: "summarize", capabilityId: null, status: "failed", callId: "x".repeat(161), detail: "",
+      } },
+    } }),
+    () => ({ ok: false, status: 502, body: { error: "unavailable",
+      evidence: { taskId: "other-task", atlasRequestId: "other-receipt" },
+    } }),
   ];
   for (const [index, response] of replies.entries()) {
     f.fail(response);
