@@ -14,7 +14,6 @@ import { agentAnimatedSrc, agentStaticSrc } from "@vxture/design-system";
 import { operationsPaths } from "../operations/catalog";
 import { productShellRoute } from "./product-shell-routes";
 import { customerNavigation, productRoutes, workforceNavigation } from "./product-experience";
-import "../styles/shell.css";
 
 const consoleOrigin = (process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.vxture.com").replace(/\/$/, "");
 const appCenterHref = "https://ruyin.work/apps";
@@ -122,6 +121,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
         }}
         sidebar={page.shell === "workspace" ? {
           sections,
+          hideOnMobile: !hasSettingsSidebar,
           collapsed: hasSettingsSidebar ? settingsCollapsed : collapsed,
           onToggle: () => (hasSettingsSidebar ? setSettingsCollapsed : setCollapsed)(value => !value),
           ...(sidebarDomain ? { ...sidebarDomain, linkComponent: Link } : {}),
