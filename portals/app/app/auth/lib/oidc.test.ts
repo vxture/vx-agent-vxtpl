@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPair, SignJWT, exportJWK } from "jose";
-import { exchangeCode, fetchUserInfo, refreshTokens, verifyToken } from "./oidc";
+import { exchangeCode, fetchUserInfo, readRealNameVerification, refreshTokens, verifyToken } from "./oidc";
 import type { OidcConfig } from "./config";
 
 const ISSUER = "https://accounts.vxture.com";
@@ -162,6 +162,24 @@ test("fetchUserInfo drops a body whose sub is not the caller's", async () => {
     () => fetchUserInfo(cfg, "at_123", "usr_1"),
   );
   assert.equal(info, null);
+});
+
+test("real-name display uses only a boolean returned for the current account", async () => {
+  const cases = [
+    { claims: { real_name_verified: true }, expected: true },
+    { claims: { real_name_verified: false }, expected: false },
+    { claims: { real_name_verified: null }, expected: null },
+    { claims: { real_name_verified: "true" }, expected: null },
+    { claims: { email_verified: true, phone_number_verified: true }, expected: null },
+    { claims: { sub: "usr_someone_else", real_name_verified: true }, expected: null },
+  ];
+  for (const { claims, expected } of cases) {
+    const value = await withStubbedFetch((_, init) => {
+      assert.equal(init?.redirect, "error");
+      return Response.json({ sub: "usr_1", ...claims });
+    }, () => readRealNameVerification(testConfig(), "at_123", "usr_1"));
+    assert.equal(value, expected);
+  }
 });
 
 test("fetchUserInfo degrades to null, never throws", async () => {

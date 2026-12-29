@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import type { SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import { getOidcConfig } from "../lib/config";
 import { displayNameFor, workspaceLabelFor } from "../lib/display";
+import { readRealNameVerification } from "../lib/oidc";
 import { readOrganizationShortName } from "../lib/scope-presentation";
 import { getAuthContext } from "../lib/session";
 import { customerIdentity } from "../../product-host/runtime";
@@ -43,10 +44,14 @@ export async function GET(): Promise<Response> {
   if (ctx.user.accountStatus && ctx.user.accountStatus !== "active") {
     return NextResponse.json({ authenticated: false, reason: "account_inactive" }, noStore);
   }
-  const user = { ...ctx.user, ...ctx.profile };
-  const shortName = user.activeOrg && user.activeWorkspace
-    ? await readOrganizationShortName(cfg.issuer, ctx.accessToken, user.activeOrg, user.activeWorkspace)
-    : null;
+  const { activeOrg, activeWorkspace, sub } = ctx.user;
+  const [shortName, realNameVerified] = await Promise.all([
+    activeOrg && activeWorkspace
+      ? readOrganizationShortName(cfg.issuer, ctx.accessToken, activeOrg, activeWorkspace)
+      : null,
+    readRealNameVerification(cfg, ctx.accessToken, sub),
+  ]);
+  const user = { ...ctx.user, ...ctx.profile, realNameVerified };
   const shellSnapshot = {
     schemaVersion: 1,
     plane: "customer",
