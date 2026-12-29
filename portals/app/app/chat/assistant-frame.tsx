@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import { AuxiliaryHost } from "@vxturestudio/app-framework/auxiliary/react";
 import "@vxturestudio/app-framework/styles/auxiliary.css";
-import { Banner, Button, EmptyState, ShellIconButton, ShellPanelToolbar, Stack } from "@vxture/design-system";
+import { Banner, Button, ShellIconButton, ShellPanelToolbar, Stack } from "@vxture/design-system";
 import { ProductApplicationShell, shellSession } from "../framework/product-shell";
 import { openAssistantQuery, productRoutes } from "../framework/product-experience";
 import { productShellRoute } from "../framework/product-shell-routes";
@@ -84,7 +84,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
   const pathname = usePathname();
   const [wide, setWide] = useState(false);
   const session = useProductSession();
-  const { blocked, context, onAccessFailure } = access;
+  const { blocked, checking, context, onAccessFailure } = access;
   const durable = useDurableAssistant(context, blocked, enabled, onAccessFailure);
   const snapshot = session?.shellSnapshot ?? (localWorkspace ? localShellSnapshot : shellSession("customer", session ? "anonymous" : "loading"));
   const workspaceName = snapshot.plane === "customer" ? snapshot.workspace?.workspaceName : null;
@@ -126,15 +126,14 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
             {durable.failed ? <>
               <Banner tone="warning" title="协作服务暂时不可用" />
               <Button variant="outline" onClick={durable.retry}>重新检查</Button>
-            </> : <Banner title={blocked ? "当前工作空间无法使用助手" : "正在读取协作记录"} />}
+            </> : (checking || !blocked) && <p role="status" className="text-body-small text-muted-foreground">正在连接小影</p>}
           </Stack>
         )}
         pageWorkspace={standalone ? {
           title, panelLabel: assistantTitle, switchLabel: "协作视图",
           header: <ShellPanelToolbar variant="workspace" title={title}
             actions={<Button variant="ghost" size="sm" onClick={goBack}>返回业务</Button>} />,
-          content: durable.loaded ? <DurableAssistantCanvas session={durable.loaded.session} contextLabel={contextLabel} /> : <EmptyState variant="inline" icon="clipboard" title="等待协作任务"
-            description="从对话开始，在这里查看进展与成果。" />,
+          content: durable.loaded ? <DurableAssistantCanvas session={durable.loaded.session} contextLabel={contextLabel} /> : null,
         } : undefined}>
         {children}
       </AuxiliaryHost>

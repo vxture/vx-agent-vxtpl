@@ -3,7 +3,6 @@ import { BRAND } from "@vxtpl/shared/brand";
 import { readWorkforceEntryGate } from "./entry-access";
 import { OperationsEntry } from "./operations-entry";
 import { OperationsOverview } from "./operations-workspaces";
-import "@vxturestudio/app-framework/styles/gates.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = {

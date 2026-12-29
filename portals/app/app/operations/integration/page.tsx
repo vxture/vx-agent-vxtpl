@@ -5,7 +5,6 @@ import { INTEGRATION_DOMAINS } from "@vxturestudio/app-framework/contracts";
 import { readWorkforceEntryGate } from "../entry-access";
 import { OperationsEntry } from "../operations-entry";
 import { IntegrationDiagnostics } from "./integration-diagnostics";
-import "@vxturestudio/app-framework/styles/gates.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = {

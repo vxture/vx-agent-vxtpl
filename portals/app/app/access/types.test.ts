@@ -92,3 +92,12 @@ test("the Framework customer gate preserves the operational next action for each
   ] as const;
   for (const [state, expected] of states) assert.equal(customerGateState(state), expected);
 });
+
+test("the optional access overview still requires a verified workspace session", () => {
+  const noPlan = authed({ productAccess: false });
+  assert.equal(customerGateState(noPlan, true), null);
+  assert.equal(customerGateState(noPlan), "subscription-member");
+  assert.equal(customerGateState({ status: "anonymous" }, true), "signin");
+  assert.equal(customerGateState({ status: "no-workspace", user: USER }, true), "workspace");
+  assert.equal(customerGateState({ status: "unavailable", reason: "session" }, true), "unavailable");
+});

@@ -1,6 +1,10 @@
+import { redirect } from "next/navigation";
 import { BRAND } from "@vxtpl/shared/brand";
-import { gateDestination, gateFailure } from "../access/destination";
+import { readCustomerAccess } from "../access/customer-access.server";
+import { customerGateState } from "../access/customer-gate-state";
+import { gateDestination, gateFailure, gateLoginHref } from "../access/destination";
 import { EntryShell } from "../access/entry-shell";
+import { productRoutes, showTenantPlatformOverview } from "../framework/product-experience";
 
 // /gate - the product front door.
 //
@@ -24,7 +28,13 @@ export default async function GatePage({
   // crafted `?from=` cannot turn the gate into an open redirect.
   const destination = gateDestination(typeof raw === "string" ? raw : undefined);
 
-  return (
-    <EntryShell destination={destination} failure={gateFailure(params.result)} />
-  );
+  const failure = gateFailure(params.result);
+  const overview = showTenantPlatformOverview &&
+    new URL(destination, "https://product.invalid").pathname === productRoutes.platformCheck;
+  if (failure) return <EntryShell destination={destination} failure={failure} overview={overview} />;
+
+  const state = customerGateState(await readCustomerAccess(), overview);
+  if (state === null) redirect(destination);
+  if (state === "signin" && params.enter === "1") redirect(gateLoginHref(destination));
+  return <EntryShell destination={destination} initialState={state} overview={overview} />;
 }
