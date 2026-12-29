@@ -10,6 +10,7 @@ import { GatePage } from "@vxturestudio/app-framework/gates/react";
 import { usePublicEntryChrome } from "../access/public-entry-chrome";
 import { ProductApplicationShell, shellSession } from "../framework/product-shell";
 import { workforceNavigation } from "../framework/product-experience";
+import "@vxturestudio/app-framework/styles/gates.css";
 
 export function OperationsEntry({ gate, destination = "/operations", children }: {
   gate: WorkforceGateState | null;
