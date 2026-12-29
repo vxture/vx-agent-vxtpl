@@ -16,14 +16,16 @@ the production image to GHCR and Aliyun ACR, scans the exact digest, and saves
 a release manifest and scan evidence with the build run and attempt.
 
 After build succeeds, open **Actions → deploy → Run workflow** on main. Supply
-the numeric build run ID and the successful attempt number. The equivalent CLI
-command is:
+the release tag, numeric build run ID, and successful attempt number. Actions
+shows the tag in the run title and main in the Branch column. The equivalent
+CLI command is:
 
 ```sh
-gh workflow run deploy.yml --ref main -f build_run_id=123456789 -f build_attempt=1
+gh workflow run deploy.yml --ref main -f release_tag=v0.4.36 -f build_run_id=123456789 -f build_attempt=1
 ```
 
-The deploy workflow verifies the build, current tag, release archive and primary
+The deploy workflow checks the requested tag against the selected build and
+verifies the current tag, release archive and primary
 registry digest before the production Environment offers **Review deployments**.
 After approval it checks both registries, delivers deployment files from the
 manifest commit and starts the image by digest on worker02. Deployment succeeds

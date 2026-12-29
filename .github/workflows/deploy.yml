@@ -1,9 +1,13 @@
 name: deploy
-run-name: Deploy Prod from build ${{ inputs.build_run_id }} (attempt ${{ inputs.build_attempt }})
+run-name: Deploy Prod ${{ inputs.release_tag }} from build ${{ inputs.build_run_id }} (attempt ${{ inputs.build_attempt }})
 
 on:
   workflow_dispatch:
     inputs:
+      release_tag:
+        description: "Release tag of the selected build (for example v0.4.36)"
+        required: true
+        type: string
       build_run_id:
         description: "Successful release build's Actions run ID"
         required: true
@@ -25,6 +29,7 @@ env:
   GHCR_NAMESPACE: ${{ github.repository_owner }}
   ACR_REGISTRY: ${{ vars.ALIYUN_ACR_REGISTRY }}
   ACR_NAMESPACE: ${{ vars.ALIYUN_ACR_NAMESPACE }}
+  REQUESTED_RELEASE_TAG: ${{ inputs.release_tag }}
   BUILD_RUN_ID: ${{ inputs.build_run_id }}
   BUILD_ATTEMPT: ${{ inputs.build_attempt }}
 

@@ -6,6 +6,8 @@ fail() { printf 'Release verification failed: %s\n' "$*" >&2; exit 1; }
 
 [[ "$BUILD_RUN_ID" =~ ^[1-9][0-9]{0,19}$ && "$BUILD_ATTEMPT" =~ ^[1-9][0-9]{0,8}$ ]] ||
   fail "Supply a build run ID and attempt"
+[[ "${REQUESTED_RELEASE_TAG:-}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
+  fail "Supply a production release tag in vX.Y.Z format"
 [[ "$GITHUB_REF" == refs/heads/main ]] || fail "Run deploy from main"
 [[ -n "$ACR_REGISTRY" && -n "$ACR_NAMESPACE" ]] || fail "Missing mirror registry configuration"
 
@@ -21,6 +23,7 @@ jq -e --arg workflow "$workflow_id" --arg run "$BUILD_RUN_ID" --arg attempt "$BU
     .path == ".github/workflows/build.yml" and .repository.full_name == $repo and .head_repository.full_name == $repo and
     (.event == "push" or .event == "workflow_dispatch") and .status == "completed" and .conclusion == "success"
   ' <<< "$run" >/dev/null || fail "Build is not a successful attempt from this repository"
+[[ "$tag" == "$REQUESTED_RELEASE_TAG" ]] || fail "Requested release tag does not match the selected build"
 
 object="$(gh api "$repository_endpoint/git/ref/tags/$tag" --jq .object)"
 for depth in {1..8}; do
