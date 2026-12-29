@@ -2,8 +2,8 @@ import type { CustomerGateState } from "@vxturestudio/app-framework/gates";
 import { isThrough, type AccessState } from "./types";
 
 /** Convert the product API's existing decision into a Framework display state. */
-export function customerGateState(state: AccessState): CustomerGateState | null {
-  if (isThrough(state)) return null;
+export function customerGateState(state: AccessState, overview = false): CustomerGateState | null {
+  if (isThrough(state) || (overview && state.status === "authenticated")) return null;
 
   switch (state.status) {
     case "anonymous": return "signin";

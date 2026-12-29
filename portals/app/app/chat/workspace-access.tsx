@@ -23,6 +23,7 @@ import { ChatRequestError, readChatContext, type ChatContext } from "./client";
 export interface WorkspaceAccess {
   context: ChatContext | null;
   blocked: boolean;
+  checking: boolean;
   revision: number;
   onAccessFailure: (error: unknown, scopeKey: string) => boolean;
 }
@@ -73,8 +74,8 @@ export function ChatWorkspaceAccess({ children, enabled = true, showRecovery = t
     setStatus("recover");
   });
 
-  const check = useCallback((recovery: boolean) => {
-    if (recovery) {
+  const check = useCallback((recovery: boolean, background = false) => {
+    if (recovery && !background) {
       refresh.cancel();
       setStatus("checking");
     }
@@ -94,6 +95,15 @@ export function ChatWorkspaceAccess({ children, enabled = true, showRecovery = t
     check(false);
     return refresh.cancel;
   }, [check, enabled, refresh]);
+
+  useEffect(() => {
+    if (!enabled || !showRecovery || status !== "recover") return;
+    const recheckOnReturn = () => {
+      if (!document.hidden) check(true, true);
+    };
+    window.addEventListener("focus", recheckOnReturn);
+    return () => window.removeEventListener("focus", recheckOnReturn);
+  }, [check, enabled, showRecovery, status]);
 
   function onAccessFailure(error: unknown, scopeKey: string) {
     if (scopeKey !== context?.scopeKey) return true;
@@ -125,8 +135,8 @@ export function ChatWorkspaceAccess({ children, enabled = true, showRecovery = t
 
   return (
     <>
-      {children({ context, blocked: !context || status !== null, onAccessFailure, revision })}
-      {status && showRecovery && <GateRecoveryDialog selection={{ plane: "customer", state: status }} actions={actions} locale={locale} onDismiss={onRecoveryDismiss} />}
+      {children({ context, blocked: !context || status !== null, checking: status === "checking" || (!context && status === null), onAccessFailure, revision })}
+      {status && status !== "checking" && showRecovery && <GateRecoveryDialog selection={{ plane: "customer", state: status }} actions={actions} locale={locale} onDismiss={onRecoveryDismiss} />}
     </>
   );
 }

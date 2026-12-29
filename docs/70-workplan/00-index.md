@@ -12,6 +12,8 @@ rather than inheriting one.
 
 [Vxtpl 代码与架构收敛任务](71-vxtpl-code-convergence.md)跟踪当前批次和验收条件。
 
+[产品入口和门禁审查](72-entry-and-gate-audit.md)记录客户与员工入口、回跳和恢复验收。
+
 ## App template foundation
 
 [Template foundation batches](10-template-foundation-batches.md) tracks the
