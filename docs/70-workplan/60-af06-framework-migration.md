@@ -1,5 +1,7 @@
 # AF06 框架接入候选
 
+本文保留阶段记录。现行入口与退役状态见 [Vxtpl 代码与架构收敛](71-vxtpl-code-convergence.md)。
+
 状态：部分实施，尚未切换产品运行链路。源工作树200279a4有203项未提交改动；本工作区从最新origin/main449e171独立建立，原工作树不搬移、不清理。两者DS/页面差异需逐项迁移评审，不把旧工作树整树覆盖main。
 
 候选scripts/framework-candidate提供产品自有PostgreSQL CAS、客户/工作人员独立runtime和请求级AI授权绑定。代码未挂载，不在产品package.json引用未发布版本或file路径；不是产品已消费四包。DDL待选下一产品增量编号并按db-init审核，当前不执行生产DDL。

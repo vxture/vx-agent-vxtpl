@@ -1,9 +1,8 @@
 # The app workspace
 
-The RP04 development branch pins App Framework and its server package to
-`1.0.0-rc.0`, with Design System `18.0.0-rc.0`. The product importer and
-GitHub Packages tarball integrity are checked by `pnpm audit:cohort --strict`.
-The stable cohort audit continues to reject prerelease packages.
+Vxtpl pins the four Framework App and AI packages and Design System in
+`portals/app/package.json` and `pnpm-lock.yaml`. Verify the installed production
+cohort with `pnpm audit:cohort --strict --stable`.
 
 Next instrumentation mounts registered identity only in the Node runtime.
 The customer plane opts in through `VXTPL_IDENTITY_RUNTIME=registered`.
@@ -362,14 +361,16 @@ forever without erroring. Those tests are the only place that knowledge is
 checkable without a live platform.
 
 
-## AI RC candidate storage
+## Framework RC product validation
 
 The product owns the PostgreSQL CAS adapter in
 `portals/app/app/product-host/ai-store.ts` and its DDL in
 `deploy/database/ddl/incr/0005_ai_scope_state.sql`. The service role reads and
 inserts scope records and updates their version and value. Deployment owns DDL.
 
-The Framework AI RC validation job checks out the selected vxtpl main commit,
+The Framework App RC job exercises the registered identity host with
+`scripts/framework-migration/verify-vt02.mjs` and its isolated installed
+consumer. The Framework AI RC validation job checks out the selected vxtpl main commit,
 installs frozen dependencies and generates Prisma before running
 `node scripts/framework-migration/verify-vt05-postgres.mjs`. Set
 `FW_INSTALLED_AI_CONSUMER` to a fresh isolated pnpm consumer of the two absolute
@@ -383,11 +384,11 @@ and upstream responses.
 
 ## Assistant tasks and text attachments
 
-The development RC branch pins Framework AI and AI Server to the same published
-version. With `DATABASE_URL` configured the product assistant dock, `/chat` and
-`/assistant` use the same Framework session and PostgreSQL task endpoints.
-The existing `/api/chat` turn path continues handling the Atlas model grant,
-Runos skill authorization and usage record for both entry points.
+The product assistant dock and `/assistant` share the Framework session
+and PostgreSQL task endpoints when `DATABASE_URL` is configured. `/chat`
+redirects older bookmarks to the dock. The assistant executes chat through
+the same product service that backs `POST /api/chat`. The service checks the
+Atlas model grant and Runos skill authorization and records usage.
 
 `/api/assistant/[operation]` derives the customer scope from the verified session,
 workspace membership and configuration generation. Writes require the app's
