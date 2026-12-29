@@ -113,6 +113,7 @@ export async function fetchUserInfo(
     const res = await fetch(cfg.userInfoUrl, {
       headers: { authorization: `Bearer ${accessToken}`, accept: "application/json" },
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(USERINFO_TIMEOUT_MS),
     });
     if (!res.ok) return null;
@@ -122,6 +123,16 @@ export async function fetchUserInfo(
   } catch {
     return null;
   }
+}
+
+/** Current account's authoritative display state; an unavailable result stays unknown. */
+export async function readRealNameVerification(
+  cfg: OidcConfig,
+  accessToken: string,
+  expectedSub: string,
+): Promise<boolean | null> {
+  const status = (await fetchUserInfo(cfg, accessToken, expectedSub))?.real_name_verified;
+  return typeof status === "boolean" ? status : null;
 }
 
 async function postToken(cfg: OidcConfig, body: URLSearchParams): Promise<TokenSet> {

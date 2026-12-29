@@ -19,6 +19,7 @@ export interface DisplayIdentity {
   displayName?: string | null;
   email?: string | null;
   picture?: string | null;
+  realNameVerified?: boolean | null;
   activeWorkspace?: string | null;
   activeWorkspaceName?: string | null;
   activeOrg?: string | null;
