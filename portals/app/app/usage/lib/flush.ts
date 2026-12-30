@@ -6,6 +6,7 @@ import { invalidateS2SToken, mintS2S, PLATFORM_AUDIENCE } from "../../lib/s2s-to
 
 // Accounts subjects carry a realm prefix. The optional C3 attribution field takes a UUID.
 const CUSTOMER_ACCOUNT_ID = /^(?:usr_)?([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
+const RETRY_DELAY_MS = 15 * 60_000;
 
 // ============================================================================
 // Receipts and batch results
@@ -29,6 +30,7 @@ export interface FlushOptions {
   invalidate?: (workspaceId: string) => Promise<void>;
   batchSize?: number;
   scope?: UsageScope;
+  now?: () => Date;
 }
 
 export interface FlushSummary {
@@ -55,18 +57,19 @@ export async function flushUsage(opts: FlushOptions = {}): Promise<FlushSummary>
   const consume = opts.consume ?? (baseUrl ? makePlatformConsume(baseUrl) : null);
   if (!consume) return { scanned: 0, flushed: 0, gated: 0, replayed: 0, retried: 0, skipped: true };
 
-  const rows = await store.unflushed(opts.batchSize ?? 50, opts.scope);
+  const now = opts.now ?? (() => new Date());
+  const rows = await store.unflushed(opts.batchSize ?? 50, opts.scope, now());
   const done: string[] = [];
+  const deferred: string[] = [];
   let flushed = 0;
   let gated = 0;
   let replayed = 0;
-  let retried = 0;
 
   for (const row of rows) {
     try {
       const res = await consume(row);
       if (res.status !== 200 || !isConsumeReceipt(res.body)) {
-        retried++;
+        deferred.push(row.idempotencyKey);
         continue;
       }
       // A replay may report different coverage flags. Every confirmed receipt
@@ -77,11 +80,12 @@ export async function flushUsage(opts: FlushOptions = {}): Promise<FlushSummary>
       if (res.body.replayed === true) replayed++;
       if (res.body.gated) gated++;
     } catch {
-      retried++;
+      deferred.push(row.idempotencyKey);
     }
   }
   await store.markFlushed(done);
-  return { scanned: rows.length, flushed, gated, replayed, retried };
+  if (!opts.scope && deferred.length) await store.defer(deferred, new Date(now().getTime() + RETRY_DELAY_MS));
+  return { scanned: rows.length, flushed, gated, replayed, retried: deferred.length };
 }
 
 function isConsumeReceipt(body: unknown): body is ConsumeBody {

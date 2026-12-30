@@ -21,12 +21,14 @@ export interface UsageScope {
 
 export interface UsageStore {
   record(row: Omit<UsageRow, "flushed">): Promise<void>;
-  unflushed(limit: number, scope?: UsageScope): Promise<UsageRow[]>;
+  unflushed(limit: number, scope?: UsageScope, readyAt?: Date): Promise<UsageRow[]>;
   markFlushed(idempotencyKeys: string[]): Promise<void>;
+  defer(idempotencyKeys: string[], until: Date): Promise<void>;
 }
 
 export class InMemoryUsageStore implements UsageStore {
   private rows = new Map<string, UsageRow>();
+  private deferred = new Map<string, Date>();
 
   async record(row: Omit<UsageRow, "flushed">): Promise<void> {
     // Upsert by idempotency key: a replay must not double-count.
@@ -34,20 +36,28 @@ export class InMemoryUsageStore implements UsageStore {
       this.rows.set(row.idempotencyKey, { ...row, flushed: false });
     }
   }
-  async unflushed(limit: number, scope?: UsageScope): Promise<UsageRow[]> {
+  async unflushed(limit: number, scope?: UsageScope, readyAt?: Date): Promise<UsageRow[]> {
     if (scope) {
       const row = this.rows.get(scope.idempotencyKey);
       return row && !row.flushed && row.workspaceId === scope.workspaceId && row.endUserId === scope.endUserId
         ? [row]
         : [];
     }
-    return [...this.rows.values()].filter((row) => !row.flushed).slice(0, limit);
+    return [...this.rows.values()].filter(row => {
+      const until = this.deferred.get(row.idempotencyKey);
+      return !row.flushed && (!readyAt || !until || until <= readyAt);
+    }).slice(0, limit);
   }
   async markFlushed(keys: string[]): Promise<void> {
     for (const k of keys) {
       const r = this.rows.get(k);
       if (r) r.flushed = true;
+      this.deferred.delete(k);
     }
+  }
+
+  async defer(keys: string[], until: Date): Promise<void> {
+    for (const key of keys) this.deferred.set(key, until);
   }
 }
 

@@ -1,5 +1,5 @@
 import type { GameStore, GameRunRow, LeaderboardRow, RunAdmission, RunFinish, RunOutcome, RunOwner, RunStart, RunStatus } from "./store";
-import { remainingRuns, utcDayStart } from "./rules";
+import { remainingRuns, RUNS_METRIC, utcDayStart } from "./rules";
 import { getPrismaClient } from "../lib/db";
 
 // Prisma-backed GameStore over vxtpl_game.run. Used when DATABASE_URL is set.
@@ -49,6 +49,9 @@ export class PrismaGameStore implements GameStore {
       } });
       if (remainingRuns(cap, used) === 0) return { run: null, usedToday: used, checkedAt };
       const row = await tx.gameRun.create({ data: { ...input, startedAt: checkedAt } });
+      await tx.raw.create({ data: {
+        workspaceId: input.workspaceId, metric: RUNS_METRIC, amount: 1n, idempotencyKey: row.id, endUserId: input.sub,
+      } });
       return { run: toRow(row), usedToday: used + 1, checkedAt };
     }, { isolationLevel: "ReadCommitted" });
   }

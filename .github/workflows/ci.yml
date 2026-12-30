@@ -214,3 +214,11 @@ jobs:
           psql "$TEST_ADMIN_DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER ROLE vxtpl_svc PASSWORD 'fixture-only';"
           pnpm --filter @vxtpl/app run prisma:generate
           pnpm --filter @vxtpl/app exec tsx --test scripts/verify-product-storage.mts
+
+      - name: Rehearse assistant restart and response loss
+        env:
+          TEST_ADMIN_DATABASE_URL: postgresql://postgres:fixture-only@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/postgres
+          VT06_FIXTURE_URL: postgresql://vxtpl_svc:fixture-only@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/vt06_vxtpl_fixture
+        run: |
+          psql "$TEST_ADMIN_DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE vt06_vxtpl_fixture TEMPLATE postgres;'
+          pnpm --filter @vxtpl/app exec tsx scripts/verify-assistant-restart.mts

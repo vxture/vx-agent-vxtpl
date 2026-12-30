@@ -68,3 +68,9 @@ PostgreSQL stores business data and the provisioning, authorization and usage
 records. Redis holds sessions and shared runtime state. The application uses a
 least-privilege database role. Apply schema changes through
 [database initialization](../50-deployment/00-index.md#database-initialization).
+
+Emberstorm uses one transaction to admit a challenge and buffer its product
+usage with the run ID as the idempotency key. The usage worker reads eligible
+rows in creation order and defers unsuccessful deliveries for fifteen minutes.
+The designated acceptance probe can replay its approved key independently of
+the regular schedule.
