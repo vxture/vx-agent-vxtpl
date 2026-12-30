@@ -53,6 +53,7 @@ export async function saveAiAttachments(
   await db.$transaction(async transaction => {
     // Serialize the per-scope quota and insert without exposing a cross-scope count.
     await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
+    await transaction.$executeRaw`SELECT vxtpl_ai.prune_expired_attachments(${key})`;
     const count = await transaction.aiAttachment.count({ where: { ownerKey: key } });
     if (count + files.length > ASSISTANT_ATTACHMENT_SCOPE_CAPACITY) throw new AiAttachmentCapacity();
     await transaction.aiAttachment.createMany({ data: files.map(file => ({ ...file, ownerKey: key })) });
@@ -61,8 +62,13 @@ export async function saveAiAttachments(
 }
 
 export async function loadAiAttachments(db: PrismaClient, actor: AiActor, files: readonly AiAttachment[]) {
+  if (!files.length) return [];
   if (files.length > ASSISTANT_ATTACHMENT_COUNT || files.some(file => file.bytes > ASSISTANT_ATTACHMENT_BYTES ||
     !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(file.id))) return null;
-  const rows = await db.aiAttachment.findMany({ where: { ownerKey: assistantAttachmentOwner(actor), id: { in: files.map(file => file.id) } } });
+  const rows = await db.aiAttachment.findMany({ where: {
+    ownerKey: assistantAttachmentOwner(actor),
+    id: { in: files.map(file => file.id) },
+    expiresAt: { gt: new Date() },
+  } });
   return matchAttachmentDocuments(files, rows);
 }

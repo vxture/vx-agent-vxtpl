@@ -28,6 +28,7 @@ model AiAttachment {
   mediaType String @map("media_type") @db.VarChar(64)
   bytes     Int
   content   String
+  expiresAt DateTime @default(dbgenerated("(now() + '168 hours'::interval)")) @map("expires_at") @db.Timestamptz()
 
   @@index([ownerKey], map: "idx_ai_attachment_owner")
   @@map("attachment")

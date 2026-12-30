@@ -12,6 +12,7 @@ import { CHAT_SCOPE_HEADER, type ChatFailureEvidence, type ChatMessage, type Cha
 import { hasProductAccess, type Entitlement } from "../entitlement/types";
 import { isDeployedStage } from "../lib/deploy-stage";
 import { CHAT_TURNS_PER_MINUTE, allowChatTurn } from "./rate-limit";
+import { requiresSkillConfirmation } from "./assistant-confirmation-policy";
 import { prismaEnabled } from "../lib/db";
 
 // Resolve entitlement and attribution from the caller's active workspace.
@@ -164,6 +165,7 @@ export async function getChatContext(includeModelChoices: boolean): Promise<Resp
 export interface ChatExecutionContext {
   taskId: string;
   attachments?: string;
+  approvedSkill?: string;
 }
 
 export async function postChatTurn(req: Request): Promise<Response> {
@@ -246,6 +248,17 @@ async function runChatTurn(
     return accessError(403, "WORKSPACE_ACCESS_REQUIRED", "This workspace cannot use chat.");
   }
 
+  if (skillCode !== undefined) {
+    const skill = findSkill(skillCode);
+    if (!skill) return chatError(400, { error: "Unknown skill." });
+    if (!canUseFeature(entitlement, skill.featureKey)) {
+      return accessError(403, "SKILL_NOT_GRANTED", "This workspace cannot use the requested skill.");
+    }
+    if (requiresSkillConfirmation(skillCode) && execution?.approvedSkill !== skillCode) {
+      return accessError(403, "SKILL_CONFIRMATION_REQUIRED", "Confirm this skill in the assistant before executing it.");
+    }
+  }
+
   // Check feature entitlement before calling any metered service.
   let target: ChatTarget;
   try {
@@ -266,14 +279,6 @@ async function runChatTurn(
   } catch {
     return accessError(503, "MODEL_CATALOG_UNAVAILABLE", MODEL_CATALOG_UNAVAILABLE);
   }
-  if (skillCode !== undefined) {
-    const skill = findSkill(skillCode);
-    if (!skill) return chatError(400, { error: `unknown skill '${skillCode}'` });
-    if (!canUseFeature(entitlement, skill.featureKey)) {
-      return chatError(403, { error: `skill '${skillCode}' not entitled at tier '${entitlement.tier ?? "none"}'` });
-    }
-  }
-
   let reply;
   try {
     if (execution?.attachments) {

@@ -205,3 +205,12 @@ jobs:
           output="$(ACTION=verify bash deploy/db-init-remote.sh)"
           printf '%s\n' "$output"
           if grep -q '\[db-init\] pending:' <<< "$output"; then exit 1; fi
+
+      - name: Verify product runtime storage as the service role
+        env:
+          DATABASE_URL: postgresql://vxtpl_svc:fixture-only@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/postgres
+          TEST_ADMIN_DATABASE_URL: postgresql://postgres:fixture-only@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/postgres
+        run: |
+          psql "$TEST_ADMIN_DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER ROLE vxtpl_svc PASSWORD 'fixture-only';"
+          pnpm --filter @vxtpl/app run prisma:generate
+          pnpm --filter @vxtpl/app exec tsx --test scripts/verify-product-storage.mts

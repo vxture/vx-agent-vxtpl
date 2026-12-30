@@ -46,6 +46,16 @@ leaving the prompt history restores the draft.
 Display conversation content, progress and confirmation when a business
 operation requires approval. Keep task identifiers in diagnostic records.
 
+Plain conversation, document conversion and public web search do not require
+operation confirmation. A Runos skill with a capability selected from the
+catalog requires approval from the durable assistant before it can execute.
+The direct chat API uses the same rule.
+
+Uploaded text is a seven-day reference. Expired files are unreadable and the
+next upload in the same scope reclaims their capacity. A task that reaches
+execution after its attachment expires asks the user to upload it again.
+Conversation history retains the attachment reference.
+
 ## Platform and data
 
 The product server holds access tokens and resolves workspace and user authority.

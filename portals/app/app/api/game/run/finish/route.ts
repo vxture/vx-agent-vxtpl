@@ -46,7 +46,8 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const outcome = outcomeForScore(scoreMs);
-  await store.finishRun(run.id, { outcome, scoreMs, finishedAt });
+  const finished = await store.finishRun({ id: run.id, workspaceId: caller.workspaceId, sub: caller.sub }, { outcome, scoreMs, finishedAt });
+  if (!finished) return NextResponse.json({ error: "run already finished" }, { status: 409 });
 
   const season = seasonOf(finishedAt);
   const [[best], [seasonBest]] = await Promise.all([

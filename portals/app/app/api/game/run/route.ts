@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { canUseFeature, minTierFor } from "../../../entitlement/capability";
 import { isCallerError, resolveGameEntitledCaller } from "../../../game/api-caller";
@@ -8,7 +8,6 @@ import {
   dailyRunCap,
   nextUtcMidnight,
   remainingRuns,
-  utcDayStart,
 } from "../../../game/rules";
 import { recordUsage } from "../../../usage/lib/buffer";
 
@@ -31,26 +30,24 @@ export async function POST(): Promise<Response> {
   }
 
   const store = getGameStore();
-  const now = new Date();
   const cap = dailyRunCap(entitlement);
-  const usedToday = await store.countStartedSince(caller.workspaceId, caller.sub, utcDayStart(now));
+  const { run, usedToday, checkedAt } = await store.startRun({
+    workspaceId: caller.workspaceId,
+    sub: caller.sub,
+    seed: randomBytes(8).toString("hex"),
+  }, cap);
   const remaining = remainingRuns(cap, usedToday);
-  if (remaining === 0) {
+  const quota = { cap, usedToday, remaining, resetsAt: nextUtcMidnight(checkedAt).toISOString() };
+  if (!run) {
     return NextResponse.json(
       {
         error: "daily challenge quota exhausted",
-        quota: { cap, usedToday, remaining, resetsAt: nextUtcMidnight(now).toISOString() },
+        quota,
         requiredTier: minTierFor("game:unlimited-runs"),
       },
       { status: 429 },
     );
   }
-
-  const run = await store.createRun({
-    workspaceId: caller.workspaceId,
-    sub: caller.sub,
-    seed: randomBytes(8).toString("hex"),
-  });
 
   // Meter the product's unit of work - a challenge run - the same way chat
   // meters a message: buffered locally, flushed asynchronously, and never
@@ -60,7 +57,7 @@ export async function POST(): Promise<Response> {
       workspaceId: caller.workspaceId,
       metric: RUNS_METRIC,
       amount: 1,
-      idempotencyKey: randomUUID(),
+      idempotencyKey: run.id,
       endUserId: caller.sub, // runs are personal; the platform can attribute them
     });
   } catch (err) {
@@ -70,11 +67,6 @@ export async function POST(): Promise<Response> {
   return NextResponse.json({
     runId: run.id,
     seed: run.seed,
-    quota: {
-      cap,
-      usedToday: usedToday + 1,
-      remaining: remainingRuns(cap, usedToday + 1),
-      resetsAt: nextUtcMidnight(now).toISOString(),
-    },
+    quota,
   });
 }

@@ -113,6 +113,18 @@ test("chat discovers a new Atlas route, rechecks it at send time, and fails clos
   assert.equal(catalog.defaultModelCode, newRoute);
   assert.equal(catalog.atlasSource, "live");
   assert.deepEqual(catalog.atlasDirectModels, [{ code: directCode, name: grantedModel.modelName, provider: grantedModel.provider }]);
+  const callsBeforeSkillCheck = catalogCalls;
+  const skill = await POST(new Request("http://localhost/api/chat", {
+    method: "POST",
+    headers: { [CHAT_SCOPE_HEADER]: "development" },
+    body: JSON.stringify({ history: [{ role: "user", content: "Summarize this" }],
+      skillCode: "summarize", taskId: "fake-task", approvedSkill: "summarize" }),
+  }));
+  assert.equal(skill.status, 403);
+  assert.equal((await skill.json()).code, "SKILL_CONFIRMATION_REQUIRED");
+  assert.equal(catalogCalls, callsBeforeSkillCheck);
+  assert.deepEqual(chatCalls, []);
+  resetChatRate();
   assert.equal((await send("chat/documents")).status, 403);
   assert.equal((await (await send()).json()).message.content, "Reply");
   assert.equal((await send(newRoute)).status, 200);
