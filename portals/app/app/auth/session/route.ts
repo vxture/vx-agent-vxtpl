@@ -1,9 +1,8 @@
 import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import type { SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import { getOidcConfig } from "../lib/config";
-import { displayNameFor, workspaceLabelFor } from "../lib/display";
+import { customerShellSnapshot } from "../lib/shell-presentation";
 import { readRealNameVerification } from "../lib/oidc";
 import { readOrganizationShortName } from "../lib/scope-presentation";
 import { getAuthContext } from "../lib/session";
@@ -16,11 +15,8 @@ import { customerIdentity } from "../../product-host/runtime";
 export const dynamic = "force-dynamic";
 const noStore = { headers: { "cache-control": "no-store" } };
 
-function snapshotLabel(value: string | null | undefined): string | null {
-  return value?.replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, 256).trim() || null;
-}
-
-export async function GET(): Promise<Response> {
+export async function GET(request: Request): Promise<Response> {
+  const shellView = new URL(request.url).searchParams.get("view") === "shell";
   const cfg = getOidcConfig();
   let cookieName: string;
   try {
@@ -46,25 +42,14 @@ export async function GET(): Promise<Response> {
   }
   const { activeOrg, activeWorkspace, sub } = ctx.user;
   const [shortName, realNameVerified] = await Promise.all([
-    activeOrg && activeWorkspace
+    !shellView && activeOrg && activeWorkspace
       ? readOrganizationShortName(cfg.issuer, ctx.accessToken, activeOrg, activeWorkspace)
       : null,
     readRealNameVerification(cfg, ctx.accessToken, sub),
   ]);
   const user = { ...ctx.user, ...ctx.profile, realNameVerified };
-  const shellSnapshot = {
-    schemaVersion: 1,
-    plane: "customer",
-    status: "authenticated",
-    // A signed-in account can have no active workspace. Keep its display
-    // scope opaque without treating it as a workspace membership.
-    scopeKey: ctx.scopeKey ?? createHash("sha256").update(`shell-session:${rpsid}`).digest("base64url"),
-    person: { displayName: snapshotLabel(displayNameFor(user)) ?? "已登录" },
-    workspace: user.activeWorkspace ? {
-      organizationName: snapshotLabel(user.activeOrgName),
-      organizationShortName: snapshotLabel(shortName),
-      workspaceName: snapshotLabel(workspaceLabelFor(user)),
-    } : null,
-  } satisfies SessionSnapshot;
+  // Accounts without an active workspace still have an isolated display identity.
+  const scopeKey = ctx.scopeKey ?? createHash("sha256").update(`shell-session:${rpsid}`).digest("base64url");
+  const shellSnapshot = customerShellSnapshot(user, scopeKey, shortName);
   return NextResponse.json({ authenticated: true, user, shellSnapshot }, noStore);
 }

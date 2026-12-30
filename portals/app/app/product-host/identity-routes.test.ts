@@ -106,7 +106,7 @@ test("unmounted registered routes fail closed with no cookie or redirect", async
     customerLogout(request("/auth/logout", "POST")),
     customerBackchannel(request("/auth/backchannel-logout", "POST")),
     customerEvents(request("/auth/events")),
-    customerSession(),
+    customerSession(request("/auth/session")),
     customerAccess(),
     authedStatus(),
   ]);

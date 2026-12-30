@@ -75,6 +75,13 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
     activeWorkspaceId: accountUser?.activeWorkspace ?? null,
     readEntitlement: readTenantEntitlement,
   });
+  const switcher = tenantPanel.switcher;
+  const activeGroup = switcher.state === "ready" ? switcher.groups.find(group =>
+    group.key === accountUser?.activeOrg && group.options.some(option => option.key === switcher.activeKey),
+  ) : undefined;
+  const shellSnapshot: SessionSnapshot = snapshot.plane === "customer" && snapshot.workspace && activeGroup?.shortName
+    ? { ...snapshot, workspace: { ...snapshot.workspace, organizationShortName: activeGroup.shortName } }
+    : snapshot;
   const personal = accountUser?.activeOrgType === "personal";
   const kind = personal ? "personal" : accountUser?.activeOrgType === "organization" || accountUser?.activeOrgType === "team" ? "organization" : undefined;
   const email = accountUser?.email?.trim();
@@ -90,7 +97,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const configuration: ProductShellConfiguration = {
     productCode: BRAND.productCode,
     plane,
-    snapshot,
+    snapshot: shellSnapshot,
     brand: { label: BRAND.displayName, logoSrc: "/logo.svg", home },
     scope: customer
       ? { plane, tenantPanel: sampleAccount ? { ...tenantPanel, tier: sampleAccount.tier } : tenantPanel, ...(kind ? { kind } : {}) }
@@ -107,7 +114,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
       ...(customer && snapshot.person ? { identity: {
         avatarSrc: accountUser?.picture || undefined,
         uniqueLine: sampleAccount ? "\u672c\u5730\u6837\u4f8b \u00b7 \u4ec5\u4f9b\u9884\u89c8" : uniqueLine ?? "\u90ae\u7bb1\u672a\u63d0\u4f9b",
-        ...(!sampleAccount && snapshot.status === "authenticated" ? { statusTag: {
+        ...(!sampleAccount && snapshot.status === "authenticated" && verified !== undefined ? { statusTag: {
           label: verificationLabel, verified: verified === true,
         } } : {}),
       } } : {}),

@@ -119,7 +119,7 @@ export async function GET(req: Request): Promise<Response> {
   }
 
   const returnTo = safeReturnTo(authState.returnTo);
-  const destination = authState.silent ? protectedLoginDestination(returnTo) : undefined;
+  const destination = protectedLoginDestination(returnTo);
   const res = new NextResponse(null, { status: 303, headers: { location: destination ?? returnTo, "cache-control": "no-store" } });
   res.cookies.set(cfg.cookieName, rpsid, sessionCookieOptions(cfg));
   if (destination) {

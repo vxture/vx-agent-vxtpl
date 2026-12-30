@@ -51,7 +51,15 @@ arrival. Explicit sign-in remains available at the gate.
 Within the same React server render, the customer gate and recent-work reader
 reuse the session, workspace entitlement, and seat lookup. Each new request
 still resolves its own seat authorization. The work reader still enforces its
-history window before querying product records.
+history window before querying product records. The product layout also uses
+the verified session to render the initial organization, workspace and account
+name. The shell completes account verification from its background session
+read. It takes the active tenant short name from the same verified switcher
+options used to populate the switcher.
+
+The legacy callback can open registered settings detail pages and other
+self-gated destinations directly after successful interactive or silent sign-in.
+Each destination checks product access before reading protected data.
 
 ## Checks
 
