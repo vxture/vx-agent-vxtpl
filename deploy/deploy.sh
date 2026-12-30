@@ -7,14 +7,15 @@
 # pull + up -d is fine.
 #
 #   bash deploy.sh all       # directories -> start -> verify -> prune
-#   bash deploy.sh start     # pull image (GHCR primary, ACR fallback) + up -d
+#   bash deploy.sh start     # pull the release image + up -d
 #   bash deploy.sh verify    # health check
 #   bash deploy.sh prune     # drop old release images for the current environment
 #
 # The image tag + registries come from the environment CI sets:
 #   IMAGE_DIGEST / FALLBACK_IMAGE_DIGEST for a verified release,
 #   IMAGE_REGISTRY / IMAGE_NAMESPACE / IMAGE_TAG for a legacy rollback,
-#   FALLBACK_IMAGE_REGISTRY / FALLBACK_IMAGE_NAMESPACE (ACR).
+#   FALLBACK_IMAGE_REGISTRY / FALLBACK_IMAGE_NAMESPACE (ACR),
+#   DEPLOY_PREFERRED_REGISTRY (acr or ghcr) for verified releases.
 set -euo pipefail
 
 DEPLOY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -91,18 +92,32 @@ cmd_start() {
   local reg="${IMAGE_REGISTRY:-ghcr.io}" ns="${IMAGE_NAMESPACE:-vxture}" tag="${IMAGE_TAG:-latest}"
   local primary="$reg/$ns/$IMAGE_NAME:$tag"
   local fallback="${FALLBACK_IMAGE_REGISTRY:-}/${FALLBACK_IMAGE_NAMESPACE:-}/$IMAGE_NAME:$tag"
+  local primary_timeout=15m fallback_timeout=15m
   if [[ -n "${IMAGE_DIGEST:-}" || -n "${FALLBACK_IMAGE_DIGEST:-}" ]]; then
     [[ "${IMAGE_DIGEST:-}" =~ ^sha256:[0-9a-f]{64}$ && "${FALLBACK_IMAGE_DIGEST:-}" =~ ^sha256:[0-9a-f]{64}$ ]] ||
       { log "both verified image digests are required"; return 1; }
+    [[ -n "${FALLBACK_IMAGE_REGISTRY:-}" && -n "${FALLBACK_IMAGE_NAMESPACE:-}" ]] ||
+      { log "missing verified release mirror configuration"; return 1; }
     primary="$reg/$ns/$IMAGE_NAME@$IMAGE_DIGEST"
     fallback="${FALLBACK_IMAGE_REGISTRY:-}/${FALLBACK_IMAGE_NAMESPACE:-}/$IMAGE_NAME@$FALLBACK_IMAGE_DIGEST"
+    case "${DEPLOY_PREFERRED_REGISTRY:-ghcr}" in
+      ghcr) ;;
+      acr)
+        local ghcr="$primary"
+        primary="$fallback"
+        fallback="$ghcr"
+        ;;
+      *) log "DEPLOY_PREFERRED_REGISTRY must be acr or ghcr"; return 1 ;;
+    esac
+    primary_timeout=90s
+    fallback_timeout=5m
   fi
 
   local image="$primary"
-  log "pulling $primary"
-  if ! timeout --kill-after=15s 15m docker pull "$primary"; then
-    log "primary pull failed; trying fallback $fallback"
-    timeout --kill-after=15s 15m docker pull "$fallback"
+  log "pulling $primary (timeout $primary_timeout)"
+  if ! timeout --kill-after=15s "$primary_timeout" docker pull "$primary"; then
+    log "primary pull failed; trying fallback $fallback (timeout $fallback_timeout)"
+    timeout --kill-after=15s "$fallback_timeout" docker pull "$fallback" || return 1
     image="$fallback"
     if [[ -z "${IMAGE_DIGEST:-}" ]]; then
       docker tag "$fallback" "$primary"

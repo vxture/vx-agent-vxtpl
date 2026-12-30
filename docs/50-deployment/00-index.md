@@ -11,7 +11,8 @@ Deployment and bootstrap material for this repo.
 
 ## The deploy chain
 
-A `vX.Y.Z` release tag on a tested main commit starts **build**. It publishes
+A `vX.Y.Z` release tag on a tested main commit starts **build**. It checks the
+main push CI and secret-scan jobs for that exact commit before it publishes
 the production image to GHCR and Aliyun ACR, scans the exact digest, and saves
 a release manifest and scan evidence with the build run and attempt.
 
@@ -27,9 +28,14 @@ gh workflow run deploy.yml --ref main -f release_tag=v0.4.36 -f build_run_id=123
 The deploy workflow checks the requested tag against the selected build and
 verifies the current tag, release archive and primary
 registry digest before the production Environment offers **Review deployments**.
+It rechecks the same commit's main CI and secret scan before and after approval.
 After approval it checks both registries, delivers deployment files from the
-manifest commit and starts the image by digest on worker02. Deployment succeeds
-only when health reports the selected production version and commit. A retry
+manifest commit and starts the image by digest on worker02. Production tries ACR
+first by default. The `DEPLOY_PREFERRED_REGISTRY` production Environment variable
+can select `ghcr` instead. The host gives the first pull 90 seconds before trying
+the other verified registry, with a five-minute timeout for the second pull.
+Deployment succeeds only when health reports the selected production version
+and commit. A retry
 uses the same build run and attempt. The release artifact remains available for
 30 days. `rollback.yml` retains the historical commit-based recovery path.
 `db-init.yml` owns DB structure changes.
