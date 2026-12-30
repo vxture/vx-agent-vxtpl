@@ -39,7 +39,7 @@ to check the target environment, then verify an authorized workspace.
 ## Customer entry and homepage
 
 For an anonymous document navigation in configured legacy customer mode,
-middleware dispatches to the silent sign-in handler in the initial request.
+middleware redirects directly to the silent sign-in handler.
 Accounts uses its existing session if available. After a successful callback,
 the product opens a destination that independently checks workspace access.
 Destinations with specialized entry rules still return through the gate.
