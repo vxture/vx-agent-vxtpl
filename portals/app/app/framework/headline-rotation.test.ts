@@ -1,12 +1,3 @@
-/**
- * Covers local time boundaries and product headline overrides.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Tests
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createHeadlineRotation, headlineSlot, parseHeadlineSettings } from "./headline-rotation";

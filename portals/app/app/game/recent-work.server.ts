@@ -1,12 +1,3 @@
-/**
- * Reads recent work under the verified account, workspace and history entitlement.
- * @package @vxtpl/app
- * @layer Application
- * @category Query
- * @author AI-Generated
- * @date 2026-11-25
- */
-
 import { displayNameFor } from "../auth/lib/display";
 import { readWorkspaceSession } from "../auth/lib/workspace-session";
 import { hasWorkspaceSeat } from "../entitlement/workspace-authority";

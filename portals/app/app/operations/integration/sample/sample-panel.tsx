@@ -1,12 +1,3 @@
-/**
- * Workforce display for registered platform acceptance samples.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Page
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 "use client";
 
 import { operationsPaths } from "../../catalog";

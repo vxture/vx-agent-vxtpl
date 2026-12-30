@@ -8,10 +8,7 @@ import { UNLIMITED, limitOf } from "../entitlement/quota";
 // platform-configured limit beats the product default, and this file holds
 // only what the product itself owns - durations, windows, and arithmetic.
 
-/** The QUALIFYING bar, not the end (owner decision 2026-08-31): a run keeps
- * going past 20s with no ceiling - the score is however long you survive,
- * and 20.000s is the line that makes it a qualified run. The HUD progress
- * bar wraps on this period. */
+/** Survival time required for a qualified score and one HUD lap. */
 export const QUALIFY_MS = 20000;
 
 /** Server sanity ceiling on a reported score (10 minutes). The wall-clock
@@ -27,7 +24,7 @@ export const FREE_DAILY_RUNS = 10;
 export const TOP_PIN_COUNT = 3;
 export const HISTORY_LIMIT = 10;
 
-/** Both boards cap at the top 100 (owner decision 2026-09-01). */
+/** Maximum entries per leaderboard. */
 export const LEADERBOARD_SIZE = 100;
 
 /** Finish-phase slack: a reported score may exceed the server-observed wall
@@ -109,17 +106,7 @@ export interface Season {
   end: Date; // exclusive, UTC (= next season's start)
 }
 
-/**
- * Seasons are NATURAL QUARTERS, UTC (owner decision 2026-09-01). The season
- * board shows only the CURRENT season and expired seasons are not archived -
- * the season board is simply "the all-time query windowed to this quarter",
- * so a season "ends" by its runs aging out of the window, not by a job.
- *
- * THIS FUNCTION IS THE SEASON PERIOD. Every season-scoped stat (boards,
- * podium, recent window, trend) takes its window from here and nowhere else,
- * so changing the period later (a configured length, a launch-anchored
- * epoch) is a change to this one function.
- */
+/** Return the UTC calendar quarter used by all season-scoped statistics. */
 export function seasonOf(now: Date): Season {
   const year = now.getUTCFullYear();
   const q = Math.floor(now.getUTCMonth() / 3); // 0..3
@@ -163,9 +150,7 @@ export function callSign(sub: string): string {
 
 export interface FinishedRun {
   scoreMs: number;
-  /** finished_at - THE season anchor everywhere (owner decision 2026-09-01):
-   * trend buckets, window membership, boards and bests all judge by when the
-   * run finished, never a mix of anchors. */
+  /** Completion time used by season windows and trend buckets. */
   at: Date;
 }
 

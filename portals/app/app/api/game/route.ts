@@ -12,11 +12,7 @@ import {
   utcDayStart,
 } from "../../game/rules";
 
-// GET /api/game - the challenge context: what this player may do, how much
-// quota is left today, and their personal bests - BOTH of them (owner
-// decision 2026-09-01): the all-time trophy and the current-season working
-// number. One call renders the whole deck; the write paths are /api/game/run
-// and /run/finish.
+// Return remaining quota and personal bests for the current season and all time.
 export const dynamic = "force-dynamic";
 
 export async function GET(): Promise<Response> {

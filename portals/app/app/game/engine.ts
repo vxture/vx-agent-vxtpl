@@ -1,26 +1,12 @@
 import { QUALIFY_MS } from "./rules";
 
-// The bullet-field engine: pure state + advance(), no DOM and no canvas, so the
-// whole difficulty curve is unit-testable and a run is reproducible from its
-// seed. The renderer (deck/game-view.tsx) owns input and drawing only.
-//
-// Coordinates are LOGICAL: a fixed 800x520 arena that the renderer scales to
-// the actual canvas. Keeping the space fixed means difficulty is identical on a
-// phone and a desktop - a smaller screen scales the picture, not the game.
-//
-// A run has NO end but the hit (owner decision 2026-08-31): 20s is the
-// qualifying bar, not a finish line. The curves ramp to their 20s values,
-// then density keeps creeping (never speed) and the ring bursts turn
-// periodic - the field slowly closes until the inevitable.
+// Deterministic simulation in an 800x520 logical arena. The renderer owns input and drawing.
 
 export const ARENA_W = 800;
 export const ARENA_H = 520;
 export const PLAYER_R = 4;
 
-/** Arrow-key movement speed (logical px/s). Still faster than any bullet -
- * you can always outrun a shot you saw, so every death is a positioning
- * mistake, never a speed check. Owner-tuned twice (2026-08-31): SLOW and
- * DENSE - threading gaps deliberately, not twitching between them. */
+/** Arrow-key movement speed in logical pixels per second. */
 export const PLAYER_SPEED = 110;
 
 const BULLET_R_MIN = 2;

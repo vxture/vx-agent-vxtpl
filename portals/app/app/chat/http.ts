@@ -14,13 +14,7 @@ import { isDeployedStage } from "../lib/deploy-stage";
 import { CHAT_TURNS_PER_MINUTE, allowChatTurn } from "./rate-limit";
 import { prismaEnabled } from "../lib/db";
 
-// GET/POST /api/chat - the tier-gated chat turn.
-//
-// Both verbs resolve entitlement for the SIGNED-IN user's active workspace. That
-// matters beyond tidiness: the workspace is what entitlement is scoped to, what
-// the S2S token is minted against, and what Atlas attributes the call to. A
-// fixed demo workspace would make all three fictional, and with real credentials
-// configured it would let an anonymous visitor spend model tokens.
+// Resolve entitlement and attribution from the caller's active workspace.
 
 const USAGE_METRIC = "vxtpl.chat.messages";
 const MODEL_NOT_GRANTED = "\u5f53\u524d\u6240\u9009\u6a21\u578b\u5df2\u4e0d\u53ef\u7528\uff0c\u5df2\u4fdd\u7559\u4f60\u7684\u6d88\u606f\u3002";
@@ -192,9 +186,7 @@ async function runChatTurn(
     return accessError(409, "WORKSPACE_CHANGED", "Account or workspace changed.");
   }
 
-  // Debug-surface throttle (owner decision 2026-09-01): chat verifies the
-  // S2S chain, it is not a product feature - and every turn spends Atlas
-  // tokens. Refused BEFORE any parsing so a rejected turn costs nothing.
+  // Check the turn rate limit before processing the request.
   const rate = allowChatTurn(`${caller.workspaceId}:${caller.sub ?? "anon"}`);
   if (!rate.allowed) {
     return chatError(429, {

@@ -1,7 +1,7 @@
 name: build
 run-name: Build ${{ github.ref_name }}
 
-# Build and publish a release. An operator selects this run in deploy.yml.
+# Build an image and manifest from a checked production tag.
 on:
   push:
     tags: ['v*.*.*']
@@ -23,13 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      # The repository owner, never a literal.
       GHCR_NAMESPACE: ${{ github.repository_owner }}
       ACR_REGISTRY: ${{ vars.ALIYUN_ACR_REGISTRY }}
       ACR_NAMESPACE: ${{ vars.ALIYUN_ACR_NAMESPACE }}
       VXTURE_NPM_REGISTRY: ${{ vars.VXTURE_NPM_REGISTRY }}
-      # vxtpl's owned image. The product code is baked into the source tree, so
-      # there is no build-time substitution and no repo-variable indirection.
       IMAGE: vxtpl-app
       IMAGE_CONTEXT: .
       IMAGE_DOCKERFILE: ./portals/app/Dockerfile
@@ -108,19 +105,12 @@ jobs:
           context: ${{ env.IMAGE_CONTEXT }}
           file: ${{ env.IMAGE_DOCKERFILE }}
           push: true
-          # Buildx defaults to emitting a provenance attestation manifest
-          # (media type application/vnd.oci.empty.v1+json for its placeholder
-          # layer). Aliyun ACR rejects that media type with "unknown manifest
-          # class", failing the push - GHCR tolerates it fine. Disabling both
-          # attestation types keeps the image itself unchanged.
+          # ACR requires images without Buildx attestation manifests.
           provenance: false
           sbom: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          # @vxture/* needs a PAT (GITHUB_TOKEN lacks read_package for the
-          # separate packages repo). The PAT rides a BuildKit secret (mounted at
-          # /run/secrets in the Dockerfile deps stage), NOT a build-arg (a
-          # build-arg would persist into the exported mode=max gha cache).
+          # Use a BuildKit secret for package registry authentication.
           build-args: |
             VXTURE_NPM_REGISTRY=${{ env.VXTURE_NPM_REGISTRY }}
             APP_VERSION=${{ steps.release.outputs.tag }}

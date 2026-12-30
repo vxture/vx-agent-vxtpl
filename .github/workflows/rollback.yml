@@ -1,18 +1,8 @@
 name: rollback
 
-# TWO TIERS (ADR-007): `environment` picks the stack, as db-init does.
-#
-#   gh workflow run rollback.yml -f environment=beta -f commit_sha=<sha>
+# Emergency recovery for legacy commit-tagged images and beta stacks.
 
-# Manual emergency rollback: re-point one stack (production or beta) at a PREVIOUSLY BUILT
-# image (no rebuild; only swaps the ${PRODUCT_CODE}-app image tag and recreates
-# that container). Find a known-good commit_sha from the host VERSION file
-# (cat <STACK_ROOT>/deploy/VERSION) or `gh run list --workflow deploy.yml`.
-#
-#   gh workflow run rollback.yml -f commit_sha=<sha>
-#
-# Caveat: rolling back to an image built before a breaking DB change can serve
-# traffic against a schema its code does not expect - verify compatibility first.
+# Confirm database compatibility before restoring an app image.
 on:
   workflow_dispatch:
     inputs:
@@ -47,9 +37,7 @@ jobs:
     timeout-minutes: 20
     environment:
       name: ${{ inputs.environment }}
-    # INSIDE THE JOB, because an Environment's variables are only in scope for
-    # a job that declares the environment. STACK_ROOT / PROJECT_NAME are the
-    # Environment's (configuration, not literals) and are REQUIRED.
+    # Read stack configuration from the selected Environment.
     env:
       STACK_ROOT: ${{ vars.STACK_ROOT }}
       PROJECT_NAME: ${{ vars.PROJECT_NAME }}

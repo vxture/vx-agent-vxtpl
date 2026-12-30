@@ -1,12 +1,3 @@
-/**
- * Persists provisioning deliveries and their monotonic workspace state.
- * @package @vxtpl/app
- * @layer Infrastructure
- * @category Persistence
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { prismaEnabled } from "../../lib/db";
 import { PrismaProvisioningStore } from "./prisma-store";
 

@@ -1,12 +1,3 @@
-/**
- * Provides a current platform seat decision for protected product requests.
- * @package @vxtpl/app
- * @layer Application
- * @category Entitlement
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { readWorkspaceEntitlement, type ActiveWorkspace } from "./resolver";
 import { ctaFor, hasDataAccess, hasProductAccess } from "./types";
 import { productAuthority } from "./product-authority";

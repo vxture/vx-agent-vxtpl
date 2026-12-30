@@ -1,12 +1,3 @@
-/**
- * Client for checking workspace access before opening the assistant.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Client
- * @author AI-Generated
- * @date 2026-11-25
- */
-
 import type { GatedOption } from "./catalog";
 
 export interface ChatContext {

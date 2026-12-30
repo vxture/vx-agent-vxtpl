@@ -1,12 +1,3 @@
-/**
- * Returns ordinary product pages to the gate when a live session ends.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Session
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 "use client";
 
 import { useEffect } from "react";

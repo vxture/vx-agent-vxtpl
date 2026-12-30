@@ -1,9 +1,4 @@
-// Chat module. Calls Atlas (the L1 model supply plane) for the reply and,
-// when a skill is selected, Runos (the L1 capability plane) to actually run
-// that skill - both on S2S tokens minted per call from vxtpl's own OIDC client.
-// An offline Mock stands in for local dev and CI so the UI and route are
-// verifiable with no credentials; it is refused on a deployed stage
-// (lib/deploy-stage.ts).
+// Contracts for chat transport and provider receipts.
 
 export interface ChatMessage {
   role: "user" | "assistant";
@@ -71,7 +66,4 @@ export interface ChatReply {
 }
 
 export const MAX_HISTORY_MESSAGES = 20;
-// 500, not 4000 (owner decision 2026-09-01): chat is a DEBUG surface that
-// verifies the S2S chain, not a product feature - a verification prompt fits
-// in a sentence, and every extra character is billed Atlas tokens.
 export const MAX_MESSAGE_LENGTH = 500;

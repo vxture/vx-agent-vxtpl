@@ -76,9 +76,7 @@
   .deck-rail-folded {
     width: 0;
   }
-  /* The rail body does NOT scroll (owner review 2026-09-01): scrolling lives
-   * INSIDE the module's list region (.deck-scroll), so the module title - and
-   * the board's you-are footer - stay pinned while the rows move. */
+  /* Scroll the list while keeping the rail header and footer visible. */
   .deck-rail__body {
     width: 302px;
     height: 100%;

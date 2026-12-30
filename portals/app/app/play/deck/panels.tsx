@@ -9,12 +9,7 @@ import { useProductSessionSnapshot } from "../../session-control";
 import { callSign, formatScoreMs, type TrendPoint } from "../../game/rules";
 import { TrendChart } from "./trend-chart";
 
-// The deck's side modules: records and the global board, folded into the one
-// screen the app has (owner decision 2026-08-31 - single interface; the old
-// /records and /leaderboard pages are gone). Each module is self-contained:
-// it fetches its own API on first open and again when `epoch` bumps (a
-// finished run), and renders its own locked state - the tier ladder is sold
-// where the data would be, not on a separate page.
+// Each open rail fetches its data and refreshes after a completed run.
 
 interface RunJson {
   scoreMs: number | null;
@@ -77,15 +72,7 @@ export function DeckModule({
   );
 }
 
-/** A locked module's note plus its way out.
- *
- * The button is deliberately QUIET (owner review 2026-09-02): a solid amber
- * slab in a side rail competes with the arena and reads as the deck shouting
- * at the player to pay. These sit where the data would be, so they should look
- * like the absent data - dim at rest, lighting up under the pointer, the same
- * idiom as the arc ornaments. The two SOLID buttons on the deck stay solid:
- * sign-in and no-subscription are the stage's own next step, not an aside in
- * a rail. */
+/** Inline upgrade action for a locked rail. */
 function LockNote({ note, cta }: { note: string; cta: string }) {
   return (
     <div className="deck-lock">
@@ -134,8 +121,7 @@ export function RecordsModule({ open, onToggle, epoch }: { open: boolean; onTogg
 
       {data?.allowed && (
         <>
-          {/* Everything in this module is CURRENT-SEASON only (owner decision
-              2026-09-01); the all-time trophy lives in the topbar chip. */}
+          {/* The podium uses the current season. */}
           <div className="deck-mod__sub">{data.season?.label ?? "this season"} podium</div>
           <div className="deck-rows">
             {[0, 1, 2].map((i) => {
@@ -219,9 +205,6 @@ export function BoardModule({ open, onToggle, epoch }: { open: boolean; onToggle
 
       {data?.allowed && (
         <>
-          {/* Two boards, and only two (owner decision 2026-09-01): the
-              CURRENT season (natural quarter) and all-time, top 100 each.
-              Expired seasons are not archived - there is no third tab. */}
           <div className='deck-tabs' role='tablist'>
             <button
               className={tab === 'season' ? 'deck-tab deck-tab--active' : 'deck-tab'}
@@ -302,19 +285,8 @@ export function AvatarBadge({ destination }: { destination: string }) {
   const state = useProductSessionSnapshot();
   const [openMenu, setOpenMenu] = useState(false);
 
-  // ALWAYS the avatar (owner review 2026-09-01): reaching the deck means the
-  // gate already let you through, so a SIGN IN button in the identity strip
-  // is a contradiction. Without a platform session (local dev, or an expired
-  // session mid-visit - where the stage shows its own sign-in dialog) the
-  // badge shows the local PILOT persona and the menu carries the sign-in.
   const authed = state?.authenticated === true;
-  // Platform display name and avatar first (owner 2026-09-01); the email local
-  // part is the fallback, and below that the player's CALL SIGN - the same
-  // anonymous handle the board knows them by. The sub is never a label
-  // (owner rule 2026-09-02): it is the key that scopes their runs, and a
-  // `usr_<uuid>` across the topbar is a product admitting it never asked the
-  // IdP who this is. Without a session the badge is the dev-only PILOT persona
-  // (the deck hides it entirely for signed-out visitors).
+  // Use the account display name or anonymous call sign.
   const user = state?.user;
   const name = displayNameFor(user, user?.sub ? callSign(user.sub) : "PILOT");
   const picture = user?.picture ?? null;
@@ -343,9 +315,6 @@ export function AvatarBadge({ destination }: { destination: string }) {
         <div className="deck-menu">
           {who && <div className="deck-menu__who">{who}</div>}
           <a className="deck-menu__item" href={productRoutes.home}>WORKSPACE HOME</a>
-          {/* DEBUG, and labeled so (owner review 2026-09-01): these are the
-              template's service hatches for verifying the platform channels,
-              not product features - a player never needs them. */}
           <div className="deck-menu__group">DEBUG TOOLS</div>
           {SERVICE_LINKS.map((l) => (
             <a key={l.href} className="deck-menu__item" href={l.href}>

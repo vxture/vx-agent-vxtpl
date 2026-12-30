@@ -24,9 +24,6 @@ test("the fallback is used only when the IdP gave nothing", () => {
   assert.equal(displayNameFor({ sub: SUB }), "");
 });
 
-// THE rule (owner 2026-09-02). The regression this guards is real: the deck
-// shipped `sub.slice(0, 12)` as its fallback and production showed a uuid
-// where the player's name belongs.
 test("the sub is never a label, whole or sliced, whatever a caller passes", () => {
   assert.equal(displayNameFor({ sub: SUB }, SUB), "");
   assert.equal(displayNameFor({ sub: SUB }, SUB.slice(0, 12)), "");

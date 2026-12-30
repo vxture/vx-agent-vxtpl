@@ -1,18 +1,4 @@
-// How a signed-in person is LABELLED in the interface. Pure, client-safe, and
-// the single place the rule lives:
-//
-//   THE SUB IS AN INTERNAL KEY AND IS NEVER DISPLAYED (owner rule 2026-09-02).
-//
-// It scopes runs, quota and every product row, and it travels to the platform -
-// but a `usr_<uuid>` is not a name, and showing one is how a product tells a
-// person it does not know who they are. The same goes for workspace and org
-// ids: there are *_name claims for the human half, and if a name is missing the
-// answer is to show nothing, not the identifier behind it.
-//
-// The rule is enforced, not just documented: every candidate label is checked
-// against the sub, so a caller that passes an identifier as its fallback (which
-// is exactly how the deck regressed - `sub.slice(0, 12)`) gets it dropped
-// rather than rendered.
+// Keep subject, organization and workspace identifiers out of display labels.
 
 export interface DisplayIdentity {
   sub?: string | null;
@@ -41,21 +27,14 @@ export function leaksIdentifier(value: string, sub: string | null | undefined): 
   return v.length >= 6 && (s.includes(v) || v.includes(s));
 }
 
-/** The local part of an email, used as a name when the IdP has none. Not the
- * whole address: the identity strip is chrome, and an address is contact
- * detail - it belongs in the menu line, not across the topbar. */
+/** Use the email local part as a fallback display name. */
 export function emailLocalPart(email: string | null | undefined): string {
   const e = clean(email);
   const at = e.indexOf("@");
   return at > 0 ? e.slice(0, at) : "";
 }
 
-/**
- * The label for a person: platform display name, else the email local part,
- * else the caller's fallback (the deck passes the player's call sign - an
- * anonymous handle, never an identifier). Returns "" only if every candidate
- * was empty or was an identifier in disguise.
- */
+/** Select the first available display name, email name or caller fallback. */
 export function displayNameFor(user: DisplayIdentity | null | undefined, fallback = ""): string {
   const u = user ?? {};
   for (const candidate of [clean(u.displayName), emailLocalPart(u.email), clean(fallback)]) {

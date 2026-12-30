@@ -17,15 +17,7 @@ import { QUALIFY_MS, formatScoreMs } from "../../game/rules";
 // tested); this component owns exactly three things - input, drawing, and the
 // countdown - and reports one number upward when the run ends.
 //
-// Input is the four arrow keys and nothing else (owner decision 2026-08-31):
-// no pointer follow, no WASD. Direct velocity movement at PLAYER_SPEED - the
-// old pointer-chase let the cursor teleport the player, which made speed the
-// skill; fixed-speed keys make POSITIONING the skill.
-//
-// The palette is the command-deck amber-on-charcoal of the owner's reference
-// design (Figma "data visualization dashboard"): warm near-black ground, gold
-// orbit rings, glowing amber orbs. Fixed in both themes - the deck is a
-// screen-within-a-screen. Every color kept here is arena-only.
+// Movement uses the four arrow keys.
 
 const ARENA_BG = "#0d0b08";
 const TRAIL_FADE = "rgba(13, 11, 8, 0.3)";

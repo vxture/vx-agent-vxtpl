@@ -1,12 +1,3 @@
-/**
- * Route inventory for the local framework catalogue.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Configuration
- * @author AI-Generated
- * @date 2026-11-25
- */
-
 import type { ProductModuleDefinition } from "@vxturestudio/app-framework/shell";
 import { productRoutes } from "./product-experience";
 

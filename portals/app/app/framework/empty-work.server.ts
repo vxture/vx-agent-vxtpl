@@ -1,12 +1,3 @@
-/**
- * Serves the initial workspace without a configured domain work source.
- * @package @vxtpl/app
- * @layer Application
- * @category Query
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { readWorkspaceSession } from "../auth/lib/workspace-session";
 import type { WorkRecordResult, WorkResult } from "./recent-work";
 

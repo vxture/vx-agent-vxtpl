@@ -1,12 +1,3 @@
-/**
- * Asserts the product authority reads only the signed-in scope.
- * @package @vxtpl/app
- * @layer Application
- * @category Test
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { productAuthority, type SignedWorkspace } from "./product-authority";

@@ -1,12 +1,3 @@
-/**
- * Searches public sources through the entitled Runos connector.
- * @package @vxtpl/app
- * @layer Application
- * @category Capability
- * @author AI-Generated
- * @date 2026-11-27
- */
-
 import type { SkillOutcome } from "../chat/types";
 import { WEB_SEARCH_SKILL } from "../chat/types";
 import { runosDiscover, runosInvoke, runosReportOutcome, runosResolve, type CallToolOptions, type RunosClientConfig } from "./client";

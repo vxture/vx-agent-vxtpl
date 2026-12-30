@@ -1,46 +1,10 @@
 name: sca-watch
 
-# The SCA scan, run against an IDLE trunk - the half `ci.yml` structurally cannot do.
-#
-# `audit` in ci.yml is the hard gate, and it triggers on `pull_request` and
-# `push: main`. That is correct for what it is: it answers "does this CHANGE
-# bring a new hole in". It is not, and cannot be made into, an answer to "is
-# there a hole in what is already sitting there" - an advisory published against
-# an unchanged lockfile is invisible to it until somebody happens to push.
-#
-# That gap is not hypothetical. In a repo built from this template,
-# GHSA-ggr8-5vv4-36mx (high, deepmerge-ts) was published 98 minutes after the
-# last ci run on a then-idle main, and sat unseen for ten days. osv-scanner had
-# not missed it; osv-scanner had simply never run again.
-#
-# WHY THIS FILES AN ISSUE INSTEAD OF JUST FAILING. A red X in the Actions tab is
-# not a thing anyone reads on a quiet day, and the defect being repaired here is
-# precisely a signal nobody was looking at. Worse, the same repo had four
-# Dependabot PRs sitting red for five days on this exact advisory: the gate DID
-# fire, and it read as "those PRs are broken" rather than "the trunk has a high
-# advisory". A finding has to be filed under the trunk, in the place where trunk
-# problems are tracked, or it is not a report - it is a log line.
-#
-# IT ALSO CLOSES THE ISSUE when the trunk comes back clean. A watcher that can
-# raise an alarm but not retire one produces a list with false entries on it,
-# and a list with false entries teaches people to stop reading the list.
-#
-# THIS WORKFLOW MUST NOT PRODUCE ANY OF THE FIVE REQUIRED CHECK CONTEXTS.
-# `quality-gate` / `build` / `test-coverage` / `audit` / `gitleaks` are a branch
-# protection contract; a second job named `audit` would create a second context
-# with the same name. `check-sca-consistency.mjs` asserts this, and asserts that
-# the scanner pinned here has not drifted from the one ci.yml pins.
+# Scan main daily and track current findings in a repository issue.
 
 on:
   schedule:
-    # Daily, off the hour: GitHub's cron peak is at :00 and jobs there get
-    # queued or dropped. Daily rather than hourly because advisories are
-    # published in business hours and a ten-day miss is the failure being
-    # fixed - the difference between 1h and 24h detection is not what went
-    # wrong here.
     - cron: "17 6 * * *"
-  # A scheduled workflow is disabled automatically after 60 days without repo
-  # activity, and manual dispatch is how you confirm it still works.
   workflow_dispatch:
 
 permissions:
@@ -52,16 +16,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # NOT named `audit` - see the header.
+  # Use a distinct job name from the required CI audit.
   sca-watch:
     name: sca-watch
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      # Kept in lockstep with ci.yml's audit job by check-sca-consistency.mjs.
-      # A watcher scanning with an older scanner than the gate would report
-      # "clean" on findings the gate would block, which is the worst of the
-      # three possible states.
+      # Keep the scanner and flags aligned with the CI audit.
       OSV_SCANNER_VERSION: "2.4.0"
       ISSUE_TITLE: "sca-watch: main is carrying a known vulnerability"
     steps:
@@ -75,9 +36,6 @@ jobs:
           sha256=15314940c10d26af9c6649f150b8a47c1262e8fc7e17b1d1029b0e479e8ed8a0
           url="https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64"
           mkdir -p /tmp/osv-bin
-          # --proto/--proto-redir: -L follows redirects, and without these a
-          # redirect to http:// would be followed silently. The sha256 below
-          # catches a swapped artifact; this stops the plaintext hop.
           curl -fsSL --proto "=https" --proto-redir "=https" --tlsv1.2 "$url" -o /tmp/osv-bin/osv-scanner
           echo "${sha256}  /tmp/osv-bin/osv-scanner" | sha256sum -c -
           chmod +x /tmp/osv-bin/osv-scanner
@@ -86,9 +44,7 @@ jobs:
         id: scan
         shell: bash
         run: |
-          # Deliberately NOT `set -e` on the scanner: a non-zero exit is the
-          # finding, not an infrastructure failure, and it has to reach the
-          # reporting step below rather than end the job here.
+          # Capture the scanner exit status for issue reconciliation.
           set -uo pipefail
           rc=0
           /tmp/osv-bin/osv-scanner scan -L pnpm-lock.yaml --config .osv-scanner.toml --allow-no-lockfiles \
@@ -124,7 +80,7 @@ jobs:
             exit 0
           fi
 
-          # Truncated: the issue is a pointer to the run, not a copy of it.
+          # Keep the issue excerpt short and link to the run.
           report="$(head -c 4000 /tmp/osv-report.txt)"
           body="$(printf '%s\n' \
             "\`osv-scanner\` found a known vulnerability in \`pnpm-lock.yaml\` on \`main\`." \
@@ -152,5 +108,4 @@ jobs:
             gh issue create --title "${ISSUE_TITLE}" --body "${body}"
           fi
 
-          # Fail the run too, so the Actions tab agrees with the issue.
           exit 1

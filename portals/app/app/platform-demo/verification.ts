@@ -1,12 +1,3 @@
-/**
- * Platform acceptance checks using the current product and workspace.
- * @package @vxtpl/app
- * @layer Application
- * @category Verification
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { randomUUID } from "node:crypto";
 import { BRAND } from "@vxtpl/shared/brand";
 import { getOidcConfig } from "../auth/lib/config";

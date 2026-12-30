@@ -1,12 +1,3 @@
-/**
- * Allows an internal job to trigger one provisioning reconciliation round.
- * @package @vxtpl/app
- * @layer Application
- * @category Route
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { checkInternalJob } from "../../../lib/internal-job";
 import { runProvisioningReconciliation } from "../../../provisioning/lib/reconcile";
 

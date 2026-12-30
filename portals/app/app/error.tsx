@@ -1,12 +1,3 @@
-/**
- * Route error state with an explicit retry.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Page
- * @author AI-Generated
- * @date 2026-11-25
- */
-
 "use client";
 
 import { Button } from "@vxture/design-system";

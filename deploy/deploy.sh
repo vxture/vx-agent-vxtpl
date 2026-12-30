@@ -1,21 +1,5 @@
 #!/usr/bin/env bash
-# On-host deployment lifecycle for one vxtpl stack. Invoked by CI
-# (deploy.yml / rollback.yml) after the image build. TWO STACKS ON THE HOST
-# (ADR-007) - production under /srv/md0, beta under /srv/md1 - told apart by
-# PROJECT_NAME (CI passes it; <code> or <code>-beta), which prefixes every
-# container and the network. worker02 is a data-array box, so a full-stack
-# pull + up -d is fine.
-#
-#   bash deploy.sh all       # directories -> start -> verify -> prune
-#   bash deploy.sh start     # pull the release image + up -d
-#   bash deploy.sh verify    # health check
-#   bash deploy.sh prune     # drop old release images for the current environment
-#
-# The image tag + registries come from the environment CI sets:
-#   IMAGE_DIGEST / FALLBACK_IMAGE_DIGEST for a verified release,
-#   IMAGE_REGISTRY / IMAGE_NAMESPACE / IMAGE_TAG for a legacy rollback,
-#   FALLBACK_IMAGE_REGISTRY / FALLBACK_IMAGE_NAMESPACE (ACR),
-#   DEPLOY_PREFERRED_REGISTRY (acr or ghcr) for verified releases.
+# Run the Compose lifecycle for one product stack.
 set -euo pipefail
 
 DEPLOY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -28,31 +12,16 @@ PRODUCT_CODE="${PRODUCT_CODE:-vxtpl}"
 PRODUCT_CODE_SNAKE="${PRODUCT_CODE//-/_}"
 IMAGE_NAME="${PRODUCT_CODE}-app"
 PROJECT_NAME="${PROJECT_NAME:-$PRODUCT_CODE}"
-# The port the app listens on INSIDE the container. A LITERAL, matching the
-# registry allocation and every other product on this host (atlas 3100, runos
-# 3120, arda 3230). `verify` reaches it with `docker exec`, so it is the
-# container side that matters here, never the published one.
-#
-# This was briefly read from the environment, and that is exactly how the
-# 2026-08-17 deploy came to report a health failure against a container Docker
-# had already marked healthy: CI does not export APP_PUBLISH_PORT over SSH, so
-# the shell fell back to the default while the container listened on the
-# operator .env's value. A constant cannot drift out of step with itself.
+# Use the application listen port for container health checks.
 APP_CONTAINER_PORT=4000
 
-# The published side, for the log only. If it ever disagrees with what the edge
-# proxies to, that is the whole failure mode - so print it rather than leave the
-# operator to infer it. Digits only, so quoting, spaces, CRLF and trailing
-# comments fall away; last assignment wins, as the file itself means.
+# Read the published port for health-check logging.
 published_port() {
   local line=""
   if [ -f "$ENV_FILE" ]; then
     line="$(grep -E '^[[:space:]]*APP_PUBLISH_PORT[[:space:]]*=' "$ENV_FILE" | tail -n 1)"
   fi
-  # Digits only, so quoting, spaces, a CRLF ending and a trailing comment all
-  # fall away. No sed backreference: this file is copied into other repos, and
-  # a backslash escape that survives one editor and not the next is how a
-  # working script becomes a silently empty one.
+  # The last assignment wins when the environment defines the key more than once.
   local v="$(printf '%s' "$line" | grep -oE '[0-9]+' | head -n 1)"
   printf '%s' "${v:-${APP_PUBLISH_PORT:-4000}}"
 }
@@ -161,12 +130,7 @@ cmd_verify() {
 }
 
 cmd_prune() {
-  # In this environment, keep only the image the running app container uses (owner decision
-  # 2026-09-01: release images are ~330MB each and accumulate one per tag).
-  # Runs after verify in `all`, so a deploy that failed verification never
-  # prunes. Rollback is unaffected: rollback.yml re-pulls any historical tag
-  # from the registry with CI credentials. Matches both the GHCR primary and
-  # the ACR fallback alias (same trailing /<product>-app name).
+  # Keep the running image and prune unused release tags for this stack.
   local tag_pattern
   case "$PROJECT_NAME" in
     "$PRODUCT_CODE") tag_pattern='^sha-[0-9a-f]{7}$|^v[0-9]+\.[0-9]+\.[0-9]+$' ;;

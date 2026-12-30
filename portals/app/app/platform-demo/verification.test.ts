@@ -1,12 +1,3 @@
-/**
- * Verifies provider prerequisites and both Atlas inference targets.
- * @package @vxtpl/app
- * @layer Application
- * @category Verification Test
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import Redis from "ioredis";

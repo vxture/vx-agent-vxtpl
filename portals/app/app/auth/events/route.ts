@@ -1,12 +1,3 @@
-/**
- * Same-origin stream of local RP session revocations.
- * @package @vxtpl/app
- * @layer Application
- * @category Route
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { cookies } from "next/headers";
 import { getOidcConfig } from "../lib/config";
 import { acceptsBrowserOrigin } from "../lib/request-origin";

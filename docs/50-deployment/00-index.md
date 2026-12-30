@@ -6,7 +6,7 @@ Deployment and bootstrap material for this repo.
 |------------|---------|
 | `10-platform-registration-checklist.md` | platform-side registration a product needs before any real call succeeds |
 | `20-github-bootstrap-checklist.md` | one-time GitHub bootstrap: create public repo, enable scanning, first-push main, run CI once, apply the ruleset (in that order) |
-| `30-l1-integration-plan.md` | where vxtpl stands against Atlas and Runos, the version pins it is written against, and what is left |
+| `30-l1-integration-plan.md` | Atlas and Runos request and receipt patterns |
 | `rebuild/` | rebuild artifacts; holds `main-ruleset.json` (the branch-protection ruleset) |
 
 ## The deploy chain
@@ -23,7 +23,7 @@ release selection, open **Actions → deploy → Run workflow** on main and supp
 the tag, run ID and attempt, or use:
 
 ```sh
-gh workflow run deploy.yml --ref main -f release_tag=v0.4.36 -f build_run_id=123456789 -f build_attempt=1
+gh workflow run deploy.yml --ref main -f release_tag="$release_tag" -f build_run_id="$build_run_id" -f build_attempt="$build_attempt"
 ```
 
 The deploy workflow checks the requested tag against the selected build and
@@ -47,7 +47,7 @@ both image digests, and opens the production approval. The verified version
 and full commit appear in the job summary before approval.
 
 ```sh
-gh workflow run deploy.yml --ref main -f rollback_run_id=52674009385
+gh workflow run deploy.yml --ref main -f rollback_run_id="$previous_deploy_run_id"
 ```
 
 This restores the release's deployment files and app image. Verify database
@@ -56,4 +56,10 @@ Build artifacts are retained for 30 days. If a target predates the digest-based
 workflow or its artifact has expired, `rollback.yml` remains the legacy
 commit-based emergency path and also supports beta.
 
-CI runs on main before tagging. The vxtpl build and deploy workflows target Prod.
+## Database initialization
+
+Run `db-init.yml` with the target environment, `confirm=yes`, and the intended
+source `expected_sha`. Use `action=verify` to inspect service-role and ledger
+state, then `action=apply` to apply pending increments. For a database without
+a ledger, set `bootstrap_through` only after verifying the last applied
+increment. The deployment workflow does not change schema.
