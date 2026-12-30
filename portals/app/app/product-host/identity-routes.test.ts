@@ -19,6 +19,7 @@ import { POST as customerLogout } from "../auth/logout/route";
 import { GET as customerSession } from "../auth/session/route";
 import { GET as workforceAuth, POST as workforceAuthPost } from "../operations/auth/[...action]/route";
 import { readWorkforceEntryGate } from "../operations/entry-access";
+import { operationsPaths, operationsSections } from "../operations/catalog";
 import { operationsSampleHref } from "../operations/integration/check-bindings";
 import { registrationEnvironment } from "./registration.fixture";
 import { productPlanes, productRegistrations } from "./runtime";
@@ -42,10 +43,8 @@ const request = (path: string, method = "GET") => new Request(origin + path, {
 });
 
 test("workforce auth bypasses the customer page gate without widening the matcher to sibling routes", () => {
-  for (const url of ["/favicon-operations.ico", "/platform-check", "/operations", "/operations/integration?domain=models",
-    "/operations/integration/verification?check=c3.report", "/operations/integration/sample", "/operations/help", "/operations/runtime", "/operations/capabilities",
-    "/operations/content", "/operations/permissions", "/operations/config-general", "/operations/config-capabilities",
-    "/operations/config-runtime", "/operations/config-versions", "/operations/audit",
+  for (const url of ["/favicon-operations.ico", "/platform-check", ...Object.values(operationsPaths),
+    ...operationsSections.map(page => page.href), "/operations/integration/verification?check=c3.report",
     "/operations/auth/login", "/operations/auth/callback", "/api/operations/access"]) {
     assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), false, url);
   }
