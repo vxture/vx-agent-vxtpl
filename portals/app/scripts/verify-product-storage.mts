@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import type { AiActor } from "@vxturestudio/ai-framework-server";
+import { GET as ready } from "../app/api/ready/route";
 import { PrismaGameStore } from "../app/game/prisma-store";
 import { getPrismaClient } from "../app/lib/db";
 import { assistantAttachmentOwner, loadAiAttachments, saveAiAttachments } from "../app/product-host/ai-attachments";
@@ -17,6 +18,31 @@ for (const url of [serviceUrl, adminUrl]) {
 assert.equal(serviceUrl.username, "vxtpl_svc");
 assert.equal(adminUrl.username, "postgres");
 assert.equal(serviceUrl.host + serviceUrl.pathname, adminUrl.host + adminUrl.pathname);
+const redisUrl = new URL(process.env.REDIS_URL ?? "");
+assert.equal(redisUrl.protocol, "redis:");
+assert.equal(redisUrl.hostname, "127.0.0.1");
+
+test("release readiness fails without customer identity and accepts a configured service-role stack", async t => {
+  const fixtures = {
+    DEPLOY_STAGE: "production", VXTPL_IDENTITY_RUNTIME: "legacy", WORKFORCE_OIDC_RP_ENABLED: "off",
+    OIDC_RP_ENABLED: "off", OIDC_CLIENT_SECRET: "fixture-only", OIDC_REDIRECT_URI: "https://fixture.example/auth/callback",
+  };
+  for (const [key, value] of Object.entries(fixtures)) {
+    const original = process.env[key];
+    process.env[key] = value;
+    t.after(() => {
+      if (original === undefined) delete process.env[key];
+      else process.env[key] = original;
+    });
+  }
+  assert.equal((await ready()).status, 503);
+  process.env.OIDC_RP_ENABLED = "on";
+  const response = await ready();
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ready: true });
+  process.env.WORKFORCE_OIDC_RP_ENABLED = "on";
+  assert.equal((await ready()).status, 503);
+});
 
 test("PostgreSQL admits only the last available run and keeps the first settlement", async () => {
   const store = new PrismaGameStore();

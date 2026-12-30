@@ -9,12 +9,12 @@ interface Bucket {
 }
 
 interface RateGlobal {
-  __vxtplChatRate?: Map<string, Bucket>;
+  __vxtplChatRate?: { buckets: Map<string, Bucket>; sweptAt: number };
 }
 
-function buckets(): Map<string, Bucket> {
+function rateState() {
   const g = globalThis as RateGlobal;
-  g.__vxtplChatRate ??= new Map();
+  g.__vxtplChatRate ??= { buckets: new Map(), sweptAt: Number.NEGATIVE_INFINITY };
   return g.__vxtplChatRate;
 }
 
@@ -24,7 +24,14 @@ export interface RateVerdict {
 }
 
 export function allowChatTurn(key: string, now: number = Date.now()): RateVerdict {
-  const map = buckets();
+  const state = rateState();
+  const map = state.buckets;
+  if (now - state.sweptAt >= WINDOW_MS) {
+    for (const [key, bucket] of map) {
+      if (now - bucket.windowStart >= WINDOW_MS) map.delete(key);
+    }
+    state.sweptAt = now;
+  }
   const b = map.get(key);
   if (!b || now - b.windowStart >= WINDOW_MS) {
     map.set(key, { windowStart: now, count: 1 });
@@ -39,5 +46,7 @@ export function allowChatTurn(key: string, now: number = Date.now()): RateVerdic
 
 /** Tests only: drop all buckets. */
 export function resetChatRate(): void {
-  buckets().clear();
+  const state = rateState();
+  state.buckets.clear();
+  state.sweptAt = Number.NEGATIVE_INFINITY;
 }

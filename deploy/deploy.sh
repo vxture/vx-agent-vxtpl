@@ -105,10 +105,12 @@ release_healthy() {
   fi
   docker exec "${PROJECT_NAME}-app" node -e '
     const [sha, version, port] = process.argv.slice(1);
-    fetch("http://127.0.0.1:" + port + "/api/health", {signal: AbortSignal.timeout(4000)})
-      .then(async response => {
-        const health = await response.json();
-        if (!response.ok || health.status !== "ok" || health.stage !== "production" ||
+    const request = path => fetch("http://127.0.0.1:" + port + path, {signal: AbortSignal.timeout(4000)});
+    Promise.all([request("/api/health"), request("/api/ready")])
+      .then(async ([identity, readiness]) => {
+        const health = await identity.json();
+        if (!readiness.ok || (await readiness.json()).ready !== true ||
+          !identity.ok || health.status !== "ok" || health.stage !== "production" ||
           health.version !== version || ![sha, sha.slice(0, 8)].includes(health.gitSha)) process.exitCode = 1;
       }).catch(() => { process.exitCode = 1; });
   ' "$EXPECTED_RELEASE_SHA" "$EXPECTED_RELEASE_TAG" "$APP_CONTAINER_PORT"
@@ -124,7 +126,7 @@ cmd_verify() {
     tries=$((tries + 1))
     sleep 3
   done
-  log "verify FAILED: running app did not report the expected health or release identity"
+  log "verify FAILED: expected release identity or application readiness was not confirmed"
   compose ps
   exit 1
 }
