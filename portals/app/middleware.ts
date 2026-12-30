@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { productGateHref, productRoutes } from "./app/framework/product-experience";
-import { SILENT_LOGIN_DESTINATION_HEADER } from "./app/access/destination";
+import { gateSilentLoginHref } from "./app/access/destination";
 import { customerSessionCookieName } from "./app/auth/lib/session-cookie-name";
 import { ssoAttemptCookieName } from "./app/auth/lib/sso";
 
@@ -25,16 +25,15 @@ export function middleware(req: NextRequest): NextResponse {
   // so a crafted path cannot turn the round trip into an open redirect.
   const from = `${req.nextUrl.pathname}${req.nextUrl.search}`;
   const runtime = process.env.VXTPL_IDENTITY_RUNTIME;
-  // Dispatch a document navigation to the same login handler without two
-  // browser round trips. RSC requests and other identity modes use the gate.
+  // Start silent login directly for a document navigation. RSC requests
+  // and other identity modes use the gate.
   if ((!runtime || runtime === "legacy") && req.method === "GET" &&
       req.headers.get("sec-fetch-mode") === "navigate" &&
       !req.cookies.has(ssoAttemptCookieName(sessionCookie)) &&
       process.env.OIDC_CLIENT_SECRET && process.env.OIDC_REDIRECT_URI) {
-    // Keep the original query intact across Next's rewrite URL decoding.
-    const headers = new Headers(req.headers);
-    headers.set(SILENT_LOGIN_DESTINATION_HEADER, from);
-    return NextResponse.rewrite(new URL("/auth/login?silent=1", req.url), { request: { headers } });
+    return NextResponse.redirect(new URL(gateSilentLoginHref(from), req.url), {
+      headers: { "cache-control": "no-store" },
+    });
   }
   return NextResponse.redirect(new URL(productGateHref(from), req.url));
 }

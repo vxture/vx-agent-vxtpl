@@ -54,7 +54,7 @@ test("workforce auth bypasses the customer page gate without widening the matche
   }
 });
 
-test("anonymous document navigations dispatch to silent login without a browser redirect to the gate", t => {
+test("anonymous document navigations skip the gate before silent login", t => {
   environment(t, {
     OIDC_RP_ENABLED: "on",
     VXTPL_IDENTITY_RUNTIME: "legacy",
@@ -62,21 +62,20 @@ test("anonymous document navigations dispatch to silent login without a browser 
     OIDC_REDIRECT_URI: origin + "/auth/callback",
     RP_SESSION_COOKIE_NAME: "customer_session",
   });
-  const url = origin + "/home/work?page=3&filter=active";
+  const url = origin + "/home/work?page=3&filter=a%26b";
   const document = (cookie?: string) => new NextRequest(url, {
     headers: { "sec-fetch-mode": "navigate", ...(cookie ? { cookie } : {}) },
   });
 
   const initial = middleware(document());
-  assert.equal(initial.headers.get("location"), null);
-  const login = new URL(initial.headers.get("x-middleware-rewrite")!);
+  assert.equal(initial.status, 307);
+  assert.equal(initial.headers.get("cache-control"), "no-store");
+  const login = new URL(initial.headers.get("location")!);
   assert.equal(login.pathname, "/auth/login");
   assert.equal(login.searchParams.get("silent"), "1");
-  assert.equal(login.searchParams.has("returnTo"), false);
-  assert.equal(
-    initial.headers.get("x-middleware-request-x-vxtpl-silent-login-destination"),
-    "/home/work?page=3&filter=active",
-  );
+  const gate = new URL(login.searchParams.get("returnTo")!, origin);
+  assert.equal(gate.searchParams.get("sso"), "tried");
+  assert.equal(gate.searchParams.get("from"), "/home/work?page=3&filter=a%26b");
 
   assert.equal(middleware(document("customer_session=opaque")).headers.get("x-middleware-next"), "1");
   const expectGate = (response: Response) => {
@@ -84,7 +83,7 @@ test("anonymous document navigations dispatch to silent login without a browser 
     assert.equal(response.status, 307);
     assert.equal(redirect.origin, document().nextUrl.origin);
     assert.equal(redirect.pathname, "/gate");
-    assert.equal(redirect.searchParams.get("from"), "/home/work?page=3&filter=active");
+    assert.equal(redirect.searchParams.get("from"), "/home/work?page=3&filter=a%26b");
   };
   expectGate(middleware(document("vx_sso_tried=1")));
   expectGate(middleware(new NextRequest(url, { headers: { rsc: "1", "sec-fetch-mode": "cors" } })));
