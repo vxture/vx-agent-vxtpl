@@ -5,8 +5,8 @@ import { exchangeCode, TokenEndpointError, verifyToken } from "../lib/oidc";
 import { takeAuthState, putSession, replaceSessionScope, type RpSession } from "../lib/session-store";
 import { authBindingCookieName, clearCookieOptions, isAuthState, sessionCookieOptions } from "../lib/cookie";
 import { randomToken } from "../lib/pkce";
-import { isInteractionRequired } from "../lib/sso";
-import { gateFailureHref, type GateFailure } from "../../access/destination";
+import { isInteractionRequired, ssoAttemptCookieName, ssoAttemptCookieOptions } from "../lib/sso";
+import { gateFailureHref, protectedLoginDestination, type GateFailure } from "../../access/destination";
 import { customerNavigation } from "../../framework/product-experience";
 import { safeReturnTo } from "../lib/return-to";
 import { customerIdentity } from "../../product-host/runtime";
@@ -118,8 +118,12 @@ export async function GET(req: Request): Promise<Response> {
     return reject("unavailable");
   }
 
-  // returnTo is a whitelisted relative path; anchor it to the app origin.
-  const res = new NextResponse(null, { status: 303, headers: { location: safeReturnTo(authState.returnTo), "cache-control": "no-store" } });
+  const returnTo = safeReturnTo(authState.returnTo);
+  const destination = authState.silent ? protectedLoginDestination(returnTo) : undefined;
+  const res = new NextResponse(null, { status: 303, headers: { location: destination ?? returnTo, "cache-control": "no-store" } });
   res.cookies.set(cfg.cookieName, rpsid, sessionCookieOptions(cfg));
+  if (destination) {
+    res.cookies.set(ssoAttemptCookieName(cfg.cookieName), "1", ssoAttemptCookieOptions(cfg.cookieName));
+  }
   return finish(res);
 }

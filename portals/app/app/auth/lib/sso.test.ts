@@ -23,8 +23,6 @@ test("marker options are a short-lived, http-only, lax, site-wide cookie", () =>
   assert.equal(o.sameSite, "lax"); // must survive the IdP -> RP top-level redirect
   assert.equal(o.path, "/");
   assert.equal(o.maxAge, SSO_ATTEMPT_TTL_SECONDS);
-  // maxAge 0 is how the callback retires it on a successful sign-in.
-  assert.equal(ssoAttemptCookieOptions("__Host-vx_rp_session", 0).maxAge, 0);
 });
 
 // These four are the OIDC-defined answers to prompt=none when there is nobody

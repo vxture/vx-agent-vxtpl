@@ -1,19 +1,17 @@
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { BRAND } from "@vxtpl/shared/brand";
 import { readCustomerAccess } from "../access/customer-access.server";
 import { customerGateState } from "../access/customer-gate-state";
 import { gateDestination, gateFailure, gateSignInRedirect } from "../access/destination";
+import { customerSessionCookieName } from "../auth/lib/session-cookie-name";
+import { ssoAttemptCookieName } from "../auth/lib/sso";
 import { EntryShell } from "../access/entry-shell";
 import { productRoutes, showTenantPlatformOverview } from "../framework/product-experience";
 
-// /gate - the product front door.
-//
-// It is a route rather than something bolted onto `/` so that the entry check
-// has an address: `/auth/login?returnTo=/gate` comes back here, the gate
-// re-runs, and the visitor lands inside with entitlement already resolved.
-// Middleware sends an unverified visitor here from anywhere in the product.
+// Resolve product access after sign-in and display any user action it requires.
 export const metadata = {
-  title: `${BRAND.displayName} - 访问验证`,
+  title: `${BRAND.displayName} - 璁块棶楠岃瘉`,
 };
 
 export default async function GatePage({
@@ -35,7 +33,9 @@ export default async function GatePage({
 
   const state = customerGateState(await readCustomerAccess(), overview);
   if (state === null) redirect(destination);
-  const signIn = gateSignInRedirect(state, destination, params);
+  const recoveryAttempted = state === "signin" &&
+    (await cookies()).has(ssoAttemptCookieName(customerSessionCookieName(process.env)));
+  const signIn = gateSignInRedirect(state, destination, params, recoveryAttempted);
   if (signIn) redirect(signIn);
   return <EntryShell destination={destination} initialState={state} overview={overview} />;
 }
