@@ -116,6 +116,9 @@ jobs:
       - name: Port guardrail (every site states the same port)
         run: node scripts/guardrails/check-port-consistency.mjs --strict
 
+      - name: Verify release checks and registry fallback
+        run: bash scripts/release-workflows.test.sh
+
       # main-ruleset.json is applied verbatim to every repo bootstrapped from
       # vxtpl, so a weakened protection here is inherited, not contained (#37).
       - name: Ruleset guardrail (no bypass, five checks still required)
@@ -223,7 +226,7 @@ jobs:
 
       - name: Rehearse legacy database ledger bootstrap
         env:
-          DB_URL: postgresql://postgres:fixture-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres
+          DB_URL: postgresql://postgres:fixture-only@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/postgres
           ACTION: apply
           REPO_DIR: deploy
           DB_ENV: prod

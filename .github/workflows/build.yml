@@ -1,4 +1,5 @@
 name: build
+run-name: Build ${{ github.ref_name }}
 
 # Build and publish a release. An operator selects this run in deploy.yml.
 on:
@@ -11,6 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  actions: read
   contents: read
   packages: write
   security-events: write
@@ -69,6 +71,12 @@ jobs:
         with:
           ref: ${{ steps.release.outputs.sha }}
           persist-credentials: false
+
+      - name: Verify main checks for the release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
+        run: bash .github/scripts/verify-main-ci.sh "$RELEASE_SHA"
 
       - name: Set up Docker Buildx
         id: buildx

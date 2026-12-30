@@ -180,13 +180,13 @@ jobs:
           FALLBACK_DIGEST: ${{ steps.release.outputs.fallback_digest }}
           STACK_ROOT: ${{ vars.STACK_ROOT }}
           PROJECT_NAME: ${{ vars.PROJECT_NAME }}
-          # The registry the HOST pulls the fallback image from: the org's public
+          # The registry the HOST pulls the ACR image from: the org's public
           # ACR host, or - for a host inside the Aliyun VPC - an Environment's
           # ACR_PULL_REGISTRY set to the org's ALIYUN_ACR_INTERNAL_HOST value.
           ACR_PULL_REGISTRY: ${{ vars.ACR_PULL_REGISTRY || vars.ALIYUN_ACR_REGISTRY }}
+          DEPLOY_PREFERRED_REGISTRY: ${{ vars.DEPLOY_PREFERRED_REGISTRY || 'acr' }}
           # The GHCR namespace is the repository's owner - never a literal.
           GHCR_NAMESPACE: ${{ github.repository_owner }}
-          ALIYUN_ACR_REGISTRY: ${{ vars.ALIYUN_ACR_REGISTRY }}
           ALIYUN_ACR_NAMESPACE: ${{ vars.ALIYUN_ACR_NAMESPACE }}
           ALIYUN_ACR_USERNAME: ${{ secrets.ALIYUN_ACR_USERNAME }}
           ALIYUN_ACR_PASSWORD: ${{ secrets.ALIYUN_ACR_PASSWORD }}
@@ -194,6 +194,10 @@ jobs:
           GHCR_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          case "$DEPLOY_PREFERRED_REGISTRY" in
+            acr|ghcr) ;;
+            *) echo 'DEPLOY_PREFERRED_REGISTRY must be acr or ghcr' >&2; exit 1 ;;
+          esac
           port="${DEPLOY_PORT:-22}"
           # ALWAYS <stack root>/deploy: deploy.sh finds etc/.env and data/ one level
           # up, and this directory is rsync --delete'd on every deploy. No override.
@@ -219,7 +223,8 @@ jobs:
             "grep -q '${PRODUCT_CODE}-db' '$deploy_dir/docker-compose.yml' || { echo '[deliver] FATAL: ${PRODUCT_CODE}-db missing from delivered compose' >&2; exit 1; }"
           echo "[deliver] compose has ${PRODUCT_CODE}-db"
 
-          # Remote deploy script: GHCR primary (non-VPC host), ACR fallback.
+          # Authenticate to both pull endpoints. A registry outage must still
+          # allow the host to try the other verified digest.
           remote_script="$(mktemp)"
           trap 'rm -f -- "$remote_script"' EXIT
           cat > "$remote_script" <<'REMOTE_SCRIPT'
@@ -234,12 +239,12 @@ jobs:
           export FALLBACK_IMAGE_REGISTRY="$ACR_PULL_REGISTRY"
           export FALLBACK_IMAGE_NAMESPACE="$ALIYUN_ACR_NAMESPACE"
           if [ -n "${GHCR_TOKEN:-}" ]; then
-            printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
+            printf '%s' "$GHCR_TOKEN" | timeout --kill-after=5s 20s docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin ||
+              echo '[deploy] GHCR login failed; continuing with both pull endpoints' >&2
           fi
           if [ -n "${ALIYUN_ACR_USERNAME:-}" ] && [ -n "${ALIYUN_ACR_PASSWORD:-}" ]; then
-            for attempt in 1 2 3 4 5; do
-              printf '%s' "$ALIYUN_ACR_PASSWORD" | timeout 45 docker login "$ALIYUN_ACR_REGISTRY" -u "$ALIYUN_ACR_USERNAME" --password-stdin && break || sleep $((attempt * 5))
-            done
+            printf '%s' "$ALIYUN_ACR_PASSWORD" | timeout --kill-after=5s 20s docker login "$ACR_PULL_REGISTRY" -u "$ALIYUN_ACR_USERNAME" --password-stdin ||
+              echo '[deploy] ACR login failed; continuing with both pull endpoints' >&2
           fi
           bash deploy.sh all
           REMOTE_SCRIPT
@@ -248,7 +253,7 @@ jobs:
             "IMAGE_DIGEST=$PRIMARY_DIGEST" "FALLBACK_IMAGE_DIGEST=$FALLBACK_DIGEST"
             "EXPECTED_RELEASE_SHA=$PASSED_SHA" "EXPECTED_RELEASE_TAG=$RELEASE_TAG"
             "GHCR_NAMESPACE=$GHCR_NAMESPACE" "ACR_PULL_REGISTRY=$ACR_PULL_REGISTRY"
-            "ALIYUN_ACR_REGISTRY=$ALIYUN_ACR_REGISTRY" "ALIYUN_ACR_NAMESPACE=$ALIYUN_ACR_NAMESPACE"
+            "DEPLOY_PREFERRED_REGISTRY=$DEPLOY_PREFERRED_REGISTRY" "ALIYUN_ACR_NAMESPACE=$ALIYUN_ACR_NAMESPACE"
             "ALIYUN_ACR_USERNAME=$ALIYUN_ACR_USERNAME" "ALIYUN_ACR_PASSWORD=$ALIYUN_ACR_PASSWORD"
             "GHCR_USERNAME=$GHCR_USERNAME" "GHCR_TOKEN=$GHCR_TOKEN"
           )

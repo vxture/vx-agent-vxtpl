@@ -35,6 +35,7 @@ done
 [[ "$kind" == commit && "$ref_sha" == "$sha" ]] || fail "Tag no longer identifies the build commit"
 status="$(gh api "$repository_endpoint/compare/$sha...main" --jq .status)"
 [[ "$status" == ahead || "$status" == identical ]] || fail "Release commit is outside main"
+bash "$(dirname "${BASH_SOURCE[0]}")/verify-main-ci.sh" "$sha"
 
 artifact="$(gh api --paginate "$repository_endpoint/actions/runs/$BUILD_RUN_ID/artifacts?per_page=100" |
   jq -esc --arg name "production-release-$BUILD_ATTEMPT" '
