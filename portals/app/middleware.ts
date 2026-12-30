@@ -1,17 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { productGateHref, productRoutes } from "./app/framework/product-experience";
+import { customerSessionCookieName } from "./app/auth/lib/session-cookie-name";
 
 /** Route requests by cookie presence. Server pages and APIs verify access. */
-
-/** Mirrors auth/lib/config.ts `defaultCookieName()`. */
-function sessionCookieName(): string {
-  const explicit = process.env.RP_SESSION_COOKIE_NAME;
-  if (explicit) return explicit;
-  if (process.env.VXTPL_IDENTITY_RUNTIME === "registered") {
-    return /^https:/i.test(process.env.NEXT_PUBLIC_APP_URL ?? "") ? "__Host-vx_rp_session" : "vx_rp_session";
-  }
-  return process.env.NODE_ENV === "production" ? "__Host-vx_rp_session" : "vx_rp_session";
-}
 
 export function middleware(req: NextRequest): NextResponse {
   // The public product entry has no workspace data.
@@ -24,7 +15,8 @@ export function middleware(req: NextRequest): NextResponse {
   // Let the server distinguish local samples from unconfigured deployments.
   if (process.env.OIDC_RP_ENABLED !== "on") return NextResponse.next();
 
-  if (req.cookies.has(sessionCookieName())) return NextResponse.next();
+  const registered = process.env.VXTPL_IDENTITY_RUNTIME === "registered";
+  if (req.cookies.has(customerSessionCookieName(process.env, registered))) return NextResponse.next();
 
   // Where to come back to. `safeReturnTo` re-validates this on the login route,
   // so a crafted path cannot turn the round trip into an open redirect.

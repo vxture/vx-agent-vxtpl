@@ -46,6 +46,16 @@ leaving the prompt history restores the draft.
 Display conversation content, progress and confirmation when a business
 operation requires approval. Keep task identifiers in diagnostic records.
 
+Plain conversation, document conversion and public web search do not require
+operation confirmation. A Runos skill with a capability selected from the
+catalog requires approval from the durable assistant before it can execute.
+The direct chat API uses the same rule.
+
+Uploaded text is a seven-day reference. Expired files are unreadable and the
+next upload in the same scope reclaims their capacity. A task that reaches
+execution after its attachment expires asks the user to upload it again.
+Conversation history retains the attachment reference.
+
 ## Platform and data
 
 The product server holds access tokens and resolves workspace and user authority.
@@ -58,3 +68,9 @@ PostgreSQL stores business data and the provisioning, authorization and usage
 records. Redis holds sessions and shared runtime state. The application uses a
 least-privilege database role. Apply schema changes through
 [database initialization](../50-deployment/00-index.md#database-initialization).
+
+Emberstorm uses one transaction to admit a challenge and buffer its product
+usage with the run ID as the idempotency key. The usage worker reads eligible
+rows in creation order and defers unsuccessful deliveries for fifteen minutes.
+The designated acceptance probe can replay its approved key independently of
+the regular schedule.

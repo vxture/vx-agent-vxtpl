@@ -9,7 +9,7 @@ import { Banner, Button, Stack, StatusBadge } from "@vxture/design-system";
 import { DISABLED_ASSISTANT_CONFIRMATION_MODES } from "./assistant-confirmation-policy";
 import { ASSISTANT_ATTACHMENT_BYTES, ASSISTANT_ATTACHMENT_COUNT } from "./assistant-attachment-policy";
 import { createDurableAssistantTransport, type DurableAssistantTransport } from "./durable-assistant-client";
-import type { ChatContext } from "./client";
+import { ChatRequestError, type ChatContext } from "./client";
 import { DOCUMENT_CONVERSION_SKILL, MAX_MESSAGE_LENGTH, WEB_SEARCH_SKILL } from "./types";
 
 const labels: AiPanelLabels = {
@@ -94,6 +94,7 @@ export function DurableAssistantPanel({ session, transport, context, contextLabe
   const [options, setOptions] = useState<AiExecutionOptions>({ confirmationMode: "ask_always", skillIds: [] });
   const [now, setNow] = useState(Date.now);
   const [resuming, setResuming] = useState(false);
+  const [attachmentError, setAttachmentError] = useState<string>();
   const run = view.run?.snapshot;
   const confirmationExpiry = run?.confirmation?.state === "pending" ? run.confirmation.expiresAt : null;
   useEffect(() => {
@@ -152,9 +153,17 @@ export function DurableAssistantPanel({ session, transport, context, contextLabe
     }}
     attachments={skillIds.length ? undefined : {
       accept: ".txt,.md", maxFiles: ASSISTANT_ATTACHMENT_COUNT, maxBytes: ASSISTANT_ATTACHMENT_BYTES,
-      labels: { upload: "上传附件", uploading: "正在上传", remove: "从草稿移除", failed: "附件上传失败",
-        limit: "最多上传 2 个文件，每个不超过 4 KB。", hint: "上传 UTF-8 文本或 Markdown" },
-      upload: transport.upload,
+      labels: { upload: "上传附件", uploading: "正在上传", remove: "从草稿移除", failed: attachmentError ?? "附件上传失败",
+        limit: "最多上传 2 个文件，每个不超过 4 KB。", hint: "UTF-8 文本或 Markdown，上传后 7 天内可用" },
+      async upload(files, signal) {
+        setAttachmentError(undefined);
+        try {
+          return await transport.upload(files, signal);
+        } catch (error) {
+          if (error instanceof ChatRequestError && error.code === "attachment-capacity") setAttachmentError(error.message);
+          throw error;
+        }
+      },
     }}
     modelSettingsPlaceholder={{ label: "\u6a21\u578b\u4e0e\u8def\u7531\u8bbe\u7f6e", hint: "\u6a21\u578b\u4e0e\u8def\u7531\u8bbe\u7f6e\uff0c\u89c4\u5212\u4e2d" }}
     voicePlaceholder={{ label: "语音输入，规划中", hint: "语音输入，规划中" }}

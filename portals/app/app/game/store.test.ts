@@ -16,7 +16,7 @@ async function seedRun(
     startedAt: new Date(opts.startedAt),
   });
   if (opts.scoreMs !== undefined) {
-    await store.finishRun(run.id, {
+    await store.finishRun({ id: run.id, workspaceId: run.workspaceId, sub: run.sub }, {
       outcome: opts.scoreMs >= 20000 ? "survived" : "hit",
       scoreMs: opts.scoreMs,
       finishedAt: new Date(opts.finishedAt ?? opts.startedAt),

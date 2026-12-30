@@ -1,4 +1,5 @@
-import type { GameStore, GameRunRow, LeaderboardRow, RunOutcome, RunStatus } from "./store";
+import type { GameStore, GameRunRow, LeaderboardRow, RunAdmission, RunFinish, RunOutcome, RunOwner, RunStart, RunStatus } from "./store";
+import { remainingRuns, RUNS_METRIC, utcDayStart } from "./rules";
 import { getPrismaClient } from "../lib/db";
 
 // Prisma-backed GameStore over vxtpl_game.run. Used when DATABASE_URL is set.
@@ -30,17 +31,29 @@ function toRow(r: DbRun): GameRunRow {
 }
 
 export class PrismaGameStore implements GameStore {
-  async createRun(input: { workspaceId: string; sub: string; seed: string; startedAt?: Date }): Promise<GameRunRow> {
+  async createRun(input: RunStart & { startedAt?: Date }): Promise<GameRunRow> {
     const p = await getPrismaClient();
-    const row = await p.gameRun.create({
-      data: {
-        workspaceId: input.workspaceId,
-        sub: input.sub,
-        seed: input.seed,
-        ...(input.startedAt ? { startedAt: input.startedAt } : {}),
-      },
-    });
+    const row = await p.gameRun.create({ data: input });
     return toRow(row);
+  }
+
+  async startRun(input: RunStart, cap: number): Promise<RunAdmission> {
+    const p = await getPrismaClient();
+    const lockKey = JSON.stringify(["game-run", input.workspaceId, input.sub]);
+    // Read committed provides a fresh statement snapshot after waiting for the lock.
+    return p.$transaction(async tx => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`;
+      const checkedAt = new Date();
+      const used = await tx.gameRun.count({ where: {
+        workspaceId: input.workspaceId, sub: input.sub, startedAt: { gte: utcDayStart(checkedAt) },
+      } });
+      if (remainingRuns(cap, used) === 0) return { run: null, usedToday: used, checkedAt };
+      const row = await tx.gameRun.create({ data: { ...input, startedAt: checkedAt } });
+      await tx.raw.create({ data: {
+        workspaceId: input.workspaceId, metric: RUNS_METRIC, amount: 1n, idempotencyKey: row.id, endUserId: input.sub,
+      } });
+      return { run: toRow(row), usedToday: used + 1, checkedAt };
+    }, { isolationLevel: "ReadCommitted" });
   }
 
   async getRun(id: string): Promise<GameRunRow | null> {
@@ -49,10 +62,10 @@ export class PrismaGameStore implements GameStore {
     return row ? toRow(row) : null;
   }
 
-  async finishRun(id: string, patch: { outcome: RunOutcome; scoreMs: number; finishedAt: Date }): Promise<void> {
+  async finishRun(owner: RunOwner, patch: RunFinish): Promise<boolean> {
     const p = await getPrismaClient();
-    await p.gameRun.update({
-      where: { id },
+    const result = await p.gameRun.updateMany({
+      where: { ...owner, status: "started" },
       data: {
         status: "finished",
         outcome: patch.outcome,
@@ -60,6 +73,7 @@ export class PrismaGameStore implements GameStore {
         finishedAt: patch.finishedAt,
       },
     });
+    return result.count === 1;
   }
 
   async countStartedSince(workspaceId: string, sub: string, since: Date): Promise<number> {

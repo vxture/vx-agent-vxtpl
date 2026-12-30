@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { prismaEnabled } from "../lib/db";
 import { PrismaGameStore } from "./prisma-store";
+import { remainingRuns, utcDayStart } from "./rules";
 
 // Challenge-run persistence port (vxtpl_game.run, incr/0001). Same shape as the
 // usage and provisioning stores: in-memory on the offline path, Prisma-backed
@@ -27,11 +28,17 @@ export interface LeaderboardRow {
   achievedAt: Date;
 }
 
+export type RunStart = Pick<GameRunRow, "workspaceId" | "sub" | "seed">;
+export type RunOwner = Pick<GameRunRow, "id" | "workspaceId" | "sub">;
+export type RunFinish = { outcome: RunOutcome; scoreMs: number; finishedAt: Date };
+export type RunAdmission = { run: GameRunRow | null; usedToday: number; checkedAt: Date };
+
 export interface GameStore {
   /** Insert the start-phase row. `startedAt` is the server clock (tests may pin it). */
-  createRun(input: { workspaceId: string; sub: string; seed: string; startedAt?: Date }): Promise<GameRunRow>;
+  createRun(input: RunStart & { startedAt?: Date }): Promise<GameRunRow>;
+  startRun(input: RunStart, cap: number): Promise<RunAdmission>;
   getRun(id: string): Promise<GameRunRow | null>;
-  finishRun(id: string, patch: { outcome: RunOutcome; scoreMs: number; finishedAt: Date }): Promise<void>;
+  finishRun(owner: RunOwner, patch: RunFinish): Promise<boolean>;
   /** Started runs (any status) since a moment - the daily quota counts these. */
   countStartedSince(workspaceId: string, sub: string, since: Date): Promise<number>;
   /** Finished runs, newest first, optionally windowed and capped.
@@ -57,7 +64,7 @@ export interface GameStore {
 export class InMemoryGameStore implements GameStore {
   private rows = new Map<string, GameRunRow>();
 
-  async createRun(input: { workspaceId: string; sub: string; seed: string; startedAt?: Date }): Promise<GameRunRow> {
+  private insertRun(input: RunStart & { startedAt?: Date }): GameRunRow {
     const row: GameRunRow = {
       id: randomUUID(),
       workspaceId: input.workspaceId,
@@ -73,20 +80,36 @@ export class InMemoryGameStore implements GameStore {
     return row;
   }
 
+  async createRun(input: RunStart & { startedAt?: Date }): Promise<GameRunRow> {
+    return this.insertRun(input);
+  }
+
+  async startRun(input: RunStart, cap: number): Promise<RunAdmission> {
+    const checkedAt = new Date();
+    const used = this.countStarts(input.workspaceId, input.sub, utcDayStart(checkedAt));
+    if (remainingRuns(cap, used) === 0) return { run: null, usedToday: used, checkedAt };
+    return { run: this.insertRun({ ...input, startedAt: checkedAt }), usedToday: used + 1, checkedAt };
+  }
+
   async getRun(id: string): Promise<GameRunRow | null> {
     return this.rows.get(id) ?? null;
   }
 
-  async finishRun(id: string, patch: { outcome: RunOutcome; scoreMs: number; finishedAt: Date }): Promise<void> {
-    const row = this.rows.get(id);
-    if (!row) throw new Error(`run ${id} not found`);
+  async finishRun(owner: RunOwner, patch: RunFinish): Promise<boolean> {
+    const row = this.rows.get(owner.id);
+    if (!row || row.workspaceId !== owner.workspaceId || row.sub !== owner.sub || row.status !== "started") return false;
     row.status = "finished";
     row.outcome = patch.outcome;
     row.scoreMs = patch.scoreMs;
     row.finishedAt = patch.finishedAt;
+    return true;
   }
 
   async countStartedSince(workspaceId: string, sub: string, since: Date): Promise<number> {
+    return this.countStarts(workspaceId, sub, since);
+  }
+
+  private countStarts(workspaceId: string, sub: string, since: Date): number {
     let n = 0;
     for (const r of this.rows.values()) {
       if (r.workspaceId === workspaceId && r.sub === sub && r.startedAt >= since) n++;

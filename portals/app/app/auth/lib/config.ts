@@ -1,3 +1,5 @@
+import { customerSessionCookieName } from "./session-cookie-name";
+
 // OIDC RP configuration, env-driven (080-rp section 2.11). All token flow runs
 // server-side; the browser only ever holds the opaque RP-session cookie.
 
@@ -24,17 +26,6 @@ function env(name: string, fallback = ""): string {
   return process.env[name] ?? fallback;
 }
 
-/**
- * Cookie name. `__Host-` prefix in prod forces host-only + Secure + Path=/ (no
- * Domain), which is exactly the per-app isolation the RP session needs. In dev
- * over http the `__Host-` prefix is illegal, so fall back to a plain name.
- */
-function defaultCookieName(): string {
-  const explicit = env("RP_SESSION_COOKIE_NAME");
-  if (explicit) return explicit;
-  return env("NODE_ENV") === "production" ? "__Host-vx_rp_session" : "vx_rp_session";
-}
-
 export function getOidcConfig(): OidcConfig {
   const issuer = env("OIDC_ISSUER", "https://accounts.vxture.com").replace(/\/$/, "");
   return {
@@ -46,7 +37,7 @@ export function getOidcConfig(): OidcConfig {
     scopes: env("OIDC_SCOPES", "openid profile email phone"),
     enabled: env("OIDC_RP_ENABLED", "off") === "on",
     sessionTtlSeconds: Number(env("RP_SESSION_TTL", "2592000")),
-    cookieName: defaultCookieName(),
+    cookieName: customerSessionCookieName(process.env),
     appOrigin: env("NEXT_PUBLIC_APP_URL", env("OIDC_REDIRECT_URI").replace(/\/auth\/callback$/, "")),
     authorizeUrl: `${issuer}/oidc/authorize`,
     tokenUrl: `${issuer}/oidc/token`,

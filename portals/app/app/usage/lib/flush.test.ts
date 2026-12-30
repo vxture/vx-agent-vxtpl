@@ -114,6 +114,24 @@ test("a thrown consume error leaves rows buffered", async () => {
   assert.equal((await store.unflushed(10)).length, 2);
 });
 
+test("deferred rows leave room for healthy rows and retry with the original key", async () => {
+  const store = await seeded();
+  let clock = 1;
+  const sent: string[] = [];
+  const options = { store, now: () => new Date(clock), batchSize: 1, invalidate: async () => {},
+    consume: async ({ idempotencyKey }: { idempotencyKey: string }) => {
+      sent.push(idempotencyKey);
+      return clock === 1 && idempotencyKey === "k1" ? { status: 503 }
+        : { status: 200, body: { gated: false, event_id: idempotencyKey } };
+    } };
+  assert.equal((await flushUsage(options)).retried, 1);
+  assert.equal((await flushUsage(options)).flushed, 1);
+  assert.equal((await flushUsage(options)).scanned, 0);
+  clock += 15 * 60_000;
+  assert.equal((await flushUsage(options)).flushed, 1);
+  assert.deepEqual(sent, ["k1", "k2", "k1"]);
+});
+
 test("service-ticket refusal or an ambiguous receipt preserves the exact usage for replay", async (t) => {
   const previousFetch = globalThis.fetch;
   const settings = { OIDC_ISSUER: "http://127.0.0.1:8101", OIDC_CLIENT_ID: "vxtpl", OIDC_CLIENT_SECRET: "test-secret" };
@@ -162,8 +180,10 @@ test("service-ticket refusal or an ambiguous receipt preserves the exact usage f
   };
 
   let redisFails = true;
+  let clock = 1;
   const opts = {
     store, consume: makePlatformConsume("http://127.0.0.1:8102"),
+    now: () => new Date(clock),
     invalidate: async () => { if (redisFails) throw new Error("Redis unavailable"); },
   };
   for (const outcome of ["refused", "wrong-workspace", "ambiguous", "valid"] as const) {
@@ -171,6 +191,7 @@ test("service-ticket refusal or an ambiguous receipt preserves the exact usage f
     resetS2STokenCache();
     assert.equal((await flushUsage(opts)).retried, 1);
     assert.deepEqual(await store.unflushed(10), [{ ...record, flushed: false }]);
+    clock += 15 * 60_000;
   }
   assert.equal(sent, 2);
   redisFails = false;

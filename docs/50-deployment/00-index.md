@@ -35,8 +35,12 @@ manifest commit and starts the image by digest on worker02. Production tries ACR
 first by default. The `DEPLOY_PREFERRED_REGISTRY` production Environment variable
 can select `ghcr` instead. The host gives the first pull 90 seconds before trying
 the other verified registry, with a five-minute timeout for the second pull.
-Deployment succeeds only when health reports the selected production version
-and commit. A retry uses the same build run and attempt.
+Deployment verifies the selected production version and commit through
+/api/health. It also waits for /api/ready, which checks PostgreSQL, Redis,
+required schema columns and each enabled identity runtime. Run database
+initialization first for releases that introduce required columns. Docker
+liveness continues to use /api/health. A retry uses the same build run and
+attempt.
 
 ## Production rollback
 

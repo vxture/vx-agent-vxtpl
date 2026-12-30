@@ -3,7 +3,8 @@ import type { AiAttachment, RunSnapshot, SubmitCommand } from "@vxturestudio/ai-
 import type { AiActor, AiRuntimePorts, Execution, createAiHttpHandler } from "@vxturestudio/ai-framework-server";
 import { BRAND } from "@vxtpl/shared/brand";
 import { acceptsBrowserOrigin } from "../auth/lib/request-origin";
-import { DISABLED_ASSISTANT_CONFIRMATION_MODES } from "../chat/assistant-confirmation-policy";
+import { readRequestText, RequestBodyTooLarge } from "../lib/request-body";
+import { DISABLED_ASSISTANT_CONFIRMATION_MODES, requiresSkillConfirmation } from "../chat/assistant-confirmation-policy";
 import type { executeChatTurn } from "../chat/http";
 import { CHAT_SCOPE_HEADER, MAX_HISTORY_MESSAGES, MAX_MESSAGE_LENGTH, type ChatMessage } from "../chat/types";
 import { AiAttachmentCapacity, parseAssistantFiles } from "./ai-attachments";
@@ -27,22 +28,7 @@ export function assistantJson(value: unknown, status = 200) {
 
 async function readJson(request: Request, limit: number): Promise<unknown> {
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json" || !request.body) throw Error();
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let count = 0;
-  try {
-    while (true) {
-      const chunk = await reader.read();
-      if (chunk.done) break;
-      count += chunk.value.byteLength;
-      if (count > limit) throw Error();
-      chunks.push(chunk.value);
-    }
-  } finally {
-    await reader.cancel().catch(() => {});
-    reader.releaseLock();
-  }
-  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks)));
+  return JSON.parse(await readRequestText(request, limit));
 }
 
 function canExecute(run: RunSnapshot) {
@@ -77,7 +63,8 @@ export async function handleAssistant(
     let files;
     try {
       files = await parseAssistantFiles(await readJson(request, 16384));
-    } catch {
+    } catch (error) {
+      if (error instanceof RequestBodyTooLarge) return assistantJson({ error: "body-too-large" }, 413);
       return assistantJson({ error: "invalid-attachment" }, 400);
     }
     if (!await match()) return assistantJson({ error: "denied" }, 403);
@@ -141,7 +128,8 @@ export async function handleAssistant(
     let command: SubmitCommand;
     try {
       command = parseSubmitCommand(await readJson(request, 32768));
-    } catch {
+    } catch (error) {
+      if (error instanceof RequestBodyTooLarge) return assistantJson({ error: "body-too-large" }, 413);
       return assistantJson({ error: "invalid" }, 400);
     }
     if (!await optionalPolicy(command)) return assistantJson({ error: "denied" }, 403);
@@ -192,9 +180,7 @@ async function executeAssistant(task: Execution, scopeKey: string, ports: Ports)
     return;
   }
   const skillCode = task.submission.options?.skillIds[0];
-  // The server requires confirmation before invoking a selected Runos capability.
-  // Sending a message or an attached reference to the model is a conversation turn.
-  if (task.kind === "submit" && skillCode) {
+  if (task.kind === "submit" && skillCode && requiresSkillConfirmation(skillCode)) {
     await task.emit({ type: "confirmation.required", payload: {
       id: randomUUID(), operationId: task.run.runId, version: 1, intentId: randomUUID(), expiresAt: Date.now() + 5 * 60_000,
       summary: "确认后使用所选技能并调用模型。",
@@ -209,7 +195,14 @@ async function executeAssistant(task: Execution, scopeKey: string, ports: Ports)
   if (!task.submission.text.trim()) history.push({ role: "user", content: "请根据这次上传的附件回答。" });
   const files = task.submission.attachments ?? [];
   const attachments = files.length ? await ports.loadAttachments(task.actor, files) : [];
-  if (!attachments) throw Error("Assistant attachments unavailable");
+  if (!attachments) {
+    await task.emit({ type: "message.upsert", payload: {
+      id: randomUUID(), role: "system", state: "failed", revision: 1,
+      text: "\u9644\u4ef6\u5df2\u8fc7\u671f\u6216\u4e0d\u53ef\u7528\uff0c\u8bf7\u91cd\u65b0\u4e0a\u4f20\u3002",
+    } });
+    await task.emit({ type: "run.status", payload: { status: "failed" } });
+    return;
+  }
   const taskId = `${BRAND.productCode}-${task.run.runId}`;
   // Store the correlation ID before dispatch so it survives a lost upstream response.
   await task.emit({ type: "message.upsert", payload: {
@@ -218,6 +211,8 @@ async function executeAssistant(task: Execution, scopeKey: string, ports: Ports)
   const result = await ports.executeChat(scopeKey, { history, skillCode }, {
     taskId,
     attachments: attachments.length ? JSON.stringify(attachments) : undefined,
+    ...(task.kind === "confirm" && task.run.confirmation?.state === "approved" && skillCode
+      ? { approvedSkill: skillCode } : {}),
   });
   if (!result.ok) {
     const evidence = result.body.evidence;

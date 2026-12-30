@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { customerSessionCookieName } from "../auth/lib/session-cookie-name";
 import { oidcClientAuthorization } from "../auth/lib/client-auth";
 
 export type ProductPlane = "customer" | "workforce";
@@ -65,11 +66,16 @@ export function createProductRegistrationSource(productCode: string, readEnviron
       const rawGeneration = env[prefix + "CONFIG_GENERATION"]!, generation = Number(rawGeneration);
       const sessionTtlSeconds = Number(env[prefix + "RP_SESSION_TTL"] ?? "2592000");
       if (!/^[1-9][0-9]*$/.test(rawGeneration) || !Number.isSafeInteger(generation) || !Number.isSafeInteger(sessionTtlSeconds) || sessionTtlSeconds < 60 || sessionTtlSeconds > 2592000) throw Error();
-      const cookieName = env[prefix + "RP_SESSION_COOKIE_NAME"] ?? (appOrigin.startsWith("https:") ? "__Host-" : "") + (workforce ? `vx_${productCode}_workforce` : "vx_rp_session");
+      const customerCookieName = customerSessionCookieName({
+        RP_SESSION_COOKIE_NAME: env.RP_SESSION_COOKIE_NAME, NEXT_PUBLIC_APP_URL: appOrigin,
+      }, true);
+      const cookieName = workforce
+        ? env.WORKFORCE_RP_SESSION_COOKIE_NAME ?? (appOrigin.startsWith("https:") ? "__Host-" : "") + "vx_" + productCode + "_workforce"
+        : customerCookieName;
       if (!/^(?:__Host-)?[A-Za-z0-9_-]{1,64}$/.test(cookieName) || cookieName.startsWith("__Host-") !== appOrigin.startsWith("https:")) throw Error();
       const productId = workforce ? env.WORKFORCE_PRODUCT_ID! : null;
       if (workforce && (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(productId!) ||
-        clientId === env.OIDC_CLIENT_ID || credential === env.OIDC_CLIENT_SECRET || cookieName === (env.RP_SESSION_COOKIE_NAME ?? (appOrigin.startsWith("https:") ? "__Host-" : "") + "vx_rp_session"))) throw Error();
+        clientId === env.OIDC_CLIENT_ID || credential === env.OIDC_CLIENT_SECRET || cookieName === customerCookieName)) throw Error();
       const config = { plane, productCode, productId, deploymentId, environment: env.DEPLOY_STAGE === "beta" ? "beta" as const : "stable" as const, generation, issuer, clientId, appOrigin, redirectUri, postLogoutRedirectUri, cookieName, sessionTtlSeconds };
       const phoneScope = workforce ? env.WORKFORCE_OIDC_REQUEST_PHONE : undefined;
       if (phoneScope && phoneScope !== "on" && phoneScope !== "off") throw Error();

@@ -4,7 +4,7 @@ import type { AiAttachment } from "@vxturestudio/ai-framework/contracts";
 import type { AiActor, CasValue } from "@vxturestudio/ai-framework-server";
 import { BRAND } from "@vxtpl/shared/brand";
 import type { ChatExecutionContext, ChatTurnResult } from "../chat/http";
-import { CHAT_SCOPE_HEADER } from "../chat/types";
+import { CHAT_SCOPE_HEADER, WEB_SEARCH_SKILL } from "../chat/types";
 import { handleAssistant } from "./assistant-runtime";
 
 const origin = "https://vxtpl.example";
@@ -136,6 +136,20 @@ test("assistant sends text in either enabled mode and requires confirmation for 
   assert.equal((await f.fetch("confirm", approval)).status, 200);
   assert.equal((await (await f.execute(highRisk.runId)).json()).status, "succeeded");
   assert.equal(f.calls.length, 3);
+  assert.equal(f.calls[2].approvedSkill, "summarize");
+});
+
+test("fixed read-only skills run directly even in confirm-each mode", async () => {
+  const f = fixture(false, WEB_SEARCH_SKILL);
+  const command = await submit();
+  const { snapshot } = await (await f.fetch("submit", {
+    ...command, options: { confirmationMode: "ask_always", skillIds: [WEB_SEARCH_SKILL] },
+  })).json();
+  const done = await (await f.execute(snapshot.runId)).json();
+  assert.equal(done.status, "succeeded");
+  assert.equal(done.confirmation ?? null, null);
+  assert.equal(f.calls.length, 1);
+  assert.equal(f.calls[0].approvedSkill, undefined);
 });
 
 test("assistant mount preserves unknown results and can cancel a queued run without dispatch", async () => {

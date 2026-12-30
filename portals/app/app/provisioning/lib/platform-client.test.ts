@@ -92,6 +92,31 @@ test("C3 reads the stable generation through reconciliation without a delivery I
   await client.acknowledge(page.items[0]!);
 });
 
+test("C3 retries the original acknowledgement after local persistence fails", async t => {
+  const bodies: unknown[] = [];
+  const client = protocol(t, "stable", "production", (url, init) => {
+    assert.equal(url.pathname, "/provisioning/ack");
+    bodies.push(JSON.parse(String(init?.body)));
+    return { ...boundReceipt, replayed: bodies.length > 1 };
+  });
+  const store = new InMemoryProvisioningStore();
+  await store.apply(change);
+  const record = store.recordAcknowledgement.bind(store);
+  let attempt = 0;
+  t.mock.method(store, "recordAcknowledgement", async (...args: Parameters<typeof record>) => {
+    if (++attempt === 1) throw Error("fixture write unavailable");
+    return record(...args);
+  });
+  await assert.rejects(acknowledgeProvisioned(store, client, change), /fixture write unavailable/);
+  assert.equal(await store.hasAcknowledgement(change), false);
+  assert.equal(await acknowledgeProvisioned(store, client, change), true);
+  assert.equal(await store.hasAcknowledgement(change), true);
+  assert.deepEqual(bodies, [bodies[0], bodies[0]]);
+  await store.apply({ ...change, deliveryId: "later", seq: 9, status: "deprovisioned", type: "tenant.deprovisioned" });
+  assert.equal(await acknowledgeProvisioned(store, client, change), false);
+  assert.equal((await store.instanceEvidence(workspaceId, change.product)).acknowledged, false);
+});
+
 test("C3 accepts non-stable diagnostics and rejects accidental commercial data", async (t) => {
   const diagnostic = {
     release_channel: "beta", applicable: false, reason: "commercial_lifecycle_stable_only",

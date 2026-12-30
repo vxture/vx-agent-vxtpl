@@ -57,7 +57,7 @@ export async function POST(req: Request): Promise<Response> {
 
   async function finishedRun(workspaceId: string, sub: string, startedAt: Date, scoreMs: number) {
     const run = await store.createRun({ workspaceId, sub, seed: "5eed" + Math.floor(rand() * 1e8).toString(16), startedAt });
-    await store.finishRun(run.id, {
+    await store.finishRun({ id: run.id, workspaceId, sub }, {
       outcome: scoreMs >= QUALIFY_MS ? "survived" : "hit",
       scoreMs,
       finishedAt: new Date(startedAt.getTime() + scoreMs + 1000),

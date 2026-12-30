@@ -15,7 +15,12 @@ export function createDurableAssistantTransport(scopeKey: string, onAccessFailur
       body: body ? JSON.stringify(body) : undefined,
     });
     if (!response.ok) {
-      const error = new ChatRequestError(response.status, undefined, "协作请求未完成。");
+      const body: { error?: unknown } | null = await response.json().catch(() => null);
+      const code = typeof body?.error === "string" ? body.error : undefined;
+      const message = code === "attachment-capacity"
+        ? "\u5f53\u524d\u5de5\u4f5c\u7a7a\u95f4\u7684\u9644\u4ef6\u6570\u91cf\u5df2\u8fbe\u4e0a\u9650\uff0c\u8bf7\u7b49\u5f85\u65e7\u9644\u4ef6\u8fc7\u671f\u540e\u518d\u8bd5\u3002"
+        : "\u534f\u4f5c\u8bf7\u6c42\u672a\u5b8c\u6210\u3002";
+      const error = new ChatRequestError(response.status, code, message);
       if (response.status === 401) onAccessFailure(error, scopeKey);
       throw error;
     }

@@ -20,9 +20,15 @@ export class PrismaUsageStore implements UsageStore {
     });
   }
 
-  async unflushed(limit: number, scope?: UsageScope): Promise<UsageRow[]> {
+  async unflushed(limit: number, scope?: UsageScope, readyAt?: Date): Promise<UsageRow[]> {
     const p = await getPrismaClient();
-    const rows = await p.raw.findMany({ where: { flushed: false, ...scope }, take: limit });
+    const rows = await p.raw.findMany({
+      where: { flushed: false, ...scope, ...(!scope && readyAt ? {
+        OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: readyAt } }],
+      } : {}) },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: limit,
+    });
     return rows.map((r) => ({
       workspaceId: r.workspaceId,
       metric: r.metric,
@@ -37,5 +43,11 @@ export class PrismaUsageStore implements UsageStore {
     if (keys.length === 0) return;
     const p = await getPrismaClient();
     await p.raw.updateMany({ where: { idempotencyKey: { in: keys } }, data: { flushed: true } });
+  }
+
+  async defer(keys: string[], until: Date): Promise<void> {
+    if (!keys.length) return;
+    const p = await getPrismaClient();
+    await p.raw.updateMany({ where: { flushed: false, idempotencyKey: { in: keys } }, data: { nextAttemptAt: until } });
   }
 }

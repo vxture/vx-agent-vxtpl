@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 import { test } from "node:test";
@@ -96,8 +96,15 @@ esac
   const applied = apply("0003", "t");
   assert.equal(applied.status, 0, applied.stderr);
   assert.match(applied.stdout, /0003 fingerprint: verified/);
-  assert.match(applied.stdout, /increments: 3 applied, 3 already recorded/);
+  const increments = readdirSync(resolve(root, "deploy/database/ddl/incr"))
+    .filter(file => /^\d{4}_.+\.sql$/.test(file))
+    .sort();
+  const pending = increments.filter(file => Number(file.slice(0, 4)) > 3).map(file => file.slice(0, -4));
+  assert.ok(applied.stdout.includes(`increments: ${pending.length} applied, ${increments.length - pending.length} already recorded`));
   const writes = readFileSync(transcriptPath, "utf8");
+  const recorded = Array.from(writes.matchAll(/^INSERT INTO vxtpl_meta\.applied_ddl \(name, applied_by, git_sha\) VALUES \('([^']+)', 'db-init',/gm),
+    match => match[1]);
+  assert.deepEqual(recorded, pending);
   assert.doesNotMatch(writes, /DROP CONSTRAINT|ADD COLUMN IF NOT EXISTS end_user_id/);
   assert.match(writes, /BEGIN;\nINSERT [\s\S]*?'0003_usage_end_user', 'bootstrap'[^\n]*\nCOMMIT;/);
   assert.match(writes, /BEGIN;\n[\s\S]*?CREATE TABLE IF NOT EXISTS vxtpl_ai\.attachment[\s\S]*?'0006_ai_attachment', 'db-init'[^\n]*\nCOMMIT;/);
