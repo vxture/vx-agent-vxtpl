@@ -77,10 +77,13 @@ test("anonymous document navigations dispatch to silent login without a browser 
   assert.equal(gate.searchParams.get("from"), "/home/work?page=3&filter=active");
 
   assert.equal(middleware(document("customer_session=opaque")).headers.get("x-middleware-next"), "1");
-  const expectGate = (response: Response) => assert.equal(
-    response.headers.get("location"),
-    origin + "/gate?from=%2Fhome%2Fwork%3Fpage%3D3%26filter%3Dactive",
-  );
+  const expectGate = (response: Response) => {
+    const redirect = new URL(response.headers.get("location")!);
+    assert.equal(response.status, 307);
+    assert.equal(redirect.origin, document().nextUrl.origin);
+    assert.equal(redirect.pathname, "/gate");
+    assert.equal(redirect.searchParams.get("from"), "/home/work?page=3&filter=active");
+  };
   expectGate(middleware(document("vx_sso_tried=1")));
   expectGate(middleware(new NextRequest(url, { headers: { rsc: "1", "sec-fetch-mode": "cors" } })));
   delete process.env.OIDC_CLIENT_SECRET;
