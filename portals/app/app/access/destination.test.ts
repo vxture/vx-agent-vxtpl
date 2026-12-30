@@ -1,6 +1,22 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { gateDestination, gateFailureHref, gateLoginHref } from "./destination";
+import { gateDestination, gateFailureHref, gateLoginHref, gateSignInRedirect } from "./destination";
+
+test("an anonymous product return tries Accounts silently once and preserves the deep link", () => {
+  const destination = "/home/work?page=3&filter=active#recent";
+  const login = new URL(gateSignInRedirect("signin", destination, {})!, "https://product.invalid");
+  assert.equal(login.pathname, "/auth/login");
+  assert.equal(login.searchParams.get("silent"), "1");
+  assert.equal(login.searchParams.get("switch"), null);
+  const gate = new URL(login.searchParams.get("returnTo")!, login);
+  assert.equal(gate.pathname, "/gate");
+  assert.equal(gate.searchParams.get("from"), destination);
+  assert.equal(gateSignInRedirect("signin", destination, { sso: gate.searchParams.get("sso")! }), undefined);
+  assert.equal(gateSignInRedirect("signin", destination, { enter: "1" }), gateLoginHref(destination));
+  for (const state of ["workspace", "seat-required", "renew", "inactive", "unavailable"] as const) {
+    assert.equal(gateSignInRedirect(state, destination, { enter: "1" }), undefined);
+  }
+});
 
 test("login returns through the gate before opening the original deep link", () => {
   const destination = "/home/work?page=3#recent";
