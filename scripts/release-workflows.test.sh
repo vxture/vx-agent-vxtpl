@@ -23,6 +23,15 @@ gh() {
           conclusion:(if . == $skipped then "skipped" else "success" end)}]}' ;;
     'api --paginate repos/example/product/actions/runs/11/jobs?filter=latest&per_page=100')
       printf '%s\n' '{"jobs":[{"name":"gitleaks","status":"completed","conclusion":"success"}]}' ;;
+    'api repos/example/product/actions/runs/20')
+      jq -n --arg title "${ROLLBACK_TITLE:-Deploy Prod v0.4.42 from build 19 (attempt 2)}" '
+        {id:20,path:".github/workflows/deploy.yml",repository:{full_name:"example/product"},
+          head_repository:{full_name:"example/product"},head_branch:"main",status:"completed",
+          conclusion:"success",run_attempt:1,display_title:$title}' ;;
+    'api --paginate repos/example/product/actions/runs/20/jobs?filter=latest&per_page=100')
+      jq -n --arg result "${ROLLBACK_RESULT:-success}" '
+        {jobs:[{name:"Deploy to production",status:"completed",conclusion:$result}]}' ;;
+    'api repos/example/product/actions/runs/20 --jq '*) printf '%s\n' "${ROLLBACK_ATTEMPT:-1}" ;;
     *) printf 'Unexpected GitHub request: %s\n' "$*" >&2; return 1 ;;
   esac
 }
@@ -49,6 +58,16 @@ verify=(bash "$checkout/.github/scripts/verify-main-ci.sh" "$TEST_SHA")
 if FIXTURE_SHA=ffffffffffffffffffffffffffffffffffffffff "${verify[@]}"; then exit 1; fi
 if FIXTURE_RESULT=failure "${verify[@]}"; then exit 1; fi
 if FIXTURE_SKIPPED=audit "${verify[@]}"; then exit 1; fi
+
+export GITHUB_OUTPUT="$fixtures/outputs"
+rollback=(bash "$checkout/.github/scripts/resolve-production-rollback.sh" 20)
+"${rollback[@]}"
+diff -u <(printf 'release_tag=v0.4.42\nbuild_run_id=19\nbuild_attempt=2\n') "$GITHUB_OUTPUT"
+: > "$GITHUB_OUTPUT"
+if ROLLBACK_RESULT=skipped "${rollback[@]}"; then exit 1; fi
+if ROLLBACK_ATTEMPT=2 "${rollback[@]}"; then exit 1; fi
+if ROLLBACK_TITLE='Deploy Prod from build 19 (attempt 2)' "${rollback[@]}"; then exit 1; fi
+[[ ! -s "$GITHUB_OUTPUT" ]]
 
 mkdir -p "$fixtures/deploy" "$fixtures/etc"
 printf 'APP_PUBLISH_PORT=4000\n' > "$fixtures/etc/.env"

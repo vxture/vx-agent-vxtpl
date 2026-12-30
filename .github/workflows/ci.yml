@@ -18,7 +18,6 @@ on:
   push:
     branches:
       - main
-      - codex/vxtpl-rp04-published-app
 
 concurrency:
   group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('push-{0}', github.ref_name) }}
@@ -83,20 +82,29 @@ jobs:
           # dependencies the flag is a no-op and this becomes a real scan.
           /tmp/osv-bin/osv-scanner scan -L pnpm-lock.yaml --config .osv-scanner.toml --allow-no-lockfiles
 
-  # -- Static checks (feed quality-gate) --------------------------------------
-  # Pure-node, zero-dependency checks that run without a pnpm install: the docs
-  # numbering hard gate and a whitespace/marker check. quality-gate aggregates
-  # this; later batches add type-check / lint / guardrails as they become real.
-  static-checks:
-    name: static-checks
+  # -- Quality gate: repository guardrails without a workspace install --------
+  quality-gate:
+    name: quality-gate
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Whitespace and conflict-marker check
-        run: git diff --check
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          base="$BASE_SHA"
+          if [[ "$base" == 0000000000000000000000000000000000000000 ]]; then
+            base="$(git hash-object -t tree /dev/null)"
+          fi
+          git diff --check "$base" HEAD --
 
       - name: Docs numbering guardrail (strict)
         run: node scripts/guardrails/check-docs-numbering.mjs --strict
@@ -130,16 +138,6 @@ jobs:
       # reports clean on findings the gate blocks.
       - name: SCA consistency guardrail (the watch scans like the gate)
         run: node scripts/guardrails/check-sca-consistency.mjs --strict
-
-  # -- Quality gate (aggregator; stable required-check name) ------------------
-  quality-gate:
-    name: quality-gate
-    runs-on: ubuntu-latest
-    needs: [static-checks]
-    steps:
-      - name: Aggregate
-        run: |
-          echo "quality gate: all aggregated checks passed"
 
   # -- Build (required check): install the pnpm workspace, type-check the
   # shared package, and produce the Next.js standalone build for the app.
@@ -215,11 +213,7 @@ jobs:
         run: |
           pnpm check:runtime
           node --test scripts/framework-migration/runtime.test.mjs scripts/framework-migration/package-cohort.test.mjs scripts/init/create-product.test.mjs scripts/doctor/check-product.test.mjs scripts/doctor/db-init-verify.test.mjs
-          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF_NAME" = codex/vxtpl-rp04-published-app ]; then
-            pnpm audit:cohort --strict --if-framework
-          else
-            pnpm audit:cohort --strict --stable --if-framework
-          fi
+          pnpm audit:cohort --strict --stable --if-framework
           pnpm --filter @vxtpl/app exec tsx --test ../../scripts/framework-migration/identity-preflight.test.mts
           pnpm audit:identity
           pnpm --filter @vxtpl/app test

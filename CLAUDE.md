@@ -92,7 +92,8 @@ Always branch off `origin/main`, never off a stale local branch.
    (must go through a PR, and the required checks must pass).
 4. CI runs on the PR. Squash-merge once green; the branch is auto-deleted on
    merge. This does not deploy anything.
-5. Tag the tested main commit, then select the successful build in the production deploy workflow.
+5. Tag the tested main commit. A successful first build attempt prepares the
+   production approval. Dispatch `deploy.yml` manually for retries or rollback.
 
 Squash merge only (merge commits and rebase merges are disabled) to keep a linear
 history.
@@ -126,7 +127,7 @@ from the required set.
 `ci.yml` triggers on PRs to `main` and on `push:main` (the squash commit that
 lands on main is a new SHA, so it gets its own gate run); it does NOT deploy.
 
-- `quality-gate` aggregates the static checks: `git diff --check` and the docs
+- `quality-gate` runs the static checks: `git diff --check` and the docs
   numbering guardrail (`node scripts/guardrails/check-docs-numbering.mjs --strict`).
 - `build`: installs the pnpm workspace with a frozen lockfile, type-checks, and
   produces the Next.js standalone build. Also its own required check.
@@ -139,8 +140,7 @@ lands on main is a new SHA, so it gets its own gate run); it does NOT deploy.
 - `gitleaks` (separate required check, `.github/workflows/secret-scan.yml`):
   pinned gitleaks binary, full-history `detect`, rules in `.gitleaks.toml`.
 
-None of these run on a tag push - cutting a release tag ships whatever is already
-at that commit on `main`, it does not re-verify the gates.
+The tag build rechecks the five required jobs for the exact main commit.
 
 `sca-watch.yml` is separate and is NOT a required check. It runs osv-scanner on a
 daily cron plus manual dispatch, against `main` as it already stands, and files
@@ -153,7 +153,8 @@ and the pin lockstep between the two.
 The deploy chain is `build.yml` (release tag, GHCR and ACR, release manifest) ->
 `deploy.yml` (selected build attempt, digest verification and production approval) ->
 `deploy/deploy.sh` over the tailnet (`tailnet-ssh-connect` composite action).
-`rollback.yml` re-points the app container at a previously built image, and
+`deploy.yml` reuses the verified manifest for normal production rollback.
+`rollback.yml` retains legacy and beta recovery, and
 `db-init.yml` is the only path that touches DB structure. It keeps a ledger
 (ADR-008): `deploy/database/ddl/ledger.sql` creates `vxtpl_meta.applied_ddl`,
 the remote half is `deploy/db-init-remote.sh` (rehearsable locally with

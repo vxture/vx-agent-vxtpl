@@ -16,10 +16,11 @@ main push CI and secret-scan jobs for that exact commit before it publishes
 the production image to GHCR and Aliyun ACR, scans the exact digest, and saves
 a release manifest and scan evidence with the build run and attempt.
 
-After build succeeds, open **Actions → deploy → Run workflow** on main. Supply
-the release tag, numeric build run ID, and successful attempt number. Actions
-shows the tag in the run title and main in the Branch column. The equivalent
-CLI command is:
+The first successful build attempt from a tag push automatically prepares the
+production approval for the current main commit. Actions shows the version in
+the run title and main in the Branch column. For a build rerun or an explicit
+release selection, open **Actions → deploy → Run workflow** on main and supply
+the tag, run ID and attempt, or use:
 
 ```sh
 gh workflow run deploy.yml --ref main -f release_tag=v0.4.36 -f build_run_id=123456789 -f build_attempt=1
@@ -35,9 +36,24 @@ first by default. The `DEPLOY_PREFERRED_REGISTRY` production Environment variabl
 can select `ghcr` instead. The host gives the first pull 90 seconds before trying
 the other verified registry, with a five-minute timeout for the second pull.
 Deployment succeeds only when health reports the selected production version
-and commit. A retry
-uses the same build run and attempt. The release artifact remains available for
-30 days. `rollback.yml` retains the historical commit-based recovery path.
-`db-init.yml` owns DB structure changes.
+and commit. A retry uses the same build run and attempt.
+
+## Production rollback
+
+Select the Actions run ID of a known-good **production deployment**. Run
+`deploy.yml` from main with only `rollback_run_id`. The workflow pulls the
+original build and attempt from that run, verifies its release manifest and
+both image digests, and opens the production approval. The verified version
+and full commit appear in the job summary before approval.
+
+```sh
+gh workflow run deploy.yml --ref main -f rollback_run_id=52674009385
+```
+
+This restores the release's deployment files and app image. Verify database
+compatibility before approval since `db-init.yml` owns DB structure changes.
+Build artifacts are retained for 30 days. If a target predates the digest-based
+workflow or its artifact has expired, `rollback.yml` remains the legacy
+commit-based emergency path and also supports beta.
 
 CI runs on main before tagging. The vxtpl build and deploy workflows target Prod.
