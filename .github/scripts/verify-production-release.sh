@@ -35,6 +35,9 @@ done
 [[ "$kind" == commit && "$ref_sha" == "$sha" ]] || fail "Tag no longer identifies the build commit"
 status="$(gh api "$repository_endpoint/compare/$sha...main" --jq .status)"
 [[ "$status" == ahead || "$status" == identical ]] || fail "Release commit is outside main"
+if [[ "${GITHUB_EVENT_NAME:-}" == workflow_run && "$status" != identical ]]; then
+  fail "Automatic deployment requires the current main commit; dispatch manually to select an older release"
+fi
 bash "$(dirname "${BASH_SOURCE[0]}")/verify-main-ci.sh" "$sha"
 
 artifact="$(gh api --paginate "$repository_endpoint/actions/runs/$BUILD_RUN_ID/artifacts?per_page=100" |

@@ -1,26 +1,34 @@
 name: deploy
-run-name: Deploy Prod ${{ inputs.release_tag }} from build ${{ inputs.build_run_id }} (attempt ${{ inputs.build_attempt }})
+run-name: >-
+  ${{ inputs.rollback_run_id && format('Roll back Prod to deploy {0}', inputs.rollback_run_id)
+      || format('Deploy Prod {0} from build {1} (attempt {2})',
+        github.event.workflow_run.head_branch || inputs.release_tag,
+        github.event.workflow_run.id || inputs.build_run_id,
+        github.event.workflow_run.run_attempt || inputs.build_attempt || '1') }}
 
 on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
   workflow_dispatch:
     inputs:
       release_tag:
         description: "Release tag of the selected build (for example v0.4.36)"
-        required: true
+        required: false
         type: string
       build_run_id:
         description: "Successful release build's Actions run ID"
-        required: true
+        required: false
         type: string
       build_attempt:
         description: "Exact successful attempt number of that build run"
-        required: true
+        required: false
         type: string
         default: '1'
-
-concurrency:
-  group: deploy-production
-  cancel-in-progress: false
+      rollback_run_id:
+        description: "Prior successful production deploy run ID. Leave build inputs empty for rollback."
+        required: false
+        type: string
 
 permissions: {}
 
@@ -29,14 +37,17 @@ env:
   GHCR_NAMESPACE: ${{ github.repository_owner }}
   ACR_REGISTRY: ${{ vars.ALIYUN_ACR_REGISTRY }}
   ACR_NAMESPACE: ${{ vars.ALIYUN_ACR_NAMESPACE }}
-  REQUESTED_RELEASE_TAG: ${{ inputs.release_tag }}
-  BUILD_RUN_ID: ${{ inputs.build_run_id }}
-  BUILD_ATTEMPT: ${{ inputs.build_attempt }}
 
 jobs:
   resolve:
     name: Verify selected build
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.event == 'push' &&
+         github.event.workflow_run.run_attempt == 1 &&
+         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -47,10 +58,32 @@ jobs:
       sha: ${{ steps.release.outputs.sha }}
       tag: ${{ steps.release.outputs.tag }}
       artifact_digest: ${{ steps.release.outputs.artifact_digest }}
+      build_run_id: ${{ steps.selection.outputs.build_run_id }}
+      build_attempt: ${{ steps.selection.outputs.build_attempt }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Resolve deployment selection
+        id: selection
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROLLBACK_RUN_ID: ${{ inputs.rollback_run_id }}
+          RELEASE_TAG: ${{ github.event.workflow_run.head_branch || inputs.release_tag }}
+          BUILD_RUN_ID: ${{ github.event.workflow_run.id || inputs.build_run_id }}
+          BUILD_ATTEMPT: ${{ github.event.workflow_run.run_attempt || inputs.build_attempt || '1' }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$ROLLBACK_RUN_ID" ]]; then
+            [[ -z "$RELEASE_TAG" && -z "$BUILD_RUN_ID" && "$BUILD_ATTEMPT" == '1' ]] ||
+              { echo 'Provide either a rollback run ID or a release build selection' >&2; exit 1; }
+            bash .github/scripts/resolve-production-rollback.sh "$ROLLBACK_RUN_ID"
+          else
+            [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$BUILD_RUN_ID" =~ ^[1-9][0-9]{0,19}$ && "$BUILD_ATTEMPT" =~ ^[1-9][0-9]{0,8}$ ]] ||
+              { echo 'Supply the release tag, build run ID and attempt' >&2; exit 1; }
+            printf 'release_tag=%s\nbuild_run_id=%s\nbuild_attempt=%s\n' "$RELEASE_TAG" "$BUILD_RUN_ID" "$BUILD_ATTEMPT" >> "$GITHUB_OUTPUT"
+          fi
       - name: Read GHCR
         uses: docker/login-action@v4
         with:
@@ -61,11 +94,24 @@ jobs:
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
+          REQUESTED_RELEASE_TAG: ${{ steps.selection.outputs.release_tag }}
+          BUILD_RUN_ID: ${{ steps.selection.outputs.build_run_id }}
+          BUILD_ATTEMPT: ${{ steps.selection.outputs.build_attempt }}
         run: bash .github/scripts/verify-production-release.sh
+      - name: Summarize the verified production target
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
+          BUILD_RUN_ID: ${{ steps.selection.outputs.build_run_id }}
+          BUILD_ATTEMPT: ${{ steps.selection.outputs.build_attempt }}
+        run: printf '### Production target\n\n`%s` at `%s`, build `%s`, attempt `%s`.\n' "$RELEASE_TAG" "$RELEASE_SHA" "$BUILD_RUN_ID" "$BUILD_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     name: Deploy to production
     needs: resolve
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -96,6 +142,9 @@ jobs:
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
+          REQUESTED_RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+          BUILD_RUN_ID: ${{ needs.resolve.outputs.build_run_id }}
+          BUILD_ATTEMPT: ${{ needs.resolve.outputs.build_attempt }}
           EXPECTED_ARTIFACT_DIGEST: ${{ needs.resolve.outputs.artifact_digest }}
         run: bash .github/scripts/verify-production-release.sh --with-mirror
       - name: Checkout release deployment files
