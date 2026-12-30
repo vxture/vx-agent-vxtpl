@@ -246,6 +246,14 @@ jobs:
           deploy_dir="${STACK_ROOT}/deploy"
           ssh_opts=(-i ~/.ssh/deploy_key -p "$port" -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o ConnectTimeout=30)
 
+          # Validate the versioned Compose model before changing the host's deployment files.
+          services="$(docker compose --project-name "$PROJECT_NAME" --file docker-compose.yml config --services)"
+          for service in app db redis; do
+            grep -Fxq "$service" <<< "$services" ||
+              { printf '[deliver] FATAL: required Compose service %s is missing\n' "$service" >&2; exit 1; }
+          done
+          echo "[deliver] Compose services verified: app, db, redis"
+
           # Stage deployment files. Preserve host configuration and release records.
           ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$deploy_dir'"
           stage="$(mktemp -d)"
@@ -256,11 +264,6 @@ jobs:
             -e "ssh -i ~/.ssh/deploy_key -p $port -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o ConnectTimeout=30" \
             "$stage/" "$DEPLOY_USER@$DEPLOY_HOST:$deploy_dir/"
           rm -rf "$stage"
-
-          # Verify the target Compose file before starting the release.
-          ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" \
-            "grep -q '${PRODUCT_CODE}-db' '$deploy_dir/docker-compose.yml' || { echo '[deliver] FATAL: ${PRODUCT_CODE}-db missing from delivered compose' >&2; exit 1; }"
-          echo "[deliver] compose has ${PRODUCT_CODE}-db"
 
           # Allow either verified registry to serve the image.
           remote_script="$(mktemp)"
