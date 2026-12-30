@@ -7,11 +7,20 @@ import { acknowledgeProvisioned } from "../lib/reconcile";
 import { invalidateWorkspaceEntitlement } from "../../entitlement/platform-resolver";
 import { prismaEnabled } from "../../lib/db";
 import { deployStage, isDeployedStage } from "../../lib/deploy-stage";
+import { readRequestText, RequestBodyTooLarge } from "../../lib/request-body";
 
 export const dynamic = "force-dynamic";
+const MAX_EVENT_BYTES = 1024 * 1024;
 
 export async function POST(req: Request): Promise<Response> {
-  const raw = await req.text();
+  let raw: string;
+  try {
+    raw = await readRequestText(req, MAX_EVENT_BYTES);
+  } catch (error) {
+    return error instanceof RequestBodyTooLarge
+      ? new Response("event too large", { status: 413 })
+      : new Response("bad body", { status: 400 });
+  }
   if (!verifySignature(raw, req.headers.get("x-vxture-signature"), webhookSecrets())) {
     return new Response("invalid signature", { status: 401 });
   }

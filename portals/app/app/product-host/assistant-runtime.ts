@@ -3,6 +3,7 @@ import type { AiAttachment, RunSnapshot, SubmitCommand } from "@vxturestudio/ai-
 import type { AiActor, AiRuntimePorts, Execution, createAiHttpHandler } from "@vxturestudio/ai-framework-server";
 import { BRAND } from "@vxtpl/shared/brand";
 import { acceptsBrowserOrigin } from "../auth/lib/request-origin";
+import { readRequestText, RequestBodyTooLarge } from "../lib/request-body";
 import { DISABLED_ASSISTANT_CONFIRMATION_MODES, requiresSkillConfirmation } from "../chat/assistant-confirmation-policy";
 import type { executeChatTurn } from "../chat/http";
 import { CHAT_SCOPE_HEADER, MAX_HISTORY_MESSAGES, MAX_MESSAGE_LENGTH, type ChatMessage } from "../chat/types";
@@ -27,22 +28,7 @@ export function assistantJson(value: unknown, status = 200) {
 
 async function readJson(request: Request, limit: number): Promise<unknown> {
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json" || !request.body) throw Error();
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let count = 0;
-  try {
-    while (true) {
-      const chunk = await reader.read();
-      if (chunk.done) break;
-      count += chunk.value.byteLength;
-      if (count > limit) throw Error();
-      chunks.push(chunk.value);
-    }
-  } finally {
-    await reader.cancel().catch(() => {});
-    reader.releaseLock();
-  }
-  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks)));
+  return JSON.parse(await readRequestText(request, limit));
 }
 
 function canExecute(run: RunSnapshot) {
@@ -77,7 +63,8 @@ export async function handleAssistant(
     let files;
     try {
       files = await parseAssistantFiles(await readJson(request, 16384));
-    } catch {
+    } catch (error) {
+      if (error instanceof RequestBodyTooLarge) return assistantJson({ error: "body-too-large" }, 413);
       return assistantJson({ error: "invalid-attachment" }, 400);
     }
     if (!await match()) return assistantJson({ error: "denied" }, 403);
@@ -141,7 +128,8 @@ export async function handleAssistant(
     let command: SubmitCommand;
     try {
       command = parseSubmitCommand(await readJson(request, 32768));
-    } catch {
+    } catch (error) {
+      if (error instanceof RequestBodyTooLarge) return assistantJson({ error: "body-too-large" }, 413);
       return assistantJson({ error: "invalid" }, 400);
     }
     if (!await optionalPolicy(command)) return assistantJson({ error: "denied" }, 403);

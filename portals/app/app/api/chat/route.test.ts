@@ -114,6 +114,13 @@ test("chat discovers a new Atlas route, rechecks it at send time, and fails clos
   assert.equal(catalog.atlasSource, "live");
   assert.deepEqual(catalog.atlasDirectModels, [{ code: directCode, name: grantedModel.modelName, provider: grantedModel.provider }]);
   const callsBeforeSkillCheck = catalogCalls;
+  const crossSite = await POST(new Request("http://localhost/api/chat", { method: "POST",
+    headers: { "sec-fetch-site": "cross-site" }, body: "{}" }));
+  assert.equal(crossSite.status, 403);
+  const tooLarge = await POST(new Request("http://localhost/api/chat", { method: "POST",
+    body: JSON.stringify({ oversized: "x".repeat(64 * 1024) }) }));
+  assert.equal(tooLarge.status, 413);
+  resetChatRate();
   const skill = await POST(new Request("http://localhost/api/chat", {
     method: "POST",
     headers: { [CHAT_SCOPE_HEADER]: "development" },

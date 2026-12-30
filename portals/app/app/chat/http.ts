@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { getOidcConfig } from "../auth/lib/config";
+import { acceptsBrowserOrigin } from "../auth/lib/request-origin";
 import { readWorkspaceSession } from "../auth/lib/workspace-session";
 import { hasWorkspaceSeat } from "../entitlement/workspace-authority";
 import { readWorkspaceEntitlement } from "../entitlement/resolver";
@@ -14,10 +16,12 @@ import { isDeployedStage } from "../lib/deploy-stage";
 import { CHAT_TURNS_PER_MINUTE, allowChatTurn } from "./rate-limit";
 import { requiresSkillConfirmation } from "./assistant-confirmation-policy";
 import { prismaEnabled } from "../lib/db";
+import { readRequestText, RequestBodyTooLarge } from "../lib/request-body";
 
 // Resolve entitlement and attribution from the caller's active workspace.
 
 const USAGE_METRIC = "vxtpl.chat.messages";
+const MAX_CHAT_BODY_BYTES = 64 * 1024;
 const MODEL_NOT_GRANTED = "\u5f53\u524d\u6240\u9009\u6a21\u578b\u5df2\u4e0d\u53ef\u7528\uff0c\u5df2\u4fdd\u7559\u4f60\u7684\u6d88\u606f\u3002";
 const MODEL_CATALOG_UNAVAILABLE = "\u6682\u65f6\u65e0\u6cd5\u8bfb\u53d6\u53ef\u7528\u6a21\u578b\u3002";
 
@@ -54,7 +58,7 @@ function accessError(status: number, code: string, error: string): ChatTurnFailu
 }
 
 function errorResponse({ body, status, headers }: ChatTurnFailure): Response {
-  return NextResponse.json(body, { status, headers });
+  return NextResponse.json(body, { status, headers: { "cache-control": "no-store", ...headers } });
 }
 
 function atlasChatError(failure: AtlasError, evidence: ChatFailureEvidence): ChatTurnFailure {
@@ -76,7 +80,7 @@ function atlasChatError(failure: AtlasError, evidence: ChatFailureEvidence): Cha
     return chatError(429, { code, error, retryable, retryAfterMs, evidence: receipt }, headers);
   }
   const accountRefused = code === "UPSTREAM_ACCOUNT_REFUSED";
-  const error = accountRefused ? "The model is temporarily unavailable." : failure.message;
+  const error = "The model is temporarily unavailable.";
   return chatError(accountRefused ? 503 : 502, { code, error, retryable, evidence: receipt }, headers);
 }
 
@@ -169,8 +173,12 @@ export interface ChatExecutionContext {
 }
 
 export async function postChatTurn(req: Request): Promise<Response> {
-  const result = await runChatTurn(req.headers.get(CHAT_SCOPE_HEADER), () => req.json());
-  return result.ok ? NextResponse.json(result.reply) : errorResponse(result);
+  if (!acceptsBrowserOrigin(req, getOidcConfig().appOrigin)) {
+    return errorResponse(accessError(403, "ORIGIN_DENIED", "Request origin is unavailable."));
+  }
+  const result = await runChatTurn(req.headers.get(CHAT_SCOPE_HEADER),
+    async () => JSON.parse(await readRequestText(req, MAX_CHAT_BODY_BYTES)));
+  return result.ok ? NextResponse.json(result.reply, { headers: { "cache-control": "no-store" } }) : errorResponse(result);
 }
 
 export function executeChatTurn(
@@ -192,14 +200,16 @@ async function runChatTurn(
   const rate = allowChatTurn(`${caller.workspaceId}:${caller.sub ?? "anon"}`);
   if (!rate.allowed) {
     return chatError(429, {
-      error: `debug surface rate limit: ${CHAT_TURNS_PER_MINUTE} turns/minute - retry in ${rate.retryAfterSeconds}s`,
+      code: "CHAT_RATE_LIMITED",
+      error: `Chat is limited to ${CHAT_TURNS_PER_MINUTE} turns per minute. Try again shortly.`,
     }, { "retry-after": String(rate.retryAfterSeconds ?? 60) });
   }
 
   let body: unknown;
   try {
     body = await readBody();
-  } catch {
+  } catch (error) {
+    if (error instanceof RequestBodyTooLarge) return accessError(413, "CHAT_BODY_TOO_LARGE", "The chat request is too large.");
     return chatError(400, { error: "invalid json body" });
   }
 
@@ -291,7 +301,7 @@ async function runChatTurn(
     if (err instanceof ChatConversionError || err instanceof ChatWebSearchError) {
       return chatError(502, {
         code: err instanceof ChatWebSearchError ? "WEB_SEARCH_UNAVAILABLE" : "DOCUMENT_CONVERSION_UNAVAILABLE",
-        error: err.message,
+        error: err instanceof ChatWebSearchError ? "Web search is unavailable." : "Document conversion is unavailable.",
         callId: err.skill.callId,
         evidence: { taskId: err.taskId, skill: { ...err.skill, detail: "" } } satisfies ChatFailureEvidence,
       }, { "cache-control": "no-store" });
@@ -299,9 +309,9 @@ async function runChatTurn(
     if (err instanceof ChatInferenceError) {
       const evidence = { taskId: err.taskId, skill: err.skill } satisfies ChatFailureEvidence;
       if (err.cause instanceof AtlasError) return atlasChatError(err.cause, evidence);
-      return chatError(502, { code: "ATLAS_REQUEST_FAILED", error: err.message, evidence }, { "cache-control": "no-store" });
+      return chatError(502, { code: "ATLAS_REQUEST_FAILED", error: "The model response is unavailable.", evidence });
     }
-    return chatError(502, { error: err instanceof Error ? err.message : "chat resolver failed" });
+    return chatError(502, { code: "CHAT_RESPONSE_UNAVAILABLE", error: "The chat response is unavailable." });
   }
 
   // Meter vxtpl's own unit of work, and only that. Atlas meters model token
