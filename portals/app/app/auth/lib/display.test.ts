@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { toAuthUser } from "./claims";
+import { customerShellPresentation } from "./shell-presentation";
 import {
   avatarInitial,
   contactLineFor,
@@ -62,4 +64,22 @@ test("email local part and monogram", () => {
   assert.equal(emailLocalPart(null), "");
   assert.equal(avatarInitial("nova-1a2b"), "N");
   assert.equal(avatarInitial(""), "?");
+});
+
+test("the initial customer shell carries display data without session or authorization fields", () => {
+  const identity = {
+    ...toAuthUser({
+      sub: SUB, active_org: "org_fixture", active_org_name: "Example Organization",
+      active_workspace: "ws_fixture", active_workspace_name: "default workspace", roles: ["workspace:owner"],
+    }),
+    displayName: "Ada", email: SUB + "@example.invalid", picture: null,
+    accessToken: "fixture-access-token",
+  };
+  const initial = customerShellPresentation(identity, "fixture-scope");
+  assert.equal(initial.shellSnapshot.person.displayName, "Ada");
+  assert.deepEqual(initial.shellSnapshot.workspace, {
+    organizationName: "Example Organization", organizationShortName: null, workspaceName: "default workspace",
+  });
+  assert.equal(initial.user.email, null);
+  assert.doesNotMatch(JSON.stringify(initial), /workspace:owner|fixture-access-token|usr_11111111/);
 });

@@ -6,33 +6,43 @@ import { useSessionRevocation } from "./auth/session-events-client";
 import { createSessionRefresh } from "./auth/session-refresh";
 import type { DisplayIdentity } from "./auth/lib/display";
 
-type ProductSessionState = { authenticated: boolean; user?: DisplayIdentity; shellSnapshot?: SessionSnapshot };
+export type ProductSessionState = { authenticated: boolean; user?: DisplayIdentity; shellSnapshot?: SessionSnapshot };
 const SessionContext = createContext<ProductSessionState | null>(null);
 
 export function useProductSession() {
   return useContext(SessionContext);
 }
 
-export function useProductSessionSnapshot(revision = 0) {
+export function useProductSessionSnapshot(revision = 0, initialSession?: ProductSessionState) {
   const [session, setSession] = useState<{ revision: number; value: ProductSessionState | null }>();
   const [refresh] = useState(createSessionRefresh);
-  useSessionRevocation(session?.value?.authenticated === true, () => {
+  const value = session?.revision === revision ? session.value : revision === 0 ? initialSession ?? null : null;
+  useSessionRevocation(value?.authenticated === true, () => {
     refresh.cancel();
     setSession({ revision, value: { authenticated: false } });
   });
 
   useEffect(() => {
+    const retainInitial = initialSession && revision === 0;
+    const update = (next: ProductSessionState | null) => {
+      if (next || !retainInitial) setSession({ revision, value: next });
+    };
+    const endpoint = initialSession ? "/auth/session?view=shell" : "/auth/session";
     void refresh.read(async signal => {
-      const response = await fetch("/auth/session", { cache: "no-store", signal });
+      const response = await fetch(endpoint, { cache: "no-store", signal });
       return response.ok ? await response.json() as ProductSessionState : null;
-    }, value => setSession({ revision, value }), () => setSession({ revision, value: null }));
+    }, update, () => update(null));
     return refresh.cancel;
-  }, [refresh, revision]);
+  }, [initialSession, refresh, revision]);
 
-  return session?.revision === revision ? session.value : null;
+  return value;
 }
 
-export function ProductSession({ children, revision }: { children: ReactNode; revision?: number }) {
-  const state = useProductSessionSnapshot(revision);
+export function ProductSession({ children, revision, initialSession }: {
+  children: ReactNode;
+  revision?: number;
+  initialSession?: ProductSessionState;
+}) {
+  const state = useProductSessionSnapshot(revision, initialSession);
   return <SessionContext.Provider value={state}>{children}</SessionContext.Provider>;
 }

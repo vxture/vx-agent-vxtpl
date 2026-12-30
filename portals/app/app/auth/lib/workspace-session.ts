@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
-import type { AuthUser } from "./claims";
+import type { AuthUser, IdProfile } from "./claims";
 import { getOidcConfig } from "./config";
 import { getAuthContext } from "./session";
 import { isDeployedStage } from "../../lib/deploy-stage";
@@ -14,7 +14,7 @@ type WorkspaceIdentity = {
 type ClosedStatus = "anonymous" | "inactive-account" | "unconfigured" | "unavailable";
 
 export type WorkspaceSession =
-  | ({ status: "ready"; user: AuthUser; accessToken: string; sessionId: string } & WorkspaceIdentity)
+  | ({ status: "ready"; user: AuthUser; profile: IdProfile; accessToken: string; sessionId: string } & WorkspaceIdentity)
   | ({ status: "development" } & WorkspaceIdentity)
   | { [Status in ClosedStatus]: { status: Status } }[ClosedStatus]
   | { status: "no-workspace"; user: AuthUser };
@@ -39,10 +39,10 @@ export const readWorkspaceSession = cache(async function readWorkspaceSession():
   try {
     const context = await getAuthContext(cfg, sessionId);
     if (!context) return { status: "anonymous" };
-    const { user, accessToken, scopeKey } = context;
+    const { user, profile, accessToken, scopeKey } = context;
     if (user.accountStatus && user.accountStatus !== "active") return { status: "inactive-account" };
     if (!user.activeWorkspace || !scopeKey) return { status: "no-workspace", user };
-    return { status: "ready", user, accessToken, sessionId, workspaceId: user.activeWorkspace, sub: user.sub, scopeKey };
+    return { status: "ready", user, profile, accessToken, sessionId, workspaceId: user.activeWorkspace, sub: user.sub, scopeKey };
   } catch {
     return { status: "unavailable" };
   }

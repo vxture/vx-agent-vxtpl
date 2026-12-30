@@ -1,5 +1,6 @@
 import { signInFailure } from "@vxturestudio/app-framework/contracts";
 import { customerNavigation, productRoutes } from "../framework/product-experience";
+import { settingsItems } from "../framework/settings-catalog";
 import type { CustomerGateState } from "@vxturestudio/app-framework/gates";
 
 export type { SignInFailure as GateFailure } from "@vxturestudio/app-framework/contracts";
@@ -18,6 +19,7 @@ const protectedEntryPages = new Set<string>([
   productRoutes.play,
   productRoutes.chat,
   productRoutes.entitlementMatrix,
+  ...settingsItems.map(item => item.href),
 ]);
 
 /** Only pages that independently check product access can handle a successful return. */

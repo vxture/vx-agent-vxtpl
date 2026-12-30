@@ -11,6 +11,7 @@ const scope = {
 const workspace: SignedWorkspace = {
   status: "ready", sub: scope.sub, workspaceId: scope.workspaceId,
   accessToken: "fixture-user-token", sessionId: "fixture-session", scopeKey: "fixture-scope",
+  profile: { displayName: null, picture: null, email: null },
   user: {
     sub: scope.sub, activeOrg: scope.orgId, activeOrgType: null, activeOrgName: null,
     activeWorkspace: scope.workspaceId, activeWorkspaceName: null, roles: [],

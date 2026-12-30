@@ -43,6 +43,7 @@ const subject = "usr_00000000-0000-4000-8000-000000000001";
 const session: SignedWorkspace = {
   status: "ready", workspaceId: scope.workspace_id, sub: subject, accessToken: "fixture-user",
   scopeKey: "scope-fixture", sessionId: "session-fixture",
+  profile: { displayName: null, picture: null, email: null },
   user: {
     sub: subject, activeOrg: scope.org_id, activeOrgType: "organization", activeOrgName: null,
     activeWorkspace: scope.workspace_id, activeWorkspaceName: null, roles: [], accountStatus: "active",

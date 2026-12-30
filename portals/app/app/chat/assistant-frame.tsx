@@ -9,7 +9,7 @@ import { Banner, Button, ShellIconButton, ShellPanelToolbar, Stack } from "@vxtu
 import { ProductApplicationShell, shellSession } from "../framework/product-shell";
 import { openAssistantQuery, productRoutes } from "../framework/product-experience";
 import { productShellRoute } from "../framework/product-shell-routes";
-import { ProductSession, useProductSession } from "../session-control";
+import { ProductSession, useProductSession, type ProductSessionState } from "../session-control";
 import { DurableAssistantCanvas, DurableAssistantPanel, useDurableAssistant } from "./durable-assistant";
 import { ChatWorkspaceAccess, type WorkspaceAccess } from "./workspace-access";
 
@@ -22,10 +22,11 @@ const localShellSnapshot = {
   workspace: { organizationName: null, organizationShortName: null, workspaceName: "本地工作空间" },
 } satisfies SessionSnapshot;
 
-export function AssistantFrame({ children, developerPreview, localWorkspace }: {
+export function AssistantFrame({ children, developerPreview, localWorkspace, initialSession }: {
   children: ReactNode;
   developerPreview?: boolean;
   localWorkspace?: { tier: string | null } | null;
+  initialSession?: ProductSessionState;
 }) {
   const [open, setOpen] = useState(false);
   const [started, setStarted] = useState(false);
@@ -58,7 +59,7 @@ export function AssistantFrame({ children, developerPreview, localWorkspace }: {
   // Keep the frame mounted when the assistant first opens.
   return <ChatWorkspaceAccess enabled={started || show} showRecovery={show}
     onRecoveryDismiss={standalone ? undefined : () => setOpen(false)}>
-    {workspace => <ProductSession revision={workspace.revision}>
+    {workspace => <ProductSession key={initialSession?.shellSnapshot?.scopeKey} revision={workspace.revision} initialSession={initialSession}>
       <AssistantSurface access={workspace} standalone={standalone} enabled={started || show} developerPreview={developerPreview}
         localWorkspace={localWorkspace}
         returnTo={returnTo} open={show}

@@ -19,12 +19,13 @@ test("an anonymous product return tries Accounts silently once and preserves the
   }
 });
 
-test("login returns through the gate before opening the original deep link", () => {
+test("login preserves the original destination for success and failure handling", () => {
   const destination = "/home/work?page=3#recent";
   const login = new URL(gateLoginHref(destination), "https://product.invalid");
   const entry = new URL(login.searchParams.get("returnTo")!, login);
   assert.equal(entry.pathname, "/gate");
   assert.equal(entry.searchParams.get("from"), destination);
+  assert.equal(protectedLoginDestination(entry.pathname + entry.search), destination);
   const switchLogin = new URL(gateLoginHref(destination, true), login);
   assert.equal(switchLogin.pathname, login.pathname);
   assert.equal(switchLogin.searchParams.get("switch"), "1");
@@ -41,14 +42,17 @@ test("gate destinations cannot point to another gate, authentication, APIs or an
   }
 });
 
-test("a successful silent return can open a page that checks product access", () => {
-  for (const path of ["/home?assistant=open", "/home/work/record-1?page=2#recent", "/play", "/settings"]) {
+test("a successful return can open a page that checks product access", () => {
+  for (const path of [
+    "/home?assistant=open", "/home/work/record-1?page=2#recent", "/play", "/settings",
+    "/settings/roles?tab=product&filter=a%26b", "/settings/workspace#current",
+  ]) {
     const login = new URL(gateSignInRedirect("signin", path, {})!, "https://product.invalid");
     assert.equal(protectedLoginDestination(login.searchParams.get("returnTo")!), path);
   }
 
   for (const path of [
-    "/platform-check", "/unknown", "/home/work/record/other",
+    "/platform-check", "/unknown", "/home/work/record/other", "/settings/unknown",
     "/auth/login", "/api/access", "/operations", "//other.invalid/home",
   ]) {
     assert.equal(protectedLoginDestination("/gate?from=" + encodeURIComponent(path)), undefined, path);
