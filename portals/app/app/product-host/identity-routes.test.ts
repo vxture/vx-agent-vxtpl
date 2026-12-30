@@ -72,9 +72,11 @@ test("anonymous document navigations dispatch to silent login without a browser 
   const login = new URL(initial.headers.get("x-middleware-rewrite")!);
   assert.equal(login.pathname, "/auth/login");
   assert.equal(login.searchParams.get("silent"), "1");
-  const gate = new URL(login.searchParams.get("returnTo")!, origin);
-  assert.equal(gate.searchParams.get("sso"), "tried");
-  assert.equal(gate.searchParams.get("from"), "/home/work?page=3&filter=active");
+  assert.equal(login.searchParams.has("returnTo"), false);
+  assert.equal(
+    initial.headers.get("x-middleware-request-x-vxtpl-silent-login-destination"),
+    "/home/work?page=3&filter=active",
+  );
 
   assert.equal(middleware(document("customer_session=opaque")).headers.get("x-middleware-next"), "1");
   const expectGate = (response: Response) => {

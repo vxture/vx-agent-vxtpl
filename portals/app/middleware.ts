@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { productGateHref, productRoutes } from "./app/framework/product-experience";
-import { gateSilentLoginHref } from "./app/access/destination";
+import { SILENT_LOGIN_DESTINATION_HEADER } from "./app/access/destination";
 import { customerSessionCookieName } from "./app/auth/lib/session-cookie-name";
 import { ssoAttemptCookieName } from "./app/auth/lib/sso";
 
@@ -31,7 +31,10 @@ export function middleware(req: NextRequest): NextResponse {
       req.headers.get("sec-fetch-mode") === "navigate" &&
       !req.cookies.has(ssoAttemptCookieName(sessionCookie)) &&
       process.env.OIDC_CLIENT_SECRET && process.env.OIDC_REDIRECT_URI) {
-    return NextResponse.rewrite(new URL(gateSilentLoginHref(from), req.url));
+    // Keep the original query intact across Next's rewrite URL decoding.
+    const headers = new Headers(req.headers);
+    headers.set(SILENT_LOGIN_DESTINATION_HEADER, from);
+    return NextResponse.rewrite(new URL("/auth/login?silent=1", req.url), { request: { headers } });
   }
   return NextResponse.redirect(new URL(productGateHref(from), req.url));
 }

@@ -7,6 +7,7 @@ export const gateDestination = customerNavigation.destination;
 export const gateLoginHref = customerNavigation.signInHref;
 export const gateFailureHref = customerNavigation.failureHref;
 export const gateFailure = signInFailure;
+export const SILENT_LOGIN_DESTINATION_HEADER = "x-vxtpl-silent-login-destination";
 
 const protectedEntryPages = new Set<string>([
   productRoutes.home,
@@ -47,12 +48,16 @@ export function gateSignInRedirect(
   return gateSilentLoginHref(destination);
 }
 
-export function gateSilentLoginHref(destination: string): string {
-  // Return to a terminal gate URL when Accounts requires interaction.
+function gateSilentLoginHref(destination: string): string {
   const login = new URL(gateLoginHref(destination), "https://product.invalid");
-  const gate = new URL(customerNavigation.gateHref(destination), login);
-  gate.searchParams.set("sso", "tried");
-  login.searchParams.set("returnTo", gate.pathname + gate.search);
+  login.searchParams.set("returnTo", gateSilentReturnTo(destination));
   login.searchParams.set("silent", "1");
   return login.pathname + login.search;
+}
+
+/** A terminal gate that preserves the intended destination when interaction is required. */
+export function gateSilentReturnTo(destination: string): string {
+  const gate = new URL(customerNavigation.gateHref(destination), "https://product.invalid");
+  gate.searchParams.set("sso", "tried");
+  return gate.pathname + gate.search;
 }
