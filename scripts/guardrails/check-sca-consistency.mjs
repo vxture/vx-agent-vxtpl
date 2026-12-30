@@ -1,36 +1,6 @@
 #!/usr/bin/env node
-// SCA consistency guardrail: the watcher and the gate must scan the same way.
-//
-// There are two SCA runs in this repo and they exist for different reasons.
-// `ci.yml`'s `audit` job is the HARD GATE on incoming change. `sca-watch.yml` is
-// the scheduled scan of the trunk as it already stands - the case the gate
-// structurally cannot see, because an advisory published against an unchanged
-// lockfile is invisible until somebody pushes. A repo built from this template
-// lost ten days to exactly that.
-//
-// Splitting one scan into two copies buys that coverage and creates a new way to
-// be wrong: THE TWO CAN DRIFT. A watcher pinned to an older osv-scanner, or
-// pointed at a different lockfile, or run without `--config`, reports "clean" on
-// findings the gate would block. That is worse than having no watcher, because a
-// watcher that says clean is read as evidence.
-//
-// FOUR ASSERTIONS:
-//
-//   1. Both pin the same OSV_SCANNER_VERSION.
-//   2. Both verify the same sha256 for the downloaded binary. (The version alone
-//      is not the artifact; the sha is what makes the pin mean anything.)
-//   3. Both invoke osv-scanner with the same arguments - same lockfile, same
-//      --config, same flags. A watch that forgets --config silently stops
-//      applying the ignore baseline, so it disagrees with the gate in the one
-//      direction nobody checks.
-//   4. sca-watch.yml declares NO job whose name collides with the five required
-//      status checks. Those names are a branch-protection contract; a second job
-//      called `audit` produces a second context with that name, and what branch
-//      protection then requires is not something anyone should have to reason
-//      about.
-//
-// It does not check that the scanner is the LATEST - that is Dependabot's job,
-// and a guardrail that fails because upstream shipped a release would be noise.
+// Compare the scanner version, digest and flags between CI and scheduled SCA.
+// The scheduled workflow uses a distinct check name.
 
 import { readFileSync } from "node:fs";
 

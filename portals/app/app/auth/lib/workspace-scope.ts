@@ -1,12 +1,3 @@
-/**
- * Derives the browser-visible label for a verified workspace scope.
- * @package @vxtpl/app
- * @layer Application
- * @category Session
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { createHmac } from "node:crypto";
 import type { OidcConfig } from "./config";
 

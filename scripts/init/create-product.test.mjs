@@ -19,6 +19,8 @@ function verify(output, code, example) {
   assert.match(run("scripts/framework-migration/check-runtime.mjs"), /Node 24 runtime contract passed/);
   assert.match(run("scripts/guardrails/check-data-architecture.mjs"), /tables in lockstep/);
   const read = path => readFileSync(join(output, path), "utf8");
+  assert.match(read("docs/30-design/10-template-foundation.md"), /^# Vxture product template architecture/m);
+  assert.match(read("docs/50-deployment/30-l1-integration-plan.md"), /^# Atlas and Runos integration/m);
   const config = JSON.parse(read("portals/app/product.config.json"));
   const manifest = JSON.parse(read("portals/app/package.json"));
   assert.equal(manifest.name, `@${code}/app`);

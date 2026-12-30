@@ -1,12 +1,3 @@
-/**
- * Repairs local provisioning state and retries missing acknowledgements.
- * @package @vxtpl/app
- * @layer Application
- * @category Provisioning
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { randomUUID } from "node:crypto";
 import { BRAND } from "@vxtpl/shared/brand";
 import { acquireRefresh, releaseRefresh } from "../../auth/lib/session-store";

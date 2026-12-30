@@ -1,12 +1,3 @@
-/**
- * Redis-backed notifications for live RP session streams.
- * @package @vxtpl/app
- * @layer Application
- * @category Session
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { getSession, rpRedis, sessionEventChannel } from "./session-store";
 
 type Watch = { rpsid: string; revoked: () => void };

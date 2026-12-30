@@ -1,12 +1,3 @@
-/**
- * Calls the platform with the product's provisioning read and workspace ACK tickets.
- * @package @vxtpl/app
- * @layer Application
- * @category Provisioning
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { BRAND } from "@vxtpl/shared/brand";
 import { assertInternalTarget } from "../../lib/internal-target";
 import { deployStage } from "../../lib/deploy-stage";

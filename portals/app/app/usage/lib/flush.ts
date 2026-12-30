@@ -1,12 +1,3 @@
-/**
- * Delivers buffered product counter usage with a workspace-bound service ticket.
- * @package @vxtpl/app
- * @layer Application
- * @category Usage
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { BRAND } from "@vxtpl/shared/brand";
 import { getUsageStore, type UsageRow, type UsageScope, type UsageStore } from "./store";
 import { invalidateWorkspaceEntitlement } from "../../entitlement/platform-resolver";

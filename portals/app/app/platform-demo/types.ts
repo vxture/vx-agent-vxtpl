@@ -1,12 +1,3 @@
-/**
- * Browser-safe status and receipts for the platform integration demo.
- * @package @vxtpl/app
- * @layer Shared
- * @category Contract
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import type { AtlasModelChoice } from "../chat/types";
 export type { AtlasModelChoice } from "../chat/types";
 

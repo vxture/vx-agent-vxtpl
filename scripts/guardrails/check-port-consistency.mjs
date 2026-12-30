@@ -1,35 +1,6 @@
 #!/usr/bin/env node
-// Port guardrail: this product states its port in eight places, and they must agree.
-//
-// The org port registry allocates one number per product and is the only source
-// permitted to assign one. Its rule R3 makes three things equal - the dev port,
-// the in-code fallback default, and the port the app listens on INSIDE the
-// container - while the PUBLISHED host port stays a variable, which is what lets
-// a prod and a beta stack of one product share a host.
-//
-// So the repo holds the number in several files, by necessity: a Dockerfile
-// cannot read compose, an nginx vhost cannot read a shell script. What it must
-// not hold is a number that disagrees with itself.
-//
-// WHY THIS EXISTS. On 2026-08-17 vxtpl's published port and its container port
-// were both made variables, sourced from an env value that did not reach every
-// consumer. The container came up on the operator's number, the deploy script
-// probed the default, and the deploy reported a health failure against a
-// container Docker had already marked healthy. Meanwhile the public edge had
-// been retargeted to the new allocation while the deploy host still carried the
-// old one, so the site had been returning 502 the whole time for a completely
-// separate reason. Three numbers, three files, no single place where the
-// disagreement was visible. Every individual file looked correct.
-//
-// This check is what makes that class of failure loud. It is deliberately dumb:
-// it reads the number out of each file and compares. It cannot tell you the
-// number is the RIGHT one - only the registry can - but it can tell you the repo
-// is telling one story.
-//
-// THE PUBLISHED PORT IS NOT CHECKED against the others, on purpose: on the
-// deploy host it is whatever the operator .env says, and disagreeing with the
-// container port is legal there (that is how arda runs beta). What is checked is
-// that the repo's DEFAULT for it matches, so a fresh clone is coherent.
+// Verify the app listen port and repository defaults against each other.
+// The port registry allocates ports. The deploy host can override the published port.
 
 import { readFileSync } from "node:fs";
 

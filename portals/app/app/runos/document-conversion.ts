@@ -1,12 +1,3 @@
-/**
- * Product adapter for converting inline HTML through the entitled Runos connector.
- * @package @vxtpl/app
- * @layer Application
- * @category Capability
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import {
   runosDiscover, runosInvoke, runosReportOutcome, runosResolve,
   type CallToolOptions, type RunosClientConfig,

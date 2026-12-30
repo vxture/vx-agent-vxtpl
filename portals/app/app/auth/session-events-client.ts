@@ -1,12 +1,3 @@
-/**
- * Shares one revocation stream between session-aware views in a browser tab.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Session
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 "use client";
 
 import { useEffect, useRef } from "react";

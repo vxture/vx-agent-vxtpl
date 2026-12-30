@@ -1,12 +1,3 @@
-/**
- * Paginated list of personal work available to the current workspace.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Page
- * @author AI-Generated
- * @date 2026-11-25
- */
-
 import { requireProductPage, type ProductPageQuery } from "../../../access/require-product-page";
 import { ButtonLink } from "../../../ds";
 import {

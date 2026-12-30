@@ -109,14 +109,7 @@ export class AtlasError extends Error {
   }
 }
 
-/**
- * One envelope on `/v1` now: `code` on every error, guard and runtime alike.
- * Atlas used to answer request-validation failures with a bare Nest body
- * (`{statusCode, message, error}` and no `code` at all), which was the shape a
- * new integration met first and the one that made a client report `undefined`.
- * That is gone; the `?? "UNKNOWN"` below is a defensive floor for a non-JSON
- * body, not a second shape we expect.
- */
+/** Normalize Atlas errors, including empty or invalid response bodies. */
 async function throwAtlasError(res: Response): Promise<never> {
   let envelope: AtlasErrorEnvelope;
   try {
@@ -220,12 +213,7 @@ export async function fetchChatCompletion(
     identity,
     "/v1/chat",
     (minted) => {
-      // The tenant comes from the token, never from anything vxtpl declares -
-      // Atlas UUID-asserts it up front now, so a product code here is a plain
-      // `400 INVALID_TENANT_ID` rather than the delayed, misleading failure it
-      // used to be. Omitted when the token carries neither, which Atlas answers
-      // with `TENANT_ID_REQUIRED`: a missing tenant is a real condition and its
-      // own error is clearer than an empty string we invented.
+      // Use the tenant claim from the exchanged token for request attribution.
       const tenantId = minted.claims.tenant_id ?? minted.claims.org_id ?? null;
       if (!minted.claims.workspace_id) {
         // Not fatal, and Atlas will not complain - which is the problem. Without

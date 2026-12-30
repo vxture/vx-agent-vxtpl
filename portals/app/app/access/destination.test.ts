@@ -1,12 +1,3 @@
-/**
- * Regression cases for same-origin entry and recovery destinations.
- * @package @vxtpl/app
- * @layer Application
- * @category Test
- * @author AI-Generated
- * @date 2026-11-25
- */
-
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { gateDestination, gateFailureHref, gateLoginHref } from "./destination";

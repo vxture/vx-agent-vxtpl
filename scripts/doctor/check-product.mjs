@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-/**
- * Evaluates local setup and publicly observable integration readiness.
- * @package vxture-vxtpl
- * @layer Application
- * @category Diagnostics
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs, parseEnv } from "node:util";

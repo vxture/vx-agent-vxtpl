@@ -1,12 +1,3 @@
-/**
- * Reads current product authorization from the platform using an OBO ticket.
- * @package @vxtpl/app
- * @layer Application
- * @category Entitlement
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { BRAND } from "@vxtpl/shared/brand";
 import type { WorkspaceSession } from "../auth/lib/workspace-session";
 import { assertInternalTarget } from "../lib/internal-target";

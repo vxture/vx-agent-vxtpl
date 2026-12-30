@@ -99,13 +99,7 @@ function nearExpiry(session: RpSession): boolean {
   return session.accessExpiresAt - now <= REFRESH_SKEW_SECONDS && !!session.refreshToken;
 }
 
-// SINGLE-FLIGHT. The IdP rotates refresh tokens: each one works exactly once.
-// Several requests resolve the same session at once (parallel client fetches,
-// route handlers, server actions), and after the access token expires every one
-// of them read the same stale session. Each presented the same refresh token;
-// the first won and the rest got invalid_grant as a replay and returned null -
-// a signed-in member saw a 401 or the sign-in prompt. Concurrent callers for one
-// rpsid in this process now share one refresh (mirrored from vx-agent-yucer#517).
+// Concurrent callers for one session share the same rotating-token refresh.
 const inflight = new Map<string, Promise<RpSession | null>>();
 
 function refreshOnce(

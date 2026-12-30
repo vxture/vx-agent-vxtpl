@@ -1,12 +1,3 @@
-/**
- * Checks chat access and keeps mounted work bound to its verified scope.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Session
- * @author AI-Generated
- * @date 2026-11-25
- */
-
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";

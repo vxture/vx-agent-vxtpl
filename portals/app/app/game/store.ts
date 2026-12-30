@@ -151,12 +151,7 @@ export class InMemoryGameStore implements GameStore {
   }
 }
 
-// The memo lives on globalThis, NOT at module scope: Next bundles each API
-// route separately, so five game routes hold five instances of this module,
-// and a module-scoped Map would give /api/game/run and /run/finish different
-// stores - a run created by one is "not found" by the other (observed in dev).
-// The Prisma path never notices (state is in the database); the in-memory path
-// is only correct through a process-wide singleton.
+// Share fixture state across separately bundled Next.js routes.
 interface GameStoreGlobal {
   __vxtplGameStore?: { override: GameStore | null; memo: GameStore | null };
 }

@@ -1,12 +1,3 @@
-/**
- * Tests live Atlas route discovery and turn authorization with transport fixtures.
- * @package @vxtpl/app
- * @layer Application
- * @category Route Test
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resetChatRate } from "../../chat/rate-limit";

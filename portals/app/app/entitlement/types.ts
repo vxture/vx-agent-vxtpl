@@ -1,11 +1,4 @@
-// C2 entitlement envelope v3 and the gating predicates (product_220 section 3,
-// product_200 section 3). Read-only consumption: the product renders commercial
-// facts and never re-derives commercial decisions.
-//
-// VALUE-DOMAIN AUTHORITY = @vxture/shared (product_220 section 3, catalog-domains
-// constants). Imported directly, not copied - TD-001 resolved 2026-07-21 (see
-// docs/60-operations). Re-exported here so existing local consumers
-// (capability.ts, entitlement-matrix/page.tsx) keep importing from "./types".
+// C2 entitlement uses the shared commercial value domains.
 
 import type { Tier, SubscriptionStatus } from "@vxture/shared";
 

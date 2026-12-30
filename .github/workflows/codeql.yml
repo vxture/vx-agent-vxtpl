@@ -1,12 +1,6 @@
 name: codeql
 
-# Static application security testing (SAST) for the app's TypeScript/
-# JavaScript source. Separate from secret-scan (gitleaks, in ci.yml, which
-# looks for committed credentials) and trivy (build.yml, which scans the
-# built container image's OS/dependency layers) - this looks for actual
-# code-level vulnerability patterns (injection, unsafe deserialization,
-# etc.) in the app's own source. Free for public repos, no GHAS license
-# needed.
+# Scan JavaScript and TypeScript in PRs, on main and on schedule.
 
 on:
   pull_request:
@@ -16,8 +10,6 @@ on:
     branches:
       - main
   schedule:
-    # Weekly sweep catches new CodeQL query-pack findings against unchanged
-    # code (the PR/push triggers only cover code that actually changed).
     - cron: '0 3 * * 1'
 
 permissions:

@@ -1,12 +1,3 @@
-/**
- * Product-level missing page with a safe return action.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Page
- * @author AI-Generated
- * @date 2026-11-25
- */
-
 import { ButtonLink } from "./ds";
 import { ProductContent } from "./framework/product-content";
 import { productRoutes } from "./framework/product-experience";

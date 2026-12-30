@@ -1,12 +1,3 @@
-/**
- * Resolves the workspace identity used by interactive product surfaces.
- * @package @vxtpl/app
- * @layer Application
- * @category Session
- * @author AI-Generated
- * @date 2026-11-25
- */
-
 import { cache } from "react";
 import { cookies } from "next/headers";
 import type { AuthUser } from "./claims";

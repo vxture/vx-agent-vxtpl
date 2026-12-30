@@ -1,19 +1,15 @@
 # syntax=docker/dockerfile:1.7
-# Multi-stage build for the Next.js standalone app in a pnpm workspace.
-# Build context = repo root (so the workspace and lockfile are visible).
-# Produces the single owned image vxtpl-app.
+# Run this build from the pnpm workspace root.
 
 FROM node:24-alpine AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
 RUN corepack enable
 
-# --- deps + build ---
+# Build
 FROM base AS builder
 WORKDIR /repo
 COPY . .
-# The GitHub Packages token (for @vxture/*, e.g. @vxture/shared - TD-001) rides
-# a BuildKit secret, read via .npmrc's ${NODE_AUTH_TOKEN} - never a build-arg,
-# never baked into a layer. Required: the app depends on @vxture/shared.
+# Authenticate GitHub Packages through a BuildKit secret.
 ARG VXTURE_NPM_REGISTRY
 ARG DEPLOY_STAGE=dev
 RUN --mount=type=secret,id=node_auth_token \
@@ -23,21 +19,10 @@ RUN --mount=type=secret,id=node_auth_token \
 RUN if [ "$DEPLOY_STAGE" = production ]; then pnpm audit:cohort --strict --stable --if-framework; fi
 RUN pnpm --filter @vxtpl/app build
 
-# --- runner (Next standalone, non-root, never migrates) ---
+# Run Next.js standalone as a non-root user.
 FROM base AS runner
 WORKDIR /app
-# Build provenance (025 section 4.1): honest ARG defaults so an un-injected build
-# still reports truthfully (dev/unknown), never a fabricated version. Read at
-# RUNTIME by the liveness route - server-side env, NOT NEXT_PUBLIC (stays out of
-# the client bundle). HOSTNAME=0.0.0.0 keeps loopback healthchecks reachable
-# (020 section 3: Next standalone otherwise binds the container ID only).
-#
-# PORT/EXPOSE are vxtpl's allocated number, not a generic 3000. One number: the
-# app listens on, is published on, and is proxied to the same port, so there is
-# no mapping anywhere that can be right in one place and stale in another. The
-# allocation comes from the org port registry, which is the only source allowed
-# to assign one; compose overrides PORT at runtime from the deploy host's env,
-# and this default is what a bare `docker run` gets.
+# Expose release identity to the health endpoint at runtime.
 ARG APP_VERSION=dev
 ARG GIT_SHA=unknown
 ARG BUILD_TIME=unknown

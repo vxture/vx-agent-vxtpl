@@ -1,12 +1,3 @@
-/**
- * Live, read-only document conversion used by the platform acceptance page.
- * @package @vxtpl/app
- * @layer Application
- * @category Verification
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { getRunosClientConfig, type CallToolOptions } from "../runos/client";
 import { canDiscoverDocumentConverter, convertHtmlToMarkdown, DOCUMENT_CONVERTER } from "../runos/document-conversion";
 import type { Check, ProbeReceipt } from "./types";

@@ -1,12 +1,3 @@
-/**
- * Shares short-lived C2 snapshots across product instances.
- * @package @vxtpl/app
- * @layer Application
- * @category Entitlement
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { randomUUID } from "node:crypto";
 import type Redis from "ioredis";
 import { BRAND } from "@vxtpl/shared/brand";

@@ -1,12 +1,3 @@
-/**
- * Detail view for a still-authorized work record.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Page
- * @author AI-Generated
- * @date 2026-11-25
- */
-
 import { notFound } from "next/navigation";
 import { requireProductPage, type ProductPageQuery } from "../../../../access/require-product-page";
 import { ButtonLink } from "../../../../ds";

@@ -1,30 +1,5 @@
 #!/usr/bin/env bash
-# db-init's remote half: runs ON THE DEPLOY HOST (db-init.yml rsyncs the
-# pinned commit's database/ddl beside it and invokes it with the variables
-# below), or locally against a URL for a rehearsal. Applies the DDL set to the
-# environment's database, ONCE PER FILE, keeping the ledger (ADR-008;
-# database/ddl/ledger.sql).
-#
-# Variables (all required on the host):
-#   REPO_DIR       the directory holding database/ddl - the checkout's DDL,
-#                  rsync'd by the workflow to <STACK_ROOT>/db-init/<sha>
-#   ENV_FILE       the operator .env (<STACK_ROOT>/etc/.env)
-#   ACTION         apply | verify
-#   PRODUCT_CODE   vxtpl
-#   PROJECT_NAME   compose project (containers are <PROJECT_NAME>-db / -app)
-#   DB_ENV         prod | beta   (database is vxturebiz_<snake>_<DB_ENV>)
-#   SNAKE          PRODUCT_CODE with - replaced by _
-#   GIT_SHA        the commit being applied, recorded in the ledger
-#   EXPECTED_INCR  how many increments the pinned commit carries - CI counted
-#                  them, so "the glob matched nothing" cannot pass as success
-#                  (the 2026-09-01 outage: a stale host copy applied zero)
-#   BOOTSTRAP_THROUGH  optional, e.g. 0003: a database that predates the
-#                  ledger is declared to be at this increment; the trio and
-#                  every increment up to it are recorded, not run. Refused
-#                  when the ledger already has rows.
-# Rehearsal only:
-#   DB_URL         a postgres URL; psql runs here instead of in the container,
-#                  and the service-role password step is skipped.
+# Verify or apply the pinned DDL against the selected database.
 set -euo pipefail
 case "$ACTION" in
   apply|verify) ;;
@@ -39,8 +14,7 @@ if [ -n "${DB_URL:-}" ]; then
 else
   run() { docker exec -i "$CONT" psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 "$@"; }
 fi
-# The DDL carries vxtpl's real role name (vxtpl_svc) - it is applied verbatim,
-# with no substitution layer between the file and the database.
+# Apply the DDL with the product role names as written.
 apply_file() { run < "$1"; }
 LEDGER="vxtpl_meta.applied_ddl"
 q() { run -Atc "$1"; }
@@ -82,11 +56,7 @@ if [ "${#incr_files[@]}" -ne "${EXPECTED_INCR:-${#incr_files[@]}}" ]; then
   exit 1
 fi
 
-# Service-role password. The role is created LOGIN-only (no password) by
-# 97_service_role.sql; the app connects as vxtpl_svc over TCP (scram), so the
-# role needs a password matching the operator .env's DATABASE_URL
-# (postgresql://<svc>:PASSWORD@host...). Parse it here - it lives only on the
-# host and never transits CI. Empty if the URL carries no password.
+# Read the app role password from the host DATABASE_URL.
 svc_pw=""
 if [ -f "$ENV_FILE" ]; then
   db_url="$(sed -n '/^DATABASE_URL=/{s/^DATABASE_URL=//;p;q;}' "$ENV_FILE")"
@@ -118,10 +88,7 @@ if [ "$ACTION" = "verify" ]; then
   exit 0
 fi
 
-# A DATABASE THAT PREDATES THE LEDGER. Nothing recorded, yet the baseline is
-# there: the files have been applied, just never written down. Re-running
-# them is exactly what this ledger exists to stop, so the operator says where
-# the database stands and that much is recorded as applied. Once.
+# Bootstrap a missing ledger from the operator-verified increment.
 recorded=0
 ledger_present="$(q "SELECT to_regclass('${LEDGER}') IS NOT NULL")"
 if [ "$ledger_present" = "t" ]; then recorded="$(q "SELECT count(*) FROM ${LEDGER}")"; fi
@@ -164,7 +131,7 @@ if [ -n "${BOOTSTRAP_THROUGH:-}" ]; then
   echo "[db-init] ledger bootstrapped: baseline + ${#bootstrap_entries[@]} increment(s) through $BOOTSTRAP_THROUGH recorded as already applied"
 fi
 
-# THE TRIO, on a fresh database only.
+# Initialize the baseline, roles and grants on a fresh database.
 baseline_entry="$(applied_entry baseline)"
 if [ "$baseline_entry" = "1" ]; then
   echo "[db-init] baseline trio already applied; skipping 00 / 97 / 98"
@@ -173,7 +140,7 @@ else
   apply_and_record baseline database/ddl/00_baseline.sql database/ddl/97_service_role.sql database/ddl/98_column_locks.sql
 fi
 
-# EVERY INCREMENT NOT YET RECORDED, in order.
+# Apply pending increments in order.
 applied=0; skipped=0
 for f in "${incr_files[@]}"; do
   name="$(basename "$f" .sql)"
@@ -193,11 +160,7 @@ if [ -n "${DB_URL:-}" ]; then
   exit 0
 fi
 
-# Give the service role its password so the app can authenticate. Source of
-# truth is the operator .env's DATABASE_URL. If it has none yet, generate one,
-# patch DATABASE_URL in place (600 file, host-only), and bounce the app so it
-# reconnects with the new URL - keeping runtime and DB in agreement without a
-# full .env re-bootstrap.
+# Sync the service role with the host DATABASE_URL.
 if [ -z "$svc_pw" ]; then
   svc_pw="$(openssl rand -hex 24 2>/dev/null || head -c 18 /dev/urandom | od -An -tx1 | tr -d ' \n')"
   if [ ! -f "$ENV_FILE" ]; then
@@ -212,8 +175,7 @@ fi
 esc="$(printf '%s' "$svc_pw" | sed "s/'/''/g")"
 printf "ALTER ROLE %s_svc PASSWORD '%s';\n" "$SNAKE" "$esc" | run
 echo "[db-init] service-role password set"
-# Every apply ends by SHOWING what the database now has. A structure change
-# that reports only "done" is a change nobody checked.
+# Report the resulting schema and role state.
 echo "[db-init] resulting contract + domain schema tables:"
 list_tables
 echo "[db-init] done."

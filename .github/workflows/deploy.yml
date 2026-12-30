@@ -154,10 +154,7 @@ jobs:
           persist-credentials: false
 
       - name: Validate deployment secrets and variables
-        # EVERY VALUE COMES FROM A GITHUB LAYER (ADR-007 amendment, 2026-09-10):
-        # org vars/secrets for the shared registry and tailnet, repo vars for
-        # the product, Environment vars for where THIS tier lives. Nothing is
-        # guessed; a missing one stops here, named with its layer.
+        # Require the shared registry, tailnet and target stack configuration.
         shell: bash
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
@@ -229,12 +226,9 @@ jobs:
           FALLBACK_DIGEST: ${{ steps.release.outputs.fallback_digest }}
           STACK_ROOT: ${{ vars.STACK_ROOT }}
           PROJECT_NAME: ${{ vars.PROJECT_NAME }}
-          # The registry the HOST pulls the ACR image from: the org's public
-          # ACR host, or - for a host inside the Aliyun VPC - an Environment's
-          # ACR_PULL_REGISTRY set to the org's ALIYUN_ACR_INTERNAL_HOST value.
+          # Use the worker-side ACR endpoint if configured.
           ACR_PULL_REGISTRY: ${{ vars.ACR_PULL_REGISTRY || vars.ALIYUN_ACR_REGISTRY }}
           DEPLOY_PREFERRED_REGISTRY: ${{ vars.DEPLOY_PREFERRED_REGISTRY || 'acr' }}
-          # The GHCR namespace is the repository's owner - never a literal.
           GHCR_NAMESPACE: ${{ github.repository_owner }}
           ALIYUN_ACR_NAMESPACE: ${{ vars.ALIYUN_ACR_NAMESPACE }}
           ALIYUN_ACR_USERNAME: ${{ secrets.ALIYUN_ACR_USERNAME }}
@@ -248,14 +242,11 @@ jobs:
             *) echo 'DEPLOY_PREFERRED_REGISTRY must be acr or ghcr' >&2; exit 1 ;;
           esac
           port="${DEPLOY_PORT:-22}"
-          # ALWAYS <stack root>/deploy: deploy.sh finds etc/.env and data/ one level
-          # up, and this directory is rsync --delete'd on every deploy. No override.
+          # The deployment directory is adjacent to the stack environment and data.
           deploy_dir="${STACK_ROOT}/deploy"
           ssh_opts=(-i ~/.ssh/deploy_key -p "$port" -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o ConnectTimeout=30)
 
-          # Push only the deploy subset (deploy/, configs/, docker-compose.yml)
-          # via one staged --delete rsync; the operator .env lives at
-          # <root>/etc/.env, outside the rsync target, so --delete is safe.
+          # Stage deployment files. Preserve host configuration and release records.
           ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$deploy_dir'"
           stage="$(mktemp -d)"
           cp -a deploy/. "$stage/"
@@ -266,14 +257,12 @@ jobs:
             "$stage/" "$DEPLOY_USER@$DEPLOY_HOST:$deploy_dir/"
           rm -rf "$stage"
 
-          # Confirm the delivered compose carries the expected db service. This is
-          # a hard gate: a truncated or wrong-product compose must not reach `up -d`.
+          # Verify the target Compose file before starting the release.
           ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" \
             "grep -q '${PRODUCT_CODE}-db' '$deploy_dir/docker-compose.yml' || { echo '[deliver] FATAL: ${PRODUCT_CODE}-db missing from delivered compose' >&2; exit 1; }"
           echo "[deliver] compose has ${PRODUCT_CODE}-db"
 
-          # Authenticate to both pull endpoints. A registry outage must still
-          # allow the host to try the other verified digest.
+          # Allow either verified registry to serve the image.
           remote_script="$(mktemp)"
           trap 'rm -f -- "$remote_script"' EXIT
           cat > "$remote_script" <<'REMOTE_SCRIPT'
@@ -312,7 +301,7 @@ jobs:
             printf -v escaped '%q=%q ' "$key" "$value"
             remote_cmd+="$escaped"
           done
-          # Pipe over stdin (not argv) so secrets never appear in the host's ps/proc.
+          # Send credentials over SSH stdin.
           { printf '%s\n' "export $remote_cmd"; cat "$remote_script"; } |
             ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" bash -s
 

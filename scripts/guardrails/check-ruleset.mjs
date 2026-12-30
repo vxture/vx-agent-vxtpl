@@ -1,40 +1,6 @@
 #!/usr/bin/env node
-// Ruleset guardrail: the branch protection this repo ships must actually protect.
-//
-// `docs/50-deployment/rebuild/main-ruleset.json` is not documentation. It is the
-// artifact applied verbatim at bootstrap - `gh api repos/vxture/<repo>/rulesets
-// --method POST --input <this file>` - so every product repo created from vxtpl
-// inherits exactly what it says. That makes an error here different in kind from
-// an error in a normal file: it does not affect one repo, it affects every repo
-// created after it.
-//
-// It has already happened once. The file carried
-//
-//     "bypass_actors": [{ "actor_id": 5, "RepositoryRole", "bypass_mode": "always" }]
-//
-// - actor_id 5 is the repo admin role, and `always` means every situation,
-// including a direct push. So for any admin, PR-required, the five status checks,
-// linear history, no force-push and no branch deletion were all suggestions. It
-// surfaced by accident in another repo when a commit pushed straight to main
-// succeeded, against a CLAUDE.md that said direct pushes were blocked. Checking
-// the API afterwards found the same bypass on every repo in the org, because they
-// were all bootstrapped from this file (vxtpl#37).
-//
-// The live rulesets were fixed. This file was not, so the next repo created would
-// have inherited it again. That is the failure this check exists to prevent: not
-// the original mistake, but its reintroduction.
-//
-// TWO ASSERTIONS, both from CLAUDE.md's rigid zone:
-//
-//   1. bypass_actors is empty. A protection with an exemption for the people most
-//      able to use it is a note, not a control.
-//   2. The five required contexts are all present. "Never remove a check from the
-//      required set" - a check that stops being required stops being a gate, and
-//      the removal looks like a small diff.
-//
-// It does not check the live ruleset on GitHub: that needs a token and a network
-// call, and a guardrail that can fail because an API was slow teaches people to
-// ignore it. Compare the two by hand when bootstrapping - the checklist says so.
+// Verify the main ruleset used to bootstrap products.
+// Check required contexts and structural protections with an empty bypass list.
 
 import { readFileSync } from "node:fs";
 

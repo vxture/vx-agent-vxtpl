@@ -1,10 +1,4 @@
-// Turn rate limit for the chat DEBUG surface (owner decision 2026-09-01):
-// chat exists to verify the S2S chain, and every turn spends real Atlas
-// tokens - so the frequency is capped per (workspace, sub), fixed window.
-//
-// In-memory on globalThis (the per-route-bundle singleton rule; see
-// provisioning/lib/store.ts). vxtpl runs one container, so process-local is
-// the honest scope; a horizontally scaled copy moves this into Redis.
+// Process-local fixed-window rate limit per workspace and subject.
 
 export const CHAT_TURNS_PER_MINUTE = 6;
 const WINDOW_MS = 60_000;

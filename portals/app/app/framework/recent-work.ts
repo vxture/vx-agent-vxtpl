@@ -1,12 +1,3 @@
-/**
- * Product-independent work-card data and query results.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Model
- * @author AI-Generated
- * @date 2026-11-25
- */
-
 import type { RecentWorkItem as FrameworkWorkItem } from "@vxturestudio/app-framework/contracts";
 import { productRoutes } from "./product-experience";
 

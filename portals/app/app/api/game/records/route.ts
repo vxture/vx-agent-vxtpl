@@ -4,14 +4,7 @@ import { isCallerError, resolveGameEntitledCaller } from "../../../game/api-call
 import { getGameStore, type GameRunRow } from "../../../game/store";
 import { TOP_PIN_COUNT, dailyTrend, historyWindowFor, seasonOf } from "../../../game/rules";
 
-// GET /api/game/records - the player's own record, sliced by tier and scoped
-// to the CURRENT SEASON (owner decision 2026-09-01): starter sees their last
-// 10 finished runs this season, pro the WHOLE season plus the daily trend -
-// no hardcoded day count anywhere, the window is the season period from
-// seasonOf. The best-3 podium is the season's. The only all-time numbers
-// anywhere are the topbar's all-time best and the all-time board. Free gets
-// the locked shape with the tier that would open it, not an error: the
-// surface renders the offer.
+// Return the caller's personal records within the current season and tier limits.
 export const dynamic = "force-dynamic";
 
 // Pro's raw-list cap. The window is the season; an unbounded player could hold
@@ -41,10 +34,7 @@ export async function GET(): Promise<Response> {
     });
   }
 
-  // EVERYTHING below the topbar is CURRENT-SEASON only (owner decision
-  // 2026-09-01): podium, recent list and trend all start at the quarter
-  // boundary. The only all-time numbers left anywhere are the topbar's
-  // all-time best and the all-time board.
+  // The podium, recent records and trend use the same season boundary.
   const store = getGameStore();
   const season = seasonOf(new Date());
   const top = await store.bestFinished(caller.workspaceId, caller.sub, TOP_PIN_COUNT, season.start);
@@ -56,8 +46,6 @@ export async function GET(): Promise<Response> {
       limit: window.limit,
     });
   } else {
-    // Pro's window IS the season - no hardcoded day count (owner decision
-    // 2026-09-01); every stat adapts to the season period from seasonOf.
     recent = await store.recentFinished(caller.workspaceId, caller.sub, {
       since: season.start,
       limit: RECENT_MAX,

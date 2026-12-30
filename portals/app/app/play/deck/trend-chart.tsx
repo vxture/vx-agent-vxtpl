@@ -32,8 +32,7 @@ export function TrendChart({
   label,
 }: {
   points: TrendPoint[];
-  /** ISO instant the window opens at - the SEASON start (owner decision
-   * 2026-09-01: no hardcoded day count; the chart spans the season). */
+  /** Start of the current season. */
   startsAt: string;
   label?: string;
 }) {
@@ -41,11 +40,7 @@ export function TrendChart({
   const [hover, setHover] = useState<Hover | null>(null);
 
   const geo = useMemo(() => {
-    // SCOPE is the season (the points are season-filtered upstream); the AXIS
-    // is the data (owner review 2026-09-01): it opens at the first day that
-    // actually has a run, so an idle early season is not a wall of blank.
-    // A minimum span keeps a young season readable, and the season start is
-    // the floor - the axis never reaches into the previous season.
+    // Start the visible axis at the first day with a run.
     const MIN_SPAN_DAYS = 7;
     const end = Date.parse(new Date().toISOString().slice(0, 10)); // today, UTC midnight
     const seasonFloor = Date.parse(startsAt.slice(0, 10));

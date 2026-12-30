@@ -1,12 +1,3 @@
-/**
- * Workspace headline schedule shared by the app and HTML template.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Model
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 // Configuration
 
 export const DEFAULT_HEADLINES = [

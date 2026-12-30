@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-/**
- * Creates an independent repository from the managed product template files.
- * @package vxture-vxtpl
- * @layer Application
- * @category Bootstrap
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -25,7 +16,7 @@ const managedRootFiles = new Set([
 ]);
 const managedPrefixes = [".github/", ".husky/", "configs/", "deploy/", "docs/", "portals/", "scripts/"];
 const localPath = /(?:^|\/)(?:\.env(?:\.[^/]*)?|[^/]+\.(?:env|pem|key|crt|p12|pfx|log)|node_modules|output|\.next|\.playwright-cli|private|runtime|data|backup|generated)(?:\/|$)/i;
-const historicalPath = /^(?:docs\/(?:60-operations|70-workplan|80-liaison)\/|docs\/30-design\/(?:10-template-foundation\.md|20-framework-preview\/|decisions\/)|docs\/50-deployment\/30-l1-integration-plan\.md$)/;
+const productRecords = /^docs\/(?:(?:60-operations|70-workplan|80-liaison)\/|30-design\/decisions\/)/;
 const examplePath = /^(?:portals\/app\/app\/(?:api\/game\/|game\/|play\/|\(product\)\/challenge\/)|portals\/app\/public\/deck-frame-arc\.png$|deploy\/database\/ddl\/incr\/000[12]_|docs\/(?:20-specs\/20|40-implementation\/40)-challenge-game\.md$)/;
 
 function git(args, cwd = root) {
@@ -35,13 +26,12 @@ function git(args, cwd = root) {
 function managedFiles(includeCandidate, includeExample) {
   const tracked = git(["ls-files", "--cached", "-z"]).split("\0");
   const candidateSource = /^(?:portals\/app\/(?:app\/[^\0]+\.(?:ts|tsx|css)|instrumentation\.ts|product\.config\.json)|scripts\/(?:init|doctor)\/[^/]+\.mjs)$/;
-  // A checkout implementing the generator for the first time uses its
-  // scoped source additions. Released copies default to tracked files.
+  // Limit candidate inputs to product and bootstrap source files.
   const candidates = includeCandidate || !tracked.includes("scripts/init/create-product.mjs")
     ? git(["ls-files", "--others", "--exclude-standard", "-z"]).split("\0").filter((path) => candidateSource.test(path))
     : [];
   return [...new Set([...tracked, ...candidates])].filter((path) => {
-    if (!path || historicalPath.test(path) || (!includeExample && examplePath.test(path))) return false;
+    if (!path || productRecords.test(path) || (!includeExample && examplePath.test(path))) return false;
     if (path !== ".env.example" && localPath.test(path)) return false;
     if (!(managedRootFiles.has(path) || managedPrefixes.some((prefix) => path.startsWith(prefix)))) return false;
     const fullPath = join(root, path);
@@ -89,12 +79,12 @@ function deriveFiles(paths, includeExample) {
   ]) write(path, `# ${heading}\n\nRecord this product's own entries here.\n`);
 
   write("README.md", "# Vxture product workspace\n\n" +
-    "Run `pnpm install --frozen-lockfile` and `pnpm dev` to start the workspace locally. " +
-    "The product exposes the public entry, gate, work home, chat and platform demonstration. " +
-    "Open `/system/frameworks` in development to inspect the five shared page structures.\n\n" +
-    "Start with the [Atlas and Runos application patterns](docs/40-implementation/20-creating-a-product-from-vxtpl.md#apply-the-atlas-and-runos-patterns). " +
-    "Use `pnpm doctor` to check configuration and the " +
-    "[platform registration checklist](docs/50-deployment/10-platform-registration-checklist.md) for live setup.\n");
+    "Run `pnpm install --frozen-lockfile` and `pnpm dev` to start the workspace. " +
+    "Open `/system/frameworks` in development to inspect the shared layouts.\n\n" +
+    "See the [architecture](docs/30-design/10-template-foundation.md), " +
+    "[product setup guide](docs/40-implementation/20-creating-a-product-from-vxtpl.md), and " +
+    "[platform registration checklist](docs/50-deployment/10-platform-registration-checklist.md). " +
+    "Use `pnpm doctor` to check the target configuration.\n");
   write("docs/20-specs/10-product-definition.md",
     "# Vxtpl product definition\n\nThe product uses the Vxture workspace shell, account entry and platform integration. " +
     "Record its business scope, navigation, permissions and availability here.\n");
@@ -108,8 +98,6 @@ function deriveFiles(paths, includeExample) {
     "- [ ] Validate the live workspace, receipts and same-session logout before release.\n\n" +
     "Use the [integration general rules](https://claude.ai/code/artifact/20e37039-ea59-4c5d-9fab-ba3ca3ad54f0) " +
     "and the [integration example](https://claude.ai/code/artifact/f0bd83c7-6296-4200-a7d8-108b7755f584).\n");
-  const deployment = "docs/50-deployment/00-index.md";
-  write(deployment, read(deployment).split("\n").filter((line) => !line.includes("30-l1-integration-plan.md")).join("\n"));
   const agreement = "CLAUDE.md";
   const sourceAgreement = read(agreement);
   const productIntroduction = sourceAgreement.indexOf("\n## What ");

@@ -1,12 +1,3 @@
-/**
- * Registers Emberstorm features by cumulative product tier.
- * @package @vxtpl/app
- * @layer Application
- * @category Entitlement
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import type { Tier } from "../entitlement/types";
 
 const free = ["game:play"];

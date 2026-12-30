@@ -252,10 +252,7 @@ export function DeckPage({ destination }: { destination: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [exitRun]);
 
-  /** One click, both rails (owner review 2026-09-01): the arcs are a PAIR -
-   * they embrace or release the stage together. If the two ever disagree
-   * (auto events always set both, so only a mid-animation click could), any
-   * open rail means the pair reads as open, and the click closes both. */
+  /** Toggle the two rails together. */
   function toggleRails() {
     setFolded((f) => {
       const anyOpen = !f.left || !f.right;
@@ -286,10 +283,6 @@ export function DeckPage({ destination }: { destination: string }) {
       {/* Topbar: the information that NEVER folds. Left, the two live
           numbers; right, the quiet identity strip - chrome, not content. */}
       <header className="deck-topbar">
-        {/* Signed out, the topbar carries NO data surfaces (owner review
-            2026-09-01, live finding): no placeholder chips, no persona in
-            the identity strip - a visitor sees the brand, the stage dialog
-            and the fullscreen control, nothing pretending to be state. */}
         <div className="deck-chips">
           {!signedIn ? null : ctx && !noAccess ? (
             <>
@@ -342,9 +335,6 @@ export function DeckPage({ destination }: { destination: string }) {
           >
             [ ]
           </button>
-          {/* The avatar persona (and its PILOT fallback) is for the
-              signed-in deck ONLY - a signed-out visitor must never see a
-              name that looks like a session (live finding 2026-09-01). */}
           {signedIn && (
             <>
               <span className="deck-id__sep" aria-hidden />
@@ -355,9 +345,6 @@ export function DeckPage({ destination }: { destination: string }) {
       </header>
 
       <div className="deck-frame">
-        {/* Signed out, the side rails and their arc toggles do not exist at
-            all (owner review 2026-09-01): a visitor gets the stage and the
-            sign-in dialog, not empty panels advertising their absence. */}
         {signedIn && (
           <Rail side="left" folded={folded.left}>
             {ctx && !noAccess ? (

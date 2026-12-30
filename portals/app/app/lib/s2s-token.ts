@@ -2,34 +2,8 @@ import { createHash } from "node:crypto";
 import { oidcClientAuthorization } from "../auth/lib/client-auth";
 import { assertInternalTarget } from "./internal-target";
 
-// S2S token minting - RFC 8693 token exchange against the platform IdP.
-//
-// This replaces the ATLAS_S2S_TOKEN / RUNOS_S2S_TOKEN environment variables the
-// repo used to carry, and it is not a refactor for tidiness: platform S2S tokens
-// live 300 seconds and are explicitly NOT refreshable (product_210 D1), so a
-// token pasted into .env is expired five minutes after it is issued. A static
-// token can pass one manual smoke test and nothing else.
-//
-// The caller's credential is its own confidential OIDC client - the same
-// client_id/client_secret pair vxtpl already holds for the C1 login flow. There
-// is no separate S2S credential to procure.
-//
-// Two modes, and the choice is not cosmetic:
-//
-//   OBO     `subject_token` = a user access_token this IdP issued. Workspace and
-//           subject are read FROM that token, so the caller cannot claim a
-//           workspace it has no session in. The minted token carries `sub`.
-//   service no subject_token; the caller declares `workspace_id`. Minting is
-//           gated on vxtpl actually covering that workspace (an active/trialing
-//           subscription, or a provisioned state) - the D2 gate, which answers
-//           400 invalid_target when the coverage is absent. Service-mode tokens
-//           carry NO `sub` by design.
-//
-// Every callee accepts both modes. Which one to mint is therefore a question
-// about the CALL, not about the callee: work a person initiated should be OBO,
-// so the workspace is derived from their verified token and the callee has a
-// real end user to attribute to; work nobody initiated has no subject to speak
-// for and uses service mode.
+// Exchange the confidential client's credentials for audience-specific tickets.
+// Interactive calls use the subject token. Scheduled calls use a covered workspace.
 
 export const PLATFORM_AUDIENCE = "vxture";
 

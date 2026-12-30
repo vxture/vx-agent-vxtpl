@@ -1,12 +1,3 @@
-/**
- * Product route and home mode configuration.
- * @package @vxtpl/app
- * @layer Presentation
- * @category Configuration
- * @author AI-Generated
- * @date 2026-11-25
- */
-
 import { createProductAccessNavigation } from "@vxturestudio/app-framework/contracts";
 import profile from "../../product.config.json";
 import { parseHeadlineSettings, type HeadlineSettings } from "./headline-rotation";

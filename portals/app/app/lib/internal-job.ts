@@ -1,12 +1,3 @@
-/**
- * Authenticates product job scheduler requests.
- * @package @vxtpl/app
- * @layer Application
- * @category Authentication
- * @author AI-Generated
- * @date 2026-11-26
- */
-
 import { createHash, timingSafeEqual } from "node:crypto";
 
 export function checkInternalJob(request: Request): boolean {
