@@ -7,11 +7,13 @@ The public landing page presents the product. In overview mode it links to
 through the same access boundary. Both use the product identity from
 `public-entry-chrome.ts`.
 
-The gate resolves access on the server. An admitted visitor is redirected to
-the requested product route. An unsigned visitor sees the sign-in action, and
-entering from the public call to action can start sign-in immediately. A
-missing workspace, subscription state or service error gets its corresponding
-action through the shared Framework gate. Commercial actions require a click.
+The gate resolves access on the server. An admitted visitor goes directly to
+the requested product route. Without a local session, a protected entry makes
+one silent Accounts attempt with OIDC prompt=none. The return URL records
+that attempt, so an interaction-required response presents the sign-in action
+without repeating the round trip. The public call to action starts interactive
+sign-in immediately. A missing workspace, subscription state or service error
+gets its corresponding action through the shared Framework gate.
 
 | Entry point | Responsibility |
 | --- | --- |

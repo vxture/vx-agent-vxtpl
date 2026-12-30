@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { BRAND } from "@vxtpl/shared/brand";
 import { readCustomerAccess } from "../access/customer-access.server";
 import { customerGateState } from "../access/customer-gate-state";
-import { gateDestination, gateFailure, gateLoginHref } from "../access/destination";
+import { gateDestination, gateFailure, gateSignInRedirect } from "../access/destination";
 import { EntryShell } from "../access/entry-shell";
 import { productRoutes, showTenantPlatformOverview } from "../framework/product-experience";
 
@@ -35,6 +35,7 @@ export default async function GatePage({
 
   const state = customerGateState(await readCustomerAccess(), overview);
   if (state === null) redirect(destination);
-  if (state === "signin" && params.enter === "1") redirect(gateLoginHref(destination));
+  const signIn = gateSignInRedirect(state, destination, params);
+  if (signIn) redirect(signIn);
   return <EntryShell destination={destination} initialState={state} overview={overview} />;
 }
