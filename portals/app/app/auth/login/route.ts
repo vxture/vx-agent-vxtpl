@@ -4,7 +4,7 @@ import { makePkce, randomToken } from "../lib/pkce";
 import { AUTH_STATE_TTL, putAuthState } from "../lib/session-store";
 import { authBindingCookieName, sessionCookieOptions } from "../lib/cookie";
 import { safeReturnTo } from "../lib/return-to";
-import { gateFailureHref } from "../../access/destination";
+import { gateFailureHref, gateSilentReturnTo, SILENT_LOGIN_DESTINATION_HEADER } from "../../access/destination";
 import { customerIdentity } from "../../product-host/runtime";
 
 // GET /auth/login (080-rp section 2.3): mint PKCE(S256) + state + nonce, persist
@@ -26,7 +26,8 @@ export async function GET(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const switchUser = url.searchParams.get("switch") === "1";
   const silent = !switchUser && url.searchParams.get("silent") === "1";
-  const returnTo = safeReturnTo(url.searchParams.get("returnTo"));
+  const destination = silent ? req.headers.get(SILENT_LOGIN_DESTINATION_HEADER) : null;
+  const returnTo = destination ? gateSilentReturnTo(destination) : safeReturnTo(url.searchParams.get("returnTo"));
 
   if (!cfg.enabled || !cfg.clientSecret || !cfg.redirectUri) {
     // A silent attempt is a background round trip the visitor did not ask for,

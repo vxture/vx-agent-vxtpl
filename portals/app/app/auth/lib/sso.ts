@@ -1,29 +1,7 @@
-// Silent SSO: the one-shot marker that keeps it from looping.
-//
-// Somebody arriving from the platform is ALREADY signed in at
-// accounts.vxture.com - they just have no RP session here yet. Asking them to
-// press "sign in" is asking them to re-assert something the IdP already knows,
-// so the middleware sends them through `/auth/login?silent=1` first, which adds
-// `prompt=none` to the authorize request. If the IdP has a session the round
-// trip is invisible and they land in the product; if it does not, the IdP
-// answers `login_required` and the visitor meets the door instead.
-//
-// The marker is what makes that safe: it is set BEFORE the attempt, so an IdP
-// that keeps answering `login_required` costs one redirect, not an infinite
-// loop. It is cleared on a successful callback, so the next signed-out visit
-// gets a fresh attempt.
-//
-// This module imports NOTHING on purpose. It is read by `middleware.ts`, which
-// runs on the edge runtime, and by the auth routes on node - a shared helper
-// with no dependencies is the only shape that is safe in both without a
-// second, drifting copy of the name.
-
 const SSO_ATTEMPT_BASE = "vx_sso_tried";
 
-/** ~One navigation's worth of memory: long enough to stop a loop, short enough
- * that a visitor who signs in at the platform a minute later still gets a
- * silent attempt rather than a door. */
-export const SSO_ATTEMPT_TTL_SECONDS = 600;
+// Bound recovery when a newly issued product session cannot be read on return.
+export const SSO_ATTEMPT_TTL_SECONDS = 30;
 
 /**
  * The marker's name, host-prefixed exactly when the session cookie is - the
@@ -43,13 +21,13 @@ export interface SsoMarkerOptions {
   maxAge: number;
 }
 
-export function ssoAttemptCookieOptions(sessionCookieName: string, maxAge = SSO_ATTEMPT_TTL_SECONDS): SsoMarkerOptions {
+export function ssoAttemptCookieOptions(sessionCookieName: string): SsoMarkerOptions {
   return {
     httpOnly: true,
     secure: sessionCookieName.startsWith("__Host-"),
     sameSite: "lax",
     path: "/",
-    maxAge,
+    maxAge: SSO_ATTEMPT_TTL_SECONDS,
   };
 }
 

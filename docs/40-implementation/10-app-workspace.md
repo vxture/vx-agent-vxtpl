@@ -36,6 +36,23 @@ Use `.env.example` for environment keys. Use
 [`pnpm doctor` and the registration checklist](../50-deployment/10-platform-registration-checklist.md)
 to check the target environment, then verify an authorized workspace.
 
+## Customer entry and homepage
+
+For an anonymous document navigation in configured legacy customer mode,
+middleware dispatches to the silent sign-in handler in the initial request.
+Accounts uses its existing session if available. After a successful callback,
+the product opens a destination that independently checks workspace access.
+Destinations with specialized entry rules still return through the gate.
+When Accounts requires interaction, the callback returns to the gate with the
+original destination and the completed-attempt flag. A short-lived cookie
+prevents another silent attempt if the new product session cannot be read on
+arrival. Explicit sign-in remains available at the gate.
+
+Within the same React server render, the customer gate and recent-work reader
+reuse the session, workspace entitlement, and seat lookup. Each new request
+still resolves its own seat authorization. The work reader still enforces its
+history window before querying product records.
+
 ## Checks
 
 ```sh

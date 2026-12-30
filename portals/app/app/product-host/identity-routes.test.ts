@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
-import { config as middlewareConfig } from "../../middleware";
+import { NextRequest } from "next/server";
+import { config as middlewareConfig, middleware } from "../../middleware";
 import { GET as tenantScopeOptions } from "../api/tenant-context/options/route";
 import { POST as tenantScopeSwitch } from "../auth/switch-tenant/route";
 import { GET as customerAccess } from "../api/access/route";
@@ -51,6 +52,44 @@ test("workforce auth bypasses the customer page gate without widening the matche
   for (const url of ["/workspace", "/operations-extra", "/operations/configuration", "/operations/integration-extra", "/operations/help-extra", "/operations/authentication"]) {
     assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), true, url);
   }
+});
+
+test("anonymous document navigations dispatch to silent login without a browser redirect to the gate", t => {
+  environment(t, {
+    OIDC_RP_ENABLED: "on",
+    VXTPL_IDENTITY_RUNTIME: "legacy",
+    OIDC_CLIENT_SECRET: "fixture",
+    OIDC_REDIRECT_URI: origin + "/auth/callback",
+    RP_SESSION_COOKIE_NAME: "customer_session",
+  });
+  const url = origin + "/home/work?page=3&filter=active";
+  const document = (cookie?: string) => new NextRequest(url, {
+    headers: { "sec-fetch-mode": "navigate", ...(cookie ? { cookie } : {}) },
+  });
+
+  const initial = middleware(document());
+  assert.equal(initial.headers.get("location"), null);
+  const login = new URL(initial.headers.get("x-middleware-rewrite")!);
+  assert.equal(login.pathname, "/auth/login");
+  assert.equal(login.searchParams.get("silent"), "1");
+  assert.equal(login.searchParams.has("returnTo"), false);
+  assert.equal(
+    initial.headers.get("x-middleware-request-x-vxtpl-silent-login-destination"),
+    "/home/work?page=3&filter=active",
+  );
+
+  assert.equal(middleware(document("customer_session=opaque")).headers.get("x-middleware-next"), "1");
+  const expectGate = (response: Response) => {
+    const redirect = new URL(response.headers.get("location")!);
+    assert.equal(response.status, 307);
+    assert.equal(redirect.origin, document().nextUrl.origin);
+    assert.equal(redirect.pathname, "/gate");
+    assert.equal(redirect.searchParams.get("from"), "/home/work?page=3&filter=active");
+  };
+  expectGate(middleware(document("vx_sso_tried=1")));
+  expectGate(middleware(new NextRequest(url, { headers: { rsc: "1", "sec-fetch-mode": "cors" } })));
+  delete process.env.OIDC_CLIENT_SECRET;
+  expectGate(middleware(document()));
 });
 
 test("unmounted registered routes fail closed with no cookie or redirect", async t => {

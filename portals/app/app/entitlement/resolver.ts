@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { BRAND } from "@vxtpl/shared/brand";
 import { EMPTY_ENTITLEMENT, type Entitlement, type SubscriptionStatus, type Tier } from "./types";
 import type { WorkspaceSession } from "../auth/lib/workspace-session";
@@ -22,7 +23,7 @@ export function makeEntitlement(
  * @returns Entitlements for this product and workspace.
  * @throws When a signed-in request cannot authenticate or read C2.
  */
-export async function readWorkspaceEntitlement(session: ActiveWorkspace): Promise<Entitlement> {
+export const readWorkspaceEntitlement = cache(async function readWorkspaceEntitlement(session: ActiveWorkspace): Promise<Entitlement> {
   const { workspaceId } = session;
   if (session.status === "development") {
     const tier = (process.env.MOCK_TIER as Tier | undefined) ?? null;
@@ -37,4 +38,4 @@ export async function readWorkspaceEntitlement(session: ActiveWorkspace): Promis
     const data = await authority.entitlements();
     return parseEntitlementEnvelope(workspaceId, BRAND.productCode, data);
   });
-}
+});
