@@ -256,8 +256,7 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
     {desktop && leftOpen && <ShellSidebarFrame mode="expanded" className="border-e border-stroke-subtle bg-sidebar">
       <aside aria-label={projectsLabel} className="flex min-h-0 flex-1 flex-col">
         <ShellPanelToolbar variant="workspace"
-          lead={<Icon name="folder" size="sm" className="text-muted-foreground" aria-hidden="true" />}
-          title={<span className="text-label-default text-muted-foreground">工作区</span>}
+          title={<SidePanelLabel icon="folder">工作区</SidePanelLabel>}
           actions={<ShellIconButton ref={leftClose} icon="sidebar" label="收起左栏"
           onClick={() => { setLeftOpen(false); requestAnimationFrame(() => leftToggle.current?.focus()); }} />} />
         <ScrollArea className="min-h-0 flex-1" scrollbarAppearance="hint">
@@ -276,8 +275,7 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
     </section>
     {desktop && <ShellPanelDock open={rightOpen} aria-label={evidenceLabel}>
       <ShellPanelToolbar variant="workspace"
-        lead={<Icon name="file-text" size="sm" className="text-muted-foreground" aria-hidden="true" />}
-        title={<span className="text-label-default text-muted-foreground">关联信息</span>}
+        title={<SidePanelLabel icon="file-text">关联信息</SidePanelLabel>}
         actions={<ShellIconButton ref={rightClose} icon="x" label="收起右栏"
         onClick={() => { setRightOpen(false); requestAnimationFrame(() => rightToggle.current?.focus()); }} />} />
       <ScrollArea className="min-h-0 flex-1" scrollbarAppearance="hint">
@@ -289,6 +287,13 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
       <Drawer open={drawer === "right"} title={evidenceLabel} closeLabel="关闭会话关联信息" onClose={() => setDrawer(null)}>{evidenceContent}</Drawer>
     </>}
   </div>;
+}
+
+function SidePanelLabel({ icon, children }: { icon: "folder" | "file-text"; children: string }) {
+  return <span className="flex items-center gap-2xs text-label-lg text-muted-foreground">
+    <Icon name={icon} size="sm" className="shrink-0" aria-hidden="true" />
+    <span className="truncate">{children}</span>
+  </span>;
 }
 
 function newConversation(project: string, id: string): Conversation {
