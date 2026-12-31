@@ -58,9 +58,9 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const { plane } = snapshot;
   const customer = plane === "customer";
   const route = productShellRoute(plane, pathname, developerPreview, recommendation);
-  const { home, destinations, sections, launcherShortcuts, launcherGroups, activePath, page } = route;
-  const sidebarDomain = "sidebarDomain" in route ? route.sidebarDomain : undefined;
-  const hasSettingsSidebar = sidebarDomain !== undefined;
+  const { home, destinations, launcherShortcuts, launcherGroups, activePath, page } = route;
+  const sidebar = "sidebar" in route ? route.sidebar : undefined;
+  const hasSettingsSidebar = sidebar?.id === "settings";
   useEffect(() => {
     if (!hasSettingsSidebar) return;
     const viewport = window.matchMedia("(max-width: 767px)");
@@ -136,12 +136,12 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
           ...STANDARD_HEADER_MODE,
           visible: { ...STANDARD_HEADER_MODE.visible, G5: false, G7: !!assistant },
         }}
-        sidebar={page.shell === "workspace" ? {
-          sections,
+        sidebar={sidebar ? {
+          ...sidebar,
           hideOnMobile: !hasSettingsSidebar,
           collapsed: hasSettingsSidebar ? settingsCollapsed : collapsed,
           onToggle: () => (hasSettingsSidebar ? setSettingsCollapsed : setCollapsed)(value => !value),
-          ...(sidebarDomain ? { ...sidebarDomain, linkComponent: Link } : {}),
+          linkComponent: Link,
         } : undefined}
         onAction={() => {}}>
         {children}
