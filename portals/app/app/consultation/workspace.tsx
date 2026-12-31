@@ -3,13 +3,12 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Banner, Button, Collapsible, CollapsibleContent, CollapsibleTrigger, ConversationComposer,
-  ConversationComposerActions, ConversationMessage, ConversationProgress, ConversationTranscript, Drawer, EmptyState,
+  ConversationComposerActions, ConversationMessage, ConversationProgress, ConversationTranscript, EmptyState,
   Field, FieldGroup, FieldLabel, Icon, Input, InputGroupTextarea, Popover, PopoverContent, PopoverTrigger,
-  ScrollArea, SectionHeader, ShellContentRegion, ShellIconButton,
-  ShellPanelDock, ShellPanelRow, ShellPanelToolbar, ShellSidebarFrame,
-  Stack, StatusBadge, useMediaQuery,
+  SectionHeader, ShellContentRegion, ShellIconButton, ShellPanelRow, Stack, StatusBadge,
 } from "@vxture/design-system";
 import { CHAT_SCOPE_HEADER } from "../chat/types";
+import { ThreePaneWorkspace, useThreePaneWorkspace } from "../framework/page-templates";
 import { ProductHeaderDetails } from "../framework/product-header-details";
 import { useProductSession } from "../session-control";
 import type { ConsultationAnswer } from "./contracts";
@@ -22,8 +21,6 @@ type Conversation = { id: string; project: string; title: string; turns: Turn[];
 type Project = { id: string; name: string };
 const initialProjects: Project[] = [{ id: "supplier", name: "供应商合同研究" }, { id: "policy", name: "制度发布评估" }];
 const inputLimit = CONSULTATION_MAX_LENGTH;
-const projectsLabel = "项目和会话";
-const evidenceLabel = "会话关联信息";
 
 export function ConsultationWorkspace({ scope, live }: { scope: string | null; live: boolean }) {
   const session = useProductSession();
@@ -48,17 +45,11 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
   const [projectsExpanded, setProjectsExpanded] = useState(true);
   const [pending, setPending] = useState<{ id: string; question: string }>();
   const [failure, setFailure] = useState<{ id: string; message: string }>();
-  const desktop = useMediaQuery("(min-width: 1024px)");
-  const [leftOpen, setLeftOpen] = useState(true);
-  const [rightOpen, setRightOpen] = useState(true);
-  const [drawer, setDrawer] = useState<"left" | "right" | null>(null);
+  const panels = useThreePaneWorkspace();
+  const evidenceVisible = panels.desktop ? panels.docked.right : panels.drawer === "right";
   const request = useRef<AbortController | null>(null);
   const transcript = useRef<HTMLDivElement>(null);
   const citationCard = useRef<HTMLDivElement | null>(null);
-  const leftToggle = useRef<HTMLButtonElement>(null);
-  const rightToggle = useRef<HTMLButtonElement>(null);
-  const leftClose = useRef<HTMLButtonElement>(null);
-  const rightClose = useRef<HTMLButtonElement>(null);
   useEffect(() => () => request.current?.abort(), []);
 
   const current = conversations.find(item => item.id === selectedId)!;
@@ -72,16 +63,17 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
   useEffect(() => { if (transcript.current) transcript.current.scrollTop = transcript.current.scrollHeight; }, [selectedId, current.turns.length, waiting]);
   const focusCitation = useCallback((node: HTMLDivElement | null) => {
     citationCard.current = node;
-    if (node && (!desktop || rightOpen)) node.focus();
-  }, [desktop, rightOpen]);
+    if (node && evidenceVisible) requestAnimationFrame(() => {
+      if (citationCard.current === node) node.focus();
+    });
+  }, [evidenceVisible]);
 
   function showDetails(index: number, view: TurnView, source?: string) {
-    if (source && citation === source && turnIndex === index && desktop && rightOpen) citationCard.current?.focus();
+    if (source && citation === source && turnIndex === index && evidenceVisible) citationCard.current?.focus();
     setSelectedTurn(index);
     setTab(view);
     setCitation(source);
-    if (desktop) setRightOpen(true);
-    else setDrawer("right");
+    panels.setPanelOpen("right", true);
   }
 
   function update(id: string, change: (value: Conversation) => Conversation) {
@@ -97,6 +89,7 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
     setSelectedTurn(undefined);
     setCitation(undefined);
     setTab("sources");
+    panels.dismissDrawer("left");
   }
 
   function selectProject(project: string) {
@@ -170,7 +163,6 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
             setSidebarSearch(null);
             setProjectName(null);
             addConversation(current.project);
-            setDrawer(null);
           }} />
           <ShellIconButton icon="search" label="搜索项目和会话" active={sidebarSearch !== null} onClick={() => {
             setProjectName(null);
@@ -209,7 +201,7 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
       <div>
         {visibleConversations.map(item => <ShellPanelRow key={item.id}
           label={item.title} active={item.id === selectedId} aria-pressed={item.id === selectedId} title={item.title} chevron={false}
-          onClick={() => { select(item.id); setDrawer(null); }} />)}
+          onClick={() => select(item.id)} />)}
         {!visibleConversations.length && <EmptyState variant="inline" title="没有匹配的会话" />}
       </div>
     </Stack>
@@ -288,49 +280,22 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
       completed: checked ? [...new Set([...item.completed, key])] : item.completed.filter(value => value !== key),
     }))} />;
 
-  return <div className="flex h-full min-h-0" data-slot="consultation-workspace">
+  return <>
     {project && <ProductHeaderDetails labels={[project.name]} />}
-    {desktop && leftOpen && <ShellSidebarFrame mode="expanded" className="border-e border-stroke-subtle bg-sidebar">
-      <aside aria-label={projectsLabel} className="flex min-h-0 flex-1 flex-col">
-        <ShellPanelToolbar variant="workspace"
-          title={<SidePanelLabel icon="folder">工作区</SidePanelLabel>}
-          actions={<ShellIconButton ref={leftClose} icon="sidebar" label="收起左栏"
-          onClick={() => { setLeftOpen(false); requestAnimationFrame(() => leftToggle.current?.focus()); }} />} />
-        <ScrollArea className="min-h-0 flex-1" scrollbarAppearance="hint">
-          <ShellContentRegion>{projectContent}</ShellContentRegion>
-        </ScrollArea>
-      </aside>
-    </ShellSidebarFrame>}
-    <section aria-label="会话正文" className="flex min-h-0 min-w-0 flex-1 flex-col bg-card">
-      <ShellPanelToolbar title={current.turns.length ? current.title : "专业咨询"} level={1} variant="workspace"
-        titleAside={!live && <StatusBadge tone="neutral">示例数据</StatusBadge>}
-        lead={(!desktop || !leftOpen) && <ShellIconButton ref={leftToggle} icon="sidebar" label="展开项目和会话"
-          onClick={() => { if (desktop) { setLeftOpen(true); requestAnimationFrame(() => leftClose.current?.focus()); } else setDrawer("left"); }} />}
-        actions={(!desktop || !rightOpen) && <ShellIconButton ref={rightToggle} icon="sidebar" iconClassName="-scale-x-100" label="展开会话关联信息"
-          onClick={() => { if (desktop) { setRightOpen(true); requestAnimationFrame(() => rightClose.current?.focus()); } else setDrawer("right"); }} />} />
-      {conversationContent}
-    </section>
-    {desktop && <ShellPanelDock open={rightOpen} aria-label={evidenceLabel}>
-      <ShellPanelToolbar variant="workspace"
-        title={<SidePanelLabel icon="file-text">关联信息</SidePanelLabel>}
-        actions={<ShellIconButton ref={rightClose} icon="x" label="收起右栏"
-        onClick={() => { setRightOpen(false); requestAnimationFrame(() => rightToggle.current?.focus()); }} />} />
-      <ScrollArea className="min-h-0 flex-1" scrollbarAppearance="hint">
-        <ShellContentRegion>{evidenceContent}</ShellContentRegion>
-      </ScrollArea>
-    </ShellPanelDock>}
-    {!desktop && <>
-      <Drawer open={drawer === "left"} side="left" title={projectsLabel} closeLabel="关闭项目和会话" onClose={() => setDrawer(null)}>{projectContent}</Drawer>
-      <Drawer open={drawer === "right"} title={evidenceLabel} closeLabel="关闭会话关联信息" onClose={() => setDrawer(null)}>{evidenceContent}</Drawer>
-    </>}
-  </div>;
-}
-
-function SidePanelLabel({ icon, children }: { icon: "folder" | "file-text"; children: string }) {
-  return <span className="flex items-center gap-2xs text-label-lg text-muted-foreground">
-    <Icon name={icon} size="sm" className="shrink-0" aria-hidden="true" />
-    <span className="truncate">{children}</span>
-  </span>;
+    <ThreePaneWorkspace panels={panels}
+      left={{
+        title: "工作区", icon: "folder", label: "项目和会话", expandLabel: "展开项目和会话",
+        collapseLabel: "收起左栏", closeLabel: "关闭项目和会话", content: projectContent,
+      }}
+      main={{
+        title: current.turns.length ? current.title : "专业咨询", label: "会话正文",
+        titleAside: !live && <StatusBadge tone="neutral">示例数据</StatusBadge>, content: conversationContent,
+      }}
+      right={{
+        title: "关联信息", icon: "file-text", label: "会话关联信息", expandLabel: "展开会话关联信息",
+        collapseLabel: "收起右栏", closeLabel: "关闭会话关联信息", content: evidenceContent,
+      }} />
+  </>;
 }
 
 function newConversation(project: string, id: string): Conversation {

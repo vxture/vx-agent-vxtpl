@@ -9,13 +9,12 @@
 The product Launcher opens the consultation section. Project and conversation
 state lasts until the page is reloaded. The preview labels its sample data and
 does not call the providers. The Framework full-width shell places the product
-header and Launcher above the workspace. The workspace uses the Design System
-sidebar frame on the left edge and panel dock on the right edge. Both collapse
-independently, and the conversation fills the remaining width. Narrow viewports
-open the same side-panel content in Drawers. The global assistant also opens in
-a Drawer on this route so the workspace has one docked right panel.
-An open panel owns its close action. The center toolbar opens either collapsed
-panel. The conversation and composer use the Design System `panel-lg` width
+header and Launcher above the [three-pane workspace](10-app-workspace.md#three-pane-workspace).
+Consultation supplies project and recent conversation controls, the conversation,
+and per-turn evidence and task content. A citation opens the right panel and
+focuses the cited source. On narrow screens, selecting a conversation closes
+the left drawer. The global assistant also opens in a Drawer on this route.
+The conversation and composer use the Design System `panel-lg` width
 token. Composer skills open the knowledge and public search settings, and the
 model display indicates automatic routing during live consultation. Attachment
 and voice controls indicate unavailable capabilities for this example.

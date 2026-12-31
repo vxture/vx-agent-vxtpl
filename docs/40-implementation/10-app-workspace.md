@@ -44,6 +44,27 @@ one through three for the corresponding number of Design System flames. The
 customer shell reads the published value when it renders. Framework handles
 the configuration preview, publication, revision history and restore.
 
+## Three-pane workspace
+
+Register the route with `shell: "full"` in `product-shell-routes.ts` so Framework
+renders its full-width Header above the workspace. Import `ThreePaneWorkspace`
+and `useThreePaneWorkspace` from `app/framework/page-templates.tsx`. Supply the
+three regions as `left`, `main` and `right`, with their content, titles and
+accessible labels. The center toolbar accepts a title accessory and actions.
+Each sidebar supplies its own title icon and control labels.
+
+The desktop sidebars sit on the outer edges and collapse independently. The
+center occupies the remaining width. Sidebars open in DS Drawers below 1024 px.
+The open sidebar contains the collapse control. The center toolbar contains
+the corresponding expand control while the sidebar is collapsed. The left
+surface uses DS `surface-3` in light mode and `background` in dark mode.
+
+Keep drafts, selections and other state that must survive a sidebar remount in
+the product. Use `panels.setPanelOpen("right", true)` to reveal contextual details
+and `panels.dismissDrawer("left")` after a selection that returns to the main
+content. A route with its own docked right sidebar can open the global
+assistant as an overlay, as consultation does.
+
 ## Server integration
 
 - `app/auth` handles customer OIDC, session bootstrap and sign-out.
