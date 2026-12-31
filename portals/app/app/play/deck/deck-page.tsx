@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { manageSubscriptionUrl, subscribeUrl } from "../../entitlement/deeplink";
 import { formatScoreMs } from "../../game/rules";
+import type { GameContext } from "../../game/read-context";
 import { customerNavigation, productRoutes } from "../../framework/product-experience";
 import { SessionExit } from "../../access/session-exit";
 import { GameView, type GameFinish } from "./game-view";
@@ -22,22 +23,7 @@ import "../../styles/emberstorm.css";
 
 const UNLIMITED = -1;
 
-interface Quota {
-  cap: number;
-  usedToday: number;
-  remaining: number;
-  resetsAt: string;
-}
-
-interface GameContext {
-  tier: string | null;
-  cta: "subscribe" | "pay" | "renew" | "none";
-  gates: { play: boolean; history: boolean; leaderboard: boolean; trend: boolean };
-  quota: Quota;
-  season?: { key: string; label: string };
-  best: { scoreMs: number } | null;
-  seasonBest?: { scoreMs: number } | null;
-}
+type Quota = GameContext["quota"];
 
 interface RunTicket {
   runId: string;
@@ -128,9 +114,12 @@ function ArcToggle({ side, folded, onToggle }: { side: "left" | "right"; folded:
   );
 }
 
-export function DeckPage({ destination }: { destination: string }) {
-  const [phase, setPhase] = useState<Phase>("loading");
-  const [ctx, setCtx] = useState<GameContext | null>(null);
+export function DeckPage({ destination, initialContext = null }: {
+  destination: string;
+  initialContext?: GameContext | null;
+}) {
+  const [phase, setPhase] = useState<Phase>(initialContext ? "idle" : "loading");
+  const [ctx, setCtx] = useState<GameContext | null>(initialContext);
   const [ticket, setTicket] = useState<RunTicket | null>(null);
   const [result, setResult] = useState<FinishResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -139,30 +128,33 @@ export function DeckPage({ destination }: { destination: string }) {
   const [epoch, setEpoch] = useState(0);
   const deckRef = useRef<HTMLDivElement>(null);
 
-  const loadContext = useCallback(async () => {
-    const r = await fetch("/api/game", { cache: "no-store" });
-    if (r.status === 401) {
-      setPhase("signed-out");
-      setError(null);
-      window.location.replace(customerNavigation.gateHref(destination));
-      return;
-    }
-    if (!r.ok) {
-      setError(r.status === 403 ? "This workspace cannot access the challenge." : "Challenge context is temporarily unavailable.");
-      return;
-    }
-    const data = (await r.json()) as GameContext;
-    setCtx(data);
-    return data;
-  }, [destination]);
-
   useEffect(() => {
-    loadContext()
-      .then((data) => {
-        if (data) setPhase("idle");
-      })
-      .catch(() => setError("failed to load the challenge context"));
-  }, [loadContext]);
+    if (initialContext) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function loadContext() {
+      const r = await fetch("/api/game", { cache: "no-store", signal });
+      if (signal.aborted) return;
+      if (r.status === 401) {
+        setPhase("signed-out");
+        setError(null);
+        window.location.replace(customerNavigation.gateHref(destination));
+        return;
+      }
+      if (!r.ok) {
+        setError(r.status === 403 ? "This workspace cannot access the challenge." : "Challenge context is temporarily unavailable.");
+        return;
+      }
+      const data = (await r.json()) as GameContext;
+      if (signal.aborted) return;
+      setCtx(data);
+      setPhase("idle");
+    }
+    void loadContext().catch(() => {
+      if (!signal.aborted) setError("Failed to load the challenge context.");
+    });
+    return () => controller.abort();
+  }, [destination, initialContext]);
 
   async function start() {
     setError(null);
@@ -202,11 +194,7 @@ export function DeckPage({ destination }: { destination: string }) {
         window.location.replace(customerNavigation.gateHref(destination));
         return;
       }
-      const body = (await r.json()) as FinishResult & {
-        error?: string;
-        best?: { scoreMs: number } | null;
-        seasonBest?: { scoreMs: number } | null;
-      };
+      const body = (await r.json()) as FinishResult & Pick<GameContext, "best" | "seasonBest"> & { error?: string };
       if (!r.ok) throw new Error(body.error ?? `HTTP ${r.status}`);
       setResult({ outcome: body.outcome, scoreMs: body.scoreMs, isPersonalBest: body.isPersonalBest });
       setCtx((c) =>

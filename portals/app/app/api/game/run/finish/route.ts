@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isCallerError, resolveGameCaller } from "../../../../game/api-caller";
+import { gameBestSummary } from "../../../../game/read-context";
 import { getGameStore } from "../../../../game/store";
 import { isValidScoreMs, outcomeForScore, scoreFitsWallClock, seasonOf } from "../../../../game/rules";
 
@@ -57,9 +58,8 @@ export async function POST(req: Request): Promise<Response> {
   return NextResponse.json({
     outcome,
     scoreMs,
-    best: best?.scoreMs != null ? { scoreMs: best.scoreMs, achievedAt: best.finishedAt } : null,
-    seasonBest:
-      seasonBest?.scoreMs != null ? { scoreMs: seasonBest.scoreMs, achievedAt: seasonBest.finishedAt } : null,
+    best: gameBestSummary(best),
+    seasonBest: gameBestSummary(seasonBest),
     isPersonalBest: best?.id === run.id,
   });
 }
