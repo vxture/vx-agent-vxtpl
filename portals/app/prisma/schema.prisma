@@ -9,7 +9,71 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["vx_provision", "local_authz", "local_usage", "vxtpl_game", "vxtpl_ai"]
+  schemas  = ["vx_provision", "local_authz", "local_usage", "vxtpl_game", "vxtpl_ai", "vxtpl_config"]
+}
+
+model ConfigProfile {
+  partition String
+  level     String
+  scope     String
+  revision  BigInt
+  values    Json
+
+  @@id([partition, level, scope])
+  @@map("config_profile")
+  @@schema("vxtpl_config")
+}
+
+model ConfigVersion {
+  partition      String
+  level          String
+  scope          String
+  revision       BigInt
+  values         Json
+  schemaRevision String   @map("schema_revision")
+  createdAt      DateTime @map("created_at") @db.Timestamptz
+  createdBy      String   @map("created_by")
+  note           String
+  restoredFrom   BigInt?  @map("restored_from")
+  requestId      String   @map("request_id")
+  requestHash    String   @map("request_hash")
+  authorityStamp String   @map("authority_stamp")
+
+  @@id([partition, level, scope, revision])
+  @@unique([partition, createdBy, requestId])
+  @@map("config_version")
+  @@schema("vxtpl_config")
+}
+
+model ConfigPreview {
+  partition   String
+  level       String
+  scope       String
+  token       String   @db.Uuid
+  fingerprint String
+  subject     String
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz
+
+  @@id([partition, token])
+  @@index([expiresAt], map: "config_preview_expiry")
+  @@map("config_preview")
+  @@schema("vxtpl_config")
+}
+
+model ConfigAuditOutbox {
+  partition      String
+  level          String
+  scope          String
+  revision       BigInt
+  subject        String
+  requestId      String   @map("request_id")
+  authorityStamp String   @map("authority_stamp")
+  createdAt      DateTime @map("created_at") @db.Timestamptz
+  plane          String   @default("workforce")
+
+  @@id([partition, level, scope, revision])
+  @@map("config_audit_outbox")
+  @@schema("vxtpl_config")
 }
 
 model AiScopeState {

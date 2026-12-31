@@ -20,8 +20,11 @@ Set product branding in the shared brand module. Set the home mode
 and settings through `app/framework/`. Product components use Design System
 and the Framework shell.
 
-Launcher entries can set a recommendation level from one to three. The route
-catalog maps that level to Design System flame tags. Emberstorm uses level two.
+In Operations, open Product configuration / Basic settings to publish the
+Emberstorm recommendation. The default is two. Set zero to hide the mark, or
+one through three for the corresponding number of Design System flames. The
+customer shell reads the published value when it renders. Framework handles
+the configuration preview, publication, revision history and restore.
 
 ## Server integration
 

@@ -9,7 +9,8 @@ export const runtime = "nodejs";
 // Resolve required columns and the service role's read grants without reading product rows.
 const SCHEMA_CHECK = "SELECT (SELECT expires_at FROM vxtpl_ai.attachment WHERE false), "
   + "(SELECT next_attempt_at FROM local_usage.raw WHERE false), "
-  + "(SELECT version FROM vxtpl_ai.scope_state WHERE false)";
+  + "(SELECT version FROM vxtpl_ai.scope_state WHERE false), "
+  + "(SELECT revision FROM vxtpl_config.config_profile WHERE false)";
 
 let dependencyProbe: { until: number; result: Promise<boolean> } | undefined;
 

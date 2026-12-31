@@ -9,6 +9,7 @@ import { Banner, Button, ShellIconButton, ShellPanelToolbar, Stack } from "@vxtu
 import { ProductApplicationShell, shellSession } from "../framework/product-shell";
 import { openAssistantQuery, productRoutes } from "../framework/product-experience";
 import { productShellRoute } from "../framework/product-shell-routes";
+import type { RecommendationLevel } from "../operations/launcher-settings";
 import { ProductSession, useProductSession, type ProductSessionState } from "../session-control";
 import { DurableAssistantCanvas, DurableAssistantPanel, useDurableAssistant } from "./durable-assistant";
 import { ChatWorkspaceAccess, type WorkspaceAccess } from "./workspace-access";
@@ -22,11 +23,12 @@ const localShellSnapshot = {
   workspace: { organizationName: null, organizationShortName: null, workspaceName: "本地工作空间" },
 } satisfies SessionSnapshot;
 
-export function AssistantFrame({ children, developerPreview, localWorkspace, initialSession }: {
+export function AssistantFrame({ children, developerPreview, localWorkspace, initialSession, recommendation }: {
   children: ReactNode;
   developerPreview?: boolean;
   localWorkspace?: { tier: string | null } | null;
   initialSession?: ProductSessionState;
+  recommendation?: RecommendationLevel;
 }) {
   const [open, setOpen] = useState(false);
   const [started, setStarted] = useState(false);
@@ -61,7 +63,7 @@ export function AssistantFrame({ children, developerPreview, localWorkspace, ini
     onRecoveryDismiss={standalone ? undefined : () => setOpen(false)}>
     {workspace => <ProductSession key={initialSession?.shellSnapshot?.scopeKey} revision={workspace.revision} initialSession={initialSession}>
       <AssistantSurface access={workspace} standalone={standalone} enabled={started || show} developerPreview={developerPreview}
-        localWorkspace={localWorkspace}
+        localWorkspace={localWorkspace} recommendation={recommendation}
         returnTo={returnTo} open={show}
         onOpenChange={next => { setOpen(next); if (next) setStarted(true); }}>
         {children}
@@ -70,7 +72,7 @@ export function AssistantFrame({ children, developerPreview, localWorkspace, ini
   </ChatWorkspaceAccess>;
 }
 
-function AssistantSurface({ access, children, standalone, enabled, returnTo, open, onOpenChange, developerPreview, localWorkspace }: {
+function AssistantSurface({ access, children, standalone, enabled, returnTo, open, onOpenChange, developerPreview, localWorkspace, recommendation }: {
   access: WorkspaceAccess;
   children: ReactNode;
   standalone: boolean;
@@ -80,6 +82,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
   onOpenChange: (open: boolean) => void;
   developerPreview?: boolean;
   localWorkspace?: { tier: string | null } | null;
+  recommendation?: RecommendationLevel;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -109,7 +112,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
 
   return (
     <ProductApplicationShell snapshot={snapshot} accountUser={session?.user} sampleAccount={snapshot === localShellSnapshot ? localWorkspace ?? null : null}
-      developerPreview={developerPreview}
+      developerPreview={developerPreview} recommendation={recommendation}
       assistant={{ open, onOpenChange: next => {
         if (standalone) goBack();
         else onOpenChange(next);

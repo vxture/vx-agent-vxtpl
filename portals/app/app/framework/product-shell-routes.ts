@@ -6,12 +6,12 @@ import { productExperience, productRoutes, showTenantPlatformOverview } from "./
 import { managementPages, previewModule } from "./preview-catalog";
 import { settingsModule, settingsSidebarSections, settingsTitle } from "./settings-catalog";
 import { operationsCatalog } from "../operations/catalog";
+import { defaultRecommendation, recommendationTags, type RecommendationLevel } from "../operations/launcher-settings";
 
 type Page = ProductPageDefinition & {
   readonly launcher?: {
     readonly placement?: "shortcut" | "new-tab";
     readonly icon?: IconName;
-    readonly recommendation?: 1 | 2 | 3;
   };
 };
 type CatalogDefinition = Omit<ProductCatalogDefinition, "modules"> & {
@@ -28,7 +28,7 @@ const baseCustomerPages: Page[] = [
   { id: "assistant", label: "\u8d85\u7ea7\u5c0f\u5f71", icon: "workspace", description: "\u6253\u5f00\u534f\u4f5c\u753b\u5e03\u548c\u5bf9\u8bdd", href: productRoutes.assistant, kind: "workspace", shell: "focus", launcher: { placement: "shortcut" } },
 ];
 if (productExperience.example?.href === productRoutes.play) {
-  baseCustomerPages.push({ id: "play", label: productExperience.example.label, icon: "play", description: "开始 Emberstorm 挑战", href: productRoutes.play, kind: "execution", shell: "full", launcher: { placement: "new-tab", recommendation: 2 } });
+  baseCustomerPages.push({ id: "play", label: productExperience.example.label, icon: "play", description: "开始 Emberstorm 挑战", href: productRoutes.play, kind: "execution", shell: "full", launcher: { placement: "new-tab" } });
 }
 
 function project(definition: CatalogDefinition) {
@@ -43,18 +43,7 @@ function project(definition: CatalogDefinition) {
     const sidebarItems = group.pages.map(page => {
       const icon = page.icon as IconName;
       const launcher = launcherByPage.get(page.id);
-      const recommendation = launcher?.recommendation;
-      const item: ProductLauncherItem = {
-        key: page.id,
-        icon: launcher?.icon ?? icon,
-        ...(recommendation ? {
-          tags: Array.from({ length: recommendation }, (_, index) => ({
-            key: `recommendation-${index + 1}`,
-            label: "",
-            hot: true,
-          })),
-        } : {}),
-      };
+      const item = { key: page.id, icon: launcher?.icon ?? icon };
       if (launcher?.placement === "shortcut") launcherShortcuts.push(item);
       else items.push(launcher?.placement === "new-tab" ? { ...item, newTab: true } : item);
       return { label: page.label, href: page.href, icon };
@@ -83,9 +72,16 @@ const layouts = {
 };
 const preview = project({ ...customerCatalog, modules: [...customerCatalog.modules, previewModule] });
 
-export function productShellRoute(plane: Plane, pathname: string, developerPreview = false) {
+export function productShellRoute(plane: Plane, pathname: string, developerPreview = false, recommendation: RecommendationLevel = defaultRecommendation) {
   const isPreview = plane === "customer" && developerPreview;
-  const { catalog, ...navigation } = isPreview ? preview : layouts[plane];
+  const { catalog, ...layout } = isPreview ? preview : layouts[plane];
+  const navigation = plane === "workforce" || recommendation === 0 ? layout : {
+    ...layout,
+    launcherGroups: layout.launcherGroups.map(group => ({ ...group, items: group.items.map(item => item.key === "play" ? {
+      ...item,
+      tags: recommendationTags(recommendation),
+    } : item) })),
+  };
   const home = catalog.home!.href;
   if (plane === "customer" && pathname.startsWith(`${productRoutes.work}/`)) {
     return { home, ...navigation, activePath: productRoutes.work, page: workRecord };

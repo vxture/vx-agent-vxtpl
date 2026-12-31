@@ -49,6 +49,20 @@ export function mountRegisteredProductPlanes(input: {
               const context = await app.requirePermission(request, permission);
               return context && { sessionId: context.id, revision: context.association.revision };
             },
+            async configurationAccess(request: Request, permission, resource) {
+              try {
+                const context = await app.requirePermission(request, permission, resource);
+                if (!context) return null;
+                const { association } = context;
+                const fact = await workforce.permissions(association, permission, resource).current();
+                if (fact.platformEligibility !== "allowed" || !fact.actions?.includes(permission)) return null;
+                return { subject: association.subject, sessionId: context.id,
+                  stamp: JSON.stringify([association.revision, fact.roleRevision]) };
+              } catch (error) {
+                if (error instanceof WorkforceError && error.code === "denied") return null;
+                throw error;
+              }
+            },
             async readWorkforceDirectory(request: Request) {
               try {
                 const directory = await app.members(request);

@@ -3,6 +3,13 @@ import type { ProductPlane, ProductRegistration, ProductRegistrationSource } fro
 
 /** Narrow product adapter; shared Framework runtime owns tokens, association and permissions. */
 export type IntegrationPermission = "integration.read" | "integration.execute";
+export type ConfigurationPermission = "configuration.read" | "configuration.manage";
+
+export interface ConfigurationAccess {
+  readonly subject: string;
+  readonly sessionId: string;
+  readonly stamp: string;
+}
 
 export interface ProductPlaneRuntime {
   owns(request: Request): boolean;
@@ -10,6 +17,7 @@ export interface ProductPlaneRuntime {
   dispose(): void;
   serverContext?(request: Request): Promise<ProductServerContext | null>;
   integrationAccess?(request: Request, permission: IntegrationPermission): Promise<{ readonly sessionId: string; readonly revision: string } | null>;
+  configurationAccess?(request: Request, permission: ConfigurationPermission, resource: string): Promise<ConfigurationAccess | null>;
   readWorkforceDirectory?(request: Request): Promise<WorkforceDirectory>;
 }
 export type WorkforceDirectory =
@@ -69,6 +77,15 @@ export function createProductPlaneHost(source: ProductRegistrationSource) {
         scopeKey: createHash("sha256").update(JSON.stringify([registration.namespace, access.sessionId, access.revision])).digest("hex"),
         generation: registration.generation,
       };
+    },
+    async workforceConfigurationAccess(request: Request, permission: ConfigurationPermission, resource: string) {
+      const entry = mounted.get("workforce");
+      if (!entry?.runtime.configurationAccess || !source.current(entry.registration) || !entry.runtime.owns(request)) {
+        throw Error("Workforce configuration runtime unavailable");
+      }
+      const access = await entry.runtime.configurationAccess(request, permission, resource);
+      if (!source.current(entry.registration) || mounted.get("workforce") !== entry) throw Error("Workforce registration changed");
+      return access;
     },
     async readWorkforceDirectory(request: Request): Promise<WorkforceDirectory> {
       const entry = mounted.get("workforce");
