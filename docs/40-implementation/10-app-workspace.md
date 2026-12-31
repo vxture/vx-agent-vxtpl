@@ -24,6 +24,11 @@ Use Launcher to switch product sections. Side navigation belongs to the
 current domain, such as customer settings. The product wordmark uses 18 px
 across application and entry headers. The public platform wordmark uses 24 px.
 The tenant picker and its data loading are enabled on the product home only.
+On customer subpages the Framework header region uses the selected Launcher
+entry's label. Detail routes use their owning entry. A page may render
+`ProductHeaderDetails` with ordered display labels such as its current project.
+Consultation supplies its selected project. Pages without additional labels
+show the section alone.
 The release checklist demonstrates
 a Framework detail page with a Design System table and a right-hand detail
 panel. Selecting a check updates its criteria, evidence, and confirmation
@@ -38,6 +43,31 @@ Emberstorm recommendation. The default is two. Set zero to hide the mark, or
 one through three for the corresponding number of Design System flames. The
 customer shell reads the published value when it renders. Framework handles
 the configuration preview, publication, revision history and restore.
+
+## Three-pane workspace
+
+Register the route with `shell: "full"` in `product-shell-routes.ts` so Framework
+renders its full-width Header above the workspace. Import `ThreePaneWorkspace`
+and `useThreePaneWorkspace` from `app/framework/page-templates.tsx`. Supply the
+three regions as `left`, `main` and `right`, with their content, titles and
+accessible labels. The center toolbar accepts a title accessory and actions.
+Each sidebar supplies its own title icon and control labels.
+
+The desktop sidebars sit on the outer edges and collapse independently. The
+center occupies the remaining width. Sidebars open in DS Drawers below 1024 px.
+The open sidebar contains the collapse control. The center toolbar contains
+the corresponding expand control while the sidebar is collapsed. The left
+surface uses DS `surface-3` in light mode and `background` in dark mode.
+
+Keep drafts, selections and other state that must survive a sidebar remount in
+the product. Use `panels.setPanelOpen("right", true)` to reveal contextual details
+and `panels.dismissDrawer("left")` after a selection that returns to the main
+content. A route with its own docked right sidebar can open the global
+assistant as an overlay. The development catalogue at `/system/frameworks`
+links to `/system/frameworks/three-pane`, which uses release navigation on the
+left and a sample assistant on the right. Consultation uses projects and recent
+conversations on the left and turn-specific sources and tasks on the right.
+See the [platform proposal](../80-liaison/160-2612312009-three-pane-workspace-proposal.md) for the acceptance cases.
 
 ## Server integration
 
