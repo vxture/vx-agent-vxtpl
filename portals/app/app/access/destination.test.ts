@@ -45,7 +45,7 @@ test("gate destinations cannot point to another gate, authentication, APIs or an
 test("a successful return can open a page that checks product access", () => {
   for (const path of [
     "/home?assistant=open", "/home/work/record-1?page=2#recent", "/play", "/settings",
-    "/settings/roles?tab=product&filter=a%26b", "/settings/workspace#current",
+    "/settings/roles?tab=product&filter=a%26b", "/settings/workspace#current", "/home/release-checklist",
   ]) {
     const login = new URL(gateSignInRedirect("signin", path, {})!, "https://product.invalid");
     assert.equal(protectedLoginDestination(login.searchParams.get("returnTo")!), path);

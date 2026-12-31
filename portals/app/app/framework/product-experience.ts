@@ -29,6 +29,7 @@ export const productRoutes = {
   entitlementMatrix: "/entitlement-matrix",
   help: "/help",
   activity: "/home/activity",
+  releaseChecklist: "/home/release-checklist",
   settings: "/settings",
   frameworks: "/system/frameworks",
 } as const;

@@ -53,13 +53,6 @@ export default async function WorkspaceHome({ searchParams }: { searchParams: Pr
             ...(example ? [{ id: "challenge", title: example.label, icon: "play" as const, href: example.href }] : []),
           ],
         }}
-        shortcuts={{
-          title: "快捷入口",
-          items: [
-            { id: "history", title: "全部工作", icon: "clock-counter-clockwise", href: productRoutes.work },
-            { id: "access", title: "权益规则示例", icon: "chart-bar", href: productRoutes.entitlementMatrix },
-          ],
-        }}
         recommendedAgents={{
           title: "相关智能体",
           items: [{ id: "assistant", name: "小影", description: "梳理思路、查找资料和拆解任务。", href: productRoutes.assistant }],

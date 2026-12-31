@@ -18,13 +18,14 @@ type CatalogDefinition = Omit<ProductCatalogDefinition, "modules"> & {
   readonly modules: readonly (Omit<ProductCatalogDefinition["modules"][number], "pages"> & { readonly pages: readonly Page[] })[];
 };
 const workRecord = {
-  id: "work-record", kind: "detail", shell: "workspace",
+  id: "work-record", kind: "detail", shell: "page",
 } as const;
 
 const baseCustomerPages: Page[] = [
   { id: "home", label: "工作总览", icon: "home", description: "工作概况与最近的挑战", href: productRoutes.home, kind: "home", shell: "home", launcher: { placement: "shortcut", icon: "squares-four" } },
-  { id: "work", label: "全部工作", icon: "clock-counter-clockwise", description: "查看当前工作空间的挑战记录", href: productRoutes.work, kind: "collection", shell: "workspace" },
-  { id: "activity", label: "最近活动", icon: "graph", description: "查看近期挑战活动及对应结果", href: productRoutes.activity, kind: "monitor", shell: "workspace" },
+  { id: "work", label: "全部工作", icon: "clock-counter-clockwise", description: "查看当前工作空间的挑战记录", href: productRoutes.work, kind: "collection", shell: "page" },
+  { id: "activity", label: "最近活动", icon: "graph", description: "查看近期挑战活动及对应结果", href: productRoutes.activity, kind: "monitor", shell: "page" },
+  { id: "release-checklist", label: "发布检查", icon: "list-checks", description: "查看交付前的检查项及处理结果", href: productRoutes.releaseChecklist, kind: "workspace", shell: "page" },
   { id: "assistant", label: "\u8d85\u7ea7\u5c0f\u5f71", icon: "workspace", description: "\u6253\u5f00\u534f\u4f5c\u753b\u5e03\u548c\u5bf9\u8bdd", href: productRoutes.assistant, kind: "workspace", shell: "focus", launcher: { placement: "shortcut" } },
 ];
 if (productExperience.example?.href === productRoutes.play) {
@@ -38,20 +39,18 @@ function project(definition: CatalogDefinition) {
   ));
   const launcherShortcuts: ProductLauncherItem[] = [];
   const launcherGroups: ProductLauncherGroup[] = [];
-  const sections: ShellNavSection[] = catalog.groups.map(group => {
+  for (const group of catalog.groups) {
     const items: ProductLauncherItem[] = [];
-    const sidebarItems = group.pages.map(page => {
+    for (const page of group.pages) {
       const icon = page.icon as IconName;
       const launcher = launcherByPage.get(page.id);
       const item = { key: page.id, icon: launcher?.icon ?? icon };
       if (launcher?.placement === "shortcut") launcherShortcuts.push(item);
       else items.push(launcher?.placement === "new-tab" ? { ...item, newTab: true } : item);
-      return { label: page.label, href: page.href, icon };
-    });
+    }
     if (items.length) launcherGroups.push({ key: group.id, label: group.label, items });
-    return { id: group.id, title: group.label, items: sidebarItems };
-  });
-  return { catalog, sections, launcherShortcuts, launcherGroups, destinations: catalog.navigation };
+  }
+  return { catalog, launcherShortcuts, launcherGroups, destinations: catalog.navigation };
 }
 
 const customerCatalog: CatalogDefinition = {
@@ -90,8 +89,7 @@ export function productShellRoute(plane: Plane, pathname: string, developerPrevi
   if ("moduleId" in page && page.moduleId === settingsModule.id) {
     return {
       home, ...navigation,
-      sections: settingsSidebarSections,
-      sidebarDomain: { id: "settings", domainName: settingsTitle },
+      sidebar: { sections: settingsSidebarSections, id: "settings", domainName: settingsTitle },
       activePath: pathname,
       page,
     };
@@ -102,7 +100,7 @@ export function productShellRoute(plane: Plane, pathname: string, developerPrevi
     { id: "framework-examples", title: "Examples", items: [
       { href: productRoutes.frameworks, label: "Framework catalogue", icon: "squares-four" },
     ] },
-  ] : isPreview ? navigation.sections.filter(section => section.id === previewModule.id) : navigation.sections;
+  ] : [];
   const activePath = management ? pathname : catalog.active(pathname)?.href ?? pathname;
-  return { home, ...navigation, sections, activePath, page };
+  return { home, ...navigation, activePath, page, ...(management ? { sidebar: { sections, id: "management" } } : {}) };
 }
