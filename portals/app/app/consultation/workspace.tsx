@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  Banner, Button, Card, ConversationComposer,
+  Banner, Button, Collapsible, CollapsibleContent, CollapsibleTrigger, ConversationComposer,
   ConversationComposerActions, ConversationMessage, ConversationProgress, ConversationTranscript, Drawer, EmptyState,
   Field, FieldGroup, FieldLabel, Icon, Input, InputGroupTextarea, Popover, PopoverContent, PopoverTrigger,
   ScrollArea, SectionHeader, ShellContentRegion, ShellIconButton,
-  ShellPanelDock, ShellPanelRow, ShellPanelSection, ShellPanelToolbar, ShellSidebarFrame,
+  ShellPanelDock, ShellPanelRow, ShellPanelToolbar, ShellSidebarFrame,
   Stack, StatusBadge, useMediaQuery,
 } from "@vxture/design-system";
 import { CHAT_SCOPE_HEADER } from "../chat/types";
@@ -45,6 +45,7 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
   const [citation, setCitation] = useState<string>();
   const [projectName, setProjectName] = useState<string | null>(null);
   const [sidebarSearch, setSidebarSearch] = useState<string | null>(null);
+  const [projectsExpanded, setProjectsExpanded] = useState(true);
   const [pending, setPending] = useState<{ id: string; question: string }>();
   const [failure, setFailure] = useState<{ id: string; message: string }>();
   const desktop = useMediaQuery("(min-width: 1024px)");
@@ -64,7 +65,7 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
   const project = projects.find(item => item.id === current.project);
   const searchTerm = sidebarSearch?.trim().toLowerCase() ?? "";
   const visibleProjects = projects.filter(item => item.name.toLowerCase().includes(searchTerm));
-  const visibleConversations = conversations.filter(item => item.project === current.project && item.title.toLowerCase().includes(searchTerm));
+  const visibleConversations = conversations.filter(item => item.title.toLowerCase().includes(searchTerm));
   const waiting = pending?.id === current.id;
   const turnIndex = selectedTurn ?? current.turns.length - 1;
   const result = current.turns[turnIndex]?.answer;
@@ -88,6 +89,10 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
   }
 
   function select(id: string) {
+    setConversations(items => {
+      const index = items.findIndex(item => item.id === id);
+      return index > 0 ? [items[index], ...items.slice(0, index), ...items.slice(index + 1)] : items;
+    });
     setSelectedId(id);
     setSelectedTurn(undefined);
     setCitation(undefined);
@@ -103,7 +108,7 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
 
   function addConversation(project: string) {
     const item = newConversation(project, crypto.randomUUID());
-    setConversations(items => [...items, item]);
+    setConversations(items => [item, ...items]);
     select(item.id);
   }
 
@@ -153,15 +158,14 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
   }
 
   const projectContent = <Stack gap="md">
-    <ShellPanelSection divided={false}>
-      <SectionHeader title="项目" family="title" size="sm" level={3} divider={false} className="group"
-        action={<div role="group" aria-label="项目操作"
-          className={`flex shrink-0 items-center gap-2xs ${sidebarSearch === null && projectName === null
-            ? "pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100" : ""}`}>
-          <ShellIconButton icon="plus" label="新建项目" active={projectName !== null} onClick={() => {
-            setSidebarSearch(null);
-            setProjectName(value => value === null ? "" : null);
-          }} />
+    <Collapsible open={projectsExpanded} onOpenChange={setProjectsExpanded}>
+      <div className="flex items-center justify-between gap-xs">
+        <h3>
+          <CollapsibleTrigger render={<Button type="button" variant="ghost" className="px-xs text-label-lg text-muted-foreground" />}>
+            项目<Icon name={projectsExpanded ? "chevron-down" : "chevron-right"} size="xs" aria-hidden="true" />
+          </CollapsibleTrigger>
+        </h3>
+        <div role="group" aria-label="项目操作" className="flex shrink-0 items-center gap-2xs">
           <ShellIconButton icon="chat-circle" label="新建会话" onClick={() => {
             setSidebarSearch(null);
             setProjectName(null);
@@ -171,34 +175,44 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
           <ShellIconButton icon="search" label="搜索项目和会话" active={sidebarSearch !== null} onClick={() => {
             setProjectName(null);
             setSidebarSearch(value => value === null ? "" : null);
+            setProjectsExpanded(true);
           }} />
-        </div>} />
+          <ShellIconButton icon="plus" label="新建项目" active={projectName !== null} onClick={() => {
+            setSidebarSearch(null);
+            setProjectName(value => value === null ? "" : null);
+            setProjectsExpanded(true);
+          }} />
+        </div>
+      </div>
       {sidebarSearch !== null && <Input type="search" autoFocus aria-label="搜索项目和会话" placeholder="搜索项目和会话"
         value={sidebarSearch} onChange={event => setSidebarSearch(event.target.value)} />}
-      {projectName !== null && <form onSubmit={addProject}>
-        <Stack gap="xs">
-          <Input aria-label="项目名称" autoFocus value={projectName} maxLength={40} onChange={event => setProjectName(event.target.value)} />
-          <div className="flex flex-wrap gap-xs"><Button size="sm" type="submit" disabled={!projectName.trim()}>创建</Button><Button size="sm" variant="ghost" type="button" onClick={() => setProjectName(null)}>取消</Button></div>
-        </Stack>
-      </form>}
-      <Stack gap="xs">
+      <CollapsibleContent>
+        {projectName !== null && <form onSubmit={addProject}>
+          <Stack gap="xs">
+            <Input aria-label="项目名称" autoFocus value={projectName} maxLength={40} onChange={event => setProjectName(event.target.value)} />
+            <div className="flex flex-wrap gap-xs">
+              <Button size="sm" type="submit" disabled={!projectName.trim()}>创建</Button>
+              <Button size="sm" variant="ghost" type="button" onClick={() => setProjectName(null)}>取消</Button>
+            </div>
+          </Stack>
+        </form>}
         {visibleProjects.map(project => {
           const active = project.id === current.project;
-          const count = conversations.filter(item => item.project === project.id).length;
-          return <Card key={project.id} className="min-w-0 gap-0 p-2xs">
-            <ShellPanelRow icon={active ? "folder-open" : "folder"} label={project.name} value={count}
-              active={active} aria-pressed={active} title={project.name} chevron={false} onClick={() => selectProject(project.id)} />
-          </Card>;
+          return <ShellPanelRow key={project.id} icon={active ? "folder-open" : "folder"} label={project.name}
+            active={active} aria-pressed={active} title={project.name} chevron={false} onClick={() => selectProject(project.id)} />;
         })}
         {!visibleProjects.length && <EmptyState variant="inline" title="没有匹配的项目" />}
-      </Stack>
-    </ShellPanelSection>
-    <ShellPanelSection title="项目会话" divided={false}>
-      {visibleConversations.map(item => <ShellPanelRow key={item.id} icon="chat-circle"
-        label={item.title} active={item.id === selectedId} aria-pressed={item.id === selectedId} title={item.title} chevron={false}
-        onClick={() => { select(item.id); setDrawer(null); }} />)}
-      {!visibleConversations.length && <EmptyState variant="inline" title="当前项目没有匹配的会话" />}
-    </ShellPanelSection>
+      </CollapsibleContent>
+    </Collapsible>
+    <Stack gap="xs">
+      <SectionHeader title={<span className="text-muted-foreground">最近</span>} family="title" size="sm" level={3} divider={false} className="px-xs" />
+      <div>
+        {visibleConversations.map(item => <ShellPanelRow key={item.id}
+          label={item.title} active={item.id === selectedId} aria-pressed={item.id === selectedId} title={item.title} chevron={false}
+          onClick={() => { select(item.id); setDrawer(null); }} />)}
+        {!visibleConversations.length && <EmptyState variant="inline" title="没有匹配的会话" />}
+      </div>
+    </Stack>
   </Stack>;
 
   const conversationContent = <>

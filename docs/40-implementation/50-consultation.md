@@ -2,7 +2,7 @@
 
 | Area | Behavior |
 | --- | --- |
-| Left | Project cards show the selected project and conversation counts. Open conversations from the selected project's list. |
+| Left | A collapsible project list with create and search actions. Recent conversations span projects and are ordered by last opened. |
 | Center | Ask a question, see retrieval progress, and read the cited answer. The transcript and composer share the same reading width. |
 | Right | Source cards show origin, excerpt, citation and version. The tasks view shows the selected turn's checklist and completion count. |
 
