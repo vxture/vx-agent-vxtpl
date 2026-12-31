@@ -1,61 +1,11 @@
 import { NextResponse } from "next/server";
-import { canUseFeature, minTierFor } from "../../entitlement/capability";
-import { ctaFor } from "../../entitlement/types";
 import { isCallerError, resolveGameEntitledCaller } from "../../game/api-caller";
-import { getGameStore } from "../../game/store";
-import {
-  QUALIFY_MS,
-  dailyRunCap,
-  nextUtcMidnight,
-  remainingRuns,
-  seasonOf,
-  utcDayStart,
-} from "../../game/rules";
+import { readGameContext } from "../../game/read-context";
 
-// Return remaining quota and personal bests for the current season and all time.
 export const dynamic = "force-dynamic";
 
 export async function GET(): Promise<Response> {
   const caller = await resolveGameEntitledCaller();
   if (isCallerError(caller)) return NextResponse.json({ error: caller.error }, { status: caller.status });
-
-  const { entitlement } = caller;
-  const store = getGameStore();
-  const now = new Date();
-  const season = seasonOf(now);
-
-  const cap = dailyRunCap(entitlement);
-  const usedToday = await store.countStartedSince(caller.workspaceId, caller.sub, utcDayStart(now));
-  const [[best], [seasonBest]] = await Promise.all([
-    store.bestFinished(caller.workspaceId, caller.sub, 1),
-    store.bestFinished(caller.workspaceId, caller.sub, 1, season.start),
-  ]);
-
-  return NextResponse.json({
-    tier: entitlement.tier,
-    cta: ctaFor(entitlement),
-    qualifyMs: QUALIFY_MS,
-    gates: {
-      play: canUseFeature(entitlement, "game:play"),
-      history: canUseFeature(entitlement, "game:history"),
-      leaderboard: canUseFeature(entitlement, "game:leaderboard"),
-      trend: canUseFeature(entitlement, "game:trend"),
-    },
-    requiredTiers: {
-      unlimitedRuns: minTierFor("game:unlimited-runs"),
-      history: minTierFor("game:history"),
-      leaderboard: minTierFor("game:leaderboard"),
-      trend: minTierFor("game:trend"),
-    },
-    quota: {
-      cap, // -1 = unlimited
-      usedToday,
-      remaining: remainingRuns(cap, usedToday),
-      resetsAt: nextUtcMidnight(now).toISOString(),
-    },
-    season: { key: season.key, label: season.label },
-    best: best?.scoreMs != null ? { scoreMs: best.scoreMs, achievedAt: best.finishedAt } : null,
-    seasonBest:
-      seasonBest?.scoreMs != null ? { scoreMs: seasonBest.scoreMs, achievedAt: seasonBest.finishedAt } : null,
-  });
+  return NextResponse.json(await readGameContext(caller));
 }
