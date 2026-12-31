@@ -3,7 +3,7 @@ import { effectiveConfiguration, type ConfigurationValues } from "@vxturestudio/
 import { BRAND } from "@vxtpl/shared/brand";
 import type { ProductRegistration } from "../product-host/registration";
 import { productRegistrations } from "../product-host/runtime";
-import { defaultRecommendation, launcherRegistry, launcherTarget, recommendationKey, recommendationLevel } from "./launcher-settings";
+import { defaultRecommendation, hasLauncherRecommendation, launcherRegistry, launcherTarget, recommendationKey, recommendationLevel } from "./launcher-settings";
 
 let pool: Pool | undefined;
 
@@ -22,6 +22,7 @@ export async function launcherConfigurationStore() {
 }
 
 export async function readLauncherRecommendation() {
+  if (!hasLauncherRecommendation) return 0;
   const workforce = productRegistrations.read("workforce");
   if (workforce.status !== "ready" || !process.env.DATABASE_URL) return defaultRecommendation;
   try {

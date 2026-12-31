@@ -29,7 +29,7 @@ apply_and_record() {
   } | run
 }
 list_tables() {
-  run -c "SELECT table_schema||'.'||table_name FROM information_schema.tables WHERE table_schema IN ('vx_provision','local_authz','local_usage','vxtpl_ai','vxtpl_game') ORDER BY 1;"
+  run -c "SELECT table_schema||'.'||table_name FROM information_schema.tables WHERE table_schema IN ('vx_provision','local_authz','local_usage','vxtpl_ai','vxtpl_config','vxtpl_game') ORDER BY 1;"
 }
 
 check_legacy_0003() {

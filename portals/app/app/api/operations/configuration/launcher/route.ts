@@ -1,6 +1,6 @@
 import { acceptsBrowserOrigin } from "../../../../auth/lib/request-origin";
 import { launcherConfigurationStore, launcherPartition } from "../../../../operations/launcher-configuration.server";
-import { launcherConfigurationPath, launcherRegistry, launcherTarget, recommendationKey } from "../../../../operations/launcher-settings";
+import { hasLauncherRecommendation, launcherConfigurationPath, launcherRegistry, launcherTarget, recommendationKey } from "../../../../operations/launcher-settings";
 import { productPlanes, productRegistrations } from "../../../../product-host/runtime";
 import { launcherWorkflowContext } from "../../../../operations/launcher-workforce.server";
 
@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 async function handle(request: Request) {
   const reply = (body: object, status = 200) => Response.json(body, { status, headers: { "cache-control": "private, no-store" } });
+  if (!hasLauncherRecommendation) return reply({ code: "not_found" }, 404);
   const read = productRegistrations.read("workforce");
   if (read.status !== "ready") return reply({ code: "unavailable" }, 503);
   const { registration } = read;

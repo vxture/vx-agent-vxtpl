@@ -1,5 +1,7 @@
 import { defineConfigurationRegistry } from "@vxturestudio/app-framework/contracts";
+import { productExperience, productRoutes } from "../framework/product-experience";
 
+export const hasLauncherRecommendation = productExperience.example?.href === productRoutes.play;
 export const launcherTarget = { level: "product", scope: "launcher" } as const;
 export const launcherConfigurationPath = "/api/operations/configuration/launcher";
 export const recommendationKey = "launcher.emberstorm.recommendation";
