@@ -184,6 +184,7 @@ export function DeckPage({ destination, initialContext = null }: {
   async function finish(f: GameFinish) {
     if (!ticket) return;
     setPhase("submitting");
+    let failureMessage = "Could not confirm that the score was saved.";
     try {
       const r = await fetch("/api/game/run/finish", {
         method: "POST",
@@ -194,17 +195,18 @@ export function DeckPage({ destination, initialContext = null }: {
         window.location.replace(customerNavigation.gateHref(destination));
         return;
       }
-      const body = (await r.json()) as FinishResult & Pick<GameContext, "best" | "seasonBest"> & { error?: string };
-      if (!r.ok) throw new Error(body.error ?? `HTTP ${r.status}`);
+      const body = (await r.json()) as FinishResult & Partial<Pick<GameContext, "best" | "seasonBest">> & { error?: string };
+      if (!r.ok) {
+        if (r.status < 500 && body.error) failureMessage = body.error;
+        throw new Error(failureMessage);
+      }
       setResult({ outcome: body.outcome, scoreMs: body.scoreMs, isPersonalBest: body.isPersonalBest });
       setCtx((c) =>
         c ? { ...c, best: body.best ?? c.best, seasonBest: body.seasonBest ?? c.seasonBest } : c,
       );
-    } catch (err) {
-      // The run still happened for the player; show their score with the
-      // recording failure attached rather than pretending nothing occurred.
+    } catch {
       setResult({ outcome: f.outcome, scoreMs: f.scoreMs, isPersonalBest: false });
-      setError(err instanceof Error ? `recording failed: ${err.message}` : "recording failed");
+      setError(failureMessage);
     } finally {
       setTicket(null);
       setPhase("result");

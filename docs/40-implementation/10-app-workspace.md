@@ -20,6 +20,9 @@ Set product branding in the shared brand module. Set the home mode
 and settings through `app/framework/`. Product components use Design System
 and the Framework shell.
 
+Launcher entries can set a recommendation level from one to three. The route
+catalog maps that level to Design System flame tags. Emberstorm uses level two.
+
 ## Server integration
 
 - `app/auth` handles customer OIDC, session bootstrap and sign-out.

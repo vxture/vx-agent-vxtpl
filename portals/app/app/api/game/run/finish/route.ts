@@ -1,16 +1,9 @@
 import { NextResponse } from "next/server";
 import { isCallerError, resolveGameCaller } from "../../../../game/api-caller";
 import { gameBestSummary } from "../../../../game/read-context";
-import { getGameStore } from "../../../../game/store";
+import { getGameStore, type GameStore, type RunFinish, type RunOwner } from "../../../../game/store";
 import { isValidScoreMs, outcomeForScore, scoreFitsWallClock, seasonOf } from "../../../../game/rules";
 
-// POST /api/game/run/finish - close a run with its score. The client is the
-// only witness to the bullets, so the score is client-reported - but it is
-// bounded three ways before a row records it: the run must be this caller's
-// own started run, the score must fit the run's fixed duration, and it must
-// fit the wall clock the server observed. That is proportionate for an arcade
-// board; it keeps the trivial forgeries (someone else's run, replayed finish,
-// 20s reported after 3s of play) out of the leaderboard.
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request): Promise<Response> {
@@ -33,33 +26,40 @@ export async function POST(req: Request): Promise<Response> {
 
   const store = getGameStore();
   const run = await store.getRun(runId);
-  // A missing run and someone else's run answer identically: nothing to leak.
   if (!run || run.workspaceId !== caller.workspaceId || run.sub !== caller.sub) {
     return NextResponse.json({ error: "run not found" }, { status: 404 });
   }
-  if (run.status === "finished") {
-    return NextResponse.json({ error: "run already finished" }, { status: 409 });
+  const owner = { id: run.id, workspaceId: caller.workspaceId, sub: caller.sub };
+  if (run.status === "started") {
+    const finishedAt = new Date();
+    if (!scoreFitsWallClock(scoreMs, run.startedAt, finishedAt)) {
+      return NextResponse.json({ error: "score exceeds the observed run time" }, { status: 422 });
+    }
+    const result = { scoreMs, outcome: outcomeForScore(scoreMs), finishedAt };
+    if (await store.finishRun(owner, result)) return finishReceipt(store, owner, result);
   }
 
-  const finishedAt = new Date();
-  if (!scoreFitsWallClock(scoreMs, run.startedAt, finishedAt)) {
-    return NextResponse.json({ error: "score exceeds the observed run time" }, { status: 422 });
+  // A retry may race the original write. A matching score acknowledges that write.
+  const saved = run.status === "finished" ? run : await store.getRun(runId);
+  if (saved?.status === "finished" && saved.workspaceId === owner.workspaceId && saved.sub === owner.sub &&
+      saved.scoreMs === scoreMs && saved.outcome && saved.finishedAt) {
+    return finishReceipt(store, owner, { scoreMs, outcome: saved.outcome, finishedAt: saved.finishedAt });
   }
+  return NextResponse.json({ error: "run already finished" }, { status: 409 });
+}
 
-  const outcome = outcomeForScore(scoreMs);
-  const finished = await store.finishRun({ id: run.id, workspaceId: caller.workspaceId, sub: caller.sub }, { outcome, scoreMs, finishedAt });
-  if (!finished) return NextResponse.json({ error: "run already finished" }, { status: 409 });
-
-  const season = seasonOf(finishedAt);
-  const [[best], [seasonBest]] = await Promise.all([
-    store.bestFinished(caller.workspaceId, caller.sub, 1),
-    store.bestFinished(caller.workspaceId, caller.sub, 1, season.start),
+async function finishReceipt(store: GameStore, owner: RunOwner, result: RunFinish) {
+  const season = seasonOf(result.finishedAt);
+  const [allTime, seasonal] = await Promise.allSettled([
+    store.bestFinished(owner.workspaceId, owner.sub, 1),
+    store.bestFinished(owner.workspaceId, owner.sub, 1, season.start),
   ]);
+  const best = allTime.status === "fulfilled" ? allTime.value[0] : undefined;
   return NextResponse.json({
-    outcome,
-    scoreMs,
-    best: gameBestSummary(best),
-    seasonBest: gameBestSummary(seasonBest),
-    isPersonalBest: best?.id === run.id,
+    outcome: result.outcome,
+    scoreMs: result.scoreMs,
+    ...(allTime.status === "fulfilled" ? { best: gameBestSummary(best) } : {}),
+    ...(seasonal.status === "fulfilled" ? { seasonBest: gameBestSummary(seasonal.value[0]) } : {}),
+    isPersonalBest: best?.id === owner.id,
   });
 }

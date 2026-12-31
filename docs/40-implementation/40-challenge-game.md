@@ -14,6 +14,11 @@ workspace match and the score fits the recorded wall clock. Platform limits
 take precedence over product defaults. The leaderboard publishes call signs
 and a current-user indicator rather than subjects or workspace identifiers.
 
+A finish retry with the same score acknowledges the stored result. A different
+score for the same finished run returns 409. The finish response confirms the
+score and outcome even if a personal-best query fails. If either best field is
+unavailable, the response omits it and the deck keeps the displayed value.
+
 The protected deck renders the daily quota and best scores from the same
 server request as its page admission check. The quota and both score reads
 start together. The browser reads `/api/game` only if the initial summary
