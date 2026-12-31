@@ -54,7 +54,9 @@ accessible labels. The center toolbar accepts a title accessory and actions.
 Each sidebar supplies its own title icon and control labels.
 
 The desktop sidebars sit on the outer edges and collapse independently. The
-center occupies the remaining width. Sidebars open in DS Drawers below 1024 px.
+center occupies the remaining width. Each desktop sidebar animates its width
+using the DS motion tokens. A closed sidebar is inert and reduced motion
+disables the transition. Sidebars open in DS Drawers below 1024 px.
 The open sidebar contains the collapse control. The center toolbar contains
 the corresponding expand control while the sidebar is collapsed. The left
 surface uses DS `surface-3` in light mode and `background` in dark mode.

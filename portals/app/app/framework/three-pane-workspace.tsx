@@ -66,7 +66,7 @@ export function ThreePaneWorkspace({ panels, left, main, right }: {
     setPanelOpen(side, open);
     if (!desktop) return;
     const target = side === "left" ? (open ? leftClose : leftToggle) : (open ? rightClose : rightToggle);
-    requestAnimationFrame(() => target.current?.focus());
+    requestAnimationFrame(() => target.current?.focus({ preventScroll: true }));
   }
 
   const leftSurface = "bg-(--surface-3) dark:bg-background";
@@ -75,9 +75,10 @@ export function ThreePaneWorkspace({ panels, left, main, right }: {
     onClick={() => toggle("right", true)} />;
 
   return <div className="flex h-full min-h-0 min-w-0" data-slot="three-pane-workspace">
-    {desktop && docked.left && <ShellSidebarFrame mode="expanded"
-      className={`border-e border-stroke-subtle ${leftSurface}`}>
-      <aside aria-label={left.label} className="flex min-h-0 flex-1 flex-col">
+    {desktop && <ShellSidebarFrame mode="expanded"
+      className={`overflow-clip duration-base! ${leftSurface} ${docked.left ? "" : "w-0!"}`}>
+      <aside aria-label={left.label} aria-hidden={!docked.left} inert={!docked.left}
+        className={`flex w-sidebar-expanded min-h-0 flex-1 flex-col border-e border-stroke-subtle transition-opacity duration-fast motion-reduce:transition-none ${docked.left ? "" : "opacity-0"}`}>
         <SidePaneBody pane={left} close={<ShellIconButton ref={leftClose} icon="sidebar"
           label={left.collapseLabel} onClick={() => toggle("left", false)} />} />
       </aside>
