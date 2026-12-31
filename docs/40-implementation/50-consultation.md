@@ -14,6 +14,11 @@ sidebar frame on the left edge and panel dock on the right edge. Both collapse
 independently, and the conversation fills the remaining width. Narrow viewports
 open the same side-panel content in Drawers. The global assistant also opens in
 a Drawer on this route so the workspace has one docked right panel.
+An open panel owns its close action. The center toolbar opens either collapsed
+panel. The conversation and composer use the Design System `panel-lg` width
+token. Composer skills open the knowledge and public search settings, and the
+model display indicates automatic routing during live consultation. Attachment
+and voice controls indicate unavailable capabilities for this example.
 Enter sends a question and Shift+Enter inserts a line break. Completing an
 input method composition leaves the question in the composer.
 

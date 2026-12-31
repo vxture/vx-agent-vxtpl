@@ -8,7 +8,6 @@ import type { Plane, SessionSnapshot } from "@vxturestudio/app-framework/contrac
 import { STANDARD_HEADER_MODE } from "@vxturestudio/app-framework/shell";
 import { ProductShellConfigurationProvider, ProductShellPage, useProductTenantPanel, type ProductShellConfiguration, type ProductTenantEntitlement } from "@vxturestudio/app-framework/shell/react";
 import "@vxturestudio/app-framework/styles/shell.css";
-import "../styles/launcher.css";
 import sampleGrowthBadge from "@vxture/design-system/assets/badges/levels/level-04.svg";
 import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
 import { agentAnimatedSrc, agentStaticSrc } from "@vxture/design-system";
@@ -36,16 +35,18 @@ async function readTenantEntitlement(signal: AbortSignal, scopeKey: string): Pro
 }
 
 type Assistant = Pick<ProductShellConfiguration["assistant"], "open" | "onOpenChange">;
+export type ShellTier = { scopeKey: string; tier: string | null };
 
 export function shellSession(plane: Plane, status: "anonymous" | "loading" | "unavailable"): SessionSnapshot {
   const display = { schemaVersion: 1, status, person: null, scopeKey: null } as const;
   return plane === "customer" ? { ...display, plane, workspace: null } : { ...display, plane };
 }
 
-export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, assistant, developerPreview, recommendation, children }: {
+export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, initialTier, assistant, developerPreview, recommendation, children }: {
   snapshot: SessionSnapshot;
   accountUser?: DisplayIdentity;
   sampleAccount?: { tier: string | null } | null;
+  initialTier?: ShellTier;
   assistant?: Assistant;
   developerPreview?: boolean;
   recommendation?: RecommendationLevel;
@@ -59,6 +60,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const customer = plane === "customer";
   const route = productShellRoute(plane, pathname, developerPreview, recommendation);
   const { home, destinations, launcherShortcuts, launcherGroups, activePath, page } = route;
+  const showTenantScope = customer && pathname === home;
   const sidebar = "sidebar" in route ? route.sidebar : undefined;
   const hasSettingsSidebar = sidebar?.id === "settings";
   useEffect(() => {
@@ -71,7 +73,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   }, [hasSettingsSidebar]);
   const workspace = snapshot.plane === "customer" ? snapshot.workspace : null;
   const tenantPanel = useProductTenantPanel({
-    scopeKey: customer && workspace && snapshot.status === "authenticated" && !sampleAccount ? snapshot.scopeKey : null,
+    scopeKey: showTenantScope && workspace && snapshot.status === "authenticated" && !sampleAccount ? snapshot.scopeKey : null,
     appCenterHref,
     tenantInfoHref: consoleOrigin + "/tenant",
     activeOrganizationId: accountUser?.activeOrg ?? null,
@@ -85,6 +87,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const shellSnapshot: SessionSnapshot = snapshot.plane === "customer" && snapshot.workspace && activeGroup?.shortName
     ? { ...snapshot, workspace: { ...snapshot.workspace, organizationShortName: activeGroup.shortName } }
     : snapshot;
+  const currentTier = initialTier && initialTier.scopeKey === snapshot.scopeKey ? initialTier.tier : null;
   const personal = accountUser?.activeOrgType === "personal";
   const kind = personal ? "personal" : accountUser?.activeOrgType === "organization" || accountUser?.activeOrgType === "team" ? "organization" : undefined;
   const email = accountUser?.email?.trim();
@@ -103,7 +106,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
     snapshot: shellSnapshot,
     brand: { label: BRAND.displayName, logoSrc: "/logo.svg", home },
     scope: customer
-      ? { plane, tenantPanel: sampleAccount ? { ...tenantPanel, tier: sampleAccount.tier } : tenantPanel, ...(kind ? { kind } : {}) }
+      ? { plane, tenantPanel: { ...tenantPanel, tier: sampleAccount ? sampleAccount.tier : tenantPanel.tier ?? currentTier }, ...(kind ? { kind } : {}) }
       : { plane, helpHref: operationsPaths.help },
     catalog: destinations,
     launcherShortcuts,
@@ -134,7 +137,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
       <ProductShellPage page={page} activePath={activePath}
         mode={{
           ...STANDARD_HEADER_MODE,
-          visible: { ...STANDARD_HEADER_MODE.visible, G5: false, G7: !!assistant },
+          visible: { ...STANDARD_HEADER_MODE.visible, G4: showTenantScope, G5: false, G7: !!assistant },
         }}
         sidebar={sidebar ? {
           ...sidebar,

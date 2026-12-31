@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  Accordion, AccordionContent, AccordionItem, AccordionTrigger, Banner, Button, Card, ConversationComposer,
+  Banner, Button, Card, ConversationComposer,
   ConversationComposerActions, ConversationMessage, ConversationProgress, ConversationTranscript, Drawer, EmptyState,
-  Field, FieldGroup, FieldLabel, Icon, Input, InputGroupTextarea, ScrollArea, ShellContentRegion, ShellIconButton,
+  Field, FieldGroup, FieldLabel, Icon, Input, InputGroupTextarea, Popover, PopoverContent, PopoverTrigger,
+  ScrollArea, ShellContentRegion, ShellIconButton,
   ShellPanelDock, ShellPanelRow, ShellPanelSection, ShellPanelToolbar, ShellSidebarFrame,
   Stack, StatusBadge, useMediaQuery,
 } from "@vxture/design-system";
@@ -53,6 +54,8 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
   const citationCard = useRef<HTMLDivElement | null>(null);
   const leftToggle = useRef<HTMLButtonElement>(null);
   const rightToggle = useRef<HTMLButtonElement>(null);
+  const leftClose = useRef<HTMLButtonElement>(null);
+  const rightClose = useRef<HTMLButtonElement>(null);
   useEffect(() => () => request.current?.abort(), []);
 
   const current = conversations.find(item => item.id === selectedId)!;
@@ -205,19 +208,35 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
                 event.preventDefault();
                 if (!event.repeat && !pending && current.draft.trim()) event.currentTarget.form?.requestSubmit();
               }} />
-            <ConversationComposerActions trailing={<Button type="submit" size="icon-sm" aria-label="发送" disabled={!!pending || !current.draft.trim()}>
-              <Icon name="arrow-up" size="default" />
-            </Button>} />
+            <ConversationComposerActions leading={<>
+              <Button type="button" variant="ghost" size="icon-default" aria-label="添加附件，尚未接入" aria-disabled="true" title="附件尚未接入">
+                <Icon name="plus" size="sm" />
+              </Button>
+              <Popover>
+                <PopoverTrigger render={<Button type="button" variant="ghost" size="default" aria-label="技能：检索范围" />}>
+                  <Icon name="sparkles" size="sm" />技能
+                </PopoverTrigger>
+                <PopoverContent align="start" side="top" width="md">
+                  {live ? <FieldGroup>
+                    <Field><FieldLabel htmlFor="consultation-karda-query">知识库检索词</FieldLabel><Input id="consultation-karda-query" maxLength={inputLimit}
+                      placeholder="留空时用当前问题" value={current.knowledgeQuery} disabled={waiting} onChange={event => update(current.id, item => ({ ...item, knowledgeQuery: event.target.value }))} /></Field>
+                    <Field><FieldLabel htmlFor="consultation-web-query">公开网页检索词</FieldLabel><Input id="consultation-web-query" maxLength={inputLimit}
+                      placeholder="仅输入可公开的关键词" value={current.webQuery} disabled={waiting} onChange={event => update(current.id, item => ({ ...item, webQuery: event.target.value }))} /></Field>
+                  </FieldGroup> : <p className="text-body-small">示例提供 KARDA 知识库和公开网页的样例引证。</p>}
+                </PopoverContent>
+              </Popover>
+            </>} trailing={<>
+              <span className="inline-flex items-center gap-2xs text-label-small text-muted-foreground">
+                <Icon name="settings" size="sm" />{live ? "自动选型" : "示例回答"}
+              </span>
+              <Button type="button" variant="ghost" size="icon-default" aria-label="语音输入，尚未接入" aria-disabled="true" title="语音输入尚未接入">
+                <Icon name="microphone" size="sm" />
+              </Button>
+              <Button type="submit" size="icon-default" aria-label="发送" disabled={!!pending || !current.draft.trim()}>
+                <Icon name="arrow-up" size="default" />
+              </Button>
+            </>} />
           </ConversationComposer>
-          {live && <Accordion><AccordionItem value="scope">
-            <AccordionTrigger>检索范围</AccordionTrigger>
-            <AccordionContent><FieldGroup>
-              <Field><FieldLabel htmlFor="consultation-karda-query">知识库检索词</FieldLabel><Input id="consultation-karda-query" maxLength={inputLimit}
-                placeholder="留空时用当前问题" value={current.knowledgeQuery} disabled={waiting} onChange={event => update(current.id, item => ({ ...item, knowledgeQuery: event.target.value }))} /></Field>
-              <Field><FieldLabel htmlFor="consultation-web-query">公开网页检索词</FieldLabel><Input id="consultation-web-query" maxLength={inputLimit}
-                placeholder="仅输入可公开的关键词" value={current.webQuery} disabled={waiting} onChange={event => update(current.id, item => ({ ...item, webQuery: event.target.value }))} /></Field>
-            </FieldGroup></AccordionContent>
-          </AccordionItem></Accordion>}
         </Stack>
       </ShellContentRegion>
     </form>
@@ -233,8 +252,8 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
   return <div className="flex h-full min-h-0" data-slot="consultation-workspace">
     {desktop && leftOpen && <ShellSidebarFrame mode="expanded" className="border-e border-stroke-subtle bg-sidebar">
       <aside aria-label={projectsLabel} className="flex min-h-0 flex-1 flex-col">
-        <ShellPanelToolbar title="工作区" actions={<ShellIconButton icon="sidebar" label="收起左栏"
-          onClick={() => { setLeftOpen(false); leftToggle.current?.focus(); }} />} />
+        <ShellPanelToolbar title="工作区" actions={<ShellIconButton ref={leftClose} icon="sidebar" label="收起左栏"
+          onClick={() => { setLeftOpen(false); requestAnimationFrame(() => leftToggle.current?.focus()); }} />} />
         <ScrollArea className="min-h-0 flex-1" scrollbarAppearance="hint">
           <ShellContentRegion>{projectContent}</ShellContentRegion>
         </ScrollArea>
@@ -243,17 +262,15 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
     <section aria-label="会话正文" className="flex min-h-0 min-w-0 flex-1 flex-col bg-card">
       <ShellPanelToolbar title={current.turns.length ? current.title : "专业咨询"} level={1} variant="workspace"
         titleAside={!live && <StatusBadge tone="neutral">示例数据</StatusBadge>}
-        lead={<ShellIconButton ref={leftToggle} icon="sidebar"
-          label={desktop && leftOpen ? "收起项目和会话" : "展开项目和会话"}
-          onClick={() => desktop ? setLeftOpen(value => !value) : setDrawer("left")} />}
-        actions={<ShellIconButton ref={rightToggle} icon="sidebar" iconClassName="-scale-x-100"
-          label={desktop && rightOpen ? "收起会话关联信息" : "展开会话关联信息"}
-          onClick={() => desktop ? setRightOpen(value => !value) : setDrawer("right")} />} />
+        lead={(!desktop || !leftOpen) && <ShellIconButton ref={leftToggle} icon="sidebar" label="展开项目和会话"
+          onClick={() => { if (desktop) { setLeftOpen(true); requestAnimationFrame(() => leftClose.current?.focus()); } else setDrawer("left"); }} />}
+        actions={(!desktop || !rightOpen) && <ShellIconButton ref={rightToggle} icon="sidebar" iconClassName="-scale-x-100" label="展开会话关联信息"
+          onClick={() => { if (desktop) { setRightOpen(true); requestAnimationFrame(() => rightClose.current?.focus()); } else setDrawer("right"); }} />} />
       {conversationContent}
     </section>
     {desktop && <ShellPanelDock open={rightOpen} aria-label={evidenceLabel}>
-      <ShellPanelToolbar title="关联信息" actions={<ShellIconButton icon="x" label="收起右栏"
-        onClick={() => { setRightOpen(false); rightToggle.current?.focus(); }} />} />
+      <ShellPanelToolbar title="关联信息" actions={<ShellIconButton ref={rightClose} icon="x" label="收起右栏"
+        onClick={() => { setRightOpen(false); requestAnimationFrame(() => rightToggle.current?.focus()); }} />} />
       <ScrollArea className="min-h-0 flex-1" scrollbarAppearance="hint">
         <ShellContentRegion>{evidenceContent}</ShellContentRegion>
       </ScrollArea>
