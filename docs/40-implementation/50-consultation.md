@@ -8,7 +8,11 @@
 
 The product Launcher opens the consultation section. Project and conversation
 state lasts until the page is reloaded. The preview labels its sample data and
-does not call the providers. On narrow viewports the three areas stack.
+does not call the providers. The Framework shell provides the product header
+and Launcher. The Design System Grid lays out three sibling content regions
+within the page, with a wider center region and a single column on narrow viewports.
+Each region accepts page content. Projects and conversations are specific to
+the consultation example.
 Enter sends a question and Shift+Enter inserts a line break. Completing an
 input method composition leaves the question in the composer.
 
