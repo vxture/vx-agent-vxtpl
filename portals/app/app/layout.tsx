@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { BRAND } from "@vxtpl/shared/brand";
 import { AppTheme } from "./ds";
 import "./globals.css";
+import "./styles/product-header.css";
 
 export const metadata = {
   title: BRAND.displayName,

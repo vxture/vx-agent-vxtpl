@@ -21,10 +21,17 @@ and settings through `app/framework/`. Product components use Design System
 and the Framework shell.
 
 Use Launcher to switch product sections. Side navigation belongs to the
-current domain, such as customer settings. The release checklist demonstrates
+current domain, such as customer settings. The product wordmark uses 18 px
+across application and entry headers. The public platform wordmark uses 24 px.
+The tenant picker and its data loading are enabled on the product home only.
+The release checklist demonstrates
 a Framework detail page with a Design System table and a right-hand detail
 panel. Selecting a check updates its criteria, evidence, and confirmation
 action. The page uses sample data and keeps edits in browser memory.
+
+The consultation example uses a project and conversation list, a transcript,
+and a panel for evidence and follow-up tasks. Citations open the referenced
+evidence for that turn. See [consultation and KARDA integration](50-consultation.md).
 
 In Operations, open Product configuration / Basic settings to publish the
 Emberstorm recommendation. The default is two. Set zero to hide the mark, or

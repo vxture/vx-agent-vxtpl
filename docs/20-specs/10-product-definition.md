@@ -9,6 +9,7 @@ exercises the same boundaries as an optional challenge module.
 | `/`, `/gate`, `/home` | Product entry, access resolution and workspace overview |
 | `/home/work`, `/home/work/:id` | Personal work history and details in the active workspace |
 | `/home/release-checklist` | Release checklist example with a selected check and its details |
+| `/consultation` | Consultation example with projects, conversations, cited knowledge and follow-up tasks |
 | `/assistant` | Full assistant workspace with the same tasks, history and drafts as the side panel |
 | `/settings` | Customer workspace, role and product configuration |
 | `/play` | Emberstorm quota, challenge, records and leaderboard |

@@ -30,6 +30,7 @@ export const productRoutes = {
   help: "/help",
   activity: "/home/activity",
   releaseChecklist: "/home/release-checklist",
+  consultation: "/consultation",
   settings: "/settings",
   frameworks: "/system/frameworks",
 } as const;

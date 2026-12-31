@@ -3,6 +3,7 @@ import { AssistantFrame } from "../chat/assistant-frame";
 import { SessionExit } from "../access/session-exit";
 import { readWorkspaceSession } from "../auth/lib/workspace-session";
 import { readWorkspaceEntitlement } from "../entitlement/resolver";
+import { readWorkspaceGates } from "../entitlement/workspace-authority";
 import { customerShellPresentation } from "../auth/lib/shell-presentation";
 import { readLauncherRecommendation } from "../operations/launcher-configuration.server";
 
@@ -14,8 +15,13 @@ export default async function ProductLayout({ children }: { children: ReactNode 
   const initialSession = session.status === "ready"
     ? customerShellPresentation({ ...session.user, ...session.profile }, session.scopeKey)
     : undefined;
+  const initialTier = session.status === "ready"
+    ? await readWorkspaceGates(session).then(({ gates, entitlement }) => ({
+      scopeKey: session.scopeKey, tier: gates.dataAccess ? entitlement.tier : null,
+    })).catch(() => undefined)
+    : undefined;
   return (
-    <AssistantFrame localWorkspace={localWorkspace} initialSession={initialSession} recommendation={recommendation}>
+    <AssistantFrame localWorkspace={localWorkspace} initialSession={initialSession} initialTier={initialTier} recommendation={recommendation}>
       <SessionExit workspace={!localWorkspace} />
       {children}
     </AssistantFrame>
