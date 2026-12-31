@@ -9,6 +9,8 @@
 The product Launcher opens the consultation section. Project and conversation
 state lasts until the page is reloaded. The preview labels its sample data and
 does not call the providers. On narrow viewports the three areas stack.
+Enter sends a question and Shift+Enter inserts a line break. Completing an
+input method composition leaves the question in the composer.
 
 ```mermaid
 flowchart LR

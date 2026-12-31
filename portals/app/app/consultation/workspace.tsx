@@ -162,7 +162,12 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
         <form onSubmit={ask} className="grid min-w-0 gap-sm">
           <ConversationComposer aria-label="咨询输入区">
             <InputGroupTextarea aria-label="咨询问题" value={current.draft} rows={3} maxLength={inputLimit}
-              disabled={waiting} placeholder="输入咨询问题" onChange={event => update(current.id, item => ({ ...item, draft: event.target.value }))} />
+              disabled={waiting} placeholder="输入咨询问题" onChange={event => update(current.id, item => ({ ...item, draft: event.target.value }))}
+              onKeyDown={event => {
+                if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
+                event.preventDefault();
+                if (!event.repeat && !pending && current.draft.trim()) event.currentTarget.form?.requestSubmit();
+              }} />
             <ConversationComposerActions trailing={<Button type="submit" size="sm" disabled={!!pending || !current.draft.trim()}>发送</Button>} />
           </ConversationComposer>
           {live && <details className="text-body-small"><summary className="cursor-pointer">检索范围</summary>
