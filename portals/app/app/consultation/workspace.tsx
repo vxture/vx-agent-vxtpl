@@ -5,7 +5,7 @@ import {
   Banner, Button, Card, ConversationComposer,
   ConversationComposerActions, ConversationMessage, ConversationProgress, ConversationTranscript, Drawer, EmptyState,
   Field, FieldGroup, FieldLabel, Icon, Input, InputGroupTextarea, Popover, PopoverContent, PopoverTrigger,
-  ScrollArea, ShellContentRegion, ShellIconButton,
+  ScrollArea, SectionHeader, ShellContentRegion, ShellIconButton,
   ShellPanelDock, ShellPanelRow, ShellPanelSection, ShellPanelToolbar, ShellSidebarFrame,
   Stack, StatusBadge, useMediaQuery,
 } from "@vxture/design-system";
@@ -44,6 +44,7 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
   const [selectedTurn, setSelectedTurn] = useState<number>();
   const [citation, setCitation] = useState<string>();
   const [projectName, setProjectName] = useState<string | null>(null);
+  const [sidebarSearch, setSidebarSearch] = useState<string | null>(null);
   const [pending, setPending] = useState<{ id: string; question: string }>();
   const [failure, setFailure] = useState<{ id: string; message: string }>();
   const desktop = useMediaQuery("(min-width: 1024px)");
@@ -61,6 +62,9 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
 
   const current = conversations.find(item => item.id === selectedId)!;
   const project = projects.find(item => item.id === current.project);
+  const searchTerm = sidebarSearch?.trim().toLowerCase() ?? "";
+  const visibleProjects = projects.filter(item => item.name.toLowerCase().includes(searchTerm));
+  const visibleConversations = conversations.filter(item => item.project === current.project && item.title.toLowerCase().includes(searchTerm));
   const waiting = pending?.id === current.id;
   const turnIndex = selectedTurn ?? current.turns.length - 1;
   const result = current.turns[turnIndex]?.answer;
@@ -149,12 +153,36 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
   }
 
   const projectContent = <Stack gap="md">
-    <Button variant="secondary" className="w-full justify-start" onClick={() => { addConversation(current.project); setDrawer(null); }}>
-      <Icon name="plus" size="sm" />新建会话
-    </Button>
-    <ShellPanelSection title="项目" divided={false}>
+    <ShellPanelSection divided={false}>
+      <SectionHeader title="项目" family="title" size="sm" level={3} divider={false} className="group"
+        action={<div role="group" aria-label="项目操作"
+          className={`flex shrink-0 items-center gap-2xs ${sidebarSearch === null && projectName === null
+            ? "pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100" : ""}`}>
+          <ShellIconButton icon="plus" label="新建项目" active={projectName !== null} onClick={() => {
+            setSidebarSearch(null);
+            setProjectName(value => value === null ? "" : null);
+          }} />
+          <ShellIconButton icon="chat-circle" label="新建会话" onClick={() => {
+            setSidebarSearch(null);
+            setProjectName(null);
+            addConversation(current.project);
+            setDrawer(null);
+          }} />
+          <ShellIconButton icon="search" label="搜索项目和会话" active={sidebarSearch !== null} onClick={() => {
+            setProjectName(null);
+            setSidebarSearch(value => value === null ? "" : null);
+          }} />
+        </div>} />
+      {sidebarSearch !== null && <Input type="search" autoFocus aria-label="搜索项目和会话" placeholder="搜索项目和会话"
+        value={sidebarSearch} onChange={event => setSidebarSearch(event.target.value)} />}
+      {projectName !== null && <form onSubmit={addProject}>
+        <Stack gap="xs">
+          <Input aria-label="项目名称" autoFocus value={projectName} maxLength={40} onChange={event => setProjectName(event.target.value)} />
+          <div className="flex flex-wrap gap-xs"><Button size="sm" type="submit" disabled={!projectName.trim()}>创建</Button><Button size="sm" variant="ghost" type="button" onClick={() => setProjectName(null)}>取消</Button></div>
+        </Stack>
+      </form>}
       <Stack gap="xs">
-        {projects.map(project => {
+        {visibleProjects.map(project => {
           const active = project.id === current.project;
           const count = conversations.filter(item => item.project === project.id).length;
           return <Card key={project.id} className="min-w-0 gap-0 p-2xs">
@@ -162,19 +190,14 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
               active={active} aria-pressed={active} title={project.name} chevron={false} onClick={() => selectProject(project.id)} />
           </Card>;
         })}
-        {projectName === null ? <ShellPanelRow icon="plus" label="新建项目" chevron={false} onClick={() => setProjectName("")} />
-          : <form onSubmit={addProject}>
-            <Stack gap="xs">
-              <Input aria-label="项目名称" autoFocus value={projectName} maxLength={40} onChange={event => setProjectName(event.target.value)} />
-              <div className="flex flex-wrap gap-xs"><Button size="sm" type="submit" disabled={!projectName.trim()}>创建</Button><Button size="sm" variant="ghost" type="button" onClick={() => setProjectName(null)}>取消</Button></div>
-            </Stack>
-          </form>}
+        {!visibleProjects.length && <EmptyState variant="inline" title="没有匹配的项目" />}
       </Stack>
     </ShellPanelSection>
     <ShellPanelSection title="项目会话" divided={false}>
-      {conversations.filter(item => item.project === current.project).map(item => <ShellPanelRow key={item.id} icon="chat-circle"
+      {visibleConversations.map(item => <ShellPanelRow key={item.id} icon="chat-circle"
         label={item.title} active={item.id === selectedId} aria-pressed={item.id === selectedId} title={item.title} chevron={false}
         onClick={() => { select(item.id); setDrawer(null); }} />)}
+      {!visibleConversations.length && <EmptyState variant="inline" title="当前项目没有匹配的会话" />}
     </ShellPanelSection>
   </Stack>;
 
