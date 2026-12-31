@@ -17,6 +17,7 @@ import { CHAT_TURNS_PER_MINUTE, allowChatTurn } from "./rate-limit";
 import { requiresSkillConfirmation } from "./assistant-confirmation-policy";
 import { prismaEnabled } from "../lib/db";
 import { readRequestText, RequestBodyTooLarge } from "../lib/request-body";
+import { assistantConfiguration, assistantScope } from "../product-host/assistant-scope";
 
 // Resolve entitlement and attribution from the caller's active workspace.
 
@@ -122,7 +123,12 @@ async function readModelChoices(caller: Caller, entitlement: Entitlement): Promi
   return gatedMockModels(entitlement);
 }
 
-export async function getChatContext(includeModelChoices: boolean): Promise<Response> {
+export async function getChatContext(request: Request): Promise<Response> {
+  const assistantView = new URL(request.url).searchParams.get("view") === "assistant";
+  const appOrigin = assistantView ? getOidcConfig().appOrigin : "";
+  if (assistantView && !acceptsBrowserOrigin(request, appOrigin)) {
+    return errorResponse(accessError(403, "ORIGIN_NOT_ALLOWED", "The request origin is not allowed."));
+  }
   const caller = await resolveCaller();
   if ("ok" in caller) return errorResponse(caller);
 
@@ -144,7 +150,11 @@ export async function getChatContext(includeModelChoices: boolean): Promise<Resp
     skills: gatedSkills(entitlement),
   };
   const headers = { "cache-control": "no-store" };
-  if (!includeModelChoices) return NextResponse.json(context, { headers });
+  if (assistantView) {
+    const config = productAccess ? assistantConfiguration(prismaEnabled(), caller.session.status === "development", appOrigin) : null;
+    const scope = config && !("error" in config) ? assistantScope(config, caller.scopeKey) : null;
+    return NextResponse.json({ ...context, assistantScope: scope }, { headers });
+  }
 
   const [routes, atlasDirectModels] = await Promise.all([
     productAccess ? readModelChoices(caller, entitlement).catch(() => null) : [],

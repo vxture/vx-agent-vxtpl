@@ -1,5 +1,4 @@
 import { after } from "next/server";
-import { BRAND } from "@vxtpl/shared/brand";
 import { getOidcConfig } from "../../../auth/lib/config";
 import { readWorkspaceSession } from "../../../auth/lib/workspace-session";
 import { findSkill } from "../../../chat/catalog";
@@ -10,11 +9,11 @@ import { readWorkspaceEntitlement } from "../../../entitlement/resolver";
 import { hasProductAccess } from "../../../entitlement/types";
 import { hasWorkspaceSeat } from "../../../entitlement/workspace-authority";
 import { getPrismaClient, prismaEnabled } from "../../../lib/db";
-import { deployStage, isDeployedStage } from "../../../lib/deploy-stage";
+import { isDeployedStage } from "../../../lib/deploy-stage";
 import { loadAiAttachments, saveAiAttachments } from "../../../product-host/ai-attachments";
 import { createAiScopeStore } from "../../../product-host/ai-store";
 import { assistantJson, handleAssistant } from "../../../product-host/assistant-runtime";
-import { localAssistantStorage } from "../../../product-host/local-assistant-storage";
+import { assistantConfiguration, assistantScope } from "../../../product-host/assistant-scope";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,26 +21,15 @@ export const maxDuration = 240;
 
 async function assistant(request: Request, { params }: { params: Promise<{ operation: string }> }) {
   const persisted = prismaEnabled();
-  if (!persisted && (isDeployedStage() || (await readWorkspaceSession()).status !== "development")) {
-    return assistantJson({ error: "assistant-storage-unavailable" }, 503);
-  }
   const cfg = getOidcConfig();
-  const configuredDeployment = process.env.VXTPL_DEPLOYMENT_ID;
-  const configuredGeneration = process.env.CONFIG_GENERATION;
-  if (isDeployedStage() && (!configuredDeployment || !configuredGeneration || !cfg.appOrigin)) {
-    return assistantJson({ error: "assistant-configuration-unavailable" }, 503);
-  }
-  const local = persisted ? null : localAssistantStorage();
-  const deploymentId = local?.deploymentId ?? configuredDeployment ?? deployStage();
-  const generation = Number(configuredGeneration ?? "1");
-  if (!/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/.test(deploymentId) || !Number.isSafeInteger(generation) || generation < 1) {
-    return assistantJson({ error: "assistant-configuration-unavailable" }, 503);
-  }
+  const development = !persisted && !isDeployedStage() && (await readWorkspaceSession()).status === "development";
+  const configuration = assistantConfiguration(persisted, development, cfg.appOrigin);
+  if ("error" in configuration) return assistantJson({ error: configuration.error }, 503);
 
   try {
     const { operation } = await params;
     const storage: Pick<Parameters<typeof handleAssistant>[3], "store" | "loadAttachments" | "saveAttachments"> =
-      local ?? await postgresAssistantStorage();
+      configuration.local ?? await postgresAssistantStorage();
     const origin = cfg.appOrigin ? new URL(cfg.appOrigin).origin : localRequestOrigin(request);
     return await handleAssistant(request, operation, origin, {
       ...storage,
@@ -52,11 +40,11 @@ async function assistant(request: Request, { params }: { params: Promise<{ opera
           request.headers.get(CHAT_SCOPE_HEADER) !== session.scopeKey) return null;
         const entitlement = await readWorkspaceEntitlement(session);
         if (!hasProductAccess(entitlement) || !await hasWorkspaceSeat(session)) return null;
-        // Already derived from the verified subject, organization and workspace upstream.
         const key = session.scopeKey;
-        if (!/^[a-zA-Z0-9_-]{1,96}$/.test(key)) return null;
+        const scope = assistantScope(configuration, key);
+        if (!scope) return null;
         return {
-          actor: { principal: "customer:" + key, scope: { productId: BRAND.productCode, deploymentId, plane: "customer", key: "scope:" + key, generation } },
+          actor: { principal: "customer:" + key, scope },
           skillAllowed(code) {
             const skill = findSkill(code);
             return Boolean(skill && canUseFeature(entitlement, skill.featureKey));
