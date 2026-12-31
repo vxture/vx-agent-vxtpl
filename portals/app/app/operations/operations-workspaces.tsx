@@ -18,12 +18,9 @@ const observedDependencies = [
 
 const overview = {
   async read(signal: AbortSignal): Promise<OperationsOverviewSnapshot> {
-    const snapshot = await readOperationsObservations(signal);
-    return {
-      schemaVersion: 1, scopeKey: snapshot.scopeKey, generation: snapshot.generation,
-      capabilities: notConfigured, content: notConfigured, configuration: notConfigured,
-      runtime: notConfigured, audit: notConfigured,
-    };
+    const response = await fetch("/api/operations/integration?view=overview", { cache: "no-store", signal });
+    if (!response.ok) throw Error("Operations overview unavailable");
+    return response.json();
   },
 };
 
