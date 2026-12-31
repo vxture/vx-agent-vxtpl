@@ -10,6 +10,7 @@ import {
   Stack, StatusBadge, useMediaQuery,
 } from "@vxture/design-system";
 import { CHAT_SCOPE_HEADER } from "../chat/types";
+import { ProductHeaderDetails } from "../framework/product-header-details";
 import { useProductSession } from "../session-control";
 import type { ConsultationAnswer } from "./contracts";
 import { CONSULTATION_MAX_LENGTH, CONSULTATION_PATH } from "./contracts";
@@ -59,6 +60,7 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
   useEffect(() => () => request.current?.abort(), []);
 
   const current = conversations.find(item => item.id === selectedId)!;
+  const project = projects.find(item => item.id === current.project);
   const waiting = pending?.id === current.id;
   const turnIndex = selectedTurn ?? current.turns.length - 1;
   const result = current.turns[turnIndex]?.answer;
@@ -250,6 +252,7 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
     }))} />;
 
   return <div className="flex h-full min-h-0" data-slot="consultation-workspace">
+    {project && <ProductHeaderDetails labels={[project.name]} />}
     {desktop && leftOpen && <ShellSidebarFrame mode="expanded" className="border-e border-stroke-subtle bg-sidebar">
       <aside aria-label={projectsLabel} className="flex min-h-0 flex-1 flex-col">
         <ShellPanelToolbar title="工作区" actions={<ShellIconButton ref={leftClose} icon="sidebar" label="收起左栏"

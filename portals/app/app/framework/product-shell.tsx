@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BRAND } from "@vxtpl/shared/brand";
 import type { Plane, SessionSnapshot } from "@vxturestudio/app-framework/contracts";
-import { STANDARD_HEADER_MODE } from "@vxturestudio/app-framework/shell";
+import { STANDARD_HEADER_MODE, type HeaderMode } from "@vxturestudio/app-framework/shell";
 import { ProductShellConfigurationProvider, ProductShellPage, useProductTenantPanel, type ProductShellConfiguration, type ProductTenantEntitlement } from "@vxturestudio/app-framework/shell/react";
 import "@vxturestudio/app-framework/styles/shell.css";
 import sampleGrowthBadge from "@vxture/design-system/assets/badges/levels/level-04.svg";
@@ -14,12 +14,16 @@ import { agentAnimatedSrc, agentStaticSrc } from "@vxture/design-system";
 import { operationsPaths } from "../operations/catalog";
 import type { RecommendationLevel } from "../operations/launcher-settings";
 import { productShellRoute } from "./product-shell-routes";
+import { ProductHeaderDetailsContext, type HeaderDetails } from "./product-header-details";
 import { customerNavigation, productRoutes, workforceNavigation } from "./product-experience";
 
 const consoleOrigin = (process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.vxture.com").replace(/\/$/, "");
 const appCenterHref = "https://ruyin.work/apps";
 
 const unavailableQuotas = { aiCredits: null, storageBytes: null };
+const contextRegion: NonNullable<HeaderMode["region"]> = {
+  from: "G4", to: "G4", componentKey: "work-context", overflow: "horizontal-scroll",
+};
 
 async function readTenantEntitlement(signal: AbortSignal, scopeKey: string): Promise<ProductTenantEntitlement> {
   const response = await fetch("/api/entitlement", { cache: "no-store", signal });
@@ -56,11 +60,14 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [settingsCollapsed, setSettingsCollapsed] = useState(false);
+  const [headerDetails, setHeaderDetails] = useState<HeaderDetails | null>(null);
   const { plane } = snapshot;
   const customer = plane === "customer";
   const route = productShellRoute(plane, pathname, developerPreview, recommendation);
-  const { home, destinations, launcherShortcuts, launcherGroups, activePath, page } = route;
+  const { home, destinations, launcherShortcuts, launcherGroups, activePath, page, sectionLabel } = route;
   const showTenantScope = customer && pathname === home;
+  const workContext = customer && !showTenantScope ? sectionLabel : undefined;
+  const details = headerDetails?.pathname === pathname ? headerDetails.labels : [];
   const sidebar = "sidebar" in route ? route.sidebar : undefined;
   const hasSettingsSidebar = sidebar?.id === "settings";
   useEffect(() => {
@@ -138,7 +145,14 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
         mode={{
           ...STANDARD_HEADER_MODE,
           visible: { ...STANDARD_HEADER_MODE.visible, G4: showTenantScope, G5: false, G7: !!assistant },
+          ...(workContext ? { region: contextRegion, searchConflict: "replace-region-preserve-state" as const } : {}),
         }}
+        region={workContext && <div className="vx-work-context flex min-w-0 items-center gap-xs text-body-small" role="group" aria-label={"\u5f53\u524d\u677f\u5757"}>
+          <span className="min-w-0 max-w-full shrink-0 truncate font-semibold" title={workContext}>{workContext}</span>
+          {details.map((label, index) => <span key={`${index}:${label}`} className="flex min-w-0 items-center gap-xs text-muted-foreground">
+            <span aria-hidden="true">/</span><span className="min-w-0 truncate" title={label}>{label}</span>
+          </span>)}
+        </div>}
         sidebar={sidebar ? {
           ...sidebar,
           hideOnMobile: !hasSettingsSidebar,
@@ -147,7 +161,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
           linkComponent: Link,
         } : undefined}
         onAction={() => {}}>
-        {children}
+        <ProductHeaderDetailsContext.Provider value={setHeaderDetails}>{children}</ProductHeaderDetailsContext.Provider>
       </ProductShellPage>
     </ProductShellConfigurationProvider>
   );
