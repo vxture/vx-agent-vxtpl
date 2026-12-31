@@ -26,6 +26,10 @@ a Framework detail page with a Design System table and a right-hand detail
 panel. Selecting a check updates its criteria, evidence, and confirmation
 action. The page uses sample data and keeps edits in browser memory.
 
+The consultation example uses a project and conversation list, a transcript,
+and a panel for evidence and follow-up tasks. Citations open the referenced
+evidence for that turn. See [consultation and KARDA integration](50-consultation.md).
+
 In Operations, open Product configuration / Basic settings to publish the
 Emberstorm recommendation. The default is two. Set zero to hide the mark, or
 one through three for the corresponding number of Design System flames. The

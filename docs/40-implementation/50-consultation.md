@@ -1,0 +1,51 @@
+# Consultation and KARDA integration
+
+| Area | Behavior |
+| --- | --- |
+| Left | Pick or create a project and open or start a conversation in that project. |
+| Center | Ask a question, show the retrieval status, and read the cited answer. |
+| Right | View knowledge and public web references or track the selected turn's follow-up tasks. |
+
+The product Launcher opens the consultation section. Project and conversation
+state lasts until the page is reloaded. The preview labels its sample data and
+does not call the providers. On narrow viewports the three areas stack.
+
+```mermaid
+flowchart LR
+  Q[Question and optional search terms] --> A[Verify the current workspace and product seat]
+  A --> K[KARDA knowledge supply in the user's scope]
+  A --> W[Runos public search when requested]
+  K --> E[Build the usable evidence list]
+  W --> E
+  E -->|Evidence available| M[Atlas builds a cited answer]
+  E -->|No usable evidence| G[Show gaps and source status]
+  M --> C[Validate citation IDs against the evidence list]
+  C --> U[Conversation, evidence and follow-up tasks]
+```
+
+## Provider connection
+
+1. Confirm the versioned Knowledge Supply contract with the KARDA team after
+   the refactor. The product adapter currently targets the `search` action at
+   `POST /api/tools/knowledge_supply` and accepts reviewed-release items in
+   `karda-knowledge-supply/v1`. Keep the host, payload mapping and result
+   validation in the adapter.
+2. Prepare a published test knowledge service for an approved Vxtpl workspace.
+   Use its consumer default or configure `VXTPL_CONSULTATION_KARDA_BUNDLE_ID`.
+   Set `KARDA_API_URL` to the registered server origin. The existing user
+   session supplies an OBO token exchange with `aud=karda`. KARDA determines
+   what the caller may read and what supporting material may be returned.
+3. Verify the published result with a known question, including excerpt,
+   release and location metadata that the source actually returns. Also check
+   empty search, no grant, a withdrawn release, and changing workspace during
+   a request. Keep the preview available while the live grant is pending.
+4. Use the existing web-search capability for an explicit public query. Send
+   only that query to the public search provider. Feed the supplied excerpts
+   locally into the authorized Atlas route and validate all returned citation
+   IDs. The panel identifies the web material as a search summary and links
+   to the URLs supplied by the provider.
+
+Live consultation requires KARDA and Atlas configuration. The knowledge
+service and search provider remain independently authorized. A failed search
+can yield an answer grounded in the other available source, with both source
+statuses visible. No evidence means Atlas is not called to produce an answer.

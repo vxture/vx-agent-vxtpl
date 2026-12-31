@@ -14,6 +14,7 @@ const protectedEntryPages = new Set<string>([
   productRoutes.work,
   productRoutes.activity,
   productRoutes.releaseChecklist,
+  productRoutes.consultation,
   productRoutes.assistant,
   productRoutes.settings,
   productRoutes.help,
