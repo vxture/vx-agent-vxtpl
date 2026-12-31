@@ -9,7 +9,7 @@ import { Banner, Button, ShellIconButton, ShellPanelToolbar, Stack } from "@vxtu
 import { ProductApplicationShell, shellSession, type ShellTier } from "../framework/product-shell";
 import { openAssistantQuery, productRoutes } from "../framework/product-experience";
 import { productShellRoute } from "../framework/product-shell-routes";
-import type { RecommendationLevel } from "../operations/launcher-settings";
+import type { LauncherRecommendations } from "../operations/launcher-settings";
 import { ProductSession, useProductSession, type ProductSessionState } from "../session-control";
 import { DurableAssistantCanvas, DurableAssistantPanel, useDurableAssistant } from "./durable-assistant";
 import { ChatWorkspaceAccess, type WorkspaceAccess } from "./workspace-access";
@@ -29,7 +29,7 @@ export function AssistantFrame({ children, developerPreview, localWorkspace, ini
   localWorkspace?: { tier: string | null } | null;
   initialSession?: ProductSessionState;
   initialTier?: ShellTier;
-  recommendation?: RecommendationLevel;
+  recommendation?: LauncherRecommendations;
 }) {
   const [open, setOpen] = useState(false);
   const [started, setStarted] = useState(false);
@@ -84,7 +84,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
   developerPreview?: boolean;
   localWorkspace?: { tier: string | null } | null;
   initialTier?: ShellTier;
-  recommendation?: RecommendationLevel;
+  recommendation?: LauncherRecommendations;
 }) {
   const router = useRouter();
   const pathname = usePathname();

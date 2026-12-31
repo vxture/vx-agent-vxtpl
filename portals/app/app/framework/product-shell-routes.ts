@@ -6,7 +6,7 @@ import { productExperience, productRoutes, showTenantPlatformOverview } from "./
 import { managementPages, previewModule } from "./preview-catalog";
 import { settingsModule, settingsSidebarSections, settingsTitle } from "./settings-catalog";
 import { operationsCatalog } from "../operations/catalog";
-import { defaultRecommendation, recommendationTags, type RecommendationLevel } from "../operations/launcher-settings";
+import { applyLauncherRecommendations, launcherRecommendations, type LauncherRecommendations } from "../operations/launcher-settings";
 
 type Page = ProductPageDefinition & {
   readonly launcher?: {
@@ -72,15 +72,12 @@ const layouts = {
 };
 const preview = project({ ...customerCatalog, modules: [...customerCatalog.modules, previewModule] });
 
-export function productShellRoute(plane: Plane, pathname: string, developerPreview = false, recommendation: RecommendationLevel = defaultRecommendation) {
+export function productShellRoute(plane: Plane, pathname: string, developerPreview = false, recommendation: LauncherRecommendations = launcherRecommendations()) {
   const isPreview = plane === "customer" && developerPreview;
   const { catalog, ...layout } = isPreview ? preview : layouts[plane];
-  const navigation = plane === "workforce" || recommendation === 0 ? layout : {
+  const navigation = plane === "workforce" ? layout : {
     ...layout,
-    launcherGroups: layout.launcherGroups.map(group => ({ ...group, items: group.items.map(item => item.key === "play" ? {
-      ...item,
-      tags: recommendationTags(recommendation),
-    } : item) })),
+    launcherGroups: applyLauncherRecommendations(layout.launcherGroups, recommendation),
   };
   const home = catalog.home!.href;
   const active = catalog.active(pathname);

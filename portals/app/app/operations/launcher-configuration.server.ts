@@ -3,7 +3,7 @@ import { effectiveConfiguration, type ConfigurationValues } from "@vxturestudio/
 import { BRAND } from "@vxtpl/shared/brand";
 import type { ProductRegistration } from "../product-host/registration";
 import { productRegistrations } from "../product-host/runtime";
-import { defaultRecommendation, hasLauncherRecommendation, launcherRegistry, launcherTarget, recommendationKey, recommendationLevel } from "./launcher-settings";
+import { launcherRecommendations, launcherRegistry, launcherTarget } from "./launcher-settings";
 
 let pool: Pool | undefined;
 
@@ -22,9 +22,8 @@ export async function launcherConfigurationStore() {
 }
 
 export async function readLauncherRecommendation() {
-  if (!hasLauncherRecommendation) return 0;
   const workforce = productRegistrations.read("workforce");
-  if (workforce.status !== "ready" || !process.env.DATABASE_URL) return defaultRecommendation;
+  if (workforce.status !== "ready" || !process.env.DATABASE_URL) return launcherRecommendations();
   try {
     const result = await database().query<{ revision: string; values: ConfigurationValues }>(
       "SELECT revision, values FROM vxtpl_config.config_profile WHERE partition = $1 AND level = $2 AND scope = $3",
@@ -32,8 +31,8 @@ export async function readLauncherRecommendation() {
     );
     const row = result.rows[0];
     const layers = row ? [{ ...launcherTarget, revision: Number(row.revision), values: row.values }] : [];
-    return recommendationLevel(effectiveConfiguration(launcherRegistry, layers).values[recommendationKey]);
+    return launcherRecommendations(effectiveConfiguration(launcherRegistry, layers).values);
   } catch {
-    return defaultRecommendation;
+    return launcherRecommendations();
   }
 }

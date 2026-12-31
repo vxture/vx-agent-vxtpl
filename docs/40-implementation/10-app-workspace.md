@@ -38,11 +38,12 @@ The consultation example uses a project and conversation list, a transcript,
 and a panel for evidence and follow-up tasks. Citations open the referenced
 evidence for that turn. See [consultation and KARDA integration](50-consultation.md).
 
-In Operations, open Product configuration / Basic settings to publish the
-Emberstorm recommendation. The default is two. Set zero to hide the mark, or
-one through three for the corresponding number of Design System flames. The
-customer shell reads the published value when it renders. Framework handles
-the configuration preview, publication, revision history and restore.
+In Operations, open Product configuration / Section recommendations to set the
+HotFire level for Emberstorm and Consultation. Set zero to hide the mark, or
+one through three for the corresponding DS flames in the Launcher. Emberstorm
+defaults to two. Consultation defaults to zero. Existing Emberstorm values and
+versions use the same product profile. The customer shell reads the published
+values when it renders. Framework handles preview, publication and restore.
 
 ## Three-pane workspace
 

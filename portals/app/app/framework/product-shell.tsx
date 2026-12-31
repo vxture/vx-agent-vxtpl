@@ -12,7 +12,7 @@ import sampleGrowthBadge from "@vxture/design-system/assets/badges/levels/level-
 import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
 import { agentAnimatedSrc, agentStaticSrc } from "@vxture/design-system";
 import { operationsPaths } from "../operations/catalog";
-import type { RecommendationLevel } from "../operations/launcher-settings";
+import type { LauncherRecommendations } from "../operations/launcher-settings";
 import { productShellRoute } from "./product-shell-routes";
 import { ProductHeaderDetailsContext, type HeaderDetails } from "./product-header-details";
 import { customerNavigation, productRoutes, workforceNavigation } from "./product-experience";
@@ -53,7 +53,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   initialTier?: ShellTier;
   assistant?: Assistant;
   developerPreview?: boolean;
-  recommendation?: RecommendationLevel;
+  recommendation?: LauncherRecommendations;
   children: ReactNode;
 }) {
   const router = useRouter();

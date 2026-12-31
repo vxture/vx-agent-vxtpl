@@ -1,6 +1,6 @@
 import { acceptsBrowserOrigin } from "../../../../auth/lib/request-origin";
 import { launcherConfigurationStore, launcherPartition } from "../../../../operations/launcher-configuration.server";
-import { hasLauncherRecommendation, launcherConfigurationPath, launcherRegistry, launcherTarget, recommendationKey } from "../../../../operations/launcher-settings";
+import { launcherConfigurationPath, launcherRegistry, launcherTarget, recommendedSections } from "../../../../operations/launcher-settings";
 import { productPlanes, productRegistrations } from "../../../../product-host/runtime";
 import { launcherWorkflowContext } from "../../../../operations/launcher-workforce.server";
 
@@ -8,7 +8,6 @@ export const dynamic = "force-dynamic";
 
 async function handle(request: Request) {
   const reply = (body: object, status = 200) => Response.json(body, { status, headers: { "cache-control": "private, no-store" } });
-  if (!hasLauncherRecommendation) return reply({ code: "not_found" }, 404);
   const read = productRegistrations.read("workforce");
   if (read.status !== "ready") return reply({ code: "unavailable" }, 503);
   const { registration } = read;
@@ -47,9 +46,11 @@ async function handle(request: Request) {
         throw error;
       });
       return reply({
-        context, level: launcherTarget.level, scope: launcherTarget.scope, label: "启动器推荐",
+        context, level: launcherTarget.level, scope: launcherTarget.scope, label: "产品启动器",
         registry: launcherRegistry, revision: view.revision, values: view.values, effective: view.effective, canManage,
-        presentation: { [recommendationKey]: { label: "Emberstorm 推荐等级", group: "launcher", description: "0 关闭推荐，1 至 3 显示相同数量的火焰。" } },
+        presentation: Object.fromEntries(recommendedSections.map(({ key, label }) => [key, {
+          label, group: "launcher", description: "0 关闭推荐，1 至 3 显示相同数量的 HotFire。",
+        }])),
       });
     }
     const handler = createConfigurationHttpHandler(service, { async authorize(_request, write) { await accessFor(write); } });
