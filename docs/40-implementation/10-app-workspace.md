@@ -68,6 +68,15 @@ reach those phases. `vxtpl-auth` covers processing in each timed route.
 Capture these headers on the individual document redirects alongside browser
 network timing. They contain elapsed durations and fixed phase names.
 
+## Assistant initialization
+
+The assistant panel and full workspace use `GET /api/chat?view=assistant` to
+load the allowed skills and durable assistant scope together. The scope comes
+from the same verified workspace and product access check. A browser without
+a saved run can open a new conversation after that read. A saved run still
+loads its authoritative snapshot. Operation routes revalidate the current
+workspace and permissions independently.
+
 ## Workforce overview
 
 The overview adapter reads `/api/operations/integration?view=overview`.

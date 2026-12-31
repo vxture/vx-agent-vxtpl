@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { gateDestination, gateLoginHref } from "../access/destination";
 import type { CustomerGateState } from "@vxturestudio/app-framework/gates";
 import { GateRecoveryDialog, type GateRecoveryAction } from "@vxturestudio/app-framework/gates/react";
+import { sameScope } from "@vxturestudio/ai-framework/contracts";
 import { usePublicEntryChrome } from "../access/public-entry-chrome";
 import { productGateHref, productRoutes } from "../framework/product-experience";
 import { useSessionRevocation } from "../auth/session-events-client";
@@ -16,6 +17,7 @@ export interface WorkspaceAccess {
   blocked: boolean;
   checking: boolean;
   revision: number;
+  retryContext: () => void;
   onAccessFailure: (error: unknown, scopeKey: string) => boolean;
 }
 
@@ -73,7 +75,13 @@ export function ChatWorkspaceAccess({ children, enabled = true, showRecovery = t
     void refresh.read(readChatContext, next => {
       const changed = lastScope.current !== null && lastScope.current !== next.scopeKey;
       lastScope.current = next.scopeKey;
-      setContext(next);
+      setContext(previous => {
+        const priorScope = previous?.assistantScope;
+        const nextScope = next.assistantScope;
+        return priorScope && nextScope && sameScope(priorScope, nextScope)
+          ? { ...next, assistantScope: priorScope }
+          : next;
+      });
       if (recovery || changed) setRevision(value => value + 1);
       setStatus(!next.productAccess ? "subscription" : changed ? "changed" : null);
     }, error => {
@@ -126,7 +134,10 @@ export function ChatWorkspaceAccess({ children, enabled = true, showRecovery = t
 
   return (
     <>
-      {children({ context, blocked: !context || status !== null, checking: status === "checking" || (!context && status === null), onAccessFailure, revision })}
+      {children({
+        context, blocked: !context || status !== null, checking: status === "checking" || (!context && status === null),
+        retryContext: () => check(false), onAccessFailure, revision,
+      })}
       {status && status !== "checking" && showRecovery && <GateRecoveryDialog selection={{ plane: "customer", state: status }} actions={actions} locale={locale} onDismiss={onRecoveryDismiss} />}
     </>
   );

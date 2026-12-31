@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AiPanel, AiWorkspace, EN_AI_LABELS, type AiPanelLabels, type AiWorkspaceLabels } from "@vxturestudio/ai-framework/react";
 import "@vxturestudio/ai-framework/styles/panel.css";
-import { terminal, type AiExecutionOptions } from "@vxturestudio/ai-framework/contracts";
+import { terminal, type AiExecutionOptions, type AiScope } from "@vxturestudio/ai-framework/contracts";
 import type { AiSession } from "@vxturestudio/ai-framework/controller";
 import { Banner, Button, Stack, StatusBadge } from "@vxture/design-system";
 import { DISABLED_ASSISTANT_CONFIRMATION_MODES } from "./assistant-confirmation-policy";
@@ -50,34 +50,36 @@ export function useDurableAssistant(
   context: ChatContext | null | undefined, blocked: boolean, enabled: boolean,
   onAccessFailure?: (error: unknown, scopeKey: string) => boolean,
 ) {
-  const [loaded, setLoaded] = useState<{ scopeKey: string; session: AiSession; transport: DurableAssistantTransport }>();
+  const [loaded, setLoaded] = useState<{ scope: AiScope; session: AiSession; transport: DurableAssistantTransport }>();
   const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
   const onFailure = useRef(onAccessFailure);
   onFailure.current = onAccessFailure;
   const scopeKey = context?.scopeKey;
+  const scope = context?.assistantScope;
   const active = Boolean(scopeKey && !blocked && enabled);
   useEffect(() => {
-    if (!active || !scopeKey) return;
-    setFailed(false);
-    const abort = new AbortController();
+    if (!active || !scopeKey || !scope) return;
     const transport = createDurableAssistantTransport(scopeKey, (error, key) => onFailure.current?.(error, key) ?? false);
-    let session: AiSession | undefined;
-    void transport.open(abort.signal).then(next => {
-      if (abort.signal.aborted) { next.dispose(); return; }
-      session = next;
-      setLoaded({ scopeKey, session: next, transport });
-      void next.initialize();
-    }).catch(() => { if (!abort.signal.aborted) setFailed(true); });
+    let session: AiSession;
+    try {
+      session = transport.open(scope);
+    } catch {
+      setFailed(true);
+      return;
+    }
+    setFailed(false);
+    setLoaded({ scope, session, transport });
+    void session.initialize();
     return () => {
-      abort.abort();
-      session?.dispose();
+      session.dispose();
       setLoaded(current => current?.session === session ? undefined : current);
     };
-  }, [active, scopeKey, revision]);
+  }, [active, scopeKey, scope, revision]);
   return {
-    loaded: active && loaded?.scopeKey === scopeKey ? loaded : undefined,
-    failed, retry: () => setRevision(value => value + 1),
+    loaded: active && loaded?.scope === scope ? loaded : undefined,
+    failed: active && (!scope || failed),
+    retry: () => setRevision(value => value + 1),
   };
 }
 

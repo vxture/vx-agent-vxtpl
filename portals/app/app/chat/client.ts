@@ -1,3 +1,5 @@
+import { parseScope, type AiScope } from "@vxturestudio/ai-framework/contracts";
+import { BRAND } from "@vxtpl/shared/brand";
 import type { GatedOption } from "./catalog";
 
 export interface ChatContext {
@@ -5,6 +7,7 @@ export interface ChatContext {
   productAccess: boolean;
   atlasSource: "live" | "mock";
   skills: GatedOption[];
+  assistantScope: AiScope | null;
 }
 
 export class ChatRequestError extends Error {
@@ -29,5 +32,12 @@ export async function readChatContext(signal: AbortSignal): Promise<ChatContext>
     throw new ChatRequestError(response.status, body?.code, body?.error ?? message);
   }
   if (!body.scopeKey) throw new ChatRequestError(503, "SESSION_UNAVAILABLE", "Workspace verification is unavailable.");
-  return body;
+  if (body.assistantScope == null) return { ...body, assistantScope: null };
+  try {
+    const scope = parseScope(body.assistantScope);
+    if (body.productAccess && scope.plane === "customer" && scope.productId === BRAND.productCode && scope.key === "scope:" + body.scopeKey) {
+      return { ...body, assistantScope: scope };
+    }
+  } catch {}
+  throw new ChatRequestError(503, "SESSION_UNAVAILABLE", "Assistant scope could not be verified.");
 }
