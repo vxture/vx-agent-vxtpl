@@ -2,23 +2,23 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  Accordion, AccordionContent, AccordionItem, AccordionTrigger, Banner, Button, ConversationComposer,
+  Accordion, AccordionContent, AccordionItem, AccordionTrigger, Banner, Button, Card, ConversationComposer,
   ConversationComposerActions, ConversationMessage, ConversationProgress, ConversationTranscript, Drawer, EmptyState,
-  Field, FieldGroup, FieldLabel, Input, InputGroupTextarea, NativeSelect, PanelCard, ScrollArea, SegmentedControl,
-  ShellContentRegion, ShellIconButton, ShellPanelDock, ShellPanelRow, ShellPanelToolbar, ShellSidebarFrame,
+  Field, FieldGroup, FieldLabel, Icon, Input, InputGroupTextarea, ScrollArea, ShellContentRegion, ShellIconButton,
+  ShellPanelDock, ShellPanelRow, ShellPanelSection, ShellPanelToolbar, ShellSidebarFrame,
   Stack, StatusBadge, useMediaQuery,
 } from "@vxture/design-system";
 import { CHAT_SCOPE_HEADER } from "../chat/types";
 import { useProductSession } from "../session-control";
-import type { ConsultationAnswer, RetrievalStatus } from "./contracts";
+import type { ConsultationAnswer } from "./contracts";
 import { CONSULTATION_MAX_LENGTH, CONSULTATION_PATH } from "./contracts";
 import { sampleAnswer, sampleConversations } from "./sample";
+import { TurnDetails, type TurnView } from "./turn-details";
 
 type Turn = { question: string; answer: ConsultationAnswer };
 type Conversation = { id: string; project: string; title: string; turns: Turn[]; draft: string; webQuery: string; knowledgeQuery: string; completed: string[] };
 type Project = { id: string; name: string };
 const initialProjects: Project[] = [{ id: "supplier", name: "供应商合同研究" }, { id: "policy", name: "制度发布评估" }];
-const statusText: Record<RetrievalStatus, string> = { found: "已找到来源", empty: "无匹配来源", unavailable: "暂不可用", denied: "无读取权限", skipped: "本轮未检索" };
 const inputLimit = CONSULTATION_MAX_LENGTH;
 const projectsLabel = "项目和会话";
 const evidenceLabel = "会话关联信息";
@@ -38,7 +38,7 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
     ...newConversation(item.project, item.id), title: item.title, turns: [{ question: item.question, answer: sampleAnswer(item.focus) }],
   })));
   const [selectedId, setSelectedId] = useState(live ? "initial" : "delivery");
-  const [tab, setTab] = useState<"sources" | "tasks">("sources");
+  const [tab, setTab] = useState<TurnView>("sources");
   const [selectedTurn, setSelectedTurn] = useState<number>();
   const [citation, setCitation] = useState<string>();
   const [projectName, setProjectName] = useState<string | null>(null);
@@ -65,7 +65,7 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
     if (node && (!desktop || rightOpen)) node.focus();
   }, [desktop, rightOpen]);
 
-  function showDetails(index: number, view: "sources" | "tasks", source?: string) {
+  function showDetails(index: number, view: TurnView, source?: string) {
     if (source && citation === source && turnIndex === index && desktop && rightOpen) citationCard.current?.focus();
     setSelectedTurn(index);
     setTab(view);
@@ -83,6 +83,13 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
     setSelectedTurn(undefined);
     setCitation(undefined);
     setTab("sources");
+  }
+
+  function selectProject(project: string) {
+    if (project === current.project) return;
+    const next = conversations.find(item => item.project === project);
+    if (next) select(next.id);
+    else addConversation(project);
   }
 
   function addConversation(project: string) {
@@ -137,41 +144,50 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
   }
 
   const projectContent = <Stack gap="md">
-    <Button size="sm" variant="outline" onClick={() => { addConversation(current.project); setDrawer(null); }}>新建会话</Button>
-    <Field>
-      <FieldLabel htmlFor="consultation-project">咨询项目</FieldLabel>
-      <NativeSelect id="consultation-project" value={current.project} onChange={event => {
-        const project = event.target.value;
-        const next = conversations.find(item => item.project === project);
-        if (next) select(next.id);
-        else addConversation(project);
-      }}>{projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</NativeSelect>
-    </Field>
-    {projectName === null ? <div><Button size="sm" variant="ghost" onClick={() => setProjectName("")}>新建项目</Button></div>
-      : <form onSubmit={addProject}>
-        <Stack gap="xs">
-          <Input aria-label="项目名称" value={projectName} maxLength={40} onChange={event => setProjectName(event.target.value)} />
-          <div className="flex flex-wrap gap-xs"><Button size="sm" type="submit" disabled={!projectName.trim()}>创建</Button><Button size="sm" variant="ghost" type="button" onClick={() => setProjectName(null)}>取消</Button></div>
-        </Stack>
-      </form>}
-    <div>{conversations.filter(item => item.project === current.project).map(item => <ShellPanelRow key={item.id} icon="chat-circle"
-      label={item.title} active={item.id === selectedId} aria-pressed={item.id === selectedId} chevron={false}
-      onClick={() => { select(item.id); setDrawer(null); }} />)}</div>
+    <Button variant="secondary" className="w-full justify-start" onClick={() => { addConversation(current.project); setDrawer(null); }}>
+      <Icon name="plus" size="sm" />新建会话
+    </Button>
+    <ShellPanelSection title="项目" divided={false}>
+      <Stack gap="xs">
+        {projects.map(project => {
+          const active = project.id === current.project;
+          const count = conversations.filter(item => item.project === project.id).length;
+          return <Card key={project.id} className="min-w-0 gap-0 p-2xs">
+            <ShellPanelRow icon={active ? "folder-open" : "folder"} label={project.name} value={count}
+              active={active} aria-pressed={active} title={project.name} chevron={false} onClick={() => selectProject(project.id)} />
+          </Card>;
+        })}
+        {projectName === null ? <ShellPanelRow icon="plus" label="新建项目" chevron={false} onClick={() => setProjectName("")} />
+          : <form onSubmit={addProject}>
+            <Stack gap="xs">
+              <Input aria-label="项目名称" autoFocus value={projectName} maxLength={40} onChange={event => setProjectName(event.target.value)} />
+              <div className="flex flex-wrap gap-xs"><Button size="sm" type="submit" disabled={!projectName.trim()}>创建</Button><Button size="sm" variant="ghost" type="button" onClick={() => setProjectName(null)}>取消</Button></div>
+            </Stack>
+          </form>}
+      </Stack>
+    </ShellPanelSection>
+    <ShellPanelSection title="项目会话" divided={false}>
+      {conversations.filter(item => item.project === current.project).map(item => <ShellPanelRow key={item.id} icon="chat-circle"
+        label={item.title} active={item.id === selectedId} aria-pressed={item.id === selectedId} title={item.title} chevron={false}
+        onClick={() => { select(item.id); setDrawer(null); }} />)}
+    </ShellPanelSection>
   </Stack>;
 
   const conversationContent = <>
-    <ShellPanelToolbar title={current.title} variant="conversation" />
-    <ConversationTranscript ref={transcript} aria-label="咨询对话记录">
-      {current.turns.length === 0 && !waiting && <EmptyState variant="inline" title="提出你的问题" description="可补充检索词，帮助定位已经授权的资料。" />}
+    <ConversationTranscript ref={transcript} aria-label="咨询对话记录" className="mx-auto w-full max-w-panel-lg">
+      {current.turns.length === 0 && !waiting && <EmptyState icon="sparkles" title="想研究什么问题？" description="提问后，可在关联资料中核对回答引用的材料。" />}
       {current.turns.map(({ question, answer }, index) => <Stack key={index} gap="sm">
         <ConversationMessage role="user" author="你"><p className="wrap-anywhere">{question}</p></ConversationMessage>
         <ConversationMessage role="assistant" author="专业咨询"><Stack gap="sm">
           {answer.paragraphs.length ? answer.paragraphs.map((paragraph, p) => <div key={p} className="wrap-anywhere">
-            {paragraph.text} <span className="inline-flex flex-wrap gap-2xs">{paragraph.citations.map(source => <Button key={source} size="sm" variant="ghost"
+            {paragraph.text} <span className="inline-flex flex-wrap gap-2xs">{paragraph.citations.map(source => <Button key={source} size="sm" variant="secondary"
               aria-label={`查看引证 ${source}`} onClick={() => showDetails(index, "sources", source)}>{source}</Button>)}</span>
           </div>) : <p>{answer.gaps[0]}</p>}
           {(answer.sources.length > 0 || answer.gaps.length > 0) && <div><Button size="sm" variant="ghost" onClick={() =>
-            showDetails(index, answer.sources.length ? "sources" : "tasks")}>查看本轮依据与待核对项</Button></div>}
+            showDetails(index, answer.sources.length ? "sources" : "tasks")}>
+            <Icon name={answer.sources.length ? "book-open" : "list-checks"} size="sm" />
+            {answer.sources.length ? `${answer.sources.length} 条来源` : "查看待核对项"}
+          </Button></div>}
         </Stack></ConversationMessage>
       </Stack>)}
       {pending?.id === current.id && <><ConversationMessage role="user" author="你"><p>{pending.question}</p></ConversationMessage>
@@ -179,17 +195,19 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
     </ConversationTranscript>
     {failure?.id === current.id && <Banner tone="warning" title={failure.message} />}
     <form onSubmit={ask} className="shrink-0">
-      <ShellContentRegion>
+      <ShellContentRegion className="mx-auto max-w-panel-lg p-md">
         <Stack gap="sm">
           <ConversationComposer aria-label="咨询输入区">
-            <InputGroupTextarea aria-label="咨询问题" value={current.draft} rows={3} maxLength={inputLimit}
-              disabled={waiting} placeholder="输入咨询问题" onChange={event => update(current.id, item => ({ ...item, draft: event.target.value }))}
+            <InputGroupTextarea aria-label="咨询问题" value={current.draft} rows={2} maxLength={inputLimit}
+              disabled={waiting} placeholder="输入你的咨询问题" onChange={event => update(current.id, item => ({ ...item, draft: event.target.value }))}
               onKeyDown={event => {
                 if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
                 event.preventDefault();
                 if (!event.repeat && !pending && current.draft.trim()) event.currentTarget.form?.requestSubmit();
               }} />
-            <ConversationComposerActions trailing={<Button type="submit" size="sm" disabled={!!pending || !current.draft.trim()}>发送</Button>} />
+            <ConversationComposerActions trailing={<Button type="submit" size="icon-sm" aria-label="发送" disabled={!!pending || !current.draft.trim()}>
+              <Icon name="arrow-up" size="default" />
+            </Button>} />
           </ConversationComposer>
           {live && <Accordion><AccordionItem value="scope">
             <AccordionTrigger>检索范围</AccordionTrigger>
@@ -205,64 +223,44 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
     </form>
   </>;
 
-  const evidenceContent = <Stack gap="md">
-    <SegmentedControl ariaLabel="关联信息视图" fill value={tab}
-      onChange={value => { setTab(value); setCitation(undefined); }}
-      items={[{ value: "sources", label: "关联资料" }, { value: "tasks", label: "相关任务" }]} />
-    {!result ? <EmptyState variant="inline" title="本会话暂无关联资料或任务" /> : tab === "sources" ? <>
-      <p className="text-body-small text-muted-foreground">第 {turnIndex + 1} 轮 · KARDA {statusText[result.retrieval.knowledge]} · 网页 {statusText[result.retrieval.web]}</p>
-      {result.sources.map(source => <div key={`${turnIndex}:${source.id}`} ref={citation === source.id ? focusCitation : undefined} tabIndex={-1}>
-        <PanelCard title={`${source.id} · ${source.title}`} action={<StatusBadge tone={citation === source.id ? "info" : "neutral"}>{source.kind === "knowledge" ? "知识库" : "公开网页"}</StatusBadge>}>
-          <Stack gap="xs">
-            {source.location && <p className="text-body-small text-muted-foreground wrap-anywhere">版本及位置 {source.location}</p>}
-            <p className="text-body-small wrap-anywhere whitespace-pre-wrap">{source.excerpt}</p>
-            {source.links.map((link, index) => <a key={link} className="text-body-small text-primary-text underline" href={link} target="_blank" rel="noreferrer">打开来源 {index + 1}</a>)}
-          </Stack>
-        </PanelCard>
-      </div>)}
-    </> : <PanelCard title={`第 ${turnIndex + 1} 轮待核对`}>
-      {result.gaps.length ? <Stack gap="sm">{result.gaps.map((gap, index) => {
-        const key = `${turnIndex}:${index}`;
-        const done = current.completed.includes(key);
-        return <div key={key} className="flex flex-wrap items-start justify-between gap-xs">
-          <p className="min-w-0 flex-1 text-body-small wrap-anywhere">{gap}</p>
-          <Button size="sm" variant="ghost" aria-pressed={done} onClick={() => update(current.id, item => ({ ...item,
-            completed: done ? item.completed.filter(value => value !== key) : [...item.completed, key] }))}>{done ? "已核对" : "标为已核对"}</Button>
-        </div>;
-      })}</Stack> : <p className="text-body-small text-muted-foreground">本轮没有待核对项。</p>}
-    </PanelCard>}
-  </Stack>;
+  const evidenceContent = <TurnDetails answer={result} view={tab} turnIndex={turnIndex} citation={citation}
+    focusCitation={focusCitation} completed={current.completed}
+    onViewChange={view => { setTab(view); setCitation(undefined); }}
+    onTaskChange={(key, checked) => update(current.id, item => ({ ...item,
+      completed: checked ? [...new Set([...item.completed, key])] : item.completed.filter(value => value !== key),
+    }))} />;
 
   return <div className="flex h-full min-h-0" data-slot="consultation-workspace">
     {desktop && leftOpen && <ShellSidebarFrame mode="expanded" className="border-e border-stroke-subtle bg-sidebar">
       <aside aria-label={projectsLabel} className="flex min-h-0 flex-1 flex-col">
-        <ShellPanelToolbar title={projectsLabel} actions={<ShellIconButton icon="sidebar" label="收起左栏"
+        <ShellPanelToolbar title="工作区" actions={<ShellIconButton icon="sidebar" label="收起左栏"
           onClick={() => { setLeftOpen(false); leftToggle.current?.focus(); }} />} />
         <ScrollArea className="min-h-0 flex-1" scrollbarAppearance="hint">
           <ShellContentRegion>{projectContent}</ShellContentRegion>
         </ScrollArea>
       </aside>
     </ShellSidebarFrame>}
-    <section aria-label="会话正文" className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <ShellPanelToolbar title="专业咨询" level={1} titleAside={!live && <StatusBadge tone="neutral">示例数据</StatusBadge>}
-        lead={<ShellIconButton ref={leftToggle} icon="sidebar" active={desktop && leftOpen}
+    <section aria-label="会话正文" className="flex min-h-0 min-w-0 flex-1 flex-col bg-card">
+      <ShellPanelToolbar title={current.turns.length ? current.title : "专业咨询"} level={1} variant="workspace"
+        titleAside={!live && <StatusBadge tone="neutral">示例数据</StatusBadge>}
+        lead={<ShellIconButton ref={leftToggle} icon="sidebar"
           label={desktop && leftOpen ? "收起项目和会话" : "展开项目和会话"}
           onClick={() => desktop ? setLeftOpen(value => !value) : setDrawer("left")} />}
-        actions={<ShellIconButton ref={rightToggle} icon="sidebar" iconClassName="-scale-x-100" active={desktop && rightOpen}
+        actions={<ShellIconButton ref={rightToggle} icon="sidebar" iconClassName="-scale-x-100"
           label={desktop && rightOpen ? "收起会话关联信息" : "展开会话关联信息"}
           onClick={() => desktop ? setRightOpen(value => !value) : setDrawer("right")} />} />
       {conversationContent}
     </section>
     {desktop && <ShellPanelDock open={rightOpen} aria-label={evidenceLabel}>
-      <ShellPanelToolbar title={evidenceLabel} actions={<ShellIconButton icon="x" label="收起右栏"
+      <ShellPanelToolbar title="关联信息" actions={<ShellIconButton icon="x" label="收起右栏"
         onClick={() => { setRightOpen(false); rightToggle.current?.focus(); }} />} />
       <ScrollArea className="min-h-0 flex-1" scrollbarAppearance="hint">
         <ShellContentRegion>{evidenceContent}</ShellContentRegion>
       </ScrollArea>
     </ShellPanelDock>}
     {!desktop && <>
-      <Drawer open={drawer === "left"} side="left" title={projectsLabel} onClose={() => setDrawer(null)}>{projectContent}</Drawer>
-      <Drawer open={drawer === "right"} title={evidenceLabel} onClose={() => setDrawer(null)}>{evidenceContent}</Drawer>
+      <Drawer open={drawer === "left"} side="left" title={projectsLabel} closeLabel="关闭项目和会话" onClose={() => setDrawer(null)}>{projectContent}</Drawer>
+      <Drawer open={drawer === "right"} title={evidenceLabel} closeLabel="关闭会话关联信息" onClose={() => setDrawer(null)}>{evidenceContent}</Drawer>
     </>}
   </div>;
 }

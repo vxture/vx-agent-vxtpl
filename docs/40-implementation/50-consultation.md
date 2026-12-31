@@ -2,9 +2,9 @@
 
 | Area | Behavior |
 | --- | --- |
-| Left | Pick or create a project and open or start a conversation in that project. |
-| Center | Ask a question, show the retrieval status, and read the cited answer. |
-| Right | View knowledge and public web references or track the selected turn's follow-up tasks. |
+| Left | Project cards show the selected project and conversation counts. Open conversations from the selected project's list. |
+| Center | Ask a question, see retrieval progress, and read the cited answer. The transcript and composer share the same reading width. |
+| Right | Source cards show origin, excerpt, citation and version. The tasks view shows the selected turn's checklist and completion count. |
 
 The product Launcher opens the consultation section. Project and conversation
 state lasts until the page is reloaded. The preview labels its sample data and
