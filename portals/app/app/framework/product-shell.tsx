@@ -8,6 +8,7 @@ import type { Plane, SessionSnapshot } from "@vxturestudio/app-framework/contrac
 import { STANDARD_HEADER_MODE } from "@vxturestudio/app-framework/shell";
 import { ProductShellConfigurationProvider, ProductShellPage, useProductTenantPanel, type ProductShellConfiguration, type ProductTenantEntitlement } from "@vxturestudio/app-framework/shell/react";
 import "@vxturestudio/app-framework/styles/shell.css";
+import "../styles/launcher.css";
 import sampleGrowthBadge from "@vxture/design-system/assets/badges/levels/level-04.svg";
 import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
 import { agentAnimatedSrc, agentStaticSrc } from "@vxture/design-system";
