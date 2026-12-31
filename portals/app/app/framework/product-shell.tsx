@@ -148,7 +148,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
           ...(workContext ? { region: contextRegion, searchConflict: "replace-region-preserve-state" as const } : {}),
         }}
         region={workContext && <div className="vx-work-context flex min-w-0 items-center gap-xs text-body-small" role="group" aria-label={"\u5f53\u524d\u677f\u5757"}>
-          <span className="min-w-0 max-w-full shrink-0 truncate font-semibold" title={workContext}>{workContext}</span>
+          <span className="min-w-0 max-w-full shrink-0 truncate text-body-default font-medium text-muted-foreground" title={workContext}>{workContext}</span>
           {details.map((label, index) => <span key={`${index}:${label}`} className="flex min-w-0 items-center gap-xs text-muted-foreground">
             <span aria-hidden="true">/</span><span className="min-w-0 truncate" title={label}>{label}</span>
           </span>)}
