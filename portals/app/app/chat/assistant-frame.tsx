@@ -126,7 +126,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
             <ShellPanelToolbar variant="conversation" title={assistantTitle} actions={actions} />
             {durable.failed ? <>
               <Banner tone="warning" title="协作服务暂时不可用" />
-              <Button variant="outline" onClick={durable.retry}>重新检查</Button>
+              <Button variant="outline" onClick={context?.assistantScope ? durable.retry : access.retryContext}>重新检查</Button>
             </> : (checking || !blocked) && <p role="status" className="text-body-small text-muted-foreground">正在连接小影</p>}
           </Stack>
         )}

@@ -5,6 +5,7 @@ import { executeChatTurn } from "../../chat/http";
 import { resetChatResolver } from "../../chat/resolver";
 import { CHAT_SCOPE_HEADER } from "../../chat/types";
 import { resetS2STokenCache } from "../../lib/s2s-token";
+import { GET as GET_ASSISTANT } from "../assistant/[operation]/route";
 import { GET, POST } from "./route";
 
 // Route flow
@@ -100,7 +101,25 @@ test("chat discovers a new Atlas route, rechecks it at send time, and fails clos
   assert.equal(assistantResponse.status, 200);
   assert.equal(assistantResponse.headers.get("cache-control"), "no-store");
   const assistant = await assistantResponse.json();
-  assert.deepEqual(Object.keys(assistant).sort(), ["atlasSource", "productAccess", "scopeKey", "skills"]);
+  assert.deepEqual(Object.keys(assistant).sort(), ["assistantScope", "atlasSource", "productAccess", "scopeKey", "skills"]);
+  assert.equal(assistant.assistantScope.key, "scope:development");
+  assert.equal(assistant.assistantScope.plane, "customer");
+  assert.match(assistant.assistantScope.deploymentId, /^local-assistant-/);
+  const crossOriginBootstrap = await GET(new Request("http://localhost/api/chat?view=assistant", {
+    headers: { "sec-fetch-site": "cross-site" },
+  }));
+  assert.equal(crossOriginBootstrap.status, 403);
+  const legacyAssistant = await GET_ASSISTANT(new Request("http://localhost/api/assistant/context", {
+    headers: { [CHAT_SCOPE_HEADER]: "development" },
+  }), { params: Promise.resolve({ operation: "context" }) });
+  assert.equal(legacyAssistant.status, 200);
+  assert.deepEqual((await legacyAssistant.json()).scope, assistant.assistantScope);
+
+  delete process.env.MOCK_TIER;
+  const blockedAssistant = await (await GET(new Request("http://localhost/api/chat?view=assistant"))).json();
+  assert.equal(blockedAssistant.productAccess, false);
+  assert.equal(blockedAssistant.assistantScope, null);
+  process.env.MOCK_TIER = "pro";
   assert.equal(assistant.scopeKey, "development");
   assert.equal(assistant.productAccess, true);
   assert.equal(assistant.atlasSource, "live");
