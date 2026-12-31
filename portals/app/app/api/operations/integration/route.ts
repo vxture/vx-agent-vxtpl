@@ -1,4 +1,4 @@
-import type { DiagnosticObservation, OperationsDiagnosticsSnapshot } from "@vxturestudio/app-framework/contracts";
+import type { DiagnosticObservation, OperationsDiagnosticsSnapshot, OperationsOverviewSnapshot } from "@vxturestudio/app-framework/contracts";
 import { issuerMetadataMatches } from "../../../auth/lib/issuer-health";
 import { isWorkforceIntegrationCheck, offlineIntegrationCheck } from "../../../operations/integration/check-bindings";
 import { productPlanes, productRegistrations } from "../../../product-host/runtime";
@@ -31,6 +31,14 @@ export async function GET(incoming: Request) {
     if (!scope) return reply({ error: "denied" }, 403);
 
     const params = new URL(incoming.url).searchParams;
+    if (params.size === 1 && params.get("view") === "overview") {
+      const notConfigured = { state: "not_configured", observedAt: null, data: null } as const;
+      return reply({
+        schemaVersion: 1, ...scope,
+        capabilities: notConfigured, content: notConfigured, configuration: notConfigured,
+        runtime: notConfigured, audit: notConfigured,
+      } satisfies OperationsOverviewSnapshot);
+    }
     const check = params.get("check");
     if (params.size !== (check === null ? 0 : 1) || (check !== null && !isWorkforceIntegrationCheck(check))) {
       return reply({ error: "invalid_check" }, 400);

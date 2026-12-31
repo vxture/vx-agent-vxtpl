@@ -61,6 +61,13 @@ The legacy callback can open registered settings detail pages and other
 self-gated destinations directly after successful interactive or silent sign-in.
 Each destination checks product access before reading protected data.
 
+## Workforce overview
+
+The overview adapter reads `/api/operations/integration?view=overview`.
+The route checks `integration.read` and returns the overview projection for the
+current workforce scope. The runtime and integration pages use the diagnostics
+view for issuer metadata, member directory and other observations.
+
 ## Checks
 
 ```sh

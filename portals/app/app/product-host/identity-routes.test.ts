@@ -195,12 +195,15 @@ test("integration reports require a current workforce grant and return only obse
   assert.equal((await workforceIntegration(request(path))).status, 503);
 
   let granted = false;
+  let accessReads = 0;
   let directoryReads = 0;
   let duringDirectory = () => {};
   t.after(productPlanes.mount(read.registration, {
     owns: incoming => new URL(incoming.url).pathname === path,
     async handleMounted() { throw Error("Unexpected route dispatch"); },
-    async integrationAccess(incoming) {
+    async integrationAccess(incoming, permission) {
+      accessReads++;
+      assert.equal(permission, "integration.read");
       assert.equal(incoming.method, "GET");
       assert.equal(new URL(incoming.url).origin, origin);
       return granted && incoming.headers.get("cookie")?.includes("operator_session=")
@@ -214,6 +217,8 @@ test("integration reports require a current workforce grant and return only obse
     dispose() {},
   }));
   assert.equal((await workforceIntegration(request(path))).status, 403);
+  const overviewPath = path + "?view=overview";
+  assert.equal((await workforceIntegration(request(overviewPath))).status, 403);
   granted = true;
   assert.equal((await workforceIntegration(new Request(origin + path))).status, 403);
   assert.equal((await workforceIntegration(new Request(origin + path, {
@@ -221,6 +226,18 @@ test("integration reports require a current workforce grant and return only obse
   }))).status, 403);
   assert.equal((await workforceIntegration(request(path + "?check=atlas.chat"))).status, 400);
   assert.equal((await workforceIntegration(request(path + "?check=workforce.members&check=workforce.access"))).status, 400);
+  assert.equal((await workforceIntegration(request(overviewPath + "&check=workforce.members"))).status, 400);
+  assert.equal((await workforceIntegration(request(overviewPath + "&view=overview"))).status, 400);
+
+  const priorAccessReads = accessReads;
+  const overview = await workforceIntegration(request(overviewPath));
+  assert.equal(overview.status, 200);
+  assert.equal(overview.headers.get("cache-control"), "private, no-store");
+  const { parseOperationsOverview } = await import("@vxturestudio/app-framework/contracts");
+  const snapshot = parseOperationsOverview(await overview.json());
+  assert.deepEqual(snapshot.capabilities, { state: "not_configured", observedAt: null, data: null });
+  assert.doesNotMatch(snapshot.scopeKey, /private-session/);
+  assert.equal(accessReads - priorAccessReads, 1);
   assert.equal(directoryReads, 0);
 
   const response = await workforceIntegration(request(path));
