@@ -10,6 +10,7 @@ import { gateFailureHref, protectedLoginDestination, type GateFailure } from "..
 import { customerNavigation } from "../../framework/product-experience";
 import { safeReturnTo } from "../lib/return-to";
 import { customerIdentity } from "../../product-host/runtime";
+import { loginServerTiming } from "../lib/server-timing";
 
 // GET /auth/callback (080-rp section 2.3/2.5): consume the single-use state,
 // exchange the code, verify id_token (nonce) + access_token, assert matching
@@ -30,6 +31,7 @@ export async function GET(req: Request): Promise<Response> {
     const { productBrowserCallback } = await import("@vxturestudio/app-framework-server");
     return productBrowserCallback(registered, customerNavigation);
   }
+  const timing = loginServerTiming();
   const cfg = getOidcConfig();
   const url = new URL(req.url);
   const code = url.searchParams.get("code");
@@ -43,6 +45,7 @@ export async function GET(req: Request): Promise<Response> {
 
   function finish(response: NextResponse): NextResponse {
     response.cookies.set(cookie, "", clearCookieOptions(cfg));
+    timing.apply(response);
     return response;
   }
 
@@ -50,9 +53,11 @@ export async function GET(req: Request): Promise<Response> {
   // handshake that ended in an error must not stay replayable.
   let authState: Awaited<ReturnType<typeof takeAuthState>>;
   try {
-    authState = await takeAuthState(cfg.clientId, state, binding);
+    authState = await timing.measure("state-read", () => takeAuthState(cfg.clientId, state, binding));
   } catch {
-    return gateFailureResponse(undefined, "unavailable");
+    const response = gateFailureResponse(undefined, "unavailable");
+    timing.apply(response);
+    return response;
   }
   const reject = (reason: GateFailure = "callback") =>
     finish(gateFailureResponse(authState?.returnTo, reason));
@@ -73,15 +78,17 @@ export async function GET(req: Request): Promise<Response> {
 
   let tokens;
   try {
-    tokens = await exchangeCode(cfg, code, authState.verifier);
+    const { verifier } = authState;
+    tokens = await timing.measure("code-exchange", () => exchangeCode(cfg, code, verifier));
   } catch (error) {
     return reject(error instanceof TokenEndpointError && error.status < 500 && error.status !== 429 ? "callback" : "unavailable");
   }
-  if (!tokens.id_token) return reject();
+  const { id_token: idToken, access_token: accessToken } = tokens;
+  if (!idToken) return reject();
 
   let idClaims;
   try {
-    idClaims = await verifyToken(tokens.id_token, cfg);
+    idClaims = await timing.measure("id-verify", () => verifyToken(idToken, cfg));
   } catch {
     return reject();
   }
@@ -89,7 +96,7 @@ export async function GET(req: Request): Promise<Response> {
 
   let accessClaims;
   try {
-    accessClaims = await verifyToken(tokens.access_token, cfg);
+    accessClaims = await timing.measure("access-verify", () => verifyToken(accessToken, cfg));
   } catch {
     return reject();
   }
@@ -102,17 +109,17 @@ export async function GET(req: Request): Promise<Response> {
 
   const rpsid = randomToken();
   const session: RpSession = {
-    idToken: tokens.id_token,
-    accessToken: tokens.access_token,
+    idToken,
+    accessToken,
     refreshToken: tokens.refresh_token,
     accessExpiresAt: Math.floor(Date.now() / 1000) + (tokens.expires_in ?? 300),
     sid: idClaims.sid,
     sub: String(idClaims.sub),
   };
   try {
-    const stored = target
-      ? await replaceSessionScope(cfg.clientId, target.previousId, rpsid, session, cfg.sessionTtlSeconds)
-      : await putSession(cfg.clientId, rpsid, session, cfg.sessionTtlSeconds);
+    const stored = await timing.measure("session-write", () => target
+      ? replaceSessionScope(cfg.clientId, target.previousId, rpsid, session, cfg.sessionTtlSeconds)
+      : putSession(cfg.clientId, rpsid, session, cfg.sessionTtlSeconds));
     if (!stored) return reject();
   } catch {
     return reject("unavailable");

@@ -6,6 +6,7 @@ import { authBindingCookieName, sessionCookieOptions } from "../lib/cookie";
 import { safeReturnTo } from "../lib/return-to";
 import { gateFailureHref } from "../../access/destination";
 import { customerIdentity } from "../../product-host/runtime";
+import { loginServerTiming } from "../lib/server-timing";
 
 // GET /auth/login (080-rp section 2.3): mint PKCE(S256) + state + nonce, persist
 // the handshake to Redis keyed by state (single-use), and top-level 302 to the
@@ -19,6 +20,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request): Promise<Response> {
   const registered = await customerIdentity.route(req);
   if (registered) return registered;
+  const timing = loginServerTiming();
   const cfg = getOidcConfig();
   // Without a client secret and redirect URI, the 302 below lands the user on an
   // IdP error page with no way back. Refuse here instead, where the reason is
@@ -46,12 +48,14 @@ export async function GET(req: Request): Promise<Response> {
   const nonce = randomToken();
   const browserBinding = randomToken();
   try {
-    await putAuthState(cfg.clientId, state, { verifier, nonce, returnTo, silent, browserBinding });
+    await timing.measure("state-write", () => putAuthState(cfg.clientId, state, { verifier, nonce, returnTo, silent, browserBinding }));
   } catch {
-    return new NextResponse(null, {
+    const response = new NextResponse(null, {
       status: 303,
       headers: { location: gateFailureHref(returnTo, "unavailable"), "cache-control": "no-store" },
     });
+    timing.apply(response);
+    return response;
   }
 
   const authorize = new URL(cfg.authorizeUrl);
@@ -67,5 +71,6 @@ export async function GET(req: Request): Promise<Response> {
   else if (silent) authorize.searchParams.set("prompt", "none");
   const response = NextResponse.redirect(authorize, { status: 303, headers: { "cache-control": "no-store" } });
   response.cookies.set(authBindingCookieName(cfg, state), browserBinding, { ...sessionCookieOptions(cfg), maxAge: AUTH_STATE_TTL });
+  timing.apply(response);
   return response;
 }

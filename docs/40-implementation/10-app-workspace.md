@@ -61,6 +61,13 @@ The legacy callback can open registered settings detail pages and other
 self-gated destinations directly after successful interactive or silent sign-in.
 Each destination checks product access before reading protected data.
 
+The legacy login and callback responses expose elapsed durations through
+`Server-Timing`. Read `state-write` on login and `state-read`, `code-exchange`,
+`id-verify`, `access-verify` and `session-write` on callback responses that
+reach those phases. `vxtpl-auth` covers processing in each timed route.
+Capture these headers on the individual document redirects alongside browser
+network timing. They contain elapsed durations and fixed phase names.
+
 ## Workforce overview
 
 The overview adapter reads `/api/operations/integration?view=overview`.
