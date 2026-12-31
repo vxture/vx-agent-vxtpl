@@ -54,6 +54,6 @@ export function LauncherEditor({ context }: { context: WorkflowContext }) {
     return () => next.dispose();
   }, [scopeKey, generation]);
   if (!editor) return <Spinner aria-label="读取启动器配置" />;
-  return <ConfigurationWorkspace editor={editor} title="启动器推荐" description="设置产品启动器中的火焰数量。"
+  return <ConfigurationWorkspace editor={editor} title="板块推荐" group="launcher" description="按板块设置启动器中的 HotFire 推荐等级。"
     history={history} onHistory={() => setHistory(true)} onEditor={() => setHistory(false)} />;
 }

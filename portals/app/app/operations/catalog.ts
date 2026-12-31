@@ -10,7 +10,7 @@ const sectionGroups = [
     { id: "permissions", label: "运营权限", icon: "shield-check", description: "查看平台成员和当前角色。", kind: "collection" },
   ] },
   { id: "configuration", label: "产品配置", pages: [
-    { id: "config-general", label: "基础设置", icon: "settings", description: "设置产品启动器的推荐等级。", kind: "workspace" },
+    { id: "config-general", label: "板块推荐", icon: "star", description: "设置各板块在启动器中显示的 HotFire 推荐等级。", kind: "workspace" },
     { id: "config-capabilities", label: "能力配置", icon: "faders", description: "能力开关及配置版本接口待接入。", kind: "workspace" },
     { id: "config-runtime", label: "运行策略", icon: "list-checks", description: "时限、恢复及观测策略的配置接口待接入。", kind: "workspace" },
     { id: "config-versions", label: "配置版本", icon: "clipboard", description: "版本查询、比较与恢复接口待接入。", kind: "monitor" },

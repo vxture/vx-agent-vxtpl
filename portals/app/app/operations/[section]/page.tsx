@@ -12,7 +12,6 @@ import { OperationsEntry } from "../operations-entry";
 import { OperationsMembers } from "../operations-members";
 import { OperationsRuntime } from "../operations-workspaces";
 import { LauncherEditor } from "../launcher-editor";
-import { hasLauncherRecommendation } from "../launcher-settings";
 import { readLauncherWorkflow } from "../launcher-workforce.server";
 
 type SectionProps = { params: Promise<{ section: string }> };
@@ -35,7 +34,7 @@ export default async function OperationsSectionPage({ params }: SectionProps) {
 
   const cookie = (await headers()).get("cookie");
   const gate = await readWorkforceEntryGate(cookie);
-  const launcher = section === "config-general" && gate === null && hasLauncherRecommendation
+  const launcher = section === "config-general" && gate === null
     ? await readLauncherWorkflow(cookie).then(context => ({ context, unavailable: false }), () => ({ context: null, unavailable: true }))
     : null;
   const registration = section === "permissions" && gate === null ? productRegistrations.read("workforce") : null;
