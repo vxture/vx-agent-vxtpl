@@ -10,6 +10,7 @@ import { DISABLED_ASSISTANT_CONFIRMATION_MODES } from "./assistant-confirmation-
 import { ASSISTANT_ATTACHMENT_BYTES, ASSISTANT_ATTACHMENT_COUNT } from "./assistant-attachment-policy";
 import { createDurableAssistantTransport, type DurableAssistantTransport } from "./durable-assistant-client";
 import { ChatRequestError, type ChatContext } from "./client";
+import { watchAssistantProgress } from "./assistant-progress";
 import { DOCUMENT_CONVERSION_SKILL, MAX_MESSAGE_LENGTH, WEB_SEARCH_SKILL } from "./types";
 
 const labels: AiPanelLabels = {
@@ -106,10 +107,9 @@ export function DurableAssistantPanel({ session, transport, context, contextLabe
     return () => clearTimeout(timer);
   }, [confirmationExpiry]);
   useEffect(() => {
-    if (data.busy || !run || terminal(run.status) || !["queued", "running", "cancelling"].includes(run.status)) return;
-    const timer = setInterval(() => void session.recover(), 3000);
-    return () => clearInterval(timer);
-  }, [data.busy, run?.runId, run?.status, session]);
+    if (!open || data.busy || !run || terminal(run.status) || !["queued", "running", "cancelling"].includes(run.status)) return;
+    return watchAssistantProgress(document, () => void session.recover());
+  }, [open, data.busy, run?.runId, run?.status, session]);
 
   const executeManually = async () => {
     if (!run || resuming) return;
