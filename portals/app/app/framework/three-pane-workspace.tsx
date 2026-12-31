@@ -8,6 +8,8 @@ import {
 
 type Side = "left" | "right";
 
+const workspaceToolbar = "[&>:is(h1,h2)]:max-w-none! [&>:is(h1,h2)]:shrink!";
+
 type SidePane = {
   title: string;
   icon: ComponentProps<typeof Icon>["name"];
@@ -82,6 +84,7 @@ export function ThreePaneWorkspace({ panels, left, main, right }: {
     </ShellSidebarFrame>}
     <section aria-label={main.label} className="flex min-h-0 min-w-0 flex-1 flex-col bg-card">
       <ShellPanelToolbar title={main.title} titleAside={main.titleAside} level={1} variant="workspace"
+        className={workspaceToolbar}
         lead={(!desktop || !docked.left) && <ShellIconButton ref={leftToggle} icon="sidebar"
           label={left.expandLabel} onClick={() => toggle("left", true)} />}
         actions={(main.actions || rightExpand) && <>{main.actions}{rightExpand}</>} />
@@ -102,7 +105,7 @@ export function ThreePaneWorkspace({ panels, left, main, right }: {
 
 function SidePaneBody({ pane, close }: { pane: SidePane; close: ReactNode }) {
   return <>
-    <ShellPanelToolbar variant="workspace" title={
+    <ShellPanelToolbar variant="workspace" className={workspaceToolbar} title={
       <span className="flex items-center gap-2xs text-label-lg text-muted-foreground">
         <Icon name={pane.icon} size="sm" className="shrink-0" aria-hidden="true" />
         <span className="truncate">{pane.title}</span>

@@ -96,6 +96,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
   const workspaceName = snapshot.plane === "customer" ? snapshot.workspace?.workspaceName : null;
   const businessPath = standalone ? new URL(returnTo, "https://product.invalid").pathname : pathname;
   const business = productShellRoute("customer", businessPath, developerPreview);
+  const pageOwnsRightPanel = business.page.id === "consultation" || business.page.id === "framework-three-pane";
   const pageLabel = business.page.id === "work-record" ? "\u5de5\u4f5c\u8be6\u60c5" : ("label" in business.page ? business.page.label : undefined);
   const contextLabel = [workspaceName || "\u5f53\u524d\u5de5\u4f5c\u7a7a\u95f4", pageLabel].filter(Boolean).join(" \u00b7 ");
   const title = "\u534f\u4f5c\u7a7a\u95f4";
@@ -119,7 +120,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
         if (standalone) goBack();
         else onOpenChange(next);
       } }}>
-      <AuxiliaryHost open={open} presentation={standalone ? "page" : pathname === productRoutes.consultation ? "drawer" : "dock"} width={wide ? "wide" : "narrow"}
+      <AuxiliaryHost open={open} presentation={standalone ? "page" : pageOwnsRightPanel ? "drawer" : "dock"} width={wide ? "wide" : "narrow"}
         title={assistantTitle} description="当前工作空间的助手对话" closeLabel="收起小影" showHeading={false}
         onOpenChange={onOpenChange}
         content={durable.loaded && context ? (

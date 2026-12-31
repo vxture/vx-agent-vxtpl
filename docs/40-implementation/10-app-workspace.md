@@ -63,7 +63,11 @@ Keep drafts, selections and other state that must survive a sidebar remount in
 the product. Use `panels.setPanelOpen("right", true)` to reveal contextual details
 and `panels.dismissDrawer("left")` after a selection that returns to the main
 content. A route with its own docked right sidebar can open the global
-assistant as an overlay, as consultation does.
+assistant as an overlay. The development catalogue at `/system/frameworks`
+links to `/system/frameworks/three-pane`, which uses release navigation on the
+left and a sample assistant on the right. Consultation uses projects and recent
+conversations on the left and turn-specific sources and tasks on the right.
+See the [platform proposal](../80-liaison/160-2612312009-three-pane-workspace-proposal.md) for the acceptance cases.
 
 ## Server integration
 
