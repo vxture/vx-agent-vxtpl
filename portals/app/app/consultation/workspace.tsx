@@ -255,7 +255,10 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
     {project && <ProductHeaderDetails labels={[project.name]} />}
     {desktop && leftOpen && <ShellSidebarFrame mode="expanded" className="border-e border-stroke-subtle bg-sidebar">
       <aside aria-label={projectsLabel} className="flex min-h-0 flex-1 flex-col">
-        <ShellPanelToolbar title="工作区" actions={<ShellIconButton ref={leftClose} icon="sidebar" label="收起左栏"
+        <ShellPanelToolbar variant="workspace"
+          lead={<Icon name="folder" size="sm" className="text-muted-foreground" aria-hidden="true" />}
+          title={<span className="text-label-default text-muted-foreground">工作区</span>}
+          actions={<ShellIconButton ref={leftClose} icon="sidebar" label="收起左栏"
           onClick={() => { setLeftOpen(false); requestAnimationFrame(() => leftToggle.current?.focus()); }} />} />
         <ScrollArea className="min-h-0 flex-1" scrollbarAppearance="hint">
           <ShellContentRegion>{projectContent}</ShellContentRegion>
@@ -272,7 +275,10 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
       {conversationContent}
     </section>
     {desktop && <ShellPanelDock open={rightOpen} aria-label={evidenceLabel}>
-      <ShellPanelToolbar title="关联信息" actions={<ShellIconButton ref={rightClose} icon="x" label="收起右栏"
+      <ShellPanelToolbar variant="workspace"
+        lead={<Icon name="file-text" size="sm" className="text-muted-foreground" aria-hidden="true" />}
+        title={<span className="text-label-default text-muted-foreground">关联信息</span>}
+        actions={<ShellIconButton ref={rightClose} icon="x" label="收起右栏"
         onClick={() => { setRightOpen(false); requestAnimationFrame(() => rightToggle.current?.focus()); }} />} />
       <ScrollArea className="min-h-0 flex-1" scrollbarAppearance="hint">
         <ShellContentRegion>{evidenceContent}</ShellContentRegion>
