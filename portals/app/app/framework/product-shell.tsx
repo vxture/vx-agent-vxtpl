@@ -8,10 +8,12 @@ import type { Plane, SessionSnapshot } from "@vxturestudio/app-framework/contrac
 import { STANDARD_HEADER_MODE } from "@vxturestudio/app-framework/shell";
 import { ProductShellConfigurationProvider, ProductShellPage, useProductTenantPanel, type ProductShellConfiguration, type ProductTenantEntitlement } from "@vxturestudio/app-framework/shell/react";
 import "@vxturestudio/app-framework/styles/shell.css";
+import "../styles/launcher.css";
 import sampleGrowthBadge from "@vxture/design-system/assets/badges/levels/level-04.svg";
 import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
 import { agentAnimatedSrc, agentStaticSrc } from "@vxture/design-system";
 import { operationsPaths } from "../operations/catalog";
+import type { RecommendationLevel } from "../operations/launcher-settings";
 import { productShellRoute } from "./product-shell-routes";
 import { customerNavigation, productRoutes, workforceNavigation } from "./product-experience";
 
@@ -40,12 +42,13 @@ export function shellSession(plane: Plane, status: "anonymous" | "loading" | "un
   return plane === "customer" ? { ...display, plane, workspace: null } : { ...display, plane };
 }
 
-export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, assistant, developerPreview, children }: {
+export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, assistant, developerPreview, recommendation, children }: {
   snapshot: SessionSnapshot;
   accountUser?: DisplayIdentity;
   sampleAccount?: { tier: string | null } | null;
   assistant?: Assistant;
   developerPreview?: boolean;
+  recommendation?: RecommendationLevel;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -54,7 +57,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const [settingsCollapsed, setSettingsCollapsed] = useState(false);
   const { plane } = snapshot;
   const customer = plane === "customer";
-  const route = productShellRoute(plane, pathname, developerPreview);
+  const route = productShellRoute(plane, pathname, developerPreview, recommendation);
   const { home, destinations, sections, launcherShortcuts, launcherGroups, activePath, page } = route;
   const sidebarDomain = "sidebarDomain" in route ? route.sidebarDomain : undefined;
   const hasSettingsSidebar = sidebarDomain !== undefined;

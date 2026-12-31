@@ -14,6 +14,10 @@
   logout. Confirm workforce login, local permissions and realm isolation.
 - Verify the assigned product seat and workspace coverage separately. Confirm
   C2 behavior for admitted, unassigned and uncovered users.
+- For launcher recommendations, grant `configuration.read` for resource
+  `launcher` to authorized workforce viewers and `configuration.manage` on the
+  same resource to authorized publishers. Apply DDL increment 0009 before
+  deploying the configuration editor.
 
 ## Provisioning and providers
 

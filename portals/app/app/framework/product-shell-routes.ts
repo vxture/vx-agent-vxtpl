@@ -6,9 +6,13 @@ import { productExperience, productRoutes, showTenantPlatformOverview } from "./
 import { managementPages, previewModule } from "./preview-catalog";
 import { settingsModule, settingsSidebarSections, settingsTitle } from "./settings-catalog";
 import { operationsCatalog } from "../operations/catalog";
+import { defaultRecommendation, recommendationTags, type RecommendationLevel } from "../operations/launcher-settings";
 
 type Page = ProductPageDefinition & {
-  readonly launcher?: { readonly placement: "shortcut" | "new-tab"; readonly icon?: IconName };
+  readonly launcher?: {
+    readonly placement?: "shortcut" | "new-tab";
+    readonly icon?: IconName;
+  };
 };
 type CatalogDefinition = Omit<ProductCatalogDefinition, "modules"> & {
   readonly modules: readonly (Omit<ProductCatalogDefinition["modules"][number], "pages"> & { readonly pages: readonly Page[] })[];
@@ -68,9 +72,16 @@ const layouts = {
 };
 const preview = project({ ...customerCatalog, modules: [...customerCatalog.modules, previewModule] });
 
-export function productShellRoute(plane: Plane, pathname: string, developerPreview = false) {
+export function productShellRoute(plane: Plane, pathname: string, developerPreview = false, recommendation: RecommendationLevel = defaultRecommendation) {
   const isPreview = plane === "customer" && developerPreview;
-  const { catalog, ...navigation } = isPreview ? preview : layouts[plane];
+  const { catalog, ...layout } = isPreview ? preview : layouts[plane];
+  const navigation = plane === "workforce" || recommendation === 0 ? layout : {
+    ...layout,
+    launcherGroups: layout.launcherGroups.map(group => ({ ...group, items: group.items.map(item => item.key === "play" ? {
+      ...item,
+      tags: recommendationTags(recommendation),
+    } : item) })),
+  };
   const home = catalog.home!.href;
   if (plane === "customer" && pathname.startsWith(`${productRoutes.work}/`)) {
     return { home, ...navigation, activePath: productRoutes.work, page: workRecord };

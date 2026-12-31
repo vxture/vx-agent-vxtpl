@@ -1,0 +1,5 @@
+@layer vxtpl {
+  body:has(.vx-product-shell[data-plane="customer"]) [aria-label="Launcher catalog"]:has(> [data-slot="launcher-groups"]) {
+    min-inline-size: min(33rem, calc(100vw - 2 * var(--space-lg)));
+  }
+}
