@@ -117,7 +117,7 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
         if (standalone) goBack();
         else onOpenChange(next);
       } }}>
-      <AuxiliaryHost open={open} presentation={standalone ? "page" : "dock"} width={wide ? "wide" : "narrow"}
+      <AuxiliaryHost open={open} presentation={standalone ? "page" : pathname === productRoutes.consultation ? "drawer" : "dock"} width={wide ? "wide" : "narrow"}
         title={assistantTitle} description="当前工作空间的助手对话" closeLabel="收起小影" showHeading={false}
         onOpenChange={onOpenChange}
         content={durable.loaded && context ? (

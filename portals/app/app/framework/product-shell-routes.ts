@@ -26,7 +26,7 @@ const baseCustomerPages: Page[] = [
   { id: "work", label: "全部工作", icon: "clock-counter-clockwise", description: "查看当前工作空间的挑战记录", href: productRoutes.work, kind: "collection", shell: "page" },
   { id: "activity", label: "最近活动", icon: "graph", description: "查看近期挑战活动及对应结果", href: productRoutes.activity, kind: "monitor", shell: "page" },
   { id: "release-checklist", label: "发布检查", icon: "list-checks", description: "查看交付前的检查项及处理结果", href: productRoutes.releaseChecklist, kind: "workspace", shell: "page" },
-  { id: "consultation", label: "专业咨询", icon: "chat-circle", description: "基于知识库和公开来源开展咨询问答", href: productRoutes.consultation, kind: "workspace", shell: "page" },
+  { id: "consultation", label: "专业咨询", icon: "chat-circle", description: "基于知识库和公开来源开展咨询问答", href: productRoutes.consultation, kind: "workspace", shell: "full" },
   { id: "assistant", label: "\u8d85\u7ea7\u5c0f\u5f71", icon: "workspace", description: "\u6253\u5f00\u534f\u4f5c\u753b\u5e03\u548c\u5bf9\u8bdd", href: productRoutes.assistant, kind: "workspace", shell: "focus", launcher: { placement: "shortcut" } },
 ];
 if (productExperience.example?.href === productRoutes.play) {

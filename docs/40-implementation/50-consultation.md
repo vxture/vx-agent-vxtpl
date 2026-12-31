@@ -8,11 +8,12 @@
 
 The product Launcher opens the consultation section. Project and conversation
 state lasts until the page is reloaded. The preview labels its sample data and
-does not call the providers. The Framework shell provides the product header
-and Launcher. The Design System Grid lays out three sibling content regions
-within the page, with a wider center region and a single column on narrow viewports.
-Each region accepts page content. Projects and conversations are specific to
-the consultation example.
+does not call the providers. The Framework full-width shell places the product
+header and Launcher above the workspace. The workspace uses the Design System
+sidebar frame on the left edge and panel dock on the right edge. Both collapse
+independently, and the conversation fills the remaining width. Narrow viewports
+open the same side-panel content in Drawers. The global assistant also opens in
+a Drawer on this route so the workspace has one docked right panel.
 Enter sends a question and Shift+Enter inserts a line break. Completing an
 input method composition leaves the question in the composer.
 
