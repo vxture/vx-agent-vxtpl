@@ -37,7 +37,7 @@ const settingsGroups = [
         description: "\u67e5\u770b\u4ea7\u54c1\u540d\u79f0\u548c\u9ed8\u8ba4\u8bed\u8a00",
         icon: "info",
       },
-      ...(example ? [{ id: example.id, label: example.label, description: example.description, icon: example.icon }] : []),
+      ...(example ? [example] : []),
     ],
   },
 ] as const satisfies readonly {
@@ -45,6 +45,9 @@ const settingsGroups = [
   label: string;
   items: readonly { id: string; label: string; description: string; icon: IconName }[];
 }[];
+
+type BuiltInSettingsItem = Exclude<(typeof settingsGroups)[number]["items"][number], NonNullable<typeof example>>;
+export type BuiltInSettingsSection = BuiltInSettingsItem["id"];
 
 type SettingsItem = (typeof settingsGroups)[number]["items"][number];
 export type SettingsSection = SettingsItem["id"];
@@ -67,8 +70,8 @@ export const settingsItems = groups.flatMap(group => group.items);
 
 export const settingsModule = {
   id: overview.id, label: overview.label,
-  pages: [overview, ...settingsItems.map(item => ({
-    ...item, id: `settings-${item.id}`, parentId: overview.id, kind: "detail" as const,
+  pages: [overview, ...settingsItems.map(({ id, href, label, description, icon }) => ({
+    href, label, description, icon, id: `settings-${id}`, parentId: overview.id, kind: "detail" as const,
     shell: overview.shell, navigation: false, loginReturn: true as const,
   }))],
 } satisfies ProductModuleDefinition;
@@ -80,4 +83,4 @@ export const settingsSidebarSections: ShellNavSection[] = [
   })),
 ];
 
-export const settingsOverviewItems = settingsItems.map(({ id, ...entry }) => entry);
+export const settingsOverviewItems = settingsItems.map(({ href, label, description, icon }) => ({ href, label, description, icon }));

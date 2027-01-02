@@ -138,12 +138,21 @@ a saved run can open a new conversation after that read. A saved run still
 loads its authoritative snapshot. Operation routes revalidate the current
 workspace and permissions independently.
 
+## Recent activity
+
+The activity page renders the current work provider results on the server.
+Refreshing requests a new page payload and repeats the current workspace
+access check.
+
 ## Workforce overview
 
-The overview adapter reads `/api/operations/integration?view=overview`.
-The route checks `integration.read` and returns the overview projection for the
-current workforce scope. The runtime and integration pages use the diagnostics
-view for issuer metadata, member directory and other observations.
+The operations catalog lists enabled features in Launcher and the overview.
+Existing links can still open disabled or planned sections to see their status.
+The overview reads the published Launcher revision behind the configuration
+read permission. It distinguishes the default configuration, permission
+denial and dependency failure. The integration overview API retains its
+scope check. The runtime and integration pages use the diagnostics view for
+issuer metadata, member directory and other observations.
 
 ## Checks
 

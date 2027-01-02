@@ -6,8 +6,7 @@ import { workspaceLabelFor } from "../../../auth/lib/display";
 import { readWorkspaceSession } from "../../../auth/lib/workspace-session";
 import { DetailList, DetailRow, ViewHeader } from "@vxture/design-system";
 import { SettingsPageTemplate } from "../../../framework/page-templates";
-import { settingsItems, type SettingsSection } from "../../../framework/settings-catalog";
-import { examplePresentation } from "../../../framework/example-presentation";
+import { settingsItems, type BuiltInSettingsSection } from "../../../framework/settings-catalog";
 
 const roleLabels: Record<GovernanceRoleCode, string> = {
   owner: "\u6240\u6709\u8005",
@@ -29,33 +28,31 @@ function describeRoles(roles: ReturnType<typeof parseRoles>, scope: "org" | "wor
   return [...labels].join("\u3001") || unavailable;
 }
 
-async function settingsDetails(section: SettingsSection): Promise<readonly (readonly [string, string])[]> {
-  if (section === "product") {
-    return [
-      ["\u4ea7\u54c1\u540d\u79f0", BRAND.displayName],
-      ["\u9ed8\u8ba4\u8bed\u8a00", new Intl.DisplayNames(["zh-CN"], { type: "language" }).of(BRAND.defaultLocale) ?? BRAND.defaultLocale],
-    ];
-  }
+type DetailRows = readonly (readonly [string, string])[];
 
-  const example = examplePresentation.settings;
-  if (example?.id === section) return example.rows;
-
-  const session = await readWorkspaceSession();
-  const user = session.status === "ready" ? session.user : null;
-  if (section === "workspace") {
+const readDetails = {
+  product: () => [
+    ["\u4ea7\u54c1\u540d\u79f0", BRAND.displayName],
+    ["\u9ed8\u8ba4\u8bed\u8a00", new Intl.DisplayNames(["zh-CN"], { type: "language" }).of(BRAND.defaultLocale) ?? BRAND.defaultLocale],
+  ],
+  async workspace() {
+    const session = await readWorkspaceSession();
+    const user = session.status === "ready" ? session.user : null;
     const workspace = session.status === "development" ? "\u672c\u5730\u5de5\u4f5c\u7a7a\u95f4" : workspaceLabelFor(user);
     return [
       ["\u79df\u6237", user?.activeOrgName?.trim() || unavailable],
       ["\u5de5\u4f5c\u7a7a\u95f4", workspace || unavailable],
     ];
-  }
-
-  const roles = parseRoles(user?.roles ?? []);
-  return [
-    ["\u79df\u6237\u89d2\u8272", describeRoles(roles, "org")],
-    ["\u5de5\u4f5c\u7a7a\u95f4\u89d2\u8272", describeRoles(roles, "workspace")],
-  ];
-}
+  },
+  async roles() {
+    const session = await readWorkspaceSession();
+    const roles = parseRoles(session.status === "ready" ? session.user.roles : []);
+    return [
+      ["\u79df\u6237\u89d2\u8272", describeRoles(roles, "org")],
+      ["\u5de5\u4f5c\u7a7a\u95f4\u89d2\u8272", describeRoles(roles, "workspace")],
+    ];
+  },
+} satisfies Record<BuiltInSettingsSection, () => DetailRows | Promise<DetailRows>>;
 
 export default async function SettingsDetail({ params, searchParams }: {
   params: Promise<{ section: string }>;
@@ -66,7 +63,7 @@ export default async function SettingsDetail({ params, searchParams }: {
   if (!item) notFound();
   await requireProductPage(item.href, searchParams);
 
-  const rows = await settingsDetails(item.id);
+  const rows: DetailRows = "rows" in item ? item.rows : await readDetails[item.id]();
   return (
     <SettingsPageTemplate
       header={<ViewHeader title={item.label} icon={item.icon} />}

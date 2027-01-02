@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
+import { Pool } from "pg";
 import { config as middlewareConfig, middleware } from "../../middleware";
 import { GET as tenantScopeOptions } from "../api/tenant-context/options/route";
 import { POST as tenantScopeSwitch } from "../auth/switch-tenant/route";
@@ -21,6 +22,7 @@ import { GET as customerSession } from "../auth/session/route";
 import { GET as workforceAuth, POST as workforceAuthPost } from "../operations/auth/[...action]/route";
 import { readWorkforceEntryGate } from "../operations/entry-access";
 import { operationsPaths, operationsSections } from "../operations/catalog";
+import { hasLauncherRecommendation, launcherConfigurationPath } from "../operations/launcher-settings";
 import { operationsSampleHref } from "../operations/integration/check-bindings";
 import { registrationEnvironment } from "./registration.fixture";
 import { productPlanes, productRegistrations } from "./runtime";
@@ -197,10 +199,17 @@ test("integration reports require a current workforce grant and return only obse
   let granted = false;
   let accessReads = 0;
   let directoryReads = 0;
+  let configurationAllowed = false;
   let duringDirectory = () => {};
   t.after(productPlanes.mount(read.registration, {
-    owns: incoming => new URL(incoming.url).pathname === path,
+    owns: incoming => [path, launcherConfigurationPath].includes(new URL(incoming.url).pathname),
     async handleMounted() { throw Error("Unexpected route dispatch"); },
+    async configurationAccess(incoming, permission, resource) {
+      assert.equal(new URL(incoming.url).pathname, launcherConfigurationPath);
+      assert.equal(permission, "configuration.read");
+      assert.equal(resource, "launcher");
+      return configurationAllowed ? { sessionId: "private-session", subject: "private-subject", stamp: "2" } : null;
+    },
     async integrationAccess(incoming, permission) {
       accessReads++;
       assert.equal(permission, "integration.read");
@@ -239,6 +248,25 @@ test("integration reports require a current workforce grant and return only obse
   assert.doesNotMatch(snapshot.scopeKey, /private-session/);
   assert.equal(accessReads - priorAccessReads, 1);
   assert.equal(directoryReads, 0);
+  assert.equal(snapshot.configuration.state, hasLauncherRecommendation ? "denied" : "not_configured");
+
+  if (hasLauncherRecommendation) {
+    configurationAllowed = true;
+    environment(t, { DATABASE_URL: "postgresql://local-fixture@127.0.0.1:1/configuration" });
+    const query = t.mock.method(Pool.prototype, "query", async () => ({ rows: [{ revision: "4", values: {} }] }));
+    const withConfiguration = await workforceIntegration(request(overviewPath));
+    const loaded = parseOperationsOverview(await withConfiguration.json());
+    assert.equal(loaded.configuration.state, "ready");
+    assert.deepEqual(loaded.configuration.data, { revision: 4 });
+    assert.equal(query.mock.callCount(), 1);
+
+    query.mock.mockImplementation(async () => {
+      configurationAllowed = false;
+      return { rows: [{ revision: "4", values: {} }] };
+    });
+    const revoked = parseOperationsOverview(await (await workforceIntegration(request(overviewPath))).json());
+    assert.equal(revoked.configuration.state, "denied");
+  }
 
   const response = await workforceIntegration(request(path));
   assert.equal(response.status, 200);

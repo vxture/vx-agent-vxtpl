@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { operationsCatalog, operationsPaths, operationsSections } from "../operations/catalog";
+import { operationsCatalog, operationsOverviewEntries, operationsPaths, operationsSections } from "../operations/catalog";
 import { productExperience, productRoutes } from "./product-experience";
 import { customerAssistantLabel, productShellRoute } from "./product-shell-routes";
 import { threePanePreviewPath } from "./preview-catalog";
@@ -63,5 +63,15 @@ test("the operations catalog keeps dedicated pages out of the generic section ro
     const entry = pages.find(page => page.href === href);
     assert.ok(entry && "navigation" in entry && entry.navigation === false);
     assert.ok(!operationsSections.some(page => page.href === href));
+  }
+});
+
+test("workforce overview and Launcher expose the same implemented sections", () => {
+  const route = productShellRoute("workforce", operationsPaths.home);
+  const exposed = route.destinations.map(item => item.href).filter(href => href !== operationsPaths.home);
+  assert.deepEqual(new Set(exposed), new Set(operationsOverviewEntries.map(item => item.href)));
+  assert.equal(exposed.includes("/operations/config-general"), productExperience.example?.href === productRoutes.play);
+  for (const section of operationsSections.filter(page => !page.enabled)) {
+    assert.equal(productShellRoute("workforce", section.href).page.id, section.id);
   }
 });

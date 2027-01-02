@@ -21,16 +21,20 @@ export async function launcherConfigurationStore() {
   return createPostgresConfigurationStore(database(), "vxtpl_config", async target => [target]);
 }
 
+export async function readLauncherProfile(registration: ProductRegistration) {
+  const result = await database().query<{ revision: string; values: ConfigurationValues }>(
+    "SELECT revision, values FROM vxtpl_config.config_profile WHERE partition = $1 AND level = $2 AND scope = $3",
+    [launcherPartition(registration), launcherTarget.level, launcherTarget.scope],
+  );
+  return result.rows[0];
+}
+
 export async function readLauncherRecommendation() {
   if (!hasLauncherRecommendation) return 0;
   const workforce = productRegistrations.read("workforce");
   if (workforce.status !== "ready" || !process.env.DATABASE_URL) return defaultRecommendation;
   try {
-    const result = await database().query<{ revision: string; values: ConfigurationValues }>(
-      "SELECT revision, values FROM vxtpl_config.config_profile WHERE partition = $1 AND level = $2 AND scope = $3",
-      [launcherPartition(workforce.registration), launcherTarget.level, launcherTarget.scope],
-    );
-    const row = result.rows[0];
+    const row = await readLauncherProfile(workforce.registration);
     const layers = row ? [{ ...launcherTarget, revision: Number(row.revision), values: row.values }] : [];
     return recommendationLevel(effectiveConfiguration(launcherRegistry, layers).values[recommendationKey]);
   } catch {
