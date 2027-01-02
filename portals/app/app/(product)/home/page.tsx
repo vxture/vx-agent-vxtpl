@@ -1,8 +1,9 @@
 import { BRAND } from "@vxtpl/shared/brand";
 import { requireProductPage, type ProductPageQuery } from "../../access/require-product-page";
 import { WorkspaceHomePage } from "../../framework/page-templates";
-import { homeAssistantHref, productExperience, productRoutes } from "../../framework/product-experience";
+import { homeAssistantHref, productExperience, productRoutes, workRecordHref } from "../../framework/product-experience";
 import { HOME_WORK_LIMIT, toFrameworkWorkItem } from "../../framework/recent-work";
+import { examplePresentation } from "../../framework/example-presentation";
 import { readRecentWork } from "../../framework/recent-work.server";
 
 export const dynamic = "force-dynamic";
@@ -27,19 +28,11 @@ export default async function WorkspaceHome({ searchParams }: { searchParams: Pr
           description: "继续最近的工作，或用助手梳理下一步。",
           actions: [
             { id: "chat", label: "开始对话", href: homeAssistantHref, icon: "chat-circle" },
-            ...(latest ? [{ id: "latest", label: "查看上次记录", href: `${productRoutes.work}/${latest.id}`, secondary: true }] : []),
+            ...(latest ? [{ id: "latest", label: "查看上次记录", href: workRecordHref(latest.id), secondary: true }] : []),
           ],
         }}
         headlineRotation={headlineRotation}
-        metrics={work.status === "ready" ? {
-          title: "挑战概况",
-          description: "最近六次挑战",
-          items: [
-            { id: "finished", label: "完成挑战", value: records.length, unit: "次", href: productRoutes.work, icon: "flag" },
-            { id: "qualified", label: "达成目标", value: records.filter(item => item.status.tone === "success").length, unit: "次", icon: "target" },
-            { id: "progress", label: "最高进度", value: records.length ? Math.max(...records.map(item => item.progress?.percent ?? 0)) : null, unit: "%", icon: "chart-line" },
-          ],
-        } : undefined}
+        metrics={example && work.status === "ready" ? examplePresentation.homeMetrics?.(records) : undefined}
         recentWork={work.status === "ready" ? {
           ...work,
           items: records.map(toFrameworkWorkItem),

@@ -9,8 +9,8 @@ import { readLauncherRecommendation } from "../operations/launcher-configuration
 
 export const dynamic = "force-dynamic";
 
-export default async function ProductLayout({ children }: { children: ReactNode }) {
-  const [session, recommendation] = await Promise.all([readWorkspaceSession(), readLauncherRecommendation()]);
+async function readShellSession() {
+  const session = await readWorkspaceSession();
   const localWorkspace = session.status === "development" ? { tier: (await readWorkspaceEntitlement(session)).tier } : null;
   const initialSession = session.status === "ready"
     ? customerShellPresentation({ ...session.user, ...session.profile }, session.scopeKey)
@@ -20,9 +20,14 @@ export default async function ProductLayout({ children }: { children: ReactNode 
       scopeKey: session.scopeKey, tier: gates.dataAccess ? entitlement.tier : null,
     })).catch(() => undefined)
     : undefined;
+  return { localWorkspace, initialSession, initialTier };
+}
+
+export default async function ProductLayout({ children }: { children: ReactNode }) {
+  const [session, recommendation] = await Promise.all([readShellSession(), readLauncherRecommendation()]);
   return (
-    <AssistantFrame localWorkspace={localWorkspace} initialSession={initialSession} initialTier={initialTier} recommendation={recommendation}>
-      <SessionExit workspace={!localWorkspace} />
+    <AssistantFrame {...session} recommendation={recommendation}>
+      <SessionExit workspace={!session.localWorkspace} />
       {children}
     </AssistantFrame>
   );

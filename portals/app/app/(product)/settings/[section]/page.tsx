@@ -7,7 +7,7 @@ import { readWorkspaceSession } from "../../../auth/lib/workspace-session";
 import { DetailList, DetailRow, ViewHeader } from "@vxture/design-system";
 import { SettingsPageTemplate } from "../../../framework/page-templates";
 import { settingsItems, type SettingsSection } from "../../../framework/settings-catalog";
-import { LEADERBOARD_SIZE, QUALIFY_MS } from "../../../game/rules";
+import { examplePresentation } from "../../../framework/example-presentation";
 
 const roleLabels: Record<GovernanceRoleCode, string> = {
   owner: "\u6240\u6709\u8005",
@@ -37,12 +37,8 @@ async function settingsDetails(section: SettingsSection): Promise<readonly (read
     ];
   }
 
-  if (section === "challenge") {
-    return [
-      ["\u8fbe\u6807\u65f6\u957f", `${QUALIFY_MS / 1000} \u79d2`],
-      ["\u6392\u884c\u699c\u540d\u989d", `\u524d ${LEADERBOARD_SIZE} \u540d`],
-    ];
-  }
+  const example = examplePresentation.settings;
+  if (example?.id === section) return example.rows;
 
   const session = await readWorkspaceSession();
   const user = session.status === "ready" ? session.user : null;

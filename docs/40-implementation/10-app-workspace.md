@@ -17,7 +17,10 @@ with `pnpm audit:cohort --strict --stable`.
 Set product branding in the shared brand module. Set the home mode
 (`overview` or `direct`), direct destination and optional example in
 `portals/app/product.config.json`. Register product routes, launcher entries
-and settings through `app/framework/`. Product components use Design System
+and settings through the customer catalog and settings catalog in
+app/framework/. The customer catalog supplies Launcher and Header metadata
+and explicitly marks pages eligible for a direct login return. Each page
+still checks access server-side. Product components use Design System
 and the Framework shell.
 
 Use Launcher to switch product sections. Side navigation belongs to the
@@ -109,7 +112,9 @@ reuse the session, workspace entitlement, and seat lookup. Each new request
 still resolves its own seat authorization. The work reader still enforces its
 history window before querying product records. The product layout also uses
 the verified session to render the initial organization, workspace and account
-name. The shell completes account verification from its background session
+name. Shell presentation resolves in parallel with the Launcher recommendation.
+The layout and the page share their gate result within the render.
+The shell completes account verification from its background session
 read. It takes the active tenant short name from the same verified switcher
 options used to populate the switcher.
 

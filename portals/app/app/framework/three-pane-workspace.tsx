@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import {
   Drawer, Icon, ScrollArea, ShellContentRegion, ShellIconButton, ShellPanelDock,
   ShellPanelToolbar, ShellSidebarFrame, useMediaQuery,
@@ -37,15 +37,15 @@ export function useThreePaneWorkspace() {
     if (desktop) setDrawer(null);
   }, [desktop]);
 
-  function setPanelOpen(side: Side, open: boolean) {
-    if (desktop) setDocked(current => ({ ...current, [side]: open }));
+  const dismissDrawer = useCallback((side: Side) => {
+    setDrawer(current => current === side ? null : current);
+  }, []);
+
+  const setPanelOpen = useCallback((side: Side, open: boolean) => {
+    if (desktop) setDocked(current => current[side] === open ? current : { ...current, [side]: open });
     else if (open) setDrawer(side);
     else dismissDrawer(side);
-  }
-
-  function dismissDrawer(side: Side) {
-    setDrawer(current => current === side ? null : current);
-  }
+  }, [desktop, dismissDrawer]);
 
   return { desktop, docked, drawer, setPanelOpen, dismissDrawer };
 }

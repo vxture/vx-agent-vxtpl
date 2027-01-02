@@ -12,7 +12,6 @@ import sampleGrowthBadge from "@vxture/design-system/assets/badges/levels/level-
 import { leaksIdentifier, type DisplayIdentity } from "../auth/lib/display";
 import { agentAnimatedSrc, agentStaticSrc } from "@vxture/design-system";
 import { operationsPaths } from "../operations/catalog";
-import type { RecommendationLevel } from "../operations/launcher-settings";
 import { productShellRoute } from "./product-shell-routes";
 import { ProductHeaderDetailsContext, type HeaderDetails } from "./product-header-details";
 import { customerNavigation, productRoutes, workforceNavigation } from "./product-experience";
@@ -43,14 +42,13 @@ export function shellSession(plane: Plane, status: "anonymous" | "loading" | "un
   return plane === "customer" ? { ...display, plane, workspace: null } : { ...display, plane };
 }
 
-export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, initialTier, assistant, developerPreview, recommendation, children }: {
+export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, initialTier, assistant, resolvedRoute, children }: {
   snapshot: SessionSnapshot;
   accountUser?: DisplayIdentity;
   sampleAccount?: { tier: string | null } | null;
   initialTier?: ShellTier;
   assistant?: Assistant;
-  developerPreview?: boolean;
-  recommendation?: RecommendationLevel;
+  resolvedRoute?: ReturnType<typeof productShellRoute>;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -60,7 +58,7 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
   const [headerDetails, setHeaderDetails] = useState<HeaderDetails | null>(null);
   const { plane } = snapshot;
   const customer = plane === "customer";
-  const route = productShellRoute(plane, pathname, developerPreview, recommendation);
+  const route = resolvedRoute ?? productShellRoute(plane, pathname);
   const { home, destinations, launcherShortcuts, launcherGroups, activePath, page, sectionLabel } = route;
   const showTenantScope = customer && pathname === home;
   const workContext = customer && !showTenantScope ? sectionLabel : undefined;

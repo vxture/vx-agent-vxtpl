@@ -60,3 +60,8 @@ Live consultation requires KARDA and Atlas configuration. The knowledge
 service and search provider remain independently authorized. A failed search
 can yield an answer grounded in the other available source, with both source
 statuses visible. No evidence means Atlas is not called to produce an answer.
+
+The workspace keeps drafts and selected turns above the three-pane layout.
+consultation/transcript.tsx renders completed turns and the pending question.
+Typing leaves the transcript props stable. Citation actions open the selected
+turn in the right pane.

@@ -30,7 +30,12 @@ function verify(output, code, example) {
   assert.ok(environment.includes(`NEXT_PUBLIC_APP_URL=${origin}`));
   assert.ok(environment.includes(`OIDC_REDIRECT_URI=${origin}/auth/callback`));
   assert.ok(environment.includes(`WORKFORCE_OIDC_REDIRECT_URI=${origin}/operations/auth/callback`));
-  assert.equal(existsSync(join(output, "portals/app/app/play/page.tsx")), example);
+  for (const path of ["play/page.tsx", "game/presentation.ts", "styles/emberstorm.css"]) {
+    assert.equal(existsSync(join(output, "portals/app/app", path)), example, path);
+  }
+  const presentation = read("portals/app/app/framework/example-presentation.ts");
+  if (example) assert.match(presentation, /export \{ examplePresentation \} from "..\/game\/presentation"/);
+  else assert.match(presentation, /examplePresentation: ExamplePresentation = \{\}/);
   assert.match(read("portals/app/prisma/schema.prisma"), new RegExp(`"${code.replaceAll("-", "_")}_ai"`));
 }
 

@@ -1,4 +1,4 @@
-import type { ProductModuleDefinition } from "@vxturestudio/app-framework/shell";
+import type { CatalogDefinition } from "./customer-catalog";
 import { productRoutes } from "./product-experience";
 
 const base = productRoutes.frameworks;
@@ -30,6 +30,7 @@ export const previewModule = {
       id: `framework-${item.key}`, label: item.title, icon: item.icon, description: item.summary, href: item.href,
       kind: "workspace" as const,
       shell: item.key === "canvas" || item.key === "three-pane" ? "full" as const : item.key === "settings" ? "page" as const : "workspace" as const,
+      ...(item.key === "three-pane" ? { ownsRightPanel: true as const } : {}),
       ...(item.key === "canvas" ? { launcher: { placement: "new-tab" as const } } : {}),
     })),
     ...managementPages.filter(item => item.key !== "catalog").map(item => ({
@@ -38,4 +39,4 @@ export const previewModule = {
       parentId: "framework-management", navigation: false,
     })),
   ],
-} satisfies ProductModuleDefinition;
+} satisfies CatalogDefinition["modules"][number];

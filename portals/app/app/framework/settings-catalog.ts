@@ -1,9 +1,12 @@
 import type { ProductModuleDefinition } from "@vxturestudio/app-framework/shell";
 import type { IconName, ShellNavSection } from "@vxture/design-system";
-import { productRoutes } from "./product-experience";
+import { examplePresentation } from "./example-presentation";
+import { productExperience, productRoutes } from "./product-experience";
 
 export const settingsTitle = "\u914d\u7f6e\u7ba1\u7406";
 const settingsOverviewLabel = "\u914d\u7f6e\u603b\u89c8";
+
+const example = productExperience.example ? examplePresentation.settings : undefined;
 
 const settingsGroups = [
   {
@@ -34,12 +37,7 @@ const settingsGroups = [
         description: "\u67e5\u770b\u4ea7\u54c1\u540d\u79f0\u548c\u9ed8\u8ba4\u8bed\u8a00",
         icon: "info",
       },
-      {
-        id: "challenge",
-        label: "\u6311\u6218\u89c4\u5219",
-        description: "\u67e5\u770b Emberstorm \u7684\u8fbe\u6807\u6761\u4ef6\u548c\u6392\u884c\u699c\u89c4\u5219",
-        icon: "flag",
-      },
+      ...(example ? [{ id: example.id, label: example.label, description: example.description, icon: example.icon }] : []),
     ],
   },
 ] as const satisfies readonly {
@@ -58,7 +56,7 @@ export function settingsHref(section: SettingsSection) {
 const overview = {
   id: "settings", label: settingsTitle, icon: "settings", href: productRoutes.settings,
   description: "\u67e5\u770b\u5de5\u4f5c\u7a7a\u95f4\u548c\u4ea7\u54c1\u914d\u7f6e",
-  kind: "overview", shell: "workspace", navigation: false,
+  kind: "overview", shell: "workspace", navigation: false, loginReturn: true,
 } as const;
 
 const groups = settingsGroups.map(group => ({
@@ -67,13 +65,13 @@ const groups = settingsGroups.map(group => ({
 }));
 export const settingsItems = groups.flatMap(group => group.items);
 
-export const settingsModule: ProductModuleDefinition = {
+export const settingsModule = {
   id: overview.id, label: overview.label,
   pages: [overview, ...settingsItems.map(item => ({
     ...item, id: `settings-${item.id}`, parentId: overview.id, kind: "detail" as const,
-    shell: overview.shell, navigation: false,
+    shell: overview.shell, navigation: false, loginReturn: true as const,
   }))],
-};
+} satisfies ProductModuleDefinition;
 
 export const settingsSidebarSections: ShellNavSection[] = [
   { id: "settings-home", title: settingsOverviewLabel, items: [{ href: overview.href, label: overview.label, icon: overview.icon }] },

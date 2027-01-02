@@ -11,7 +11,7 @@ export const hasWorkspaceSeat = cache(async function hasWorkspaceSeat(session: A
   return (await productAuthority(baseUrl, session)).allowed();
 });
 
-export async function readWorkspaceGates(session: ActiveWorkspace) {
+export const readWorkspaceGates = cache(async function readWorkspaceGates(session: ActiveWorkspace) {
   const entitlement = await readWorkspaceEntitlement(session);
   const entitledToData = hasDataAccess(entitlement);
   const assigned = entitledToData && await hasWorkspaceSeat(session);
@@ -21,4 +21,4 @@ export async function readWorkspaceGates(session: ActiveWorkspace) {
     seatRequired: entitledToData && !assigned,
     cta: ctaFor(entitlement),
   } };
-}
+});

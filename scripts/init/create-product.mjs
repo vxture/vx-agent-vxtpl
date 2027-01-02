@@ -17,7 +17,7 @@ const managedRootFiles = new Set([
 const managedPrefixes = [".github/", ".husky/", "configs/", "deploy/", "docs/", "portals/", "scripts/"];
 const localPath = /(?:^|\/)(?:\.env(?:\.[^/]*)?|[^/]+\.(?:env|pem|key|crt|p12|pfx|log)|node_modules|output|\.next|\.playwright-cli|private|runtime|data|backup|generated)(?:\/|$)/i;
 const productRecords = /^docs\/(?:(?:60-operations|70-workplan|80-liaison)\/|30-design\/decisions\/)/;
-const examplePath = /^(?:portals\/app\/app\/(?:api\/game\/|game\/|play\/|\(product\)\/challenge\/)|portals\/app\/public\/deck-frame-arc\.png$|deploy\/database\/ddl\/incr\/000[12]_|docs\/(?:20-specs\/20|40-implementation\/40)-challenge-game\.md$)/;
+const examplePath = /^(?:portals\/app\/app\/(?:api\/game\/|game\/|play\/|\(product\)\/challenge\/)|portals\/app\/app\/styles\/emberstorm\.css$|portals\/app\/public\/deck-frame-arc\.png$|deploy\/database\/ddl\/incr\/000[12]_|docs\/(?:20-specs\/20|40-implementation\/40)-challenge-game\.md$)/;
 
 function git(args, cwd = root) {
   return execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });
@@ -112,6 +112,9 @@ function deriveFiles(paths, includeExample) {
 
   if (!includeExample) {
     write("portals/app/product.config.json", JSON.stringify({ homeMode: "overview", tenantPlatformOverview: false, directDestination: "/home", example: null }, null, 2) + "\n");
+    const presentation = "portals/app/app/framework/example-presentation.ts";
+    write(presentation, replaceRequired(read(presentation), 'export { examplePresentation } from "../game/presentation";',
+      "export const examplePresentation: ExamplePresentation = {};", presentation));
     const work = "portals/app/app/framework/recent-work.server.ts";
     write(work, replaceRequired(read(work), "../game/recent-work.server", "./empty-work.server", work));
     const features = "portals/app/app/entitlement/example-capabilities.ts";

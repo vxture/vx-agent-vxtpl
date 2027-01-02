@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { productExperience, productRoutes } from "../framework/product-experience";
 import { gateDestination, gateFailureHref, gateLoginHref, gateSignInRedirect, protectedLoginDestination } from "./destination";
 
 test("an anonymous product return tries Accounts silently once and preserves the deep link", () => {
@@ -44,7 +45,8 @@ test("gate destinations cannot point to another gate, authentication, APIs or an
 
 test("a successful return can open a page that checks product access", () => {
   for (const path of [
-    "/home?assistant=open", "/home/work/record-1?page=2#recent", "/play", "/settings",
+    "/home?assistant=open", "/home/work/record-1?page=2#recent", "/settings", "/chat",
+    ...(productExperience.example?.href === productRoutes.play ? ["/play", "/settings/challenge"] : []),
     "/settings/roles?tab=product&filter=a%26b", "/settings/workspace#current", "/home/release-checklist", "/consultation",
   ]) {
     const login = new URL(gateSignInRedirect("signin", path, {})!, "https://product.invalid");
@@ -53,7 +55,8 @@ test("a successful return can open a page that checks product access", () => {
 
   for (const path of [
     "/platform-check", "/unknown", "/home/work/record/other", "/settings/unknown",
-    "/auth/login", "/api/access", "/operations", "//other.invalid/home",
+    "/auth/login", "/api/access", "/operations", "/system/frameworks/three-pane", "//other.invalid/home",
+    ...(productExperience.example?.href !== productRoutes.play ? ["/play", "/settings/challenge"] : []),
   ]) {
     assert.equal(protectedLoginDestination("/gate?from=" + encodeURIComponent(path)), undefined, path);
   }
