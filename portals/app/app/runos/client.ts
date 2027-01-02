@@ -122,6 +122,7 @@ async function callTool<T>(
   if (opts.delegate && opts.identity.subjectToken) vxture.delegation_token = token;
   if (opts.sessionId) vxture.session_id = opts.sessionId;
 
+  const timeout = AbortSignal.timeout(opts.timeoutMs ?? INVOKE_TIMEOUT_MS);
   const res = await fetch(url, {
     method: "POST",
     headers: {
@@ -141,7 +142,7 @@ async function callTool<T>(
       params: { name, arguments: args, _meta: { vxture } },
     }),
     cache: "no-store",
-    signal: AbortSignal.timeout(opts.timeoutMs ?? INVOKE_TIMEOUT_MS),
+    signal: opts.identity.signal ? AbortSignal.any([opts.identity.signal, timeout]) : timeout,
   });
 
   if (!res.ok) {

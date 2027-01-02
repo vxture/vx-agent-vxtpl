@@ -6,8 +6,8 @@
 | Center | Ask a question, see retrieval progress, and read the cited answer. The transcript and composer share the same reading width. |
 | Right | Source cards show origin, excerpt, citation and version. The tasks view shows the selected turn's checklist and completion count. |
 
-The product Launcher opens the consultation section. Project and conversation
-state lasts until the page is reloaded. The preview labels its sample data and
+The product Launcher opens the consultation section. Project and conversation state belongs to the mounted page.
+Live sessions start with an empty personal consultation project. The preview labels its sample data and
 does not call the providers. The Framework full-width shell places the product
 header and Launcher above the [three-pane workspace](10-app-workspace.md#three-pane-workspace).
 Consultation supplies project and recent conversation controls, the conversation,
@@ -28,7 +28,10 @@ flowchart LR
   A --> W[Runos public search when requested]
   K --> E[Build the usable evidence list]
   W --> E
-  E -->|Evidence available| M[Atlas builds a cited answer]
+  E -->|Evidence available| D[Read the granted Atlas routes]
+  D --> M[Atlas builds a cited answer]
+  D -->|Model unavailable| S[Return evidence and the generation status]
+  M -->|Generation or validation fails| S
   E -->|No usable evidence| G[Show gaps and source status]
   M --> C[Validate citation IDs against the evidence list]
   C --> U[Conversation, evidence and follow-up tasks]
@@ -59,7 +62,16 @@ flowchart LR
 Live consultation requires KARDA and Atlas configuration. The knowledge
 service and search provider remain independently authorized. A failed search
 can yield an answer grounded in the other available source, with both source
-statuses visible. No evidence means Atlas is not called to produce an answer.
+statuses visible. Search runs before model selection. A turn without usable
+evidence skips the Atlas directory and generation calls. If model selection or
+generation fails with usable sources, the page preserves the evidence and
+shows the generation status.
+
+Stop aborts the active request and keeps the draft. The request propagates its
+cancel signal to the provider adapters. The combined search deadline is 35
+seconds, and the provider stage has a 105-second budget. The response exposes
+only fixed phase names and durations in Server-Timing for session, access,
+knowledge, web, model-directory, model-answer and scope.
 
 The workspace keeps drafts and selected turns above the three-pane layout.
 consultation/transcript.tsx renders completed turns and the pending question.
