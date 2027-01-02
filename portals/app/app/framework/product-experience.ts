@@ -35,6 +35,14 @@ export const productRoutes = {
   frameworks: "/system/frameworks",
 } as const;
 
+export function workRecordHref(id: string) {
+  return `${productRoutes.work}/${encodeURIComponent(id)}`;
+}
+
+export function isWorkRecordId(id: string) {
+  return /^[A-Za-z0-9_-]{1,128}$/.test(id);
+}
+
 export const showTenantPlatformOverview = config.tenantPlatformOverview === true;
 export const openAssistantQuery = "assistant";
 export const homeAssistantHref = `${productRoutes.home}?${openAssistantQuery}=open`;

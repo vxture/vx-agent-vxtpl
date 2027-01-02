@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Banner, Button, Collapsible, CollapsibleContent, CollapsibleTrigger, ConversationComposer,
-  ConversationComposerActions, ConversationMessage, ConversationProgress, ConversationTranscript, EmptyState,
+  ConversationComposerActions, EmptyState,
   Field, FieldGroup, FieldLabel, Icon, Input, InputGroupTextarea, Popover, PopoverContent, PopoverTrigger,
   SectionHeader, ShellContentRegion, ShellIconButton, ShellPanelRow, Stack, StatusBadge,
 } from "@vxture/design-system";
@@ -15,11 +15,11 @@ import type { ConsultationAnswer } from "./contracts";
 import { CONSULTATION_MAX_LENGTH, CONSULTATION_PATH } from "./contracts";
 import { sampleAnswer, sampleConversations } from "./sample";
 import { TurnDetails, type TurnView } from "./turn-details";
+import { ConsultationTranscript, type ConsultationTurn } from "./transcript";
 
-type Turn = { question: string; answer: ConsultationAnswer };
-type Conversation = { id: string; project: string; title: string; turns: Turn[]; draft: string; webQuery: string; knowledgeQuery: string; completed: string[] };
+type Conversation = { id: string; project: string; title: string; turns: ConsultationTurn[]; draft: string; webQuery: string; knowledgeQuery: string; completed: string[] };
 type Project = { id: string; name: string };
-const initialProjects: Project[] = [{ id: "supplier", name: "供应商合同研究" }, { id: "policy", name: "制度发布评估" }];
+const sampleProjects: Project[] = [{ id: "supplier", name: "供应商合同研究" }, { id: "policy", name: "制度发布评估" }];
 const inputLimit = CONSULTATION_MAX_LENGTH;
 
 export function ConsultationWorkspace({ scope, live }: { scope: string | null; live: boolean }) {
@@ -32,8 +32,8 @@ export function ConsultationWorkspace({ scope, live }: { scope: string | null; l
 }
 
 function ConsultationSession({ scope, live }: { scope: string | null; live: boolean }) {
-  const [projects, setProjects] = useState(initialProjects);
-  const [conversations, setConversations] = useState<Conversation[]>(() => live ? [newConversation("supplier", "initial")] : sampleConversations.map(item => ({
+  const [projects, setProjects] = useState<Project[]>(() => live ? [{ id: "default", name: "我的咨询" }] : sampleProjects);
+  const [conversations, setConversations] = useState<Conversation[]>(() => live ? [newConversation("default", "initial")] : sampleConversations.map(item => ({
     ...newConversation(item.project, item.id), title: item.title, turns: [{ question: item.question, answer: sampleAnswer(item.focus) }],
   })));
   const [selectedId, setSelectedId] = useState(live ? "initial" : "delivery");
@@ -46,11 +46,15 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
   const [pending, setPending] = useState<{ id: string; question: string }>();
   const [failure, setFailure] = useState<{ id: string; message: string }>();
   const panels = useThreePaneWorkspace();
+  const { setPanelOpen } = panels;
   const evidenceVisible = panels.desktop ? panels.docked.right : panels.drawer === "right";
   const request = useRef<AbortController | null>(null);
-  const transcript = useRef<HTMLDivElement>(null);
   const citationCard = useRef<HTMLDivElement | null>(null);
-  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => () => {
+    const active = request.current;
+    request.current = null;
+    active?.abort();
+  }, []);
 
   const current = conversations.find(item => item.id === selectedId)!;
   const project = projects.find(item => item.id === current.project);
@@ -60,7 +64,6 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
   const waiting = pending?.id === current.id;
   const turnIndex = selectedTurn ?? current.turns.length - 1;
   const result = current.turns[turnIndex]?.answer;
-  useEffect(() => { if (transcript.current) transcript.current.scrollTop = transcript.current.scrollHeight; }, [selectedId, current.turns.length, waiting]);
   const focusCitation = useCallback((node: HTMLDivElement | null) => {
     citationCard.current = node;
     if (node && evidenceVisible) requestAnimationFrame(() => {
@@ -68,13 +71,13 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
     });
   }, [evidenceVisible]);
 
-  function showDetails(index: number, view: TurnView, source?: string) {
+  const showDetails = useCallback((index: number, view: TurnView, source?: string) => {
     if (source && citation === source && turnIndex === index && evidenceVisible) citationCard.current?.focus();
     setSelectedTurn(index);
     setTab(view);
     setCitation(source);
-    panels.setPanelOpen("right", true);
-  }
+    setPanelOpen("right", true);
+  }, [citation, evidenceVisible, setPanelOpen, turnIndex]);
 
   function update(id: string, change: (value: Conversation) => Conversation) {
     setConversations(items => items.map(item => item.id === id ? change(item) : item));
@@ -145,8 +148,10 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
     } catch (error) {
       if (!controller.signal.aborted) setFailure({ id, message: error instanceof Error && error.name === "Error" ? error.message : "本轮暂未完成，问题已保留。" });
     } finally {
-      request.current = null;
-      if (!controller.signal.aborted) setPending(undefined);
+      if (request.current === controller) {
+        request.current = null;
+        setPending(undefined);
+      }
     }
   }
 
@@ -208,30 +213,14 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
   </Stack>;
 
   const conversationContent = <>
-    <ConversationTranscript ref={transcript} aria-label="咨询对话记录" className="mx-auto w-full max-w-panel-lg">
-      {current.turns.length === 0 && !waiting && <EmptyState icon="sparkles" title="想研究什么问题？" description="提问后，可在关联资料中核对回答引用的材料。" />}
-      {current.turns.map(({ question, answer }, index) => <Stack key={index} gap="sm">
-        <ConversationMessage role="user" author="你"><p className="wrap-anywhere">{question}</p></ConversationMessage>
-        <ConversationMessage role="assistant" author="专业咨询"><Stack gap="sm">
-          {answer.paragraphs.length ? answer.paragraphs.map((paragraph, p) => <div key={p} className="wrap-anywhere">
-            {paragraph.text} <span className="inline-flex flex-wrap gap-2xs">{paragraph.citations.map(source => <Button key={source} size="sm" variant="secondary"
-              aria-label={`查看引证 ${source}`} onClick={() => showDetails(index, "sources", source)}>{source}</Button>)}</span>
-          </div>) : <p>{answer.gaps[0]}</p>}
-          {(answer.sources.length > 0 || answer.gaps.length > 0) && <div><Button size="sm" variant="ghost" onClick={() =>
-            showDetails(index, answer.sources.length ? "sources" : "tasks")}>
-            <Icon name={answer.sources.length ? "book-open" : "list-checks"} size="sm" />
-            {answer.sources.length ? `${answer.sources.length} 条来源` : "查看待核对项"}
-          </Button></div>}
-        </Stack></ConversationMessage>
-      </Stack>)}
-      {pending?.id === current.id && <><ConversationMessage role="user" author="你"><p>{pending.question}</p></ConversationMessage>
-        <ConversationProgress>正在检索资料并整理回答</ConversationProgress></>}
-    </ConversationTranscript>
+    <ConsultationTranscript conversationId={selectedId} turns={current.turns}
+      pendingQuestion={waiting ? pending.question : undefined} onDetails={showDetails} />
     {failure?.id === current.id && <Banner tone="warning" title={failure.message} />}
     <form onSubmit={ask} className="shrink-0">
       <ShellContentRegion className="mx-auto max-w-panel-lg p-md">
         <Stack gap="sm">
           <ConversationComposer aria-label="咨询输入区">
+            {live && <p className="px-sm text-body-small text-muted-foreground">咨询记录仅保留在当前页面。</p>}
             <InputGroupTextarea aria-label="咨询问题" value={current.draft} rows={2} maxLength={inputLimit}
               disabled={waiting} placeholder="输入你的咨询问题" onChange={event => update(current.id, item => ({ ...item, draft: event.target.value }))}
               onKeyDown={event => {
@@ -263,6 +252,7 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
               <Button type="button" variant="ghost" size="icon-default" aria-label="语音输入，尚未接入" aria-disabled="true" title="语音输入尚未接入">
                 <Icon name="microphone" size="sm" />
               </Button>
+              {waiting && <Button type="button" variant="ghost" size="sm" onClick={() => request.current?.abort()}>停止</Button>}
               <Button type="submit" size="icon-default" aria-label="发送" disabled={!!pending || !current.draft.trim()}>
                 <Icon name="arrow-up" size="default" />
               </Button>

@@ -137,6 +137,37 @@ jobs:
           # Expose the commit to the server build environment.
           GIT_SHA: ${{ github.sha }}
 
+      - name: Build and smoke-test the generated default product
+        shell: bash
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          output="$(mktemp -d)/product"
+          node scripts/init/create-product.mjs template-ci --output "$output"
+          cd "$output"
+          pnpm install --offline --frozen-lockfile
+          pnpm build
+
+          export DEPLOY_STAGE=dev HOSTNAME=127.0.0.1 PORT=34117
+          node portals/app/.next/standalone/portals/app/server.js > "$output/server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          base="http://$HOSTNAME:$PORT"
+          for attempt in {1..30}; do
+            if curl --fail --silent --max-time 2 "$base/api/health" >/dev/null; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then cat "$output/server.log"; exit 1; fi
+            sleep 1
+          done
+          for route in /home /home/work /home/activity /consultation /assistant /settings /settings/roles; do
+            status="$(curl --silent --show-error --max-time 10 -o /dev/null -w %{http_code} "$base$route")"
+            test "$status" = 200
+          done
+          for route in /play /settings/challenge; do
+            status="$(curl --silent --show-error --max-time 10 -o /dev/null -w '%{http_code}' "$base$route")"
+            test "$status" = 404
+          done
+
   # Run the app tests and exercise the database migration ledger.
   test-coverage:
     name: test-coverage

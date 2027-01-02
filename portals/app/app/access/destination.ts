@@ -1,6 +1,6 @@
 import { signInFailure } from "@vxturestudio/app-framework/contracts";
 import { customerNavigation, productRoutes } from "../framework/product-experience";
-import { settingsItems } from "../framework/settings-catalog";
+import { isCustomerLoginReturnPath } from "../framework/customer-catalog";
 import type { CustomerGateState } from "@vxturestudio/app-framework/gates";
 
 export type { SignInFailure as GateFailure } from "@vxturestudio/app-framework/contracts";
@@ -8,21 +8,6 @@ export const gateDestination = customerNavigation.destination;
 export const gateLoginHref = customerNavigation.signInHref;
 export const gateFailureHref = customerNavigation.failureHref;
 export const gateFailure = signInFailure;
-
-const protectedEntryPages = new Set<string>([
-  productRoutes.home,
-  productRoutes.work,
-  productRoutes.activity,
-  productRoutes.releaseChecklist,
-  productRoutes.consultation,
-  productRoutes.assistant,
-  productRoutes.settings,
-  productRoutes.help,
-  productRoutes.play,
-  productRoutes.chat,
-  productRoutes.entitlementMatrix,
-  ...settingsItems.map(item => item.href),
-]);
 
 /** Only pages that independently check product access can handle a successful return. */
 export function protectedLoginDestination(returnTo: string): string | undefined {
@@ -33,9 +18,7 @@ export function protectedLoginDestination(returnTo: string): string | undefined 
   if (from.length !== 1 || gateDestination(from[0]) !== from[0]) return;
 
   const target = new URL(from[0], gate);
-  if (protectedEntryPages.has(target.pathname)) return from[0];
-  const record = target.pathname.slice(productRoutes.work.length + 1);
-  if (target.pathname.startsWith(productRoutes.work + "/") && /^[A-Za-z0-9_-]{1,128}$/.test(record)) return from[0];
+  if (isCustomerLoginReturnPath(target.pathname)) return from[0];
 }
 
 export function gateSignInRedirect(

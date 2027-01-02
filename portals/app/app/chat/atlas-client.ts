@@ -169,7 +169,7 @@ async function atlasFetch(
       ...init,
       headers: { ...(init.headers ?? {}), authorization: `Bearer ${minted.token}`, accept: "application/json" },
       cache: "no-store",
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: identity.signal ? AbortSignal.any([identity.signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
     });
   };
 

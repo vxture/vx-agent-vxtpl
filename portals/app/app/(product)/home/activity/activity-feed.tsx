@@ -1,16 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ProductActivityPage, type ProductActivityItem } from "@vxturestudio/app-framework/pages/react";
+import { Button } from "@vxture/design-system";
 
-export function ActivityFeed({ items }: { items: readonly ProductActivityItem[] }) {
+export function RefreshActivity() {
   const router = useRouter();
-  const adapter = useMemo(() => ({
-    async read(signal: AbortSignal) {
-      signal.throwIfAborted();
-      return items;
-    },
-  }), [items]);
-  return <ProductActivityPage adapter={adapter} onNavigate={href => router.push(href)} />;
+  const [refreshing, startTransition] = useTransition();
+  return <Button variant="outline" disabled={refreshing} onClick={() => startTransition(() => router.refresh())}>
+    {refreshing ? "正在刷新" : "刷新活动"}
+  </Button>;
 }

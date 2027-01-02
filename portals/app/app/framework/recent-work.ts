@@ -1,5 +1,5 @@
 import type { RecentWorkItem as FrameworkWorkItem } from "@vxturestudio/app-framework/contracts";
-import { productRoutes } from "./product-experience";
+import { workRecordHref } from "./product-experience";
 
 export interface RecentWorkItem {
   id: string;
@@ -30,7 +30,7 @@ export const HOME_WORK_LIMIT = 6;
 export function toFrameworkWorkItem({ progress, ...item }: RecentWorkItem): FrameworkWorkItem & { href: string } {
   return {
     ...item,
-    href: `${productRoutes.work}/${encodeURIComponent(item.id)}`,
+    href: workRecordHref(item.id),
     ...(progress && { progress: { ...progress, stages: progress.stages.map(stage => ({ ...stage, id: stage.label })) } }),
   };
 }

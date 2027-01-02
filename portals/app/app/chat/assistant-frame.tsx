@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import { AuxiliaryHost } from "@vxturestudio/app-framework/auxiliary/react";
@@ -8,7 +8,7 @@ import "@vxturestudio/app-framework/styles/auxiliary.css";
 import { Banner, Button, ShellIconButton, ShellPanelToolbar, Stack } from "@vxture/design-system";
 import { ProductApplicationShell, shellSession, type ShellTier } from "../framework/product-shell";
 import { openAssistantQuery, productRoutes } from "../framework/product-experience";
-import { productShellRoute } from "../framework/product-shell-routes";
+import { customerAssistantLabel, productShellRoute } from "../framework/product-shell-routes";
 import type { RecommendationLevel } from "../operations/launcher-settings";
 import { ProductSession, useProductSession, type ProductSessionState } from "../session-control";
 import { DurableAssistantCanvas, DurableAssistantPanel, useDurableAssistant } from "./durable-assistant";
@@ -94,10 +94,11 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
   const durable = useDurableAssistant(context, blocked, enabled, onAccessFailure);
   const snapshot = session?.shellSnapshot ?? (localWorkspace ? localShellSnapshot : shellSession("customer", session ? "anonymous" : "loading"));
   const workspaceName = snapshot.plane === "customer" ? snapshot.workspace?.workspaceName : null;
-  const businessPath = standalone ? new URL(returnTo, "https://product.invalid").pathname : pathname;
-  const business = productShellRoute("customer", businessPath, developerPreview);
-  const pageOwnsRightPanel = business.page.id === "consultation" || business.page.id === "framework-three-pane";
-  const pageLabel = business.page.id === "work-record" ? "\u5de5\u4f5c\u8be6\u60c5" : ("label" in business.page ? business.page.label : undefined);
+  const route = useMemo(() => productShellRoute("customer", pathname, developerPreview, recommendation),
+    [pathname, developerPreview, recommendation]);
+  const pageLabel = standalone
+    ? customerAssistantLabel(new URL(returnTo, "https://product.invalid").pathname, developerPreview)
+    : "label" in route.page ? route.page.label : undefined;
   const contextLabel = [workspaceName || "\u5f53\u524d\u5de5\u4f5c\u7a7a\u95f4", pageLabel].filter(Boolean).join(" \u00b7 ");
   const title = "\u534f\u4f5c\u7a7a\u95f4";
   const assistantTitle = standalone ? "超级小影" : "小影";
@@ -115,12 +116,12 @@ function AssistantSurface({ access, children, standalone, enabled, returnTo, ope
 
   return (
     <ProductApplicationShell snapshot={snapshot} accountUser={session?.user} sampleAccount={snapshot === localShellSnapshot ? localWorkspace ?? null : null}
-      developerPreview={developerPreview} initialTier={initialTier} recommendation={recommendation}
+      resolvedRoute={route} initialTier={initialTier}
       assistant={{ open, onOpenChange: next => {
         if (standalone) goBack();
         else onOpenChange(next);
       } }}>
-      <AuxiliaryHost open={open} presentation={standalone ? "page" : pageOwnsRightPanel ? "drawer" : "dock"} width={wide ? "wide" : "narrow"}
+      <AuxiliaryHost open={open} presentation={standalone ? "page" : route.ownsRightPanel ? "drawer" : "dock"} width={wide ? "wide" : "narrow"}
         title={assistantTitle} description="当前工作空间的助手对话" closeLabel="收起小影" showHeading={false}
         onOpenChange={onOpenChange}
         content={durable.loaded && context ? (

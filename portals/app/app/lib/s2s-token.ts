@@ -62,6 +62,7 @@ function errorCodeFrom(body: string): string {
 }
 
 export interface MintOptions {
+  signal?: AbortSignal;
   /** OBO mode: the end user's access token. Required for any call to Runos. */
   subjectToken?: string;
   /** service mode: the workspace vxtpl is speaking for. Ignored when subjectToken is set. */
@@ -167,14 +168,15 @@ export async function mintS2S(audience: string, opts: MintOptions = {}): Promise
     form.set("workspace_id", opts.workspaceId);
     if (opts.orgId) form.set("org_id", opts.orgId);
   }
-  return exchange(cacheKey(audience, opts), form);
+  return exchange(cacheKey(audience, opts), form, opts.signal);
 }
 
 export function mintProvisioningRead(): Promise<S2SToken> {
   return exchange("provisioning:read", new URLSearchParams({ audience: PLATFORM_AUDIENCE, scope: "provisioning:read" }));
 }
 
-async function exchange(key: string, form: URLSearchParams): Promise<S2SToken> {
+async function exchange(key: string, form: URLSearchParams, signal?: AbortSignal): Promise<S2SToken> {
+  signal?.throwIfAborted();
   const cfg = getS2SConfig();
   if (!cfg) {
     throw new S2STokenError(
@@ -199,7 +201,7 @@ async function exchange(key: string, form: URLSearchParams): Promise<S2SToken> {
     body: form.toString(),
     cache: "no-store",
     redirect: "error",
-    signal: AbortSignal.timeout(MINT_TIMEOUT_MS),
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(MINT_TIMEOUT_MS)]) : AbortSignal.timeout(MINT_TIMEOUT_MS),
   });
 
   if (!res.ok) {

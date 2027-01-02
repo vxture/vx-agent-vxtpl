@@ -1,6 +1,7 @@
 import type { DiagnosticObservation, OperationsDiagnosticsSnapshot, OperationsOverviewSnapshot } from "@vxturestudio/app-framework/contracts";
 import { issuerMetadataMatches } from "../../../auth/lib/issuer-health";
 import { isWorkforceIntegrationCheck, offlineIntegrationCheck } from "../../../operations/integration/check-bindings";
+import { readLauncherOverview } from "../../../operations/launcher-workforce.server";
 import { productPlanes, productRegistrations } from "../../../product-host/runtime";
 
 export const dynamic = "force-dynamic";
@@ -33,9 +34,15 @@ export async function GET(incoming: Request) {
     const params = new URL(incoming.url).searchParams;
     if (params.size === 1 && params.get("view") === "overview") {
       const notConfigured = { state: "not_configured", observedAt: null, data: null } as const;
+      const configuration = await readLauncherOverview(request.headers.get("cookie"), registration);
+      if (configuration.state === "ready") {
+        const current = await productPlanes.workforceIntegrationScope(request, registration);
+        if (!current) return reply({ error: "denied" }, 403);
+        if (current.scopeKey !== scope.scopeKey) return reply({ error: "context_changed" }, 409);
+      }
       return reply({
         schemaVersion: 1, ...scope,
-        capabilities: notConfigured, content: notConfigured, configuration: notConfigured,
+        capabilities: notConfigured, content: notConfigured, configuration,
         runtime: notConfigured, audit: notConfigured,
       } satisfies OperationsOverviewSnapshot);
     }

@@ -4,7 +4,7 @@ import { ButtonLink } from "../../../../ds";
 import { EmptyState, UserIdentityInline, ViewHeader, WorkCard } from "@vxture/design-system";
 import { Stack } from "@vxture/design-system/server";
 import { DetailPageTemplate } from "../../../../framework/page-templates";
-import { productExperience, productRoutes } from "../../../../framework/product-experience";
+import { isWorkRecordId, productExperience, productRoutes, workRecordHref } from "../../../../framework/product-experience";
 import { toFrameworkWorkItem } from "../../../../framework/recent-work";
 import { readWorkRecord } from "../../../../framework/recent-work.server";
 
@@ -15,8 +15,8 @@ export default async function WorkRecordPage({ params, searchParams }: {
   searchParams: Promise<ProductPageQuery>;
 }) {
   const { id } = await params;
-  if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) notFound();
-  await requireProductPage(`${productRoutes.work}/${id}`, searchParams);
+  if (!isWorkRecordId(id)) notFound();
+  await requireProductPage(workRecordHref(id), searchParams);
   const result = await readWorkRecord(id);
   if (result.status === "missing") notFound();
   const item = result.status === "ready" ? toFrameworkWorkItem(result.item) : null;

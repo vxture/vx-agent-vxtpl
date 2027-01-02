@@ -17,7 +17,10 @@ with `pnpm audit:cohort --strict --stable`.
 Set product branding in the shared brand module. Set the home mode
 (`overview` or `direct`), direct destination and optional example in
 `portals/app/product.config.json`. Register product routes, launcher entries
-and settings through `app/framework/`. Product components use Design System
+and settings through the customer catalog and settings catalog in
+app/framework/. The customer catalog supplies Launcher and Header metadata
+and explicitly marks pages eligible for a direct login return. Each page
+still checks access server-side. Product components use Design System
 and the Framework shell.
 
 Use Launcher to switch product sections. Side navigation belongs to the
@@ -109,7 +112,9 @@ reuse the session, workspace entitlement, and seat lookup. Each new request
 still resolves its own seat authorization. The work reader still enforces its
 history window before querying product records. The product layout also uses
 the verified session to render the initial organization, workspace and account
-name. The shell completes account verification from its background session
+name. Shell presentation resolves in parallel with the Launcher recommendation.
+The layout and the page share their gate result within the render.
+The shell completes account verification from its background session
 read. It takes the active tenant short name from the same verified switcher
 options used to populate the switcher.
 
@@ -133,12 +138,21 @@ a saved run can open a new conversation after that read. A saved run still
 loads its authoritative snapshot. Operation routes revalidate the current
 workspace and permissions independently.
 
+## Recent activity
+
+The activity page renders the current work provider results on the server.
+Refreshing requests a new page payload and repeats the current workspace
+access check.
+
 ## Workforce overview
 
-The overview adapter reads `/api/operations/integration?view=overview`.
-The route checks `integration.read` and returns the overview projection for the
-current workforce scope. The runtime and integration pages use the diagnostics
-view for issuer metadata, member directory and other observations.
+The operations catalog lists enabled features in Launcher and the overview.
+Existing links can still open disabled or planned sections to see their status.
+The overview reads the published Launcher revision behind the configuration
+read permission. It distinguishes the default configuration, permission
+denial and dependency failure. The integration overview API retains its
+scope check. The runtime and integration pages use the diagnostics view for
+issuer metadata, member directory and other observations.
 
 ## Checks
 

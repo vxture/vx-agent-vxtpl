@@ -1,12 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import {
-  diagnosticExplanation, type OperationsOverviewSnapshot, type ProductRuntimeSnapshot,
+  diagnosticExplanation, type ProductRuntimeSnapshot,
 } from "@vxturestudio/app-framework/contracts";
-import { OperationsOverviewPage, ProductRuntimePage } from "@vxturestudio/app-framework/pages/react";
+import { ProductRuntimePage } from "@vxturestudio/app-framework/pages/react";
 import { ButtonLink } from "../ds";
-import { operationsHref, operationsPaths } from "./catalog";
+import { operationsPaths } from "./catalog";
 import { readOperationsObservations } from "./operations-observations";
 
 const notConfigured = { state: "not_configured", observedAt: null, data: null } as const;
@@ -15,14 +14,6 @@ const observedDependencies = [
   { id: "workforce.access", label: "运营身份与准入" },
   { id: "workforce.members", label: "运营成员目录" },
 ];
-
-const overview = {
-  async read(signal: AbortSignal): Promise<OperationsOverviewSnapshot> {
-    const response = await fetch("/api/operations/integration?view=overview", { cache: "no-store", signal });
-    if (!response.ok) throw Error("Operations overview unavailable");
-    return response.json();
-  },
-};
 
 const runtime = {
   async read(signal: AbortSignal): Promise<ProductRuntimeSnapshot> {
@@ -42,12 +33,6 @@ const runtime = {
     };
   },
 };
-
-export function OperationsOverview() {
-  const router = useRouter();
-  return <OperationsOverviewPage adapter={overview} navigate={id => router.push(operationsHref(id))}
-    tools={<ButtonLink href={operationsPaths.integration}>查看平台接入</ButtonLink>} />;
-}
 
 export function OperationsRuntime() {
   return <ProductRuntimePage adapter={runtime}
