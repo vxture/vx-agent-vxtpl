@@ -26,7 +26,9 @@ in the application, including the product home. Portal and gate headers use
 24 px, as does the platform wordmark.
 The tenant picker and its data loading are enabled on the product home only.
 On customer subpages, pass `headerContext` to `ProductShellPage`. Framework
-renders the selected Launcher entry and restores the context after search.
+renders the selected Launcher entry at widths of 768 px and above and
+restores it after search. Narrower screens omit the section and project
+labels from the Header and keep the Launcher available.
 Detail routes use their owning entry. A page may render
 `ProductHeaderDetails` with ordered display labels such as its current project.
 Consultation supplies its selected project. Pages without additional labels
