@@ -10,7 +10,7 @@ export interface ConsultationSource {
   links: string[];
 }
 
-export type RetrievalStatus = "found" | "empty" | "unavailable" | "denied" | "skipped";
+export type RetrievalStatus = "found" | "empty" | "unavailable" | "denied" | "not_configured" | "skipped";
 
 export interface ConsultationAnswer {
   paragraphs: { text: string; citations: string[] }[];

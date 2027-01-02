@@ -22,16 +22,20 @@ type Project = { id: string; name: string };
 const sampleProjects: Project[] = [{ id: "supplier", name: "供应商合同研究" }, { id: "policy", name: "制度发布评估" }];
 const inputLimit = CONSULTATION_MAX_LENGTH;
 
-export function ConsultationWorkspace({ scope, live }: { scope: string | null; live: boolean }) {
+export function ConsultationWorkspace({ scope, live, showSetupStatus = false }: {
+  scope: string | null; live: boolean; showSetupStatus?: boolean;
+}) {
   const session = useProductSession();
   const current = session?.shellSnapshot?.scopeKey;
   if (live && session && (!session.authenticated || current !== scope)) {
     return <EmptyState title="会话范围已变化" description="请刷新页面后继续咨询。" />;
   }
-  return <ConsultationSession key={scope} scope={scope} live={live} />;
+  return <ConsultationSession key={scope} scope={scope} live={live} showSetupStatus={showSetupStatus} />;
 }
 
-function ConsultationSession({ scope, live }: { scope: string | null; live: boolean }) {
+function ConsultationSession({ scope, live, showSetupStatus }: {
+  scope: string | null; live: boolean; showSetupStatus: boolean;
+}) {
   const [projects, setProjects] = useState<Project[]>(() => live ? [{ id: "default", name: "我的咨询" }] : sampleProjects);
   const [conversations, setConversations] = useState<Conversation[]>(() => live ? [newConversation("default", "initial")] : sampleConversations.map(item => ({
     ...newConversation(item.project, item.id), title: item.title, turns: [{ question: item.question, answer: sampleAnswer(item.focus) }],
@@ -221,6 +225,7 @@ function ConsultationSession({ scope, live }: { scope: string | null; live: bool
         <Stack gap="sm">
           <ConversationComposer aria-label="咨询输入区">
             {live && <p className="px-sm text-body-small text-muted-foreground">咨询记录仅保留在当前页面。</p>}
+            {showSetupStatus && <p className="px-sm text-body-small text-muted-foreground">实时咨询尚未配置，当前使用示例资料。</p>}
             <InputGroupTextarea aria-label="咨询问题" value={current.draft} rows={2} maxLength={inputLimit}
               disabled={waiting} placeholder="输入你的咨询问题" onChange={event => update(current.id, item => ({ ...item, draft: event.target.value }))}
               onKeyDown={event => {
