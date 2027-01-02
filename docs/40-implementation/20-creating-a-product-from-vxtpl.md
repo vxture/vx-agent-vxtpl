@@ -53,3 +53,8 @@ Use the server-side examples in [Atlas and Runos integration](../50-deployment/3
 Expose the appropriate product route and capability through the same-origin API.
 Check the registered test workspace and collect provider receipts through product
 operations before release.
+
+CI builds the reference workspace and a newly generated product without
+Emberstorm. The generated smoke check starts the standalone server and verifies
+the common work, assistant, consultation, and settings pages. The challenge
+entry and challenge settings must return 404 in that variant.
