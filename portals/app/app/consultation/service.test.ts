@@ -12,6 +12,7 @@ test("consultation skips model calls without evidence and keeps evidence when ge
   const environment = {
     OIDC_ISSUER: "http://accounts.internal", OIDC_CLIENT_ID: BRAND.productCode,
     OIDC_CLIENT_SECRET: "fixture-only", KARDA_API_URL: "http://karda.internal",
+    VXTPL_CONSULTATION_KARDA_BUNDLE_ID: "",
   };
   for (const [name, value] of Object.entries(environment)) {
     const original = process.env[name];
@@ -32,6 +33,9 @@ test("consultation skips model calls without evidence and keeps evidence when ge
     profile: EMPTY_PROFILE,
   };
   let knowledgeFound = false;
+  let knowledgeFailure: string | undefined;
+  let mismatchedReceipt = false;
+  let expectedBundle: string | undefined;
   let catalogReady = false;
   let completionValid = false;
   const toolCalls: string[] = [];
@@ -42,11 +46,24 @@ test("consultation skips model calls without evidence and keeps evidence when ge
     switch (url.pathname) {
       case "/oidc/token":
         return Response.json({ access_token: token, expires_in: 300 });
-      case "/api/tools/knowledge_supply":
+      case "/api/tools/knowledge_supply": {
+        assert.equal(new Headers(init?.headers).get("authorization"), "Bearer " + token);
+        const body = JSON.parse(String(init?.body));
+        const requestId = body.invocation?.requestId;
+        assert.match(requestId, /^[a-f0-9-]{36}$/);
+        assert.deepEqual(body, {
+          action: "invoke", invocation: {
+            action: "search", requestId, query: "Inspection", topK: 6,
+            ...(expectedBundle ? { bundleId: expectedBundle } : {}),
+          },
+        });
+        if (knowledgeFailure) return Response.json({ error: knowledgeFailure, requestId }, { status: 403 });
         return Response.json({
+          requestId: mismatchedReceipt ? "unexpected-request" : requestId,
           format: "karda-knowledge-supply/v1",
           items: knowledgeFound ? [{ verificationState: "reviewed_release", releaseId: "release-fixture", body: "Supplier inspection" }] : [],
         });
+      }
       case "/v1/model-routes":
         return catalogReady ? Response.json({ endpoints: [{ endpointCode: "chat/default", category: "chat", state: "active" }] })
           : Response.json({ code: "PROVIDER_UNAVAILABLE" }, { status: 503 });
@@ -67,7 +84,22 @@ test("consultation skips model calls without evidence and keeps evidence when ge
 
   assert.equal((await query()).retrieval.knowledge, "empty");
   assert.ok(!toolCalls.includes("/v1/model-routes"));
+  knowledgeFailure = "supply_scope_required";
+  assert.equal((await query()).retrieval.knowledge, "not_configured");
+  knowledgeFailure = "supply_scope_denied";
+  assert.equal((await query()).retrieval.knowledge, "denied");
+  knowledgeFailure = undefined;
+
   knowledgeFound = true;
+  mismatchedReceipt = true;
+  const mismatched = await query();
+  assert.equal(mismatched.retrieval.knowledge, "unavailable");
+  assert.deepEqual(mismatched.sources, []);
+  assert.ok(!toolCalls.includes("/v1/model-routes"));
+  mismatchedReceipt = false;
+
+  expectedBundle = "01111111-1111-4111-8111-111111111111";
+  process.env.VXTPL_CONSULTATION_KARDA_BUNDLE_ID = expectedBundle;
   const noCatalog = await query();
   assert.equal(noCatalog.sources[0]?.id, "K1");
   assert.deepEqual(noCatalog.paragraphs, []);

@@ -7,7 +7,8 @@ import type { ConsultationAnswer, RetrievalStatus } from "./contracts";
 export type TurnView = "sources" | "tasks";
 
 const statusText: Record<RetrievalStatus, string> = {
-  found: "已找到来源", empty: "无匹配来源", unavailable: "暂不可用", denied: "无读取权限", skipped: "未检索",
+  found: "已找到来源", empty: "无匹配来源", unavailable: "暂不可用",
+  denied: "无读取权限", not_configured: "未绑定知识服务", skipped: "未检索",
 };
 const sourceLabels = {
   knowledge: { name: "KARDA 知识库", icon: "book-open" },

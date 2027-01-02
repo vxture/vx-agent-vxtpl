@@ -39,16 +39,19 @@ flowchart LR
 
 ## Provider connection
 
-1. Confirm the versioned Knowledge Supply contract with the KARDA team after
-   the refactor. The product adapter currently targets the `search` action at
-   `POST /api/tools/knowledge_supply` and accepts reviewed-release items in
-   `karda-knowledge-supply/v1`. Keep the host, payload mapping and result
-   validation in the adapter.
-2. Prepare a published test knowledge service for an approved Vxtpl workspace.
-   Use its consumer default or configure `VXTPL_CONSULTATION_KARDA_BUNDLE_ID`.
-   Set `KARDA_API_URL` to the registered server origin. The existing user
-   session supplies an OBO token exchange with `aud=karda`. KARDA determines
-   what the caller may read and what supporting material may be returned.
+1. The adapter sends the Knowledge Supply invoke envelope to
+   POST /api/tools/knowledge_supply, with a search invocation inside it.
+   A successful karda-knowledge-supply/v1 response must echo the sent request
+   ID. Only reviewed releases with a disclosed excerpt become citations.
+2. Register the Vxtpl recipient and authorize a published test service for
+   the target workspace. Configure KARDA_API_URL and ATLAS_API_URL in the
+   Vxtpl runtime environment. Select an active bundle using
+   VXTPL_CONSULTATION_KARDA_BUNDLE_ID, or set a default service for the
+   consumer in KARDA. The current user session supplies the OBO subject, and
+   KARDA verifies the ticket and applies the service and library policies.
+   The UI distinguishes an unbound service, denied access, an empty result,
+   and a provider failure. A signed-in product without configured endpoints
+   labels its sample workspace and explains that live consultation is pending.
 3. Verify the published result with a known question, including excerpt,
    release and location metadata that the source actually returns. Also check
    empty search, no grant, a withdrawn release, and changing workspace during

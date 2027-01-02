@@ -38,8 +38,11 @@ export async function answerConsultation(
   const sources = [...knowledge.sources, ...web.sources];
   const retrieval = { knowledge: knowledge.status, web: web.status };
   if (!sources.length) {
-    const searchFailed = knowledge.status === "unavailable" || web.status === "unavailable";
-    return { paragraphs: [], gaps: [searchFailed ? "部分资料暂时无法读取，请稍后重试。" : "暂无可引用的材料。请收窄问题或调整检索词后再试。"], sources, retrieval };
+    const message = knowledge.status === "not_configured" ? "当前工作区未绑定知识服务。"
+      : knowledge.status === "denied" ? "当前工作区无权读取所选知识服务。"
+      : knowledge.status === "unavailable" || web.status === "unavailable" ? "部分资料暂时无法读取，请稍后重试。"
+      : "暂无可引用的材料。请收窄问题或调整检索词后再试。";
+    return { paragraphs: [], gaps: [message], sources, retrieval };
   }
 
   const identity = { subjectToken, signal: answerSignal };

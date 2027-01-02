@@ -6,6 +6,7 @@ import { getAtlasClientConfig } from "../../chat/atlas-client";
 import { allowChatTurn } from "../../chat/rate-limit";
 import { CHAT_SCOPE_HEADER } from "../../chat/types";
 import { CONSULTATION_MAX_LENGTH } from "../../consultation/contracts";
+import { knowledgeSupplyOrigin } from "../../consultation/karda.server";
 import { answerConsultation, type ConsultationTiming } from "../../consultation/service";
 import { canUseFeature } from "../../entitlement/capability";
 import { hasProductAccess } from "../../entitlement/types";
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
   }
 
   const atlas = getAtlasClientConfig();
-  if (!atlas || !process.env.KARDA_API_URL) return reply({ error: "configuration" }, 503);
+  if (!atlas || !knowledgeSupplyOrigin()) return reply({ error: "configuration" }, 503);
   try {
     const entitlement = await timing.measure("access", async () => {
       const current = await readWorkspaceEntitlement(session);
