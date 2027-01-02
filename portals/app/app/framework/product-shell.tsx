@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BRAND } from "@vxtpl/shared/brand";
 import type { Plane, SessionSnapshot } from "@vxturestudio/app-framework/contracts";
-import { STANDARD_HEADER_MODE, type HeaderMode } from "@vxturestudio/app-framework/shell";
+import { STANDARD_HEADER_MODE } from "@vxturestudio/app-framework/shell";
 import { ProductShellConfigurationProvider, ProductShellPage, useProductTenantPanel, type ProductShellConfiguration, type ProductTenantEntitlement } from "@vxturestudio/app-framework/shell/react";
 import "@vxturestudio/app-framework/styles/shell.css";
 import sampleGrowthBadge from "@vxture/design-system/assets/badges/levels/level-04.svg";
@@ -21,9 +21,6 @@ const consoleOrigin = (process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.v
 const appCenterHref = "https://ruyin.work/apps";
 
 const unavailableQuotas = { aiCredits: null, storageBytes: null };
-const contextRegion: NonNullable<HeaderMode["region"]> = {
-  from: "G4", to: "G4", componentKey: "work-context", overflow: "horizontal-scroll",
-};
 
 async function readTenantEntitlement(signal: AbortSignal, scopeKey: string): Promise<ProductTenantEntitlement> {
   const response = await fetch("/api/entitlement", { cache: "no-store", signal });
@@ -145,14 +142,8 @@ export function ProductApplicationShell({ snapshot, accountUser, sampleAccount, 
         mode={{
           ...STANDARD_HEADER_MODE,
           visible: { ...STANDARD_HEADER_MODE.visible, G4: showTenantScope, G5: false, G7: !!assistant },
-          ...(workContext ? { region: contextRegion, searchConflict: "replace-region-preserve-state" as const } : {}),
         }}
-        region={workContext && <div className="vx-work-context flex min-w-0 items-center gap-xs text-body-small" role="group" aria-label={"\u5f53\u524d\u677f\u5757"}>
-          <span className="min-w-0 max-w-full shrink-0 truncate text-body-default font-medium text-muted-foreground" title={workContext}>{workContext}</span>
-          {details.map((label, index) => <span key={`${index}:${label}`} className="flex min-w-0 items-center gap-xs text-muted-foreground">
-            <span aria-hidden="true">/</span><span className="min-w-0 truncate" title={label}>{label}</span>
-          </span>)}
-        </div>}
+        headerContext={workContext ? { sectionLabel: workContext, details } : undefined}
         sidebar={sidebar ? {
           ...sidebar,
           hideOnMobile: !hasSettingsSidebar,

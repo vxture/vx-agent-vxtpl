@@ -22,13 +22,16 @@ and the Framework shell.
 
 Use Launcher to switch product sections. Side navigation belongs to the
 current domain, such as customer settings. The product wordmark uses 18 px
-across application and entry headers. The public platform wordmark uses 24 px.
+in the application, including the product home. Portal and gate headers use
+24 px, as does the platform wordmark.
 The tenant picker and its data loading are enabled on the product home only.
-On customer subpages the Framework header region uses the selected Launcher
-entry's label. Detail routes use their owning entry. A page may render
+On customer subpages, pass `headerContext` to `ProductShellPage`. Framework
+renders the selected Launcher entry and restores the context after search.
+Detail routes use their owning entry. A page may render
 `ProductHeaderDetails` with ordered display labels such as its current project.
 Consultation supplies its selected project. Pages without additional labels
 show the section alone.
+
 The release checklist demonstrates
 a Framework detail page with a Design System table and a right-hand detail
 panel. Selecting a check updates its criteria, evidence, and confirmation

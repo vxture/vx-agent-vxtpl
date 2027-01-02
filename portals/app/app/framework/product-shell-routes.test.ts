@@ -2,7 +2,21 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { operationsCatalog, operationsPaths, operationsSections } from "../operations/catalog";
 import { productRoutes } from "./product-experience";
-import { settingsItems, settingsModule, settingsOverviewItems, settingsSidebarSections } from "./settings-catalog";
+import { productShellRoute } from "./product-shell-routes";
+import { settingsItems, settingsModule, settingsOverviewItems, settingsSidebarSections, settingsTitle } from "./settings-catalog";
+
+test("customer header context follows the owning section and leaves home for the tenant picker", () => {
+  const home = productShellRoute("customer", productRoutes.home);
+  assert.equal(home.sectionLabel, undefined);
+  const work = productShellRoute("customer", productRoutes.work);
+  const detail = productShellRoute("customer", productRoutes.work + "/sample");
+  assert.equal(detail.activePath, work.activePath);
+  assert.ok(work.sectionLabel);
+  assert.equal(detail.sectionLabel, work.sectionLabel);
+  const consultation = productShellRoute("customer", productRoutes.consultation);
+  assert.equal(consultation.sectionLabel, consultation.destinations.find(item => item.href === productRoutes.consultation)?.label);
+  assert.equal(productShellRoute("customer", productRoutes.settings).sectionLabel, settingsTitle);
+});
 
 test("configuration links and section metadata use the same routes", () => {
   const sidebar = settingsSidebarSections.flatMap(group => group.items);
